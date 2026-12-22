@@ -81,6 +81,15 @@ little: it calls the opening of Honey in the Wires 63% "a circus or novelty song
 Use it to check that an object reads as that object. When a style label worries you,
 ask the same question about songs he has already judged.
 
+**How often it agrees with him, measured** (22 Dec 2026, `soundings taste`): given his
+past remarks and his old songs in blind pairs, it picked the one he had preferred
+in 44 of 65 pairs, 67%. On short clips of one hook it was right 9 times out of 9;
+on versions of one passage about 7 in 10. On whole songs it was right 8 times and
+wrong 8, a coin flip, and it put a song he disliked first. The remarks it read
+were partly about those same songs, so the true figures are lower. So let it
+choose between hooks and between versions of a passage. Never let it choose the
+song, and never take "it won" as a reason to send one.
+
 Where it differs from Josh, so far:
 
 - It called the opening of Honey in the Wires "quite abrasive", and another
@@ -161,6 +170,14 @@ more mixing is wasted and what is left is in the writing or the voice.
 worst thing left. Smoother consonants, darker quiet notes and held notes that swell or let go were
 all heard as "the same". Letting her drop out for one line so a far-off voice answers alone was
 heard, and preferred. Give the voice rests and partners; don't spend rounds on its tone.
+
+**On Running Out of Land** (22 Dec 2026) real gulls, running feet and a splash made it
+"an animated seaside adventure". With those cut and nothing put in their place, the next
+listener ranked it below the version with them: "I had heard most of what this passage had to
+say". Both reports named the same two causes, and neither was a sound: the second big entrance
+copied the first, and "the beginnings seem to come from the same soft swelling gesture over and
+over". Its best moment both times was the same: the band gone, the tune alone, the band back.
+**Taking the fault away isn't the fix; ask what the song has instead.**
 
 ## 5. When it goes wrong
 

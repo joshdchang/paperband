@@ -143,6 +143,10 @@ no emotional depth. Two things pull against each other, and both matter:
 - **Something kept back** (bass, width, a high part, a second voice, a new
   chord) so each return is more than the last.
 
+**Never enter the big part the same way twice.** If the first chorus arrives out of a
+stop, the second runs straight in a bar early, or starts with nobody but her. A
+second verse needs a new job too: half the length, or half the band.
+
 Plan at least one moment that surprises and, looking back, belongs. The best
 ones reuse something already heard: the opening sound returns as the hook, the
 bridge goes back outside. Restraint means less drama, never less energy.

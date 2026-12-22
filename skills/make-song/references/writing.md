@@ -70,9 +70,24 @@ This is most of what makes the voice feel human, more than its tone.
    start of a line; the last note is softest and let go, not cut, unless the word
    itself shuts.
 6. **Open vowels on held notes** (ah, oh, ay). "ee" and "ih" held high are thin.
-7. No scoops, falls or wide vibrato. Notes change in 50 to 110 ms; vibrato is a
+7. No scoops or wide vibrato as a habit. Notes change in 50 to 110 ms; vibrato is a
    few hundredths of a semitone and only late in long notes.
 8. A vowel that turns ("night", "road") turns late.
+
+9. **Direct her, line by line.** Left alone she makes one gesture all song, and every
+   listener has said so. Write how each phrase is said, the way you'd tell a singer:
+
+   | Mark on a syllable | What she does |
+   | --- | --- |
+   | `GAIN!` | cuts it off and leaves a hole |
+   | `GAIN<` | holds back, then means it |
+   | `WIDE_` | lets it fall |
+   | `SEA=` | barely there, swells and goes |
+   | `GAIN^` | her voice breaks into the light one. Once or twice in a song |
+   | `SALT/` | slides up to it. Rare |
+
+   And how hard, per line: `close.lead(..., touch={("alone", 0): .5})`. When a line comes
+   back, change at least two of: where it starts, where it is cut, how hard, the top note.
 
 Then test it the way he will: tap the beat and speak the words in rhythm. Any
 spot where your mouth trips is a spot he'll trip.

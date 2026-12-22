@@ -161,9 +161,11 @@ def page(s, args):
         return 1
     if s.run("soundings.page.maker"):
         return 1
-    code = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "20", link(s)], capture_output=True, text=True).stdout
-    print(link(s), "answers", code)
-    return code != "200"
+    from . import PAGES
+    got = subprocess.run(["curl", "-s", "--max-time", "20", link(s)], capture_output=True).stdout
+    here = got == (PAGES / f"{s.slug}.html").read_bytes()  # any other app at that address would answer too
+    print(link(s), "is up" if here else "IS NOT THIS PAGE: is the page server running? soundings serve")
+    return not here
 
 
 def browser(s, width):

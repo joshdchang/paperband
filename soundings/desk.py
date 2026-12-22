@@ -273,3 +273,18 @@ class Desk:
         c = [10 * np.log10(p[(f >= a) & (f < b)].sum() + 1e-14) for a, b in ((30, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000))]
         print(f"loudest section against the first: {max(out.values()) - out[self.order[0]]:+.1f} dB; loudness {level(y):.1f}, peaks over average in {self.loud} {20 * np.log10(np.abs(L).max() / (L.std() + 1e-9)):.1f} dB")
         print(f"{self.loud} colour, 30 Hz to 16 kHz by octave:", [round(q - max(c)) for q in c], "\n  (a bright rock record: -1 0 0 -2 -3 -5 -8 -13 -21; Stay Till the Static, his favourite and mostly acoustic: -4 0 -3 -2 -6 -9 -14 -19 -24)")
+
+
+def simply(score, slug, title, bus, plan, sing, fade, loud="hook", goal=-9.5, pan=None, tone=None, yields=None, throw=-17, stops=(), **more):
+    """A mix for a sketch played by the ensemble: give the levels, everything else is as it usually is. The whole of a short song's mix.py."""
+    from .players.ensemble import DESK, KIT
+    d = Desk(score, dict(drums=KIT) | bus | dict(voice=dict(lead=0)), plan, sing=sing, fade=fade, tone=DESK["tone"] | (tone or {}), pan=dict(fingers=-.25, second=.45) | (pan or {}), yields=DESK["yields"] | (yields or {}), hall=DESK["hall"], near=DESK["near"],
+             stops=list(stops), loud=loud, asis=("drums",), duck=dict(bass=2.5, wide=1.5, steel=1), throw=throw, goal=goal, crew=("crowd", "after"), **more)
+    d.build()
+    with ThreadPoolExecutor(2) as c:
+        full, bare = c.submit(lambda: d.master(d.total())), c.submit(lambda: d.master(d.total(d.voices)))
+        y = full.result()
+        d.export(slug, y, title)
+        d.export(slug + "-band-only", bare.result(), title + " (band only)")
+    d.note_form()
+    d.report(y)
