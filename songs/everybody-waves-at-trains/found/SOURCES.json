@@ -1,0 +1,528 @@
+{
+ "muffled": {
+  "title": "R05-08-Muffled Sound with Whistling",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "subway": {
+  "title": "R08-20-Subway Platform",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "clacking": {
+  "title": "R16-20-Train Wheels Clacking",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "running": {
+  "title": "R16-25-Train Running",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "inside": {
+  "title": "R17-32-Inside A Train",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "airhorn": {
+  "title": "R20-24-Diesel Train with Air Horn",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "insteam": {
+  "title": "R20-32-Inside Steam Locomotive",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "coupling": {
+  "title": "R20-33-Train Cars Coupling",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "steady": {
+  "title": "R20-40-Constant Steam Train",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "stophard": {
+  "title": "R20-41-Locomotive Stops Hard with Steam",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "voices": {
+  "title": "R20-42-Steam Train Passes By with Voices",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "startaway": {
+  "title": "R20-44-Steam Train Start and Away",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "clicking": {
+  "title": "R20-46-Train Wheels Clicking on Tracks",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "interior": {
+  "title": "R20-47-Interior of Moving Train",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "crossingpass": {
+  "title": "R21-01-Train Passes at Crossing with Bell",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "rollby": {
+  "title": "R21-02-Train Cars Roll By",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "boxcar": {
+  "title": "R21-65-Unload Boxcar",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "bigpass": {
+  "title": "R29-12-Large Constant Train Moving By",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Trains"
+ },
+ "brake": {
+  "title": "TRNBrake_Train wheels stopping hard; rusty squeaks_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "empty": {
+  "title": "TRNClak_Empty train cars pass by; no engine noise_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "coast": {
+  "title": "TRNClak_Train coasts by at distance; then close;_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "mph20": {
+  "title": "TRNClak_Train passes; wheels click at 20 mph_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "mph50": {
+  "title": "TRNClak_Train wheel clicks at 50 mph_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "sweet": {
+  "title": "TRNClak_Train wheels clicking ; isolated sweetener_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "mph70": {
+  "title": "TRNClak_Train wheels moving 70 mph_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "pullman": {
+  "title": "TRNInt_Diesel Pullman car; interior_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "bumps": {
+  "title": "TRNMech_Freight train car bumps & couples; steam_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "railsin": {
+  "title": "TRNMisc-RAILS_Interior rail clicks steady_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "speedup": {
+  "title": "TRNMisc-RAILS_Rail clicks; slight speed up in middle_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "french": {
+  "title": "TRNSteam_French steam train; idle whistle; pull out_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "pumping": {
+  "title": "TRNSteam_Old steam engine train idling and pumping_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "fastpuffs": {
+  "title": "TRNSteam_Steam train engine puffs to full speed_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "fast": {
+  "title": "TRNSteam_Steam train moving fast; steady_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "whistlesout": {
+  "title": "TRNSteam_Steam train whistles then pulls out_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "streetcar": {
+  "title": "TRNTram_Streetcar with bell and traffic_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_TRAINS"
+ },
+ "crossing": {
+  "title": "R04-63-Train Crossing",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "steamwhistle": {
+  "title": "R20-28-Steam Whistle",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "dieselwhistles": {
+  "title": "R20-39-Diesel Train Whistles",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "highwhistle": {
+  "title": "R21-49-High Train Whistle",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "longwhistles": {
+  "title": "R21-50-Long Train Whistles",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "brassbell": {
+  "title": "R04-35-Brass Bell",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "trolley": {
+  "title": "R04-39-Trolley Bell",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "chimes": {
+  "title": "R04-40-Department Store Chimes",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "hipitch": {
+  "title": "R21-45-High-Pitched Whistle",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "boatwhistle": {
+  "title": "R20-36-Boat Steam Whistle",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "haunting": {
+  "title": "R24-21-Haunting Boat Whistles",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "toots": {
+  "title": "R20-31-Toy Train Toots",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "doppler": {
+  "title": "R12-48-Doppler Horn By",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+ },
+ "trainbell": {
+  "title": "BELLLrg_Todd AO train bell_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_BELLS"
+ },
+ "crossloop": {
+  "title": "ALRMBell_Train crossing bell; very short loop; okay_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_ALARMS"
+ },
+ "english": {
+  "title": "WHSTMech_English train long whistle_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_WHISTLES"
+ },
+ "teletype": {
+  "title": "COMTelm_Teletype or printing machine_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_COMMUNICATIONS"
+ },
+ "teleprint": {
+  "title": "R19-50-Teletype Machine Printing",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Communications"
+ },
+ "teletype2": {
+  "title": "R20-17-Teletype Machine",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Communications"
+ },
+ "murmur": {
+  "title": "AMBPubl_Low crowd murmur and bell ring_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_AMBIENCE"
+ },
+ "clanks": {
+  "title": "R08-55-Metal Clanks",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "clangs": {
+  "title": "R15-07-Metal Clangs and Hollow Hits",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "clankring": {
+  "title": "R16-31-Metal Clank and Ring",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "woodmetal": {
+  "title": "R19-46-Wood Hitting Metal Clang",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "woodmetal2": {
+  "title": "R26-14-Hitting Metal with Wood.",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "hits": {
+  "title": "R27-37-Metal Clanks and Hits",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "hits2": {
+  "title": "R27-39-Metal Clanks and Hits",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "chains": {
+  "title": "R16-33-Chains Dragging",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/Red_Library_Metal"
+ },
+ "boxdoor": {
+  "title": "DOORSlid_Sliding boxcar door; could be any sliding_CHS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_DOORS"
+ },
+ "latch": {
+  "title": "DOORHdwr_Short door latch_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_DOORS"
+ },
+ "elevator": {
+  "title": "DOORMetl_Elevator doors or large metal cabinet; latches_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_DOORS"
+ },
+ "prairie": {
+  "title": "WIND_Jim Cook?s wind; bluster; prairie wind_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_WIND"
+ },
+ "tonewind": {
+  "title": "WINDDsgn_Cold wind with changing tones; very spooky_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_WIND"
+ },
+ "steadywind": {
+  "title": "WIND_Steady wind_CS_USC",
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "licence": "CC0 1.0 (licenseurl of the item)",
+  "url": "https://archive.org/details/SSE_Library_WIND"
+ },
+ "662553": {
+  "id": "662553",
+  "title": "Diesel Locomotive Horn - 2300 Class.wav",
+  "by": "JotrainG",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/JotrainG/sounds/662553/",
+  "mb": 0.01
+ },
+ "783762": {
+  "id": "783762",
+  "title": "GO Transit CEM Cab Car new horn",
+  "by": "chungus43A",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/chungus43A/sounds/783762/",
+  "mb": 0.09
+ },
+ "783763": {
+  "id": "783763",
+  "title": "GO Transit K5CA-LS emergency horn sound",
+  "by": "chungus43A",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/chungus43A/sounds/783763/",
+  "mb": 0.1
+ },
+ "591873": {
+  "id": "591873",
+  "title": "Train Horn 71 (Distant, Clean).mp3",
+  "by": "FunWithSound",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/FunWithSound/sounds/591873/",
+  "mb": 0.4
+ },
+ "846266": {
+  "id": "846266",
+  "title": "Distant Train Horn",
+  "by": "Autobot8299",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/Autobot8299/sounds/846266/",
+  "mb": 0.05
+ },
+ "845064": {
+  "id": "845064",
+  "title": "Freight train horn at midnight",
+  "by": "sgo.75",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/sgo.75/sounds/845064/",
+  "mb": 0.05
+ },
+ "261244": {
+  "id": "261244",
+  "title": "Split Flap Display",
+  "by": "ngruber",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/ngruber/sounds/261244/",
+  "mb": 2.36
+ },
+ "720565": {
+  "id": "720565",
+  "title": "GO Transit Station PA chime",
+  "by": "chungus43A",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/chungus43A/sounds/720565/",
+  "mb": 0.02
+ },
+ "457125": {
+  "id": "457125",
+  "title": "Railway Crossing Warning Bell / Signal",
+  "by": "mycompasstv",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/mycompasstv/sounds/457125/",
+  "mb": 0.35
+ },
+ "857864": {
+  "id": "857864",
+  "title": "WCH Mechanical Bell",
+  "by": "TILE_SFX",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/TILE_SFX/sounds/857864/",
+  "mb": 0.17
+ },
+ "854370": {
+  "id": "854370",
+  "title": "Train Whistle 3-chime e-flat minor",
+  "by": "Hockinfinger",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/Hockinfinger/sounds/854370/",
+  "mb": 0.22
+ },
+ "264321": {
+  "id": "264321",
+  "title": "Train Whistle.aif",
+  "by": "olliehahn12",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/olliehahn12/sounds/264321/",
+  "mb": 0.11
+ },
+ "753796": {
+  "id": "753796",
+  "title": "Train going though tunnel",
+  "by": "Sadiquecat",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/Sadiquecat/sounds/753796/",
+  "mb": 1.76
+ },
+ "188240": {
+  "id": "188240",
+  "title": "steam-train-whistle.wav",
+  "by": "gadzooks",
+  "licence": "CC0 1.0, read on its page 22 Dec 2026",
+  "url": "https://freesound.org/people/gadzooks/sounds/188240/",
+  "mb": 0.36
+ }
+}
