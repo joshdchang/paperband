@@ -2,15 +2,22 @@
 three words and nothing else, and "over the water" they are all she gets, which is only vowels."""
 from soundings.sound import band, room
 from soundings.voice import close
+from soundings.voice.mouth import word
 from .score import SAY, SCORE as s, TUNE, moved
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW_SHE_SINGS = {"v1": (.3, .92, 2.2, .16, .004), "pre1": (.42, .95, 1.7, .18, 0), "h1": (.56, .97, 1.4, .2, -.002), "v2": (.34, .92, 2.0, .18, .002), "pre2": (.46, .95, 1.6, .2, 0), "h2": (.6, .97, 1.3, .22, -.004), "over the water": (.45, .96, 1.7, .22, 0),
-                 "bridge": (.22, .88, 2.7, .16, .014), "rise": (.5, .97, 1.5, .2, 0), "run": (.3, .92, 2.3, .16, .006), "h3": (.64, .98, 1.2, .26, -.004), "last": (.2, .88, 2.8, .16, .012)}
+HOW_SHE_SINGS = {"v1": (.24, .9, 2.4, .16, .002), "pre1": (.36, .94, 1.9, .18, 0), "h1": (.46, .96, 1.6, .22, -.002), "v2": (.34, .93, 1.9, .14, 0), "pre2": (.4, .95, 1.8, .2, 0), "h2": (.5, .97, 1.5, .24, -.004), "over the water": (.4, .95, 1.8, .22, 0),
+                 "bridge": (.18, .87, 2.8, .16, .012), "rise": (.42, .96, 1.7, .2, 0), "alone": (.22, .9, 2.5, .16, .006), "h3": (.56, .98, 1.4, .28, -.004), "last": (.18, .87, 2.9, .16, .012)}
+
+
+# How hard, line by line. 1 is singing out, .5 is saying it to herself.
+HOW_HARD = dict(v1=(.78, .7, .85, 1, .88), pre1=(1,), h1=(1, .8, .9, .75, 1.06, .8, .95), v2=(.85, .72, .85, 1, 1), pre2=(1,), h2=(1, .85, 1, 1.06, .85, 1), bridge=(.7, .6, .72, .64), rise=(.72, .88, 1.05), alone=(.5, .48, .7, .56),
+                h3=(1.06, .85, 1, 1, .85, 1, .8, 1.06, 1.1, .9, 1), last=(.6,))
 
 
 def lead():
-    return close.lead(s, TUNE, HOW_SHE_SINGS)
+    """She goes straight to the high note. Sliding up into it was heard as a cartoon."""
+    return close.lead(s, TUNE, HOW_SHE_SINGS, vary=.55, reach=.032, touch={(k, j): v for k, row in HOW_HARD.items() for j, v in enumerate(row)})
 
 
 def rows(name):
@@ -18,25 +25,24 @@ def rows(name):
 
 
 def others():
-    """Everybody at the rail."""
-    h1, h2, h3 = rows("h1"), rows("h2"), rows("h3")
-    known = [h1[7], h1[9], h1[11]] + [r for k, r in enumerate(h2) if len(r) in (4, 5) and r[0][3] == "SAY"] + [r for r in h3 if r[0][3] == "SAY"]
-    y = close.many(s, known, close.CROWD, .5, 1.0)
-    return y + close.many(s, [r for k, r in enumerate(h3) if k >= 3 and r[0][3] == "SAY"], close.CROWD[:4], .5, 1.0, move=s.above, vol=-26)
+    """Everybody at the rail, from the second time on."""
+    h3 = [r for r in rows("h3") if word(r[0][3]) == "say"]
+    y = close.many(s, [r for r in rows("h2") if word(r[0][3]) == "say"] + h3, close.CROWD, .42, 1.1)
+    return y + close.many(s, h3[1:], close.CROWD[:4], .42, 1.1, move=s.above, vol=-26)
 
 
 def boat():
-    """The same shout from out there. The first two times nobody has told her what it is."""
-    got = [r for _, r in s.tune({"over the water": [moved(a, SAY(top)) for a, top in ((0, 69), (8, 71), (16, 69), (24, 71))]})]
-    got = [[(t, p, d * (1.9 if w == "GAIN" else 1), w, k) for t, p, d, w, k in r] for r in got]
-    y = close.many(s, got, close.CROWD, .62, .8) + close.many(s, got[1:], close.CROWD[:4], .55, .8, move=s.above, vol=-26)
-    y = band(y, 260, 5200)
-    return .7 * y + .9 * room(y, 2.6, 1.1, 4200)
+    """The same shout from out there: once before anything else happens, all through the middle, and once more in the hole she leaves for it at the end."""
+    got = [r for _, r in s.tune({"far": [moved(2, SAY(65))], "over the water": [moved(a, SAY(top)) for a, top in ((0, 65), (8, 67), (16, 65), (24, 67))], "h3": [moved(36, SAY(65))]})]
+    got = [[(t, p, d * (1.9 if word(w) == "gain" and j not in (0, 5) else 1), w, k) for t, p, d, w, k in r] for j, r in enumerate(got)]
+    y = close.many(s, got, close.CROWD, .5, .9) + close.many(s, got[2:], close.CROWD[:4], .45, .9, move=s.above, vol=-26)
+    y = band(y, 220, 4200)
+    return .7 * y + .9 * room(y, 2.6, 1.1, 3800)
 
 
 def joiners():
     """Two of them keep her note when she lets go of it: the end of each verse, and her own name."""
-    want = {"v1": (3, 4), "v2": (3, 4), "pre1": (0,), "pre2": (0,), "h1": (6, 13), "h2": (6, 13), "h3": (2, 9), "bridge": (3,)}
+    want = {"v1": (3, 4), "v2": (3, 4), "pre1": (0,), "pre2": (0,), "h1": (6,), "h2": (2, 5), "h3": (2, 10), "bridge": (3,)}
     return close.joiners(s, TUNE, lambda name, k: k in want.get(name, ()), 2.0)
 
 

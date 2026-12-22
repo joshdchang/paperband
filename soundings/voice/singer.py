@@ -42,18 +42,17 @@ class Breath:
     airy: np.ndarray  # how much breath gets out where the voice starts and stops; most lines, none
 
 
-def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0, steps=(1, 3, 8, 10), shake="little", reach=.075, crisp=0.0):
+def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0, steps=(1, 3, 8, 10), shake="little", reach=.075):
     """shake: "little" or "more", for held notes when vary is on.
-    crisp: 0 starts every note with the same soft swell. Towards 1 her mouth closes more between notes and each note starts its own way: at once, or softly, or late.
     steps: the notes (0 is C) that have a whole tone above them in this key, for grace notes and shakes; the others go up a half tone.
     vary: how differently she treats one long note from the next: 0 is the same swell every time. clean: 1 strikes a new word on its pitch, hidden in its consonant, unless it is marked /. 0 slides into everything."""
     t = np.arange(round(seconds * RATE)) / RATE + begin
-    rng, own = np.random.default_rng(seed), np.random.default_rng(seed + 77)  # own: so that crisp changes nothing else
+    rng = np.random.default_rng(seed)
     pitch, force, lips, head = np.full(len(t), np.nan), np.zeros(len(t)), np.zeros(len(t)), np.zeros(len(t))
     shape, airy = np.repeat(NEUTRAL[:1], len(t), 0), np.zeros(len(t))
     for line in lines:
         way = rng.choice(3, p=(.4, .4, .2) if not clean else (.35, .35, .3))  # a line can finish clean, dwindle, or go out on a breath
-        shift = late + rng.normal(0, .004 * loose) + (own.normal(0, .014) * crisp if crisp else 0)
+        shift = late + rng.normal(0, .004 * loose)
         row = []
         for j, (a, p, d, w, k) in enumerate(line):
             quick = d < .3
@@ -74,8 +73,6 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
             lead = min(lead / 1000, .42 * prev)
             depth = depth if prev > .25 or not j else depth + (.55 - depth) * .5  # quick words only half close the mouth
             tied, prev = w.strip(MARKS) == "~", d
-            soft = gentle if not crisp else gentle * (1 - crisp + crisp * own.choice((0, .6, 1.6), p=(.45, .3, .25)))
-            depth *= 1 - .55 * crisp
             said = said if tied else SAID[word(w)]
             if j:
                 step = p - row[j - 1][1]
@@ -119,7 +116,7 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
             hd = hd * (1 - ramp((u + .02) / .06)) + up
             if not tied:
                 stamps += [a - lead - .012, a - lead * .55 - .004, a + .012]
-                amps += [amps[-1] if j else 0.0, depth * top * (1 if j else .5 - .2 * min(soft, 1)), top * (.55 if "<" in m else .95 - (.33 if not j else .14 if d > .4 else 0) * soft)]
+                amps += [amps[-1] if j else 0.0, depth * top * (1 if j else .5 - .2 * gentle), top * (.55 if "<" in m else .95 - (.33 if not j else .14 if d > .4 else 0) * gentle)]
                 if gentle and d > .16:
                     stamps += [a + min(.09, d * .5)]
                     amps += [top * .95]

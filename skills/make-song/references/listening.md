@@ -177,7 +177,10 @@ listener ranked it below the version with them: "I had heard most of what this p
 say". Both reports named the same two causes, and neither was a sound: the second big entrance
 copied the first, and "the beginnings seem to come from the same soft swelling gesture over and
 over". Its best moment both times was the same: the band gone, the tune alone, the band back.
-**Taking the fault away isn't the fix; ask what the song has instead.**
+**Taking the fault away isn't the fix; ask what the song has instead.** With the entrances made
+different and every line directed, the third version came first, over Static. A fourth try at her
+tone (closing her mouth between notes, starting each one differently) was four identical clips to
+a new listener.
 
 ## 5. When it goes wrong
 

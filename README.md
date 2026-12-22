@@ -24,6 +24,10 @@ soundings round                          # render everybody, mix, run every chec
 | `skills/` | How to use all this to make something good: `make-song` and `make-music-video` |
 | `banks/` | The recorded instruments (fetched, not in git), where each came from and its licence |
 | `native/` | The engine's inner loops, in Rust |
+| `tests/` | Every song still loads and scores, and the promises the program makes. `pytest tests`, under half a minute |
 | `archive/` | The first engine and the sessions before this one. Kept to look at, not to build on |
+
+Listening pages are built into `site/` and served by `soundings serve`; on Kraken they are at
+<https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only.
 
 Reference songs are measured, never sampled, and never stored here. The voice is never a recording of a real singer.
