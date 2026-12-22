@@ -1,11 +1,10 @@
 """Stay Till the Static, cut. Every cut is the needle landing on another station.
 They are never in one picture until the lights stay on; the static keeps taking the picture, and the next cut brings something back."""
-import os
 from functools import partial
-from soundings.video import HERE
 from film.worlds import *
+from soundings.video import HERE,wax
 from soundings.video.engine import _gx,_gy
-who=partial(who,push='Drums'); ez=ease; HB=BAR/2; E8=BAR/6; NO=None
+pic=partial(pic,look=wax.render); who=partial(who,push='Drums'); ez=ease; HB=BAR/2; E8=BAR/6; NO=None
 @lru_cache(64)
 def _man(k):
     """one drawing of the traced walk, feet on the bottom edge, middle of the chest in the centre: pale parts, coat"""
@@ -22,25 +21,39 @@ def pine(g,x,y,h):
         a,b_=y-h*(1-.20*k),y-h*(.62-.18*k); w=h*(.13+.075*k); cv2.polylines(g,[np.int32([(x-w,b_),(x,a),(x+w,b_)])],False,0.,3,cv2.LINE_AA)
     cv2.line(g,(int(x),int(y-h*.1)),(int(x),int(y)),0.,3,cv2.LINE_AA)
 # ---------- lit sets: real light on built places (set/), then the same chalk and wax --------
-SETDIR=os.environ.get('SETDIR',str(HERE/'sets/out'))
 @lru_cache(6)
+def _png(s,k):
+    p=HERE/f'sets/out/{s}/{k:04d}.png'
+    if not p.exists(): return None
+    x=cv2.imread(str(p))
+    x=np.clip(cv2.resize(x.astype(f32)/255,(W,H),interpolation=cv2.INTER_CUBIC),0,1); return x[...,0].copy(),x[...,2].copy(),x[...,1].copy()
 def _lit(s,k):
     """a rendered frame: moonlight, warm light, what is coloured in"""
-    x=cv2.imread(f'{SETDIR}/{s}/{k:04d}.png')
+    x=_png(s,k)
     if x is None: raise FileNotFoundError(f'{s} {k}')
-    x=np.clip(cv2.resize(x.astype(f32)/255,(W,H),interpolation=cv2.INTER_CUBIC),0,1); return x[...,0].copy(),x[...,2].copy(),x[...,1].copy()
-LK_=dict(air=dict(fat=9),airend=dict(fat=9),bus=dict(body='yellow',hotc='white'),lockers=dict(snow=None,hot=(.34,.64,.86,1.),wash=.45),tunnel=dict(snow=None,hot=(.34,.60,.80,.97),cold='blue'),beam=dict(hot=(.30,.62,.90,1.)),far=dict(hot=(.30,.62,.90,1.)),woodcar=dict(hot=(.32,.62,.90,1.)),swings=dict(body='red'))
+    return x
+LK_=dict(air=dict(fat=5),bus=dict(body='yellow',hotc='white'),lockers=dict(snow=None,hot=(.34,.64,.86,1.),wash=.45),tunnel=dict(snow=None,hot=(.34,.60,.80,.97),cold='blue'),beam=dict(hot=(.10,.75,.78,1.),glare=1),far=dict(hot=(.10,.75,.80,1.),glare=1),front=dict(glare=1),woodcar=dict(hot=(.12,.72,.82,1.),glare=1),swings=dict(body='red'))
 def lit(s,off=0.,**k): return _set(s,off,**{**LK_.get(s,{}),**k})
-def _set(s,off=0.,gain=1.2,lo=.13,hot=(.30,.60,.80,.97),warm=.94,body='red',hotc='yellow',snow=(240,(2,5)),add=None,bg=None,flip=False,wash=.22,seam=1.,cold=None,fat=0):
-    """chalk where the moon falls, orange then yellow where the warm light does, body colour on what is painted; dark seams stay bare paper"""
+def _set(s,off=0.,gain=1.2,lo=.13,hot=(.22,.62,.78,.97),warm=.96,body='red',hotc='yellow',snow=(240,(2,5)),add=None,flip=False,wash=.22,seam=1.,cold=None,fat=0,glare=0):
+    """chalk where the moon falls, orange then yellow where the warm light does, body colour on what is painted; dark seams stay bare paper.
+    The car is drawn from its own parts, so in a glare it stays a thing with glass, a grille and a bumper"""
     def w(t,l):
-        B,R,G=_lit(s,int((l+off)*12+.25)); 
-        if flip: B,R,G=B[:,::-1].copy(),R[:,::-1].copy(),G[:,::-1].copy()
-        m=sstep(.34,.52,G); m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(fat,fat))) if fat else m; q=R/(blur(R,10)+.03); cut=sstep(.62,.84,q) if seam else 1.; o=sstep(hot[0],hot[1],R)*(1-m)*cut; y=sstep(hot[2],hot[3],R)*(1-m)*cut
-        g=np.clip((np.clip(B-lo,0,1)/(1-lo)*gain)**.95+wash*np.clip(R-.2,0,1)+.8*sstep(.10,.30,np.abs(R-blur(R,3))/(blur(R,12)+.10))*(1-o),0,1)*(1-m)*(1-.8*o); g=np.maximum(g,edge(m,2.2)*.85)
-        lamp=sstep(.86,.97,np.minimum(B,R)); lamp=blur(cv2.dilate(lamp,np.ones((5,5))),1.5) if lamp.max()>.5 else None; c_=[(cold,sstep(.05,.22,B)*(1-m)*(1-.9*o),.93)] if cold else []; g=g*(1-.85*c_[0][1]) if cold else g
-        W_=World(1,g,NO,wx=c_+[('orange',o,warm),(hotc,y,.97),(body,m,.97)],bg=[(bg,1-m,.9)] if bg else (),ln=[('white',lamp)] if lamp is not None else (),sn=snowfall(t,*snow) if snow else None)
-        return add(W_,t,l,m) if add else W_
+        k=2*int((l+off)*12+.25); B,R,G=_lit(s,k); P=_png(s+'_id',k)
+        if P is None: m=sstep(.34,.52,G); all_=m; br=lamp=Z(); sh=ONE
+        else:
+            br,all_,sh=P; el=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(fat,fat)) if fat else None; all_=cv2.dilate(all_,el) if fat else all_; all_=sstep(.3,.7,all_); m=sstep(.07,.13,sh); m=cv2.dilate(m,el) if fat else m; lamp=sstep(.62,.9,br); br=sstep(.10,.40,br)*(1-lamp)
+        q=R/(blur(R,10)+.03); cut=sstep(.62,.84,q) if seam and not glare else 1.; free=1-(all_ if glare else m); o=sstep(hot[0],hot[1],R)*free*cut; y=sstep(hot[2],hot[3],R)*free*cut
+        g=np.clip((np.clip(B-lo,0,1)/(1-lo)*gain)**.95+wash*np.clip(R-.2,0,1)+(0 if glare else .8)*sstep(.10,.30,np.abs(R-blur(R,3))/(blur(R,12)+.10))*(1-o),0,1)*(1-.85*o)
+        if P is not None: g=g*(1-all_)+all_*np.maximum(br*.9,(0 if glare else 1)*np.clip(g,0,1)*(1-m)*.8)
+        g=np.maximum(g*(1-m),np.maximum(edge(m,2.2),edge(all_,2.2) if P is not None else 0)*.85); c_=[]
+        if cold: c_=[(cold,sstep(.05,.22,B)*(1-all_)*(1-.9*o),.95)]; g=g*(1-.85*c_[0][1])
+        wx=c_+[('orange',o,warm),(hotc,y,.97)]; ln=()
+        if P is not None:
+            sd=sstep(.62,.30,sh)*m; wx+=[(body,m,.99),('ox',sd*.75,.9)]
+            if lamp.max()>.4: ln=[('white',np.clip(2.2*lamp,0,1.))]; wx+=[('white',lamp,1.),('white',lamp,1.)]
+        else: wx+=[(body,m,.98)]
+        W_=World(1,g,NO,wx=wx,ln=ln,sn=snowfall(t,*snow) if snow else None); W_.chalk=True; W_.lamp=lamp
+        return add(W_,t,l,all_) if add else W_
     return w
 # ---------- new pictures ----------------------------------------------------
 RD=curve([(-200,1010),(260,900),(560,640),(900,560),(1240,470),(1420,230),(2150,60)],40)
@@ -156,8 +169,8 @@ def turned(t,l):
     if f>0: wx=[('orange',np.clip(glow(2000,560,2300*f)*1.8*f,0,1)*halo(a,8),.92),('yellow',np.clip(glow(2050,560,1700*f)*1.8*f,0,1)*halo(a,8),.95)]+wx
     return World(1,G,NO,wx=wx,sn=snowfall(t,230,(2,6),6))
 def two(t,l):
-    g,a=plate(4829,1.2+np.clip(l,0,9.5)*1.0,1.25,cx=.37,cy=.5); sun=disc(960,560,262,3); h=halo(a,5); q=blur(a,3)[:900,850:1080].sum(0); X=850+int(np.argmin(q+np.abs(np.arange(230)-110)*.15)); A=a*(_gx<X); B=a*(_gx>=X); L=np.clip((l-.2)/3.4,0,1)
-    return World(0,1-a*(.95-.25*g),NO,bg=[('orange',sun*h,.96)],wx=[('red',eat(A,.30+.8*L,t,0),.96),('yellow',eat(B,.30+.8*L,t,2),.96)],ln=[('black',edge(a,3))])
+    g,a=plate(4829,np.clip(l,0,9.5),1.25,cx=.37,cy=.385); sun=disc(960,560,262,3); h=halo(a,5); q=blur(a,3)[:900,850:1080].sum(0); X=850+int(np.argmin(q+np.abs(np.arange(230)-110)*.15)); A=a*(_gx<X); B=a*(_gx>=X); L=np.clip((l-.2)/3.4,0,1)
+    return World(0,1-a*(.95-.25*g),NO,bg=[('orange',sun*h,.96)],wx=[('red',eat(A,.86+.3*L,t,0),.97),('yellow',eat(B,.86+.3*L,t,2),.97)],ln=[('black',edge(a,3))])
 def headlit(t,l):
     """both of them, in front of the lights that stayed on"""
     g,a=plate(939,3+l,1.05); w=lamps(230,430,520)(t,l); h=1-a; return World(1,edge(a,3)*.0,NO,wx=[(c,m*h,p) for c,m,p in w.wx]+[('red',eat(a*(_gx<945),.34,t,1),.95),('yellow',eat(a*(_gx>=945),.34,t,2),.95)],ln=[('white',w.ln[0][1]*h),('white',w.ln[1][1]*h)],sn=w.sn*h)
@@ -212,25 +225,28 @@ def outwalk(W_,t,l,m):
     """he gets out and starts up the hill"""
     q=l-.80
     if q<0: return W_
-    x,y,k=ppt((9.2-.2*l,6.4,1.7),(-10,-1.5,3.6),27,(-.1-1.0*q,1.15+.75*q,.05)); p,c,b_=walker(x,y,1.78*k,q+.9); W_.g=np.maximum(W_.g*(1-b_),p); W_.wx=[(n,z*(1-b_),v) for n,z,v in W_.wx]+[('red',c,1.)]; return W_
+    x,y,k=ppt((9.2-.2*l,6.4,1.7),(-10,-1.5,3.6),27,(-.1-1.0*q,1.15+.75*q,.05)); p,c,b_=walker(x,y,1.78*k,q+.9); W_.g=W_.g*(1-b_); W_.who=p; W_.wx=[(n,z*(1-b_),v) for n,z,v in W_.wx]+[('red',c,1.)]; return W_
 def watching(W_,t,l,m):
     """his back, close to us; the lights are a long way off"""
-    g,a=plate(134,2+l*.3,1.0,.5,.5); hy0=SC.head(a)[1]; M=np.float32([[.62,0,-140],[0,.62,430]]); q=lambda z:cv2.warpAffine(z,M,(W,H),flags=cv2.INTER_AREA); g,a=q(g),q(a); hy=430+.62*hy0; W_.g=W_.g*(1-a)+g*a*.95; W_.wx=[(n,z*(1-a),v) for n,z,v in W_.wx]+[('red',a*sstep(hy+125,hy+150,_gy),1.)]; W_.sn=W_.sn*(1-.8*a); return W_
+    g,a=plate(134,2+l*.3,1.0,.5,.5); hy0=SC.head(a)[1]; M=np.float32([[.62,0,-140],[0,.62,430]]); q=lambda z:cv2.warpAffine(z,M,(W,H),flags=cv2.INTER_AREA); g,a=q(g),q(a); hy=430+.62*hy0; W_.g=W_.g*(1-a); W_.who=g*a*.95; W_.wx=[(n,z*(1-a),v) for n,z,v in W_.wx]+[('red',a*sstep(hy+125,hy+150,_gy),1.)]; W_.sn=W_.sn*(1-.8*a); W_.ln=[(n,z*(1-a)) for n,z in W_.ln]; return W_
 def two_colours(W_,t,l,m):
     """one swing is his, one is hers"""
     x=np.nonzero(m.max(0)>.5)[0]
-    if len(x): c=(x[0]+x[-1])/2; W_.wx=[w for w in W_.wx if w[0]!='red']+[('red',m*(_gx<c),1.),('yellow',m*(_gx>=c),1.)]
+    if len(x): c=(x[0]+x[-1])/2; W_.wx=[w for w in W_.wx if w[0]!='red']+[('red',m*(_gx<c),1.),('yellow',m*(_gx>=c),1.)]; W_.chalk=True
     return W_
 def dialcar(off=0.):
     """their car, painted, crossing the radio dial"""
     def w(t,l):
-        B,R,G=_lit('sidecar',int(((l+off)*12)%12)); s=.62; x=lerp(200,1640,(l+off)/HB*.9 if off<.3 else .35+(l+off-.45)); M=np.float32([[s,0,x-960*s],[0,s,590-590*s]]); f=lambda z:cv2.warpAffine(z,M,(W,H),flags=cv2.INTER_AREA); B0,G0=B,G; B,G=f(B),f(G); K_=Z()
-        m=sstep(.34,.52,G); q=((sstep(.34,.52,G0)>.5)|(B0<.24)).astype(np.uint8); ff=cv2.copyMakeBorder(1-q,1,1,1,1,cv2.BORDER_CONSTANT,value=1); cv2.floodFill(ff,None,(0,0),2); a_=f(blur((ff[1:-1,1:-1]!=2).astype(f32),1.2))      # the whole car: paint, tyres, and what they enclose
+        B,A,G=_png('sidecar_id',2*int((l+off)*12+.25)%24); s=.62; x=lerp(200,1640,(l+off)/HB*.9 if off<.3 else .35+(l+off-.45)); M=np.float32([[s,0,x-960*s],[0,s,590-590*s]]); f=lambda z:cv2.warpAffine(z,M,(W,H),flags=cv2.INTER_AREA); B,A,G=f(B),sstep(.3,.7,f(A)),f(G); K_=Z(); m=sstep(.07,.13,G)
         for j,y in enumerate((210,480,760,1000)):
             cv2.line(K_,(0,y),(W,y-24),.9,4,cv2.LINE_AA)
             for i in range(97): X=int(i*20-(t*340*(1+.2*j))%20); h=44 if (i+int((t*340*(1+.2*j))//20))%5==0 else 22; cv2.line(K_,(X,y-int(X*.0125)),(X,y-int(X*.0125)+h),.9,3,cv2.LINE_AA)
-        g=np.maximum(K_*(1-a_)*.9,a_*(1-m)*np.clip((B-.30)*1.5,0,1)); g=np.maximum(g,np.maximum(edge(m,2.),edge(a_,2.))*.9); return World(1,g,NO,bg=[('deep',1-a_,.92)],wx=[('red',m,.98)])
+        g=np.maximum(K_*(1-A)*.95,A*sstep(.10,.40,B)*.9); g=np.maximum(g*(1-m),np.maximum(edge(m,2.),edge(A,2.))*.9); W_=World(1,g,NO,bg=[('deep',1-A,.95)],wx=[('red',m,.99),('ox',sstep(.62,.30,G)*m*.75,.9)]); W_.chalk=True; return W_
     return w
+def through(W_,t,l,m):
+    """out of the car and across the square of gold, his shadow going with him"""
+    x,y,k=ppt((.45+.10*l,-7.5+.10*l,1.0),(.75,0,1.12),32,(-1.55+1.42*l,-2.35,.05)); h=1.78*k; _,c,b_=walker(x,y,h,l+.4); j=int((l+.4)*12)%140; cx,fy,hh=_man(j)[3:]; g=plate(4855,j/12,1.)[0]; s=h/hh/1.5; p=cv2.warpAffine(g,np.float32([[s,0,x-cx*1.5*s],[0,s,y-fy*1.5*s]]),(W,H),flags=cv2.INTER_AREA)*b_*(1-c)*.95
+    M=np.float32([[1,.55,-.55*y],[0,-.17,1.17*y]]); sh=np.clip(cv2.warpAffine(b_,M,(W,H)),0,1); d=1-np.clip(b_+sh*.92,0,1); W_.g=np.maximum(W_.g*d,edge(b_,2.2)*.6); W_.who=p; W_.wx=[(n,z*d,v) for n,z,v in W_.wx]+[('red',c,1.)]; W_.ln=[(n,z*(1-b_)) for n,z in W_.ln]; return W_
 def rolled(t,l,o=0.,z=1.,back=False):
     """somebody rolls blue over her. what was there comes back through it, a beat late"""
     g,a=plate(2390,10.6+(l+o)*.35,1.05,cx=.44,cy=.47); L=l+o; paint=Z(); roll=None; ln=[]; wx=[('pink',eat(a*(_gy<560),.34,t,0),.95),('yellow',a*sstep(700,740,_gy)*sstep(.16,.3,blur(g,3)),.95)]; sw=BAR*.30
@@ -250,7 +266,15 @@ def painted2(t,l): return rolled(t,l,BAR)
 def back_through(t,l): return rolled(t,l,0,1.,True)
 def blaze(W_,t,l,m):
     """the last of the four: the lights fill everything"""
-    k=ez((l-.35)/1.6); o=np.clip(glow(960,640,350+1900*k)*2.2*k,0,1); y=np.clip(glow(960,660,200+1700*k)*2.*k-.15,0,1); W_.wx=[('orange',o,.97),('yellow',y,.97)]+[w if w[0]!='red' else ('red',w[1]*(1-.9*ez((l-1.2)/.9)),w[2]) for w in W_.wx]; W_.g=W_.g*(1-o); return W_
+    k=ez((l-.5)/1.6); q=blur(W_.lamp,30+260*k); q=q/(q.max()+1e-3); y=np.clip(q*3.2*k-.25+1.3*max(0,k-.55),0,1); W_.wx=list(W_.wx)+[('orange',np.clip(y*1.5,0,1)*(1-m),.97),('yellow',y,.98)]; W_.g=W_.g*(1-y); return W_
+def closing(W_,t,l,m):
+    """the sun goes, and it snows until there is nothing but snow: the static"""
+    k=np.clip((l-3.6)/2.6,0,1)
+    if k>0:
+        q=np.random.default_rng(57); n=int(9000*k*k); X,Y,R,V=q.random(9000)*W,q.random(9000)*H,q.uniform(1.3,4.2,9000),q.uniform(120,260,9000); s=np.array(W_.sn,f32) if W_.sn is not None else Z()
+        for x,y,r_,v in list(zip(X,Y,R,V))[:n]: cv2.circle(s,(int((x+22*np.sin(t*1.7+y))%W),int((y+v*l)%H)),int(r_),1.,-1,cv2.LINE_AA)
+        W_.sn=s
+    return W_
 def beam(i,extra=0.): return lit('beam',2.25*i+extra,add=blaze if i==3 else None)
 # people. red is the one who walks, yellow is the one who drives
 HIM=who(134,2.0,1.0,.56,.5,'deep',[('red',0,W,470,H)],L=.75,sp=.5); HIM_=who(134,2.4,1.0,.56,.5,'yellow',[('red',0,W,470,H)],L=.8,sp=.5,k=2)
@@ -286,7 +310,7 @@ T+=[(b(37)+10*STEP,pic(lit('far',add=watching),(1.,1.03))),(86.5,pic(lit('front'
  (b(53),pic(lit('tunnel'),(1.,1.04))),(b(54),pic(dialcar())),(b(54)+HB,pic(HER_,(1.5,1.55),(760,400),off=.5)),(b(55),pic(lit('tunnel',2.2),(1.25,1.35),(1000,480))),(b(55)+HB,pic(MIR,(1.6,1.7),(1180,380))),(b(56),pic(lit('run',4.45),(1.,1.03))),(b(57),pic(BACK2,(1.,1.05))),(b(57)+HB,pic(dialcar())),(b(58),pic(PALM2,(1.,1.05))),(b(58)+HB,pic(HOLD_,(1.,1.05),(860,440),off=1.6))]
 RUN=[(HOLD2,(1.,1.),(960,540)),(beam(1),(1.,1.),(960,540)),(clasp('orange',6,1.5,.46,.47),(1.,1.),(960,540)),(MIR,(2.2,2.2),(900,380)),(ARMS2,(1.,1.),(960,540)),(palm,(1.2,1.2),(960,560))]
 T+=[(b(59)+k*2*E8,pic(w,z,a,off=1.)) for k,(w,z,a) in enumerate(RUN[:3])]+[(b(60)+k*E8,pic(w,z,a,off=1.6)) for k,(w,z,a) in enumerate(RUN[3:])]+[(b(60)+HB,pic(BACK,(1.2,1.25),(960,440),L=(.35,1.02)))]
-T+=[(b(61)-.15,pic(lit('goldwide'),(1.,1.04),(1000,600))),(137.15,pic(lit('goldclose'),(1.,1.03))),(b(65)-.02,pic(lit('one1',snow=(120,(2,5))),(1.,1.03))),(b(66)-.02,pic(lit('one2',snow=(120,(2,5))),(1.,1.03))),(b(67)-.02,pic(lit('one3',snow=(120,(2,5))),(1.,1.03))),(145.28,pic(window,(1.,1.06),(1000,430))),(148.0,pic(turned)),
+T+=[(b(61)-.15,pic(lit('goldwide'),(1.,1.04),(1000,600))),(137.15,pic(lit('goldstep',add=through),(1.,1.02))),(b(65)-.02,pic(lit('one1',snow=(120,(2,5))),(1.,1.03))),(b(66)-.02,pic(lit('one2',snow=(120,(2,5))),(1.,1.03))),(b(67)-.02,pic(lit('one3',snow=(120,(2,5))),(1.,1.03))),(145.28,pic(window,(1.,1.06),(1000,430))),(148.0,pic(turned)),
  (b(70),pic(WALK,(1.,1.08),(960,480))),(b(71),pic(HOLD2,(1.,1.06),(860,440))),(b(72),pic(clasp('yellow',4.6),(1.,1.08),(880,640))),(b(72)+HB,pic(DANCE,(1.,1.05),off=1.)),(b(73),pic(ARMS2,(1.,1.06))),(b(73)+HB,pic(PALM,(1.,1.05),off=1.5)),
  (b(74),pic(HOLD_,(1.2,1.25),(860,440),off=2.2)),(b(74)+HB,pic(BACK,(1.,1.05),off=2.)),(b(75),pic(DANCE2,(1.,1.05))),(b(75)+HB,pic(clasp('red',7,1.7,.46,.47),(1.,1.06))),(b(76),pic(hum,(1.,1.05))),(b(77),pic(filled,(1.,1.06),(960,420)))]
 Q=lambda w,z=1.,at=(960,540),off=1.:pic(w,(z,z*1.02),at,off=off)
@@ -294,16 +318,18 @@ T+=[(b(78),pic(headlit,(1.,1.06),(960,560))),*((b(79)+k*STEP,pic(lit(f'pair{k+2}
 T+=[(b(81)+k*STEP,q) for k,q in enumerate((Q(HOLD2,off=2.),Q(MIR,1.6,(1180,380)),Q(clasp('orange',6)),Q(PALM2)))]
 T+=[(b(83)+k*STEP,q) for k,q in enumerate((Q(ARMS,off=2.),Q(dialcar(.45),off=0.),Q(DANCE,off=1.1),Q(palm,1.1)))]
 T+=[(b(84)+k*STEP,q) for k,q in enumerate((Q(BACK2),Q(HER_,1.3,(800,420)),Q(HIM_,1.1),Q(clasp('blue',4.9),1.1,(880,640)),Q(HOLD_,off=1.6),Q(WALK),Q(beam(2),off=.3),Q(beam(3),off=.3)))]
-T+=[(b(86),pic(two,(1.18,1.04),(960,590))),(b(88)+HB,pic(lit('airend'),(1.,1.),L=(0,.12)))]
+T+=[(b(86),pic(two,(1.18,1.04),(960,590))),(b(88)+HB,pic(lit('sundown',add=closing),(1.,1.)))]
 T.sort(key=lambda x:x[0]); S=[x[0] for x in T]
 LK=[(b(3),.7),(b(19),.8),(b(45),1.),(b(53),.8),(b(70),.9),(b(78),1.),(b(82),.7),(b(86),.8)]
 class Cut(Cuts):
-  def draw(s,f):
-    n=f//2; t=n/12+.02; k=max(i for i,s in enumerate(S) if s<=t); e=S[k+1] if k+1<len(S) else END; l=t-S[k]; im=np.asarray(T[k][1](t,l/(e-S[k]),l),f32)
+  def draw(s,n):
+    t=n/24+.012; k=max(i for i,s in enumerate(S) if s<=t); e=S[k+1] if k+1<len(S) else END
+    l=int((t-S[k])*12)/12+.012; t=S[k]+l; BEAT[0]=int(t*6)                       # everything moves together, 12 drawings a second counted from the cut; the wax is laid anew every other one
+    im=np.asarray(T[k][1](t,l/(e-S[k]),l),f32)
     for s in (b(1),b(3),b(19),b(53),b(61)-.15):                                  # a breath of radio snow between stations
-        if 0<=t-s<.17: r=np.random.default_rng((8,n)); q=cv2.resize((r.random((H//4,W//4),dtype=f32)<.30).astype(f32),(W,H),interpolation=cv2.INTER_NEAREST); im=lay(im*.35+page(True)*.65,cv2.GaussianBlur(q,(0,0),.8)*.7,CHALK)
+        if 0<=t-s<.17: r=np.random.default_rng((8,n//2)); q=cv2.resize((r.random((H//4,W//4),dtype=f32)<.30).astype(f32),(W,H),interpolation=cv2.INTER_NEAREST); im=lay(im*.35+page(True)*.65,cv2.GaussianBlur(q,(0,0),.8)*.7,CHALK)
     return im
-FILM=Cut(T)
+FILM=Cut(T,on=1)
 def grade(im,f):
     t=f/24+.01; lk=max(a*np.exp(-(t-s)/1.1) if t>=s else a*np.exp(max(-9.,(t-s)/.2)) for s,a in LK); fl=max(.45*np.exp(-(t-b(45))*7)*(t>=b(45)),*(.85*ez((t-q+.7)/.7)*(t<q)+.85*np.exp(-max(0.,t-q)*7)*(t>=q) for q in (b(70),)),.6*ez((t-b(86)+.45)/.45)*(t<b(86))+.6*np.exp(-max(0.,t-b(86))*5)*(t>=b(86)))
-    return film(im,f,lk*.8+.05,flash=float(fl))*(ez(t/.5)*(1-ez((t-195.0)/1.8)))
+    return film(im,f,lk*.8+.05,flash=float(fl))*(ez(t/.5)*(1-ez((t-195.4)/1.5)))

@@ -1,5 +1,5 @@
 def shot(sec): 
-    def d(f): f.n=int(math.ceil(sec*12))+2; return f
+    def d(f): f.n=int(math.ceil(sec*24))+2; return f
     return d
 # ---- the road through the woods, from above, and beside it
 rc=lambda x:26*np.sin(np.asarray(x)*.021)+13*np.sin(np.asarray(x)*.047+1.)
@@ -15,23 +15,36 @@ def woods(x0=-160,x1=260,y=150,n=4200,lights=26000.,fog=.0,mo=2.2,md=(.75,.55,-.
 def air():
     dr,h=woods()
     @shot(4.5)
-    def f(t): x,y=dr(-52+9.5*t); look((x+14+2*t,y-46,54),(x+16,y+5,0),40,.06)
+    def f(t): dr(-52+7.5*t); y=float(rc(-34.)); look((-36,y-46,54),(-34,y+5,0),40,.06)        # the camera stands still, the car crosses
     return f
 def air2():
     dr,h=woods()
     @shot(1.2)
-    def f(t): x,y=dr(8+9.5*t); look((x+7,y-1,30),(x+7.5,y+.5,0),34,.7)
+    def f(t): dr(6+7.5*t); y=float(rc(15.)); look((15,y-1,30),(15.5,y+.5,0),34,.7)
     return f
-def airend():
-    dr,h=woods(x1=420,n=5600)
+def sundown():
+    """the last picture: one road over open snow, and the sun from between the two of them standing at the end of it. They drive into it, it goes down, and it is only snowing"""
+    global RES; RES=(1280,720)
+    rx=lambda y:(lambda y:-13*np.sin((y-28)/82*2*np.pi)*np.clip((112-y)/84,0,1)**.8)(np.asarray(y,float))
+    crest=lambda y:4.2*np.exp(-((np.asarray(y,float)-116)/34)**2)-14*np.clip((np.asarray(y,float)-117)/40,0,1)**1.3
+    def h(X,Y): d=np.abs(X-rx(Y)); r=np.clip((d-3.1)/2.6,0,1); r=r*r*(3-2*r); return crest(Y)+r*(.55+1.5*fbm(X*.035,Y*.035,3)*np.clip((130-Y)/60,.25,1)+.22*fbm(X*.3,Y*.3,2))+.04*np.minimum(1,d/3)*vn(X*2,Y*2)
+    grid('g',-95,95,14,190,900,SNOW,h)
+    for x,y,s_ in ((-27,104,1.35),(-37,110,1.7),(-49,100,1.6),(-60,108,1.9),(28,108,1.5),(40,102,1.75),(51,111,1.5),(62,101,1.9)): o_=plant('bare',x,y,float(h(x,y))-.2,s_); o_.data.materials[0]=SNOW
+    E,W=sedan(9000.,tail=1.); E.scale=(1.35,)*3; moon((.8,.25,-.36),2.0,.5); sky(.008)
+    m=D.materials.new('sun'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); o=n.nodes.new('ShaderNodeOutputMaterial'); e.inputs[0].default_value=(.60,0,0,1); n.links.new(e.outputs[0],o.inputs[0])
+    a=np.linspace(0,2*np.pi,181)[:-1]; mesh('sun',np.r_[[(0,0,0)],np.c_[np.cos(a),a*0,np.sin(a)]],[(0,i+1,(i+1)%180+1) for i in range(180)],m); sun=D.objects['sun']
+    for s_ in (-.75,.75):
+        Y=np.linspace(16,124,700); X=rx(Y)+s_; Z=crest(Y)+.055; V=np.r_[np.c_[X-.13,Y,Z],np.c_[X+.13,Y,Z]]; k=len(Y); mesh('track',V,[(i,i+1,k+i+1,k+i) for i in range(k-1)],WALL)
     @shot(7.3)
-    def f(t): x,y=dr(-20+12.5*t); u=ez(t/7.4); z=lerp(26,150,u); look((x+lerp(6,34,u),y-lerp(20,88,u),z),(x+lerp(5,30,u),y+lerp(2,22,u),0),lerp(34,38,u),.06)
+    def f(t):
+        y=57+13.6*t; e=.6; put(E,W,float(rx(y)),y,float(crest(y))+.02,math.atan2(2*e,float(rx(y+e)-rx(y-e))),math.atan2(float(crest(y+e)-crest(y-e)),2*e),y)
+        u=min(1.,t/5.9); sun.location=(0,600,31.-147*(.35*u+.65*u*u)); sun.scale=(87.4,1,87.4); look((0,0,9),(0,100,12.5),35)
     return f
 def run():
     """beside the road: the lights go by behind the trunks"""
     global FOG; FOG=[(140,60,9),(60,20,8)]; h=lambda X,Y:.25*fbm(np.asarray(X)*.15,np.asarray(Y)*.15,3); grid('g',-60,190,-14,70,500,SNOW,h); forest(105,-50,190,-1.5,5.5,h,lambda a,b_:True,'bare',(.9,1.7),2.); forest(260,-50,190,13,60,h,lambda a,b_:True,'bare',(.8,1.5),2.); E,W=sedan(60000.,tail=8.); moon((.35,-.8,-.5),1.5); sky(.012,.016,.35)
     @shot(6.8)
-    def f(t): x=12.5*t; put(E,W,x+3+.9*t,9,.05,.0,0,x); look((x+6,-7.5,1.2),(x+6.8,9,2.3),30)
+    def f(t): i=0 if t<2.2 else 1 if t<4.4 else 2; u=t-(0,2.25,4.45)[i]; c=(8,62,116)[i]; x=c-9+7*u; put(E,W,x,9,.05,.0,0,x); look((c,-7.5,1.2),(c+.8,9,2.3),30)     # standing among the trees while it goes by
     return f
 def woodcar():
     """in front of the car, backing away through the trees"""
@@ -44,7 +57,7 @@ def skyward():
     for k in range(9): a=k*2*math.pi/9+q.uniform(-.2,.2); r=5.5+(k%3)*1.6+q.uniform(-.3,.6); plant('bare',r*math.cos(a),r*math.sin(a),-1.,q.uniform(2.0,2.9))
     moon((.7,.4,-.35),16.); sky(.01); warm('POINT',(1.5,-1.,-.6),(0,0,9),9000,.2)
     @shot(2.4)
-    def f(t): look((.3,.2,.6),(.3+.5*math.sin(t*.4),.4,20),16,.10*t)
+    def f(t): look((.3,.2,.6),(.8,.9,20),16,.05*t)
     return f
 def swing_(both=False):
     global FOG; FOG=[(40,40,7),(0,0,6)]; h=lambda X,Y:.22*fbm(np.asarray(X)*.35,np.asarray(Y)*.35,3)+.10*np.exp(-((np.abs(np.asarray(X))-1.1)/.35)**2)*0-.12*np.exp(-(np.asarray(Y)/1.1)**2)*np.exp(-((np.abs(np.asarray(X))-1.05)/.45)**2)
@@ -94,7 +107,7 @@ def lockers():
     for i in (-1,0,1): box('win',(i*.75,30.8,1.9),(.6,.05,1.5),mat('wn',.5,b=2.6))
     sky(.0)
     @shot(2.6)
-    def f(t): look((-.42,-.8+.75*t,1.25),(.30,9,1.15),26,-.02)
+    def f(t): look((-.42,-.3+.35*t,1.25),(.30,9,1.15),26,-.02)
     return f
 # ---- the foot of the hill
 def hillset(lights=0.,dome=0.,door=None):
@@ -186,7 +199,7 @@ def tunnel():
 def sidecar():
     E,W=sedan(0.,snow=False); moon((.25,.6,-.55),3.2,3); sky(.10)
     @shot(1.2)
-    def f(t): put(E,W,0,0,.05*abs(math.sin(t*16)),0,.008*math.sin(t*11),t*13); look((1.2,-9.2,1.5),(0,0,.80),50)
+    def f(t): put(E,W,0,0,.03*abs(math.sin(t*7)),0,.006*math.sin(t*5),t*13); look((1.2,-9.2,1.5),(0,0,.80),50)
     return f
 def gold():
     """the radio is off; the light overhead"""
@@ -197,9 +210,10 @@ def goldwide():
     @shot(6.5)
     def f(t): o=ez((t-2.3)/1.2); a.data.energy=900*o; dm.node_tree.nodes['Emission'].inputs[1].default_value=1.2*o; look((-3.2+.22*t,-8.6+.12*t,2.5),(.75,-.5,.62),29)
     return f
-def goldclose():
+def goldstep():
+    """from the snow: the light lies between us and the car, and he walks through it"""
     a,dm=gold()
-    @shot(2.7)
-    def f(t): look((-.6+.12*t,-5.1+.1*t,2.3),(.8,-1.7,.05),34,.03)
+    @shot(2.6)
+    def f(t): look((.45+.10*t,-7.5+.10*t,1.0),(.75,0,1.12),32)
     return f
-SETS=dict(air=air,air2=air2,airend=airend,run=run,woodcar=woodcar,skyward=skyward,swing=swing_,swings=lambda:swing_(True),bus=bus,lockers=lockers,hillwide=hillwide,hillout=hillout,hillhide=hillhide,far=far,front=front,beam=beam,tunnel=tunnel,sidecar=sidecar,goldwide=goldwide,goldclose=goldclose,**{f'prints{n}':prints(n) for n in (2,4,6,8,10)},**{f'one{n}':one(n) for n in (1,2,3)},**{f'pair{n}':pair(n) for n in (2,3,4,5,6)})
+SETS=dict(air=air,air2=air2,sundown=sundown,run=run,woodcar=woodcar,skyward=skyward,swing=swing_,swings=lambda:swing_(True),bus=bus,lockers=lockers,hillwide=hillwide,hillout=hillout,hillhide=hillhide,far=far,front=front,beam=beam,tunnel=tunnel,sidecar=sidecar,goldwide=goldwide,goldstep=goldstep,**{f'prints{n}':prints(n) for n in (2,4,6,8,10)},**{f'one{n}':one(n) for n in (1,2,3)},**{f'pair{n}':pair(n) for n in (2,3,4,5)})
