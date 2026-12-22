@@ -70,6 +70,14 @@ draws one still in a few seconds; look at stills before drawing everything.
 - Six samples and 960x540 with the denoiser are enough, since chalk hides noise. Forty at
   1280x720 took six times as long and looked the same.
 - Still trace the people and lay them on top, placed with the set's own camera (`ppt`).
+- Same rate as the people: 12 drawings a second, counted from the cut. If a place looks jerky
+  at 12 the staging is wrong. Stand the camera still and let the subject cross; a camera that
+  chases a car makes the near trees jump. Measure it: past about 25 pixels a drawing it jerks.
+- A camera looking almost straight up or down must keep one bearing, or it spins.
+- Render a second pass that says what is what (car, paint, bright parts), so an object stays
+  solid with glass and bumper inside its own headlights.
+- Wax: pressure against paper tooth, laid anew every second drawing. Never one texture held
+  still under moving pictures. Traced people keep the finer pencil; wax makes a mask of a face.
 
 ## Timing
 
@@ -78,6 +86,12 @@ draws one still in a few seconds; look at stills before drawing everything.
 - Big changes on section changes; small ones on the players.
 - After the loudest moment, hold still.
 - Not everything syncs. If every hit moves something, nothing is felt.
+
+## Endings
+
+- One picture, held, with one thing happening in it. Build it from something already seen.
+- Cut on a shape that doesn't move: everything round it changes, it stays (the sun).
+- Let the last thing to leave be what the song is about, then a second of nothing.
 
 ## Safe to watch
 

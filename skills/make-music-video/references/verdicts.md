@@ -37,7 +37,7 @@ Then, of the drawn (not traced) shots, with a still of the car on the road from 
 like them I think they add a lot but how can we really make them so creatively
 eccellent?"** Cause: they were icons (stamped trees, outline cars, discs for headlights),
 while the traced shots had real light in them. Answer: build the place in 3D, light it, and
-draw *that* (see looks.md, "Lit sets"). His view of the result isn't in yet. General.
+draw *that* (see looks.md, "Lit sets"). His view of the result: "overall i think it looks so much better". General.
 
 And: **"the school theme is kinda weird like the circles and the lights and such it kinda
 lingers on that for a while idk"**. Cause: one line of the song ("the schools that are
@@ -45,6 +45,27 @@ closed for the snow") was drawn literally, as a row of little schools with light
 ring round one, and came back four times. Now three places each seen once, none of them a
 school from the outside: an empty swing, a buried bus, a corridor with one locker open.
 General: **illustrate a line once, by something left behind there, and move on**.
+
+On "The Cut 2" (22 Dec 2026), overall **"it looks so much better"**, and then:
+
+- **"some of the animations, like the last shot, are a little jerky"**. First answer: draw the
+  places at 24 a second. He saw through it: **"is this constent with the rest of the film? you
+  might be compensating for a poor scene layout"**. He was right twice. The people are traced
+  at 12, so the places would no longer match them; and the camera was chasing the car, so near
+  trees jumped up to 60 pixels a drawing, where most of the film moves 0 to 3. Answer: 12
+  for everything, the camera stands still, the car crosses. General: **when movement looks
+  wrong, restage the shot before touching the frame rate.**
+- **"the crayon texturing could be better and its a little weird that the texturing is static
+  frame to frame"**. Wax is now laid by pressure over paper tooth and laid anew 6 times a second.
+- **"this scene just zooming in on the light on the ground is a little weird"**. General: never
+  push in on an empty subject. Now he walks through the light.
+- **"some of the scenes with the headlights end up looking a bit weird"**: a see-through car and
+  a glow like a wooden wall. The car is now drawn from its own parts, solid in any glare.
+- **"I want the outro to be more inspired and really elegant"** (the video's, not the song's). It
+  was one more view of the car from above. Now: the two meet in front of the sun, the paper
+  turns to night on the cut and the sun stays where it was, their car drives over the hill
+  into it, it sets, and the snow thickens into static. One idea, one still picture, things he
+  has already seen in the film. His view of this isn't in yet.
 
 ## What this says about his taste
 
