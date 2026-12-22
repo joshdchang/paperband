@@ -1,0 +1,175 @@
+# Having it heard: the blind listener
+
+You can't hear. Codex on this machine can take sound in directly, so it can
+listen for you. Josh asked for this loop: "use codex to blind listen and improve
+stuff via a review loop". The usual rule that nothing runs on Codex doesn't cover
+it: "the skill overrides the codex rule its for listening to music not coding".
+Use Codex here for listening and nothing else.
+
+**Promising, not settled.** First used on 22 Dec 2026. In two auditions it was
+given the same file twice under different names. Once it called the two
+identical; once it leaned slightly to one and added "I wouldn't swear to the
+difference". So its ear is steady, and its small preferences are noise.
+The first song from the loop that Josh judged, Gold in the Throat, he disliked:
+"chaotic", "no emotional resonance", the voice "a bit grating". The listener had
+picked that voice out of eleven and preferred each new mix. The loop removes
+faults; it can't tell you the song is worth making. Write what he says in
+verdicts.md, and here if it changes how far to trust the listener.
+
+## Contents
+
+1. A full listen · 2. An audition · 3. How to read what it says · 4. The loop ·
+5. When it goes wrong
+
+## 1. A full listen
+
+```bash
+soundings blind ~/Downloads/Honey-in-the-Wires/honey-in-the-wires.mp3 ~/Downloads/Stay-Till-the-Static/Stay-Till-the-Static.mp3
+```
+
+This cuts the whole song and three pieces of each other song into 29-second
+clips, evens the loudness, shuffles the names, and writes the brief beside them
+in a folder whose name gives nothing away. It prints a title and a one-line task.
+Always include one or two songs Josh has already judged: without them you can't
+tell a hard listener from a bad song.
+
+Start it with `delegate_task`, using the printed title and task exactly:
+
+```
+target: {providerInstanceId: "codex", model: "gpt-6.3-astra", options: {reasoningEffort: "medium"}}
+```
+
+Only that model takes sound. It usually reports back within a few minutes. Don't add
+anything to the task: not which song is yours, not what you changed, not what you
+hope. It will find what it is told to look for. The key is in `build/blind/`;
+open it after the report.
+
+## 2. An audition
+
+For one decision (a voice, a sound, a hook), compare versions of the same 15 to
+29 seconds instead of asking about whole songs.
+
+```bash
+soundings try softer                  # a copy of the song in tries/softer; the stems are links
+#   change tries/softer/song/..., then: cd tries/softer && soundings round lead
+soundings audition 11 24 build/print/SLUG.wav tries/softer/build/print/SLUG.wav tries/darker/build/print/SLUG.wav
+```
+
+From second 11, 24 seconds long, two to six versions. One is always in there
+twice. If the listener puts those two far apart, or describes them differently,
+its ranking is a guess and you learned nothing. Make the versions properly
+different: small changes come back as "the same".
+
+Evening the loudness removes "louder is better". It also hides a change that is
+only about overall level.
+
+## 3. How to read what it says
+
+| It says | Trust |
+| --- | --- |
+| What an object or instrument sounds like | High. This is the best reason to use it. It has caught sounds the listening model was sure about |
+| Where attention sharpened and drifted | High |
+| Harsh, buzzy, buried, too close, comic | High, above all when the mix report points the same way |
+| The hook, sung back | Useful: if it can't, or sings back something else, the hook isn't clear |
+| Which version is better | Only if the hidden pair came out together |
+| Which song is better | Weak. Its taste isn't Josh's |
+| Exact levels, chords, "missing bass" | It is guessing. Measure |
+
+That table is about the Codex listener. The small listening model behind `soundings ears`
+only sorts sounds into the phrases you give it, and its word for a *style* means
+little: it calls the opening of Honey in the Wires 63% "a circus or novelty song".
+Use it to check that an object reads as that object. When a style label worries you,
+ask the same question about songs he has already judged.
+
+Where it differs from Josh, so far:
+
+- It called the opening of Honey in the Wires "quite abrasive", and another
+  time wanted its telephone and footsteps turned down. He called that opening
+  "like incredible".
+- Asked which of eleven voices was best, it chose the clear, high one he then
+  called "grating". For a voice, start from the hum in Stay Till the Static, which
+  he loves, and use an audition only between versions near it.
+- It never said Gold in the Throat had no feeling in it. Ask yourself that before
+  sending anything to be heard; the loop won't.
+- In one listen it ranked Leave It On over Honey. He prefers Honey.
+- It leans quieter, safer and more tasteful. He asked for creative risks.
+- It praised the slow, bare opening of the first One, Two, Three, Nobody. He said
+  "this starts too dark and slow for too long i got bored". It had also said its
+  attention drifted at 0:28 to 0:38, twice, and that was treated as a footnote.
+  **When it says it drifted, that is the first thing to fix**, ahead of any sound.
+- It called the second version's opening "instantly interesting" and its rhythm
+  "the song's strongest asset". He said the intro "just sort of pumps" and the
+  whole thing was "a clown show". The same report did say the voice was "so
+  distinctly cartoonish that it briefly makes the song sound like a novelty
+  record". **A word like cartoonish, comic or novelty is about the whole song**,
+  not one sound. Stop and question the idea; don't start an audition.
+  The brief now asks every listener whether a song is comic and what it made them
+  feel. Asked that way, a fresh one put that song last and called it "a novelty
+  record" and its ending "a punchline".
+
+So fix what is *wrong* on its word, and leave what is *bold* to Josh. If its
+advice is to soften the strangest thing in the song, that is usually the thing to
+keep. Anything he has praised stays, whatever it says.
+
+## 4. The loop
+
+1. **Full listen** once the song is complete and passes the checks.
+2. Open the key. Set its complaints beside the mix report and what Josh has said
+   before. Pick the **one** problem that costs the most.
+3. **Audition** three to five real answers to that problem.
+4. Copy the winner's change into the song, `soundings round`, read the report.
+5. **Full listen with a new listener**, old version against new, with no hint of
+   what changed. If it can't tell them apart or prefers the old one, go back.
+6. Repeat while the same listener's worst moments are still faults and not
+   matters of taste. Two or three rounds is normal; then it is Josh's turn.
+
+Give each full listen a fresh listener, since one that has heard the song before
+is no longer hearing it for the first time. To ask a follow-up about the same
+clips ("what exactly buzzes at 0:12?"), write to the same one with
+`t3_thread_send`.
+
+Tell Josh it was heard by a listening model and what that model disliked. It is
+not the same as a person hearing it, so don't say "it sounds good".
+
+**Recutting a song he already loves** (Stay Till the Static, 22 Dec 2026): put the
+original in every listen. The first recut lost to it, 65 to 35, on two gimmicks;
+with those gone the second won narrowly, and the third won both short passages it
+had changed, with the hidden pair tied each time. Listeners named the same faults
+independently, which is the sign to act. Josh's verdict on it isn't in yet.
+
+**The first time through** (One, Two, Three, Nobody, 22 Dec 2026): the first
+listener called the lead a saxophone; an audition picked a darker, softer voice; a
+new listener, told nothing, heard "the same song with quite different treatment of
+the lead voice" and preferred the new one with high confidence. A creak it
+couldn't place was moved further away and still couldn't be placed. An unclear
+sound usually needs replacing or removing, not turning down.
+
+**On Whale in the Pool** (22 Dec 2026) it caught what the naming model had passed:
+the whale was "almost a revving engine", and a rattle that "grabs me" before the
+first chorus "feels pasted in" before the second. It ranked that song first of
+three. A new listener then heard the fixed version against the old one and preferred
+it with high confidence, for the softer low voice. Josh had not judged either
+version yet, so the rankings prove nothing.
+
+**On Everybody Waves at Trains** (22 Dec 2026) three fresh listeners each named hard
+clatter close to the ear, and each got tired of a chorus coming back unchanged. The first
+was a level; the second was only fixed by writing new lines and cutting bars. By the third
+round the listener could not reliably tell the new version from the one before, a sign that
+more mixing is wasted and what is left is in the writing or the voice.
+
+**On Supper's Almost** (22 Dec 2026) five listeners named the hummed voice's steady buzz as the
+worst thing left. Smoother consonants, darker quiet notes and held notes that swell or let go were
+all heard as "the same". Letting her drop out for one line so a far-off voice answers alone was
+heard, and preferred. Give the voice rests and partners; don't spend rounds on its tone.
+
+## 5. When it goes wrong
+
+| What happens | Why |
+| --- | --- |
+| "Text instead of sound", "audio omitted" | It read a whole clip in one command and the output was cut. The brief explains reading in pieces of 360000 bytes; point it back to that |
+| It tries ffmpeg | Broken in its shell. The clips need no conversion |
+| It stops before trying | Fine, and better than guessing. Ask what it ran and the joined length |
+| Its proof line names nothing that is in the clip | It isn't hearing. Throw the report away |
+
+The clips stay in `/home/t3code/soundings/.blind/`. Delete a folder when its report has been
+used. Reference tracks Josh sent are private: don't put them in a listen.

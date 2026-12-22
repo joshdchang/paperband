@@ -1,0 +1,157 @@
+# Form, band and mix
+
+"Measured" rules come from five records he pointed at (Feels Like, Watch,
+Wildest Dreams, War, Paper Teeth); the full study with every number is
+`/home/t3code/Music/Soundings/lab/produce/RULES.md` (on this machine only). They are how those records
+behave, not laws. Break one on purpose when the idea asks for it.
+
+## How it grows
+
+- **Every return adds something.** The quietest full section had 1 to 3 parts,
+  the loudest 6, a rise of 10 to 22 dB. Later choruses gained a new high or wide
+  layer instead of more level.
+- **The bass waits.** In 4 of 5 its first lasting entry was the first chorus or
+  first big lift. The exception starts with the whole band.
+- **The bass arrives exactly on the downbeat** of the section it belongs to,
+  never early. Drums may lead in; the bass may not.
+- **Before the last big return, strip** kick and bass for 4 beats to 8 bars, so
+  it becomes the biggest jump in the song.
+- **Before a chorus, one breath:** drop the drums 2 to 4.5 beats early and let
+  her pickup fill the hole. Or do the opposite and let the drums run in.
+- **The band lands on a sung syllable**, not into silence.
+- **Take things away at the end of a line**, never in the middle of a busy one.
+- **Endings lose the low end first.**
+- **A one-off sound is a surprise once.** The same fill, rattle or effect before
+  the second chorus sounds pasted in. Do that job with a different sound from the
+  same world.
+- **A held breath still needs a floor.** When the band drops out before a chorus,
+  leave one quiet thing holding the chord under her, or it is just a gap.
+
+Stops and drops need the groove to survive them. In the song he called noise,
+stops kept breaking a beat that had only just started.
+
+## Who does what
+
+- Until drums arrive, a guitar, keys or a found sound carries the pulse. After
+  that the drums do, and the others can hold or play figures.
+- The bass follows the kick, not the singer, and in full sections holds one note
+  for a bar or two. A very busy bass reads as busy music.
+- The kick follows the grid, not the words. Later sections add offbeats to it.
+- Don't fill every gap she leaves. Answers are a choice made a few times.
+- She sits 0 to 25 ms behind the kick, spread about 40 ms.
+- On each return she gets wider: doubles, then harmony, then more people. A
+  stripped section makes her single and dry again.
+
+**Which style it reads as comes from a few sounds.** When he names one ("this is alt pop"),
+put his reference and your chorus through `soundings name FILE "an alt pop song" "a rock song"
+"an indie folk song" "an electronic pop song"`, then find who is responsible with
+`soundings blame chorus bass+hat only:kick+bass+lead+clap`. In Look, No Hands the first chorus
+came out 81% rock: a picked bass through an amplifier, loose hats, a crash and a roomy
+snare did it. Kick, one low note, voice and claps alone read as alt pop, so the chorus was
+rebuilt from those four. Fingerpicked guitar pulled the verse to folk; a stepwise falling
+bass, strings and a low second voice made a bridge read as musical theatre. It is a rough
+guide to kind, never to quality.
+
+## Fast songs
+
+Two ways to fail, both his words. A batch of upbeat songs was "noisy and annoying". Then
+Static's own tune, unchanged, over a running guitar at 144 (Static, Faster): "the opening of
+this does not have the emotional resonance of the original one, yet it still feels mellow and
+subdued". So quick underneath and slow on top is not the answer by itself: it kept the notes
+and lost the reason for them, and speed under a calm singer is only a calm song with a busy hand.
+
+- **A fast song needs a feeling that can't wait.** Decide why it is fast before how: someone
+  is leaving, the light is going, you'll say it now or not at all. If the same words would be
+  just as true slowly, it is a slow song.
+- **She has to be in a hurry too.** Short lines that push at the bar line, a hook that jumps,
+  a band already loud when she comes in. In "Feels Like" (145) everybody is in by five
+  seconds, the drums are as loud as the voice, and the whole song is two chords and one small
+  phrase said four times.
+- **The quiet is a cliff, not a level.** The same record drops from full to her alone at the
+  end of a section and slams back. That is where its size comes from.
+- **One snare a bar for most of it.** Every 1.5 to 2 s, as in Static, Honey and "Watch". The
+  noisy ones had it twice as often. Save the double for one place.
+- **A picked guitar can be the hi-hat.** Running eighths carry speed with a pitch in them.
+- **Drums do the drumming.** A clean kick, one clean snare or clap. A found sound gets the
+  opening, one answer or the bridge, never the hi-hat or the backbeat.
+- **Few words, longer notes.** The stand-in has no consonants, so quick words turn into
+  "wah-oo-ee". Let the band be the fast thing.
+- **A tune in six goes straight into four.** Static's syllables sit almost exactly on eighths
+  2, 3, 4 and 6 of a 4/4 bar (`songs/static-faster/song/score.py`, `straight`). It fits, and
+  it wasn't enough.
+- **Test a cause on the songs he loves before believing it.** Two neat explanations for the
+  noise were just as true of Static.
+
+## Making parts feel played
+
+The timings here are what the songs he liked used, not measurements of records.
+
+- Harder means a harder *recording*, not a louder copy. Never the same take twice
+  in a row.
+- Timing spread of 2 to 5 ms for drums and bass, 3 to 6 ms for guitars and keys.
+  More sounds sloppy, none sounds like a machine.
+- Chords are rolled, not stamped: 3 to 5 ms between strings, 8 to 12 on a piano.
+- Move one finger inside a repeated chord, or change what the hand does every
+  second bar. The ear forgives a loop that breathes.
+- Add electric guitar strings together **before** the distortion, or a chord
+  never growls. Full chords with the third at low gain sound like people in a
+  room; power chords at high gain sound like metal.
+- The same music played with a kick on every beat and open hats between stops
+  sounding heavy and starts sounding like dancing. Feel changes genre more than
+  tone does.
+- Strings are a floor, not a feeling. A little recorded cello with soft
+  vibraphone was "really great"; a choir and violins were "musical".
+
+## Openings
+
+The band should already be inside the scene: its notes in the real sound, its
+tempo in something that moves. Distance is a tool: treble cut and more
+reflection than direct sound is far; dry and full is near; moving between them
+is an event (a door opening, a radio becoming a room). In Honey in the Wires
+the opening sits about 8 to 10 dB under the loudest chorus; in Static, 12 to 14.
+
+Drawn as pictures, those two openings are each one continuous line with events
+hanging off it. Honey sells a phone ringing across a field: the steps walk to it,
+the guitar copies it, picking it up brings the band in. Static sells one close
+guitar figure with the outdoors behind it. The opening he said "just sort of
+dies" was evenly spaced ticks with nothing between them, then silence.
+
+**Effects and found sounds get misread.** In the recut of Static the band turned
+into a car radio by distortion and drop-outs; a listener told nothing heard "a
+malfunctioning brass instrument… almost comic". One clean guitar getting smaller
+and further away did the same job. Snow footsteps came back as "a small air pump"
+and "sandpaper", twice, until only their low thud was left. If a sound has to be
+distorted, hissy or rhythmic noise to make its point, make the point with an
+instrument or with who stops playing.
+
+## Mixing
+
+Everything is set against the voice, per section (`PLAN` in `song/mix.py`).
+Starting points, dB against her, both measured while playing:
+
+| | Quiet verse | Full verse | Chorus |
+| --- | --- | --- | --- |
+| Drums | none to −9 | 0 to +2 | +3 to +6 |
+| Bass | none | −1 to +1 | +1 to +3 |
+| Guitars, keys | −8 to −5 | −6 to −3 | 0 to +2 |
+| Doubles and harmony | none | none to −11 | −6 to −1 |
+
+- **Masking.** In choruses she should be above the band in 500 Hz–4 kHz about
+  60 to 70% of the time. Under half is buried; near all the time is a singer
+  standing in front of a backing track, right only when it is meant to be bare.
+- **Give way** (`YIELDS`): 3 to 5 dB out of guitars and keys at 650–4500 Hz only
+  while she sings. Not a volume dip; the band's level should stay put.
+- **Width:** in the report, our verses read about .15 to .25 and choruses .3 to
+  .4; records he sent run from .15 to .5. The change between sections matters
+  more than the number. Bass, kick and lead stay in the middle.
+- **Loudness:** the last songs finish at about −9.6 (`goal` on the desk); go
+  quieter for something intimate. Choruses, ours and his references, have peaks 9
+  to 12 dB over the average; well under that is squashed.
+- **Colour:** compare the octave row in the report with a reference in the same
+  style. If the top is far lower it will sound dull; cymbals, picks and shakers
+  fix that better than a treble boost. Dark is not wrong in itself: his favourite,
+  Stay Till the Static, is 3 to 9 dB darker than a rock record above 1 kHz.
+- **Rooms:** a short one everybody shares glues; a long one is distance. Turn the
+  long one down before anything else when it sounds washed out.
+- **Noise:** no hiss, breath, tape or vinyl laid over the song. If it is part of
+  the scene it ends when the band arrives.
