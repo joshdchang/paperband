@@ -16,7 +16,7 @@ from . import BUILD, SR
 from .desk import Desk
 from .players import ensemble as p
 from .sheet import Sheet
-from .voice import front
+from .voice import close
 
 # four hooks from records he loves, transcribed by the same program from their split voices (Feels Like, Wildest Dreams, Watch, War)
 LOVED = dict(again="17-36", two="46-71", quiet="19-43", spread="7-14", leaps="7-18", speed="2.0-4.1")
@@ -38,12 +38,12 @@ def numbers(rows):
 
 def _play(job):
     """One player of the fair band. The page is read again in each process: functions can't be sent."""
-    who, path, way = job
+    who, path = job
     from song import band
     from song.score import CHORDS
     s = page(path, CHORDS)
     if who == "lead":
-        return who, front.lead(s.score, s.tune, {k: front.Way(**way) for k in s.score.form})
+        return who, close.lead(s.score, s.tune, {k: (.46, .96, 1.6, .22, 0) for k in s.score.form}, vary=.55, reach=.032)
     if who == "drums":
         return who, p.drums(s.score, s.drums())
     if who == "bass":
@@ -74,10 +74,10 @@ def main(args):
         r = numbers([q for k, q in s.tune if k == name])
         print(f"{name:12s}" + "".join(f"{r[k]!s:>{w}s}" for k, w in zip(LOVED, (13, 13, 9, 8, 9, 10))))
     with ProcessPoolExecutor(4) as crew:
-        got = dict(crew.map(_play, [(w, path, {}) for w in ("lead", "drums", "bass", "strum")]))
+        got = dict(crew.map(_play, [(w, path) for w in ("lead", "drums", "bass", "strum")]))
     parts = got.pop("drums") | got
     d = Desk(s.score, dict(drums=p.KIT, bass=dict(bass=0), steel=dict(strum=0), voice=dict(lead=0)), dict(drums={k: 4 for k in s.score.form}, bass={k: 3 for k in s.score.form}, steel={k: -7 for k in s.score.form}),
-             tone=p.DESK["tone"] | dict(lead=lambda y: y), yields=dict(strum=6), hall=p.DESK["hall"], near=p.DESK["near"], asis=("drums",), sides=.3, clear=dict(steel=6, bass=3), wide=dict(strum=5), wide_from=130, throw=None, loud=next(iter(s.score.form)))
+             tone=p.DESK["tone"], yields=dict(strum=6), hall=p.DESK["hall"], near=p.DESK["near"], asis=("drums",), sides=.3, clear=dict(steel=6, bass=3), wide=dict(strum=5), wide_from=130, throw=None, loud=next(iter(s.score.form)))
     d.load = lambda k: parts[k].copy()
     d.build()
     y, out = d.master(d.total()), BUILD / "hooks"

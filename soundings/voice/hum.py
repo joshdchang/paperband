@@ -10,8 +10,8 @@ from ..dsp import trim
 from .throat import HZ, RATE, STEP, blur, hill
 
 
-def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, clear=.5, grain=1.0):
-    """wide: how far the mouth opens. clear: how much of the word is in it, 1.5 to 4 kHz. air: breath where notes start and stop. grain: see singer.sing."""
+def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, clear=.5):
+    """wide: how far the mouth opens. clear: how much of the word is in it, 1.5 to 4 kHz. air: breath where notes start and stop."""
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
@@ -37,7 +37,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
         g = (mouth * (.25 + .75 * a) + nose * .82 * (1 - a)) * k ** -tilt
         g = g + .28 * (k == 1) + edge * k ** -1.27 * pushed ** 2 * hill(q, 2130, 1360)
         if k > 4:
-            g = g * np.exp(grain * min(.18, .022 * k) * drift(.04))
+            g = g * np.exp(min(.18, .022 * k) * drift(.04))
         gains.append(g * np.clip((9000 - q) / 900, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .021)
     phase = 2 * np.pi / HZ * np.cumsum(out(f), dtype="d") + rng.uniform(0, np.pi)
@@ -45,7 +45,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
     for k, g in enumerate(gains, 1):
         angle = -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)
         y += out(g / (.13 + mag) ** .84) * np.sin(k * phase + out(angle))
-    y *= out((1 + grain * (.035 * drift(.019) + .014 * drift(.003))) * b.force ** 1.1)
+    y *= out((1 + .035 * drift(.019) + .014 * drift(.003)) * b.force ** 1.1)
     if air:
         z = sosfilt(butter(2, [900, 4600], fs=HZ, btype="bandpass", output="sos"), rng.normal(size=len(y))).astype("f")
         moving = np.clip(np.abs(np.gradient(blur(b.force, .02))) * RATE / 5, 0, 1)

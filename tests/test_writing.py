@@ -67,17 +67,14 @@ def test_a_mistake_on_the_page_says_where_it_is(tmp_path, old, new):
     assert str(why.value).startswith("song.txt") and "hook" in str(why.value)
 
 
-def test_she_can_say_one_note_twice(tmp_path):
-    """The hum smeared a repeated note into one long one, so every hook written for it had to wander."""
+def test_she_can_say_one_note_twice():
+    """His favourite hooks repeat a note a quarter of the time. On one pitch, only her mouth closing says that it is a new word."""
     from soundings.voice import mouth, singer
-    mouth.SAID.update(say="ei", it="ih", gain="ei", a="uh")
-    line = [[(.5, 65, .3, "SAY", 2), (.8, 65, .3, "it", 0), (1.1, 65, .6, "GAIN", 2)]]
-    dip = {}
-    for speak in (0, 1):
-        f = singer.performance(line, 0, 2.5, 1, speak=speak).force
-        rate = len(f) / 2.5
-        dip[speak] = min(f[round(1.0 * rate): round(1.12 * rate)]) / f[round(.6 * rate): round(.75 * rate)].max()
-    assert dip[1] < .6 * dip[0]
+    mouth.SAID.update(say="ei", it="ih", gain="ei")
+    line = [[(.5, 65, .6, "SAY", 2), (1.1, 65, .4, "it", 0), (1.5, 65, .6, "GAIN", 2)]]
+    f = singer.performance(line, 0, 2.5, 1, vary=.55, reach=.032).force
+    at = lambda a, z: f[round(a * len(f) / 2.5): round(z * len(f) / 2.5)]
+    assert at(1.4, 1.53).min() < .65 * at(1.2, 1.4).max()
 
 
 def test_a_stop_keeps_something_in_the_air(tmp_path):

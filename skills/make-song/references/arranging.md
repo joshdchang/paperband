@@ -74,8 +74,8 @@ and lost the reason for them, and speed under a calm singer is only a calm song 
 - **A picked guitar can be the hi-hat.** Running eighths carry speed with a pitch in them.
 - **Drums do the drumming.** A clean kick, one clean snare or clap. A found sound gets the
   opening, one answer or the bridge, never the hi-hat or the backbeat.
-- **Quick words are allowed.** They used to turn into "wah-oo-ee" because the stand-in had no
-  consonants. `voice.front` has their shapes (not their sound), so she can chatter on one note.
+- **Quick words on one note, not on a run of notes.** The stand-in has no consonants, so a quick line that also
+  moves turns into "wah-oo-ee". Said on one or two notes it stays a rhythm, which is also how his records do it.
 - **A tune in six goes straight into four.** Static's syllables sit almost exactly on eighths
   2, 3, 4 and 6 of a 4/4 bar (`songs/static-faster/song/score.py`, `straight`). It fits, and
   it wasn't enough.
@@ -135,13 +135,15 @@ Measured on four records he sent against v5 of Running Out of Land, the one he c
 | The middle 150 ms after a hit | 3 to 16 dB lower | 0 to 3 | the same |
 | 31–62 Hz | the loudest octave | almost nothing | `bass(..., sub=.7)` |
 | Width | from 125 Hz up | only the top | `wide_from=125` |
-| The singer, 1–8 kHz under her body | 5 to 15 dB | 20 to 30 | `voice.front` |
+| The singer, 1–8 kHz under her body | 5 to 15 dB | 20 to 30 | her `tone` in `mix.py`: about +3 dB at 1.5 kHz and +4.5 at 2.9 |
 
-The last row caused the others. She had no top, so guitars filled the hole, so she was turned up until
-the bottom was mud. **When a mix is crowded, look for what is missing before what is too much.**
+The last row feeds the others: she has little top, guitars fill the hole, and then she is turned up until
+the bottom is mud. **When a mix is crowded, look for what is missing before what is too much.** Don't fix it by
+making a brighter singer: that was built, matched the numbers, and every listener liked the hum better. Lift her
+in the mix, and keep the guitars clean and out of 1 to 4 kHz while she sings (`yields`).
 
 "Scratchy" turned out to be held chords through a driven amplifier, a bass played with a pick, the strummed guitar's
-hardest recordings, the grain of bows over 3 kHz, and her own breath at every start. Under a singer use
+hardest recordings, and the grain of bows over 3 kHz. Under a singer use
 `ring(..., drive=2, cab="warm", push=1, bite=.15, touch="soft")` and `bass(..., smooth=True)`.
 
 ## Mixing

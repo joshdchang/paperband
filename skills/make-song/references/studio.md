@@ -43,7 +43,7 @@ with the old behaviour as its default, then render one song that uses it.
 | the rest of `players/` | `drums` `electric` `acoustic` `field` `foley`, and the odd ones: `bowed` (one close cello), `wall` (driven guitars held back), `sampler` and `tape` (any recording as an instrument), `railway`, `whales`, `oscillator`, `clicks`, `passing` (a whole song going by) |
 | `sheet.py` | the page: `SHEET.bass("bass")`, `.pick`, `.strum`, `.ring`, `.notes("cello", 46)`, `.chords`, `.drums()`, `.sings("crowd")`, `.when("word")`, `.lifts()` |
 | `moves.py` | what happens once: `throw` `back` `suck` `under` `far` `ride` `open_up` `ring_out`, called from `treat` in `mix.py` |
-| `voice/` | `front` is the singer when a band plays: `Way(bright, hum, presence, twice, air, grain…)` a section, `touch` a line. `close` is the same person nearly alone: `lead`, `many` (a crowd or a harmony), `joiners` (others who come in as she lets go). `vary` changes how each note starts, `reach` is how far she scoops up to one; keep `reach` near .03 in a low, talked line. `choir` is the older, brighter singer; `whistle`, `talk`, `wordless` and `carrier` are other kinds of voice |
+| `voice/` | `close` is the singer he likes best, alone or in front of a band: `lead`, `many` (a crowd or a harmony), `joiners` (others who come in as she lets go). `vary` changes how each note starts, `reach` is how far she scoops up to one; keep `reach` near .03 in a low, talked line. `choir` is the older, brighter singer; `whistle`, `talk`, `wordless` and `carrier` are other kinds of voice |
 | `desk.py` | the mix. `treat=` is a function for anything only this song does (a band behind a door, heard through water) |
 
 **Time.** The starter is in 4 at 100. Everything else is an argument of `Score`:
@@ -228,7 +228,7 @@ Read them for working code, not for music to copy.
 | --- | --- |
 | `stay-till-the-static-recut` | his favourite: 6/8, picked guitars, recorded cello, the hummed lead, other voices joining as she lets go |
 | `honey-in-the-wires` | `world.py`: the opening he loves. `band.py`: strumming, slides, a tuned bell |
-| `running-out-of-land` | **start here.** The whole song on one page (`song/song.txt`), the hook contest that found its chorus (`song/hooks/`), a singer in front of a full band at 148 |
+| `running-out-of-land` | **start here.** The whole song on one page (`song/song.txt`), the hook contest that found its chorus (`song/hooks/`), a soft voice over a full band at 148 |
 | `leave-it-on` | a kick that builds and stays |
 | `dog-star` | an electric band, a whistle bent into the tune, a band behind a door |
 | `everybody-waves-at-trains` | a song made only of recordings, and a different way in and out for every sung line |

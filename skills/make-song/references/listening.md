@@ -193,10 +193,12 @@ a new listener.
 
 **On the second Running Out of Land** (22 Dec 2026) two listeners ranked twelve hooks nearly alike, then five
 better ones exactly alike at the top, and a third, given only the whole song, sang the hook back right. The full
-listens put the new version over the old and over Static (70%). Four listens out of four called the lead "a horn" and still
-followed what she meant. Brighter, livelier, doubled and struck versions of her tone were each "brass", "an accordion",
-"mechanical" beside the soft one; less breath at the starts was the only change to her that won. So with this voice: soft,
-clean, few bends, and spend the rounds on the tune and what the band does with it.
+listens put the new version over the old twice and over Static twice, from 70% to "fairly high confidence".
+**And a short audition caught what the full listens had hidden.** The song had a new singer too, made to match the records'
+numbers. Whole-song listeners chose the new version and complained of "a horn"; asked about one passage, a listener preferred the
+old version, for the voice. The old singer on the new song then beat three versions of the new one, twice, with the hidden pair tied.
+A whole song can win while carrying something worse than before, so **audition each thing you replaced on its own**, on the
+same notes, before the last mix. Here the check on the program (closer to the records) and the ear disagreed, and the ear was right.
 
 ## 5. When it goes wrong
 

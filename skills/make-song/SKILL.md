@@ -215,10 +215,9 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 - Hits land on the grid; feel comes from a few milliseconds and from strength.
 
 **The voice** is a stand-in that hums the vowels so he can sing over it. Aim for
-pretty and clear. The nearly human version was "uncanny". Two singers, both the hum he
-likes with a mouth: `voice.close` when she is nearly alone, `voice.front` when a band is
-playing. `front` can say one note twice, so a hook may repeat notes. The older `choir`
-reads as a buzzy horn. A clear, high voice with no body under it
+pretty and clear. The nearly human version was "uncanny". Use `voice.close`, the hum he
+likes with a mouth. A brighter singer with clearer consonants was built for fast songs and lost
+to it in four blind comparisons out of four. The older `choir` reads as a buzzy horn. A clear, high voice with no body under it
 is "grating": keep the soft hum and its low shadow leading, and let the open
 mouth only say which vowel. Never use a recording of a real singer: he has ruled
 it out. Letting an instrument or other voices join as she lets go of a line was

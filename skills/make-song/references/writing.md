@@ -54,7 +54,7 @@ would anybody else have written it?
   lists held notes a semitone from a chord note.
 
 **The hook, measured** (Feels Like, Wildest Dreams, Watch, War, read from their split voices):
-17 to 36% of notes say the same note again, half the hook sits on two notes, it is silent for 20 to
+17 to 36% of notes say the same note again (the stand-in can do this: her mouth shuts for most consonants), half the hook sits on two notes, it is silent for 20 to
 40% of its length, and it leaps more than a third 7 to 18% of the time. Ours wandered, never said
 a note twice and never stopped. Of twelve, listeners remembered the ones built like somebody
 calling: one word held, the rest quick, a hole after it, and something small coming back out of the
@@ -94,13 +94,17 @@ This is most of what makes the voice feel human, more than its tone.
    | `GAIN^` | her voice breaks into the light one. Once or twice in a song |
    | `SALT/` | slides up to it. Rare |
 
-   And how hard, per line: `touch={("alone", 0): .5}` on `front.lead` or `close.lead`. When a line comes
+   And how hard, per line: `touch={("alone", 0): .5}` on `close.lead`. When a line comes
    back, change at least two of: where it starts, where it is cut, how hard, the top note. When a whole chorus
    comes back, give it another attitude (asking, wanting an answer, past being polite), or it is "interchangeable".
 
    **No curls on a held high note** (up a fourth and back down inside one vowel, or a swell with `<` over a band).
    Every listener laughed at them: "bwaa-OO", "a very enthusiastic horn player". Go up and stay, or sink a half step
    when the chord does.
+
+   **Don't act the word out.** "Lets go of its lights" went down the whole scale, bent at both ends, with a vibraphone on
+   every step. That bar and a half was what he pointed at ("like 0:58 to 1:02"), and a listener called it "a cartoon lament".
+   She stays where she is now, and the players stop one after another. Let the band do what the words say, and her just say them.
 
 Then test it the way he will: tap the beat and speak the words in rhythm. Any
 spot where your mouth trips is a spot he'll trip.
