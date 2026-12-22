@@ -14,11 +14,11 @@ W = "over the water"
 BUS = dict(drums=KIT | dict(kick=8, snare=4.5, hats=-10.5, over=-6, toms=5.5), bass=dict(bass=0), runner=dict(fingers=0), steel=dict(strum=0), wide=dict(ring=0, chime=-6), keys=dict(piano=0), bows=dict(cello=0, violin=-5), bells=dict(vibes=0), crowd=dict(others=0), rail=dict(boat=0),
            after=dict(joiners=0), air=dict(sea=0, horn=0, man=-3), voice=dict(lead=0))
 PLAN = dict(
-    drums=dict(harbour=(-9, -3), v1=(-1.5, .5), pre1=(-1, 3), h1=6.5, after1=3, v2=(1, 3.5), pre2=(3, 6.5), h2=7.5, bridge=-6, rise=(-4, 6), alone=-9, h3=8.5, last=0) | {W: 6.5},
+    drums=dict(harbour=(-9, -3), v1=(-1.5, .5), pre1=(-1, 3), h1=6.5, after1=3, v2=(1, 3.5), pre2=(3, 6.5), h2=7.2, bridge=-6, rise=(-4, 6), alone=-9, h3=8.5, last=0) | {W: 6.5},
     bass=dict(harbour=-2, v1=1, pre1=2, h1=7, after1=4, v2=3.5, pre2=4, h2=7.5, bridge=-1, rise=(0, 5), h3=8.2, last=0) | {W: 6.5},
-    runner=dict(harbour=(0, 1.5), v1=-2.5, pre1=-2, h1=-4, after1=-1, v2=-3, pre2=-3, h2=-5, bridge=-3, rise=-4, alone=-6, h3=-5, last=-4) | {W: -3},
-    steel=dict(v1=-12, pre1=(-9, -5), h1=-1, after1=-5, v2=-8, pre2=(-7, -3), h2=-.5, rise=(-10, -2), h3=.5, last=-6),
-    wide=dict(pre1=-7, h1=-2, after1=-5, v2=-10, pre2=(-7, -2), h2=-.6, rise=(-8, 1), h3=1, last=-6) | {W: -1},
+    runner=dict(harbour=(0, 1.5), v1=-2.5, pre1=-2, h1=-4, after1=-1, v2=-3, pre2=-3, h2=-3, bridge=-3, rise=-4, alone=-6, h3=-5, last=-4) | {W: -3},
+    steel=dict(v1=-12, pre1=(-9, -5), h1=-1, after1=-5, v2=-8, pre2=(-7, -3), h2=-2.8, rise=(-10, -2), h3=.5, last=-6),
+    wide=dict(pre1=-7, h1=-2, after1=-5, v2=-10, pre2=(-7, -2), h2=-2.4, rise=(-8, 1), h3=1, last=-6) | {W: -1},
     keys=dict(v2=-7, h2=-6, bridge=-7, h3=-5, last=-8),
     bows=dict(far=(-5, 1), harbour=(-4, 1), v1=-8, pre1=(-7, -4), h1=-9, after1=-2, v2=-8.5, pre2=(-6, -3), h2=-9, bridge=-6, rise=(-5, -1), h3=-7, last=-2) | {W: -5},
     bells=dict(harbour=-5, v1=-12, h1=-10, v2=-12, h2=-10, bridge=-10, h3=-8, last=-7),
@@ -30,8 +30,9 @@ PLAN = dict(
 SING = {"v1": 2.4, "pre1": 2.6, "h1": 5.4, "v2": 3.4, "pre2": 3.2, "h2": 6, W: 4, "bridge": 4.6, "rise": 3.4, "alone": .5, "h3": 7.2, "last": 2.5}
 FADE = {"far": (-3, -1), "harbour": (-2, 0), "h1": -.6, "bridge": -.8, "alone": -1.5, "h3": .6, "last": (-.5, -2)}
 PAN = dict(fingers=-.25, cello=.18, violin=-.3, vibes=.35, piano=-.12)
+# The strummed guitar's top string rings at 880 to 930 Hz on F and B flat, louder than the rest of the chord. Two listeners flinched at it.
 TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(6500, 2)), ring=lambda y: fx(y, bell(340, -3, .7), bell(1300, -4, .7), bell(3600, -5.5, .7)),
-    violin=lambda y: fx(y, bell(2800, -3, .8)), boat=lambda y: fx(y, bell(400, -3, .7)), strum=lambda y: fx(y, bell(300, -5, .7), bell(3200, -6, .7)), chime=lambda y: fx(y, shelf(3500, -4)))
+    violin=lambda y: fx(y, bell(2800, -3, .8)), boat=lambda y: fx(y, bell(400, -3, .7)), strum=lambda y: fx(y, bell(300, -5, .7), bell(3200, -6, .7), bell(905, -6, 3.5)), chime=lambda y: fx(y, shelf(3500, -4)))
 FAR = ("cello", "violin", "boat")
 WET = ("sea", "horn", "man", "lead", "others", "throw")
 

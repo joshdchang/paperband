@@ -93,7 +93,7 @@ ARP = {"Ebmaj7": (74, 69, 78, 69, 76, 69, 74, 71), "Bb": (76, 69, 78, 69, 74, 69
 
 
 def chime():
-    """Sun on water: it answers her in the second verse and stays from then on."""
+    """Sun on water: it answers her once she has somebody with her again in the second verse, and stays from then on."""
     out = []
     for bar in range(s.total):
         name, k, _ = where(bar)
@@ -102,7 +102,6 @@ def chime():
     a, v = S("after1"), S("v2")
     say = ((3.5, 78, 1), (4.5, 76, .5), (5, 74, .5), (5.5, 81, 2.5))
     row = [(a - 1, q, n, d, .6) for q, n, d in say[1:]]
-    row += [(v + 1, q, n, d, .52) for q, n, d in ((2.5, 74, 1.5), (3, 78, 1.5), (3.5, 81, 2))] + [(v + 3, q, n, d, .55) for q, n, d in ((2.5, 73, 1), (3, 74, 1), (3.5, 78, 1.5))]
     row += [(v + 5, 3, n, d, .5) for n, d in ((74, 2),)] + [(v + 7, 2.5, 76, 1.5, .5), (v + 7, 3, 73, 1, .5)]
     out += [(s.at(b, q), n, s.long(b, 0, d), f) for b, q, n, d, f in lower(row)]
     return p.chime(s, sorted(out), 5, .5)
@@ -192,8 +191,8 @@ def vibes():
     """She says it, and it comes back smaller."""
     o, v, w = S("harbour"), S("v1"), S("v2")
     row = [(o + 2, 1.5, 81, .5), (o + 2, 3, 78, .4), (o + 3, .5, 76, .4), (o + 3, 2, 74, .42), (o + 4, 1.5, 83, .5), (o + 4, 3, 81, .4), (o + 5, .5, 78, .38), (o + 6, 1.5, 81, .52), (o + 6, 3, 78, .42), (o + 7, .5, 76, .42)]
-    for b in (v, w):
-        row += [(b + 1, 3, 78, .42), (b + 1, 3.5, 81, .46), (b + 3, 3, 76, .4), (b + 3, 3.5, 74, .42), (b + 5, 3, 78, .4), (b + 7, 3, 76, .4)]
+    row += [(v + 1, 3, 78, .42), (v + 1, 3.5, 81, .46), (v + 3, 3, 76, .4), (v + 3, 3.5, 74, .42)]  # not in the second verse: nobody answers her there
+    row += [(b + k, 3, n, .4) for b in (v, w) for k, n in ((5, 78), (7, 76))]
     echo = lambda b, top: [(b, 3, 78, .44), (b, 3.5, 76, .4), (b + 1, 0, 74, .42), (b + 1, .5, top, .55)]
     for h in ("h1", "h2"):
         row += echo(S(h), 81) + echo(S(h) + 2, 81) + [(S(h) + 7, q, n, .5) for q, n in ((2, 78), (2.5, 81), (3, 83))]

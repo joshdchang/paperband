@@ -17,6 +17,8 @@ versions/
 # a film's tracings, frames and clip pages
 **/film/plates/
 **/film/out/
+**/film/sets/out/
+**/film/sets/still/
 **/film/ref/
 # machines
 .venv/

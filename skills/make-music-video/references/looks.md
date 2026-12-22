@@ -51,9 +51,10 @@ The difference between the first film and the third was mostly this.
 ## Lit sets: when a place has to be drawn, not traced
 
 A place drawn from lines alone stays an icon. Build it, light it, then draw the light.
-`~/lab/static-video/set/` does this with Blender as a Python module: `sets.py` is the kit
-(car, pines, bare trees, snow, lights, fog), `shots.py` the places, `sets.sh` draws the
-frames, and `lit()` in `cut/cut.py` turns them into chalk and wax.
+`soundings film sets` does this with Blender as a Python module: `soundings/video/lit.py` is
+the kit (car, pines, bare trees, snow, lights, fog), the film's `sets/places.py` the places,
+and `lit()` in the Static film's `film.py` turns them into chalk and wax. `film sets bus:12`
+draws one still in a few seconds; look at stills before drawing everything.
 
 - One render carries three things in its colour channels: **blue** moonlight (chalk),
   **red** every warm light (orange, yellow where strong), **green** what is painted (the

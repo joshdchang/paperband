@@ -6,7 +6,7 @@ from soundings.voice.mouth import word
 from .score import SAY, SCORE as s, TUNE, moved
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW_SHE_SINGS = {"v1": (.24, .9, 2.4, .16, .002), "pre1": (.36, .94, 1.9, .18, 0), "h1": (.46, .96, 1.6, .22, -.002), "v2": (.34, .93, 1.9, .14, 0), "pre2": (.4, .95, 1.8, .2, 0), "h2": (.5, .97, 1.5, .24, -.004), "over the water": (.4, .95, 1.8, .22, 0),
+HOW_SHE_SINGS = {"v1": (.24, .9, 2.4, .16, .002), "pre1": (.36, .94, 1.9, .18, 0), "h1": (.46, .96, 1.6, .22, -.002), "v2": (.26, .9, 2.3, .16, .003), "pre2": (.4, .95, 1.8, .2, 0), "h2": (.5, .97, 1.5, .24, -.004), "over the water": (.4, .95, 1.8, .22, 0),
                  "bridge": (.18, .87, 2.8, .16, .012), "rise": (.42, .96, 1.7, .2, 0), "alone": (.22, .9, 2.5, .16, .006), "h3": (.56, .98, 1.4, .28, -.004), "last": (.18, .87, 2.9, .16, .012)}
 
 

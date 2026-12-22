@@ -6,6 +6,9 @@
   licence ID ...                 which Mixkit clips are free to use
   clip NAME FILE [--person] [--crop x y w] [--from s] [--long s]    trace a clip; look at film/plates/NAME.jpg
 
+  sets [workers] [PLACE ..]      build and light the 3D places in film/sets/places.py; draws what isn't drawn yet
+  sets PLACE:12 ..               one still of each, to look at first, in film/sets/still/
+
   peek COLS t t t ...            those moments side by side in film/out/peek.jpg
   render [workers] [t0 t1]       draw what isn't drawn yet
   redo t0 t1                     forget those seconds, so render draws them again
@@ -14,7 +17,7 @@
   finish [workers] [version]     render, check, strip, encode
   keep "what changed"            put this version's drawing code aside
 
-  setup                          make the paper and wax, say what is missing
+  setup [sets]                   make the paper and wax, say what is missing; with sets, fetch Blender (1 GB) for lit places
 
 -f NAME works on film/NAME.py instead of film/film.py: another version of the film in the same folder, with its own frames."""
 
@@ -72,8 +75,16 @@ def again(home, *args):
     return subprocess.run([sys.executable, "-m", "soundings.video", *args], env=os.environ | dict(SOUNDINGS_SONG=str(home), PYTHONPATH=str(home))).returncode
 
 
+BLENDER = "bpy==5.3.1"
+
+
 def setup(args):
+    from .. import MODELS
     from . import BANK, MATTE, engine
+
+    if "sets" in args and not (MODELS / "blender/bin/python").exists():
+        for cmd in (["uv", "venv", "-q", "-p", "3.13", str(MODELS / "blender")], ["uv", "pip", "install", "-q", "-p", str(MODELS / "blender"), BLENDER, "numpy", "--extra-index-url", "https://download.blender.org/pypi/"]):
+            subprocess.run(cmd, check=True, timeout=1800)
 
     if not (BANK / "tex/grain.npy").exists():
         print("making the paper, wax and grain, once")
@@ -82,6 +93,37 @@ def setup(args):
         if not p.exists():
             print(f"missing: {p} (banks/README.md says where it comes from)")
     return 0
+
+
+def sets(args):
+    """Each place is one process with two threads: building it costs more than drawing one frame of it."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from .. import MODELS
+    from . import HERE
+
+    python, places = MODELS / "blender/bin/python", HERE / "sets/places.py"
+    if not places.exists():
+        sys.exit("no lit places in this film: film/sets/places.py. The Static film has thirty to look at")
+    if not python.exists():
+        sys.exit("Blender isn't here yet: soundings film setup sets")
+    workers = int(args.pop(0)) if args and args[0].isdigit() else 6
+    every = re.findall(r"(\w+)=", re.search(r"^SETS=dict\((.*?)\*\*", places.read_text(), re.M)[1]) if not args else args
+    if not args:  # families of places, like prints2 to prints10
+        for stem, numbers in re.findall(r"f'(\w+)\{n\}':\w+\(n\) for n in \(([\d,]+)\)", places.read_text()):
+            every += [stem + n for n in numbers.split(",")]
+    env = os.environ | dict(PLACES=str(places), TH="2", LD_LIBRARY_PATH=str(MODELS / "blender/x11"))  # x11: the window libraries a server lacks
+
+    def one(job):
+        name, _, k = job.partition(":")
+        out = HERE / ("sets/still" if k else "sets/out")
+        r = subprocess.run([str(python), str(Path(__file__).with_name("lit.py")), str(out), name, *([k, str(int(k) + 1)] if k else [])], env=env, capture_output=True, text=True, timeout=3600)
+        good = r.returncode == 0 and f"SET {name}" in r.stdout
+        print(name, "ok" if good else "FAILED\n" + "\n".join((r.stderr or r.stdout).splitlines()[-6:]), flush=True)
+        return good
+
+    with ThreadPoolExecutor(workers) as crew:
+        return not all(list(crew.map(one, every)))
 
 
 def licence(args):
@@ -158,7 +200,7 @@ def main(args):
     if args[:1] == ["-f"]:
         os.environ["SOUNDINGS_FILM"], args = args[1].removesuffix(".py"), args[2:]
     what, *rest = args or ["help"]
-    here = dict(new=new, setup=setup, licence=licence, encode=encode, finish=finish, keep=keep)
+    here = dict(new=new, setup=setup, sets=sets, licence=licence, encode=encode, finish=finish, keep=keep)
     if what not in (*here, "listen", "clip", "peek", "render", "redo", "strip", "check"):
         print(__doc__)
         return what not in ("help", "-h", "--help")
