@@ -6,6 +6,7 @@ What came before the shared program. It is kept to read, not to build on, and no
 | --- | --- |
 | `CREDITS-v1.md` | The first engine's sound credits |
 | `first-engine/` | The first engine and every session made on it, 20 to 22 Dec 2026, copied from `~/Music/Soundings` |
+| `lab.bundle` | The whole git history of the `lab` repo, where the Static films were drawn before they moved here: every earlier cut, the pastel look he turned down, the one-off editing scripts. `git clone archive/lab.bundle FOLDER` opens it |
 
 Start with `first-engine/HANDOFF.md`: it tells the whole story in order, with his reactions and the commands for each song.
 
