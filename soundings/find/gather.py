@@ -1,64 +1,77 @@
-"""Fetch recordings into found/, each with its title, page and licence written to found/SOURCES.json. Only public-domain (CC0) ones are let in.
+"""Recordings anybody may use, found by name and fetched into found/ with their maker, page and licence. Everything listed is public domain (CC0).
 
-soundings gather key=ia:Item_Name:regex key=fsd:12345 ...
-ia  = archive.org items (the Red Library and the Sunset Editorial library: Hollywood effects given away as CC0 by the USC film archive)
-fsd = FSD50K on Hugging Face, whose clips each carry their own licence"""
+soundings gather find "lapping water"        what there is: 19,873 clips of FSD50K and the two Hollywood effects libraries the USC film archive gave away
+soundings gather fsd:195876 pier=fsd:212143  fetch by the name find printed; pier= is what to call it here
+The list is open.json.gz beside this file, so finding needs no network."""
+import gzip
 import json
 import re
 import sys
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from .. import SONG
 
-FOUND, NOTES = SONG / "found", SONG / "private"
+FOUND = SONG / "found"
 AGENT = {"User-Agent": "song-sample-fetch/1.0"}
 
 
-def pull(url, top=60_000_000):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=80) as r:
-        return r.read(top)
+def listed():
+    with gzip.open(Path(__file__).with_name("open.json.gz"), "rt") as f:
+        return {k: rest for k, *rest in json.load(f)}
 
 
-def one(ask):
-    key, what = ask.split("=", 1)
-    kind, rest = what.split(":", 1)
-    if kind == "ia":
-        item, rx = rest.split(":", 1)
-        row = INDEX[item]
-        assert "publicdomain/zero" in (row["lic"] or ""), f"{item} is not CC0"
-        names = sorted({f["n"] for f in row["files"] if re.search(rx, f["n"], re.I)}, key=lambda n: (not n.endswith(".flac"), not n.endswith(".mp3"), n))
-        assert names, f"nothing in {item} matches {rx}"
-        size = {f["n"]: int(f["s"] or 0) for f in row["files"]}
-        name = next((n for n in names if size[n] < 45e6), names[0])
-        url, page, title = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}", f"https://archive.org/details/{item}", name.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-        who = "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith"
+def find(words, top=60):
+    """Every word has to be there; a hit in the title comes before one in the tags."""
+    words = [re.compile(r"(?<![a-z])" + re.escape(w.lower())) for w in words.split()]
+    hits = [(sum(bool(w.search(title.lower())) for w in words), k, title, tags) for k, (title, tags, *_) in listed().items() if all(w.search(f"{title} {tags}".lower()) for w in words)]
+    hits.sort(key=lambda r: -r[0])
+    for _, k, title, tags in hits[:top]:
+        print(f"{k:14s} {title[:70]:70s} {tags[:80]}")
+    print(len(hits), "found" + (f", {top} shown; add a word" if len(hits) > top else ""))
+
+
+def one(ask, rows):
+    name, _, key = ask.rpartition("=")
+    title, _, who, split, size = rows[key]
+    kind, rest = key.split(":", 1)
+    if kind == "fsd":
+        url, page = f"https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{split}/{rest}.wav", f"FSD50K, clip {rest}"
     else:
-        split, number = ("dev", rest) if rest in CLIPS["dev"] else ("eval", rest)
-        info = CLIPS[split][number]
-        assert "publicdomain/zero" in info["license"], f"{number} is not CC0"
-        url, page, title, who = f"https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{split}/{number}.wav", f"https://freesound.org/s/{number}/ (via FSD50K)", info["title"], info["uploader"]
-        name = number + ".wav"
-    data = pull(url)
-    path = FOUND / f"{key}.{name.rsplit('.', 1)[-1]}"
+        item = rest.split("/")[0]
+        url, page, who = "https://archive.org/download/" + urllib.parse.quote(rest), f"https://archive.org/details/{item}", "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=80) as r:
+        data = r.read(60_000_000)
+    name = name or (rest if kind == "fsd" else title.replace(" ", "-"))
+    path = FOUND / f"{name}.{url.rsplit('.', 1)[-1]}"
     path.write_bytes(data)
-    return key, dict(title=title, by=who, page=page, licence="CC0 1.0", file=path.name)
+    return name, dict(title=title, by=who, page=page, licence="CC0 1.0", file=path.name)
 
 
-if __name__ == "__main__":
-    INDEX = json.loads((NOTES / "ia/files.json").read_text())
-    CLIPS = {s: json.loads((NOTES / f"fsd/{s}.json").read_text()) for s in ("dev", "eval")}
+def get(asks):
+    rows = listed()
     FOUND.mkdir(exist_ok=True)
     book = FOUND / "SOURCES.json"
     have = json.loads(book.read_text()) if book.exists() else {}
 
-    def safe(a):
+    def safe(ask):
         try:
-            return one(a)
-        except Exception as e:
-            print("MISSED", a[:80], type(e).__name__, str(e)[:90])
-    with ThreadPoolExecutor(7) as crew:
-        got = dict(x for x in crew.map(safe, sys.argv[1:]) if x)
+            return one(ask, rows)
+        except (KeyError, OSError) as e:
+            print("MISSED", ask[:80], type(e).__name__, str(e)[:90])
+    with ThreadPoolExecutor(6) as crew:
+        got = dict(x for x in crew.map(safe, asks) if x)
     book.write_text(json.dumps(have | got, indent=1, sort_keys=True))
     print(len(got), "fetched:", " ".join(got))
+
+
+if __name__ == "__main__":
+    what, *rest = sys.argv[1:] or ["help"]
+    if what == "find" and rest:
+        find(" ".join(rest))
+    elif what == "help":
+        print(__doc__)
+    else:
+        get([what, *rest])

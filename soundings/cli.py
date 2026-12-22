@@ -37,9 +37,8 @@ check
   audition FROM LONG A B ..      the same passage of several versions, shuffled and evened, for ranking
 
 find sounds
-  found [get ID ...]             field recordings: what is here, or fetch some from bigsoundbank.com
-  free find "words" | get ID     the same from freesound.org, CC0 only
-  gather key=ia:Item:regex ..    the same from archive.org and FSD50K, CC0 only
+  gather find "words" | ID ..    22,000 recordings free to use (FSD50K and two film-effects libraries): find some, fetch some
+  found [look NAME ..]           what this song and the banks hold: length, loud moments, notes
   cast NAME .. | sheet OUT.png NAME.. | pitches NAME:from:to     what is in a recording
   hits NAME[:from:to] ..         every separate hit: when, how long, how bright, what notes
   tone NAME [low high] | tone NAME:from:to ..                    steady notes in a recording; the overtones of one
@@ -304,7 +303,7 @@ ALONE = dict(new=new, setup=setup, songs=songs)
 MACHINE = dict(taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask reference singer sheet pitches pace".split()
-FIND = dict(found="soundings.players.field", free="soundings.find.freesound", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
+FIND = dict(found="soundings.players.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
 
 
 def main():

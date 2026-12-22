@@ -118,7 +118,8 @@ def own(vowels=None, said=None, starts=None, whole=None, hums=None, shuts=None):
 
 
 def word(s):
-    return s.lower().strip(".,?…:!;")
+    """The bare word: no punctuation, and none of the marks that say how to sing it (singer.py)."""
+    return s.lower().strip(".,?…:!;*^<_\\/=")
 
 
 def start(w):

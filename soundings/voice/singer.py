@@ -42,7 +42,7 @@ class Breath:
     airy: np.ndarray  # how much breath gets out where the voice starts and stops; most lines, none
 
 
-def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0, steps=(1, 3, 8, 10), shake="little"):
+def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0, steps=(1, 3, 8, 10), shake="little", reach=.075):
     """shake: "little" or "more", for held notes when vary is on.
     steps: the notes (0 is C) that have a whole tone above them in this key, for grace notes and shakes; the others go up a half tone.
     vary: how differently she treats one long note from the next: 0 is the same swell every time. clean: 1 strikes a new word on its pitch, hidden in its consonant, unless it is marked /. 0 slides into everything."""
@@ -72,13 +72,13 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
             lead, depth, hum = start(w)
             lead = min(lead / 1000, .42 * prev)
             depth = depth if prev > .25 or not j else depth + (.55 - depth) * .5  # quick words only half close the mouth
-            tied, prev = w.strip("^*/") == "~", d
+            tied, prev = w.strip(MARKS) == "~", d
             said = said if tied else SAID[word(w)]
             if j:
                 step = p - row[j - 1][1]
                 run = .04 if "^" in m else (.11 if tied else min(.05 + .005 * abs(step), .4 * row[j - 1][2])) + (.015 if d > .6 else 0)
                 if clean and not tied and "/" not in m and "^" not in m:
-                    run = min(.034 if d < .4 or not k else .075, .3 * row[j - 1][2])  # she reaches for the big ones
+                    run = min(.034 if d < .4 or not k else reach, .3 * row[j - 1][2])  # she reaches for the big ones
                     f += step * ramp((u + max(lead * .62, .022) + run / 2) / run)
                 else:
                     f += step * ramp((u + (lead * .8 if not tied else .05)) / run)
@@ -150,7 +150,7 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
                 amps += [top * (.62 if "<" in m else 1.06 - .1 * gentle), top * (.8 if "<" in m else .92 + .06 * gentle), top * (1.05 if "<" in m else .8 - .14 * gentle)]
                 if d > .55:
                     f += ramp((u - (.5 if "*" in m else .38)) / .4) * ramp((d + .02 - u) / .16) * (.12 if k else .08) * np.sin(2 * np.pi * (rng.uniform(5.0, 5.5) * u + .08 * u ** 2) + rng.uniform(0, 6))
-            if gentle and d > .4 and j < n - 1 and row[j + 1][3].strip("^*/") != "~" and rng.random() < .6:
+            if gentle and d > .4 and j < n - 1 and row[j + 1][3].strip(MARKS) != "~" and rng.random() < .6:
                 stamps += [a + d - .1, a + d - .05]
                 amps += [top * .7, top * .3]
             if hums(word(w)) and d > .2:

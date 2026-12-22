@@ -20,8 +20,10 @@ def even(y, vol):
     return trim(y * db(vol - level(y)), .02, .3).astype("f")
 
 
-def lead(s, tune, how, seed=841):
-    """how: {section: (bright, open, how much hum, how much chest, seconds late)}"""
+def lead(s, tune, how, seed=841, vary=.4, reach=.075, touch=None):
+    """how: {section: (bright, open, how much hum, how much chest, seconds late)}. vary: how differently she treats one long note from the next.
+    reach: seconds she takes to get to a big note; .03 goes straight there. touch: {(section, line): how hard she sings it}, 1 if left out; .6 is close to
+    talking, and darker. The marks in singer.py (! < _ ^ = \\ /) say what she does with single notes. Use both: a lead without them makes one gesture all song."""
     out = np.zeros((s.N, 2), "f")
     for name, (bright, wide, low, chest, late) in how.items():
         rows = [r for k, r in tune if k == name]
@@ -30,7 +32,12 @@ def lead(s, tune, how, seed=841):
         for r in rows:
             for t, p, d, *_ in r:
                 ledger.note("lead", t, p, d)
-        b = singer.performance(rows, a, z - a, seed, late, mouth=1.0, clean=1.0, vary=.4)
+        b = singer.performance(rows, a, z - a, seed, late, mouth=1.0, clean=1.0, vary=vary, reach=reach)
+        if touch:
+            t, hard = np.arange(len(b.force)) / RATE + a, np.ones(len(b.force))
+            for j, r in enumerate(rows):
+                hard[(t >= r[0][0] - .12) & (t < r[-1][0] + r[-1][2] + .15)] = touch.get((name, j), 1)
+            b = replace(b, force=b.force * blur(hard, .05))
         y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.1, fat=.3, air=.6)
         h = hum.close(b, low=chest, wide=.55, clear=.2, edge=.06, air=.4)[: len(y)]
         y = y[: len(h)]

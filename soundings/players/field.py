@@ -1,7 +1,6 @@
 """Real places and real things. Recordings live in found/ (this song) or in the shared banks. Every one should be recognisable without being told.
 
-soundings field get 1020 3572        fetch from bigsoundbank.com (Joseph Sardin; its licence page says CC0) into found/
-soundings field look [1020 ...]      length, quiet floor, loud moments (starts to the millisecond) and strongest pitches of what is there"""
+soundings found [look 1020 ...]      length, quiet floor, loud moments (starts to the millisecond) and strongest pitches of what is there"""
 import sys
 from functools import lru_cache
 
@@ -19,7 +18,7 @@ SOUND = (".wav", ".flac", ".ogg", ".mp3")
 def path(name):
     """This song's own recordings first, then the banks."""
     homes = (FOUND, *(BANKS / k for k in PLACES))
-    return next((p for d in homes for p in sorted(d.glob(f"{name}.*")) if p.suffix in SOUND), None) or sys.exit(f"no recording called {name}; try: soundings found get {name}")
+    return next((p for d in homes for p in sorted(d.glob(f"{name}.*")) if p.suffix in SOUND), None) or sys.exit(f"no recording called {name}; try: soundings gather find WORDS")
 
 
 @lru_cache(None)
@@ -73,21 +72,6 @@ def look(names):
         print(f"{name}  {len(whole(name)) / SR:5.1f}s  floor {20 * np.log10(np.percentile(e, 8) / e.max() + 1e-9):.0f} dB  strongest notes (midi) {pitch}  loud at", ", ".join(f"{begins(p, q):.3f}-{(q + 1) * .05:.2f}" for p, q in runs[:9]))
 
 
-def get(names):
-    import urllib.request
-    FOUND.mkdir(exist_ok=True)
-    for name in names:
-        assert name.isdigit(), "bigsoundbank ids are four digits, e.g. field-cricket-s1020 is 1020"
-        ask = urllib.request.Request(f"https://bigsoundbank.com/UPLOAD/ogg/{name}.ogg", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(ask, timeout=50) as r:
-            data = r.read(12_000_000)
-        assert data[:4] == b"OggS", f"{name} is not a recording"
-        (FOUND / f"{name}.ogg").write_bytes(data)
-        print(name, round(len(data) / 1e6, 1), "MB")
-
-
 if __name__ == "__main__":
-    what, *names = sys.argv[1:]
-    if what == "get":
-        get(names)
-    look(names or sorted({p.stem for d in (FOUND, BANKS / "field") for p in d.glob("*.ogg")}))
+    names = [a for a in sys.argv[1:] if a != "look"]
+    look(names or sorted({p.stem for d in (FOUND, BANKS / "field") for p in d.glob("*.*") if p.suffix in SOUND}))

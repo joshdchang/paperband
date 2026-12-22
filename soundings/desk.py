@@ -61,12 +61,12 @@ class Part:
 
 class Desk:
     def __init__(self, score, bus, plan, *, sing=None, fade=None, tone=None, pan=None, yields=None, hall=None, near=None, stops=(), asis=("drums", "world"),
-                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0):
+                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0, wide=None):
         """bus: {bus: {stem: dB against its neighbours}}. plan: {bus: {section: dB against the singer, or (start, end)}}; a section left out is GONE.
         A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
         asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
         yields: {stem: dB it gives up while somebody sings}. sides: how much of that it gives up at the edges, where she is not standing; 1 is as much as in the middle,
-        .3 leaves guitars wide and loud around her. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
+        .3 leaves guitars wide and loud around her. wide: {stem: dB} lifts what a stem has at the edges, which makes a song bigger without burying anybody. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
         treat: a function (x, desk) for anything only this song does, called after the levels are set."""
         part = next((q for q in sys.argv[1:] if ".." in q), None)
         self.skip = 0
@@ -86,7 +86,7 @@ class Desk:
         for b, row in plan.items():
             assert b in bus, f"plan has a bus the desk does not: {b}"
             assert not (odd := set(row) - set(score.form)), f"{b}: no such section {odd}"
-        self.sides = sides
+        self.sides, self.wide = sides, wide or {}
         self.voices = [k for k in (lead, *(s for b in crew for s in bus.get(b, {})), "throw") if k]
         self.clock = np.arange(score.N // STEP + 2) * STEP / SR
         self.order = tuple(score.form)
@@ -200,6 +200,10 @@ class Desk:
             return k, x[k] - y
         with ThreadPoolExecutor(5) as crew:
             x |= dict(crew.map(give_way, [kv for kv in self.yields.items() if kv[0] in x]))
+        for k, amount in self.wide.items():
+            if k in x:
+                edge = band((x[k] - x[k].mean(1, keepdims=True)), 220, 16000)
+                x[k] = x[k] + edge * np.float32(db(amount) - 1)
         if self.treat:
             self.treat(x, self)
         # two rooms: a long one far away, a short one everybody is standing in
