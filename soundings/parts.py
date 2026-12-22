@@ -1,5 +1,5 @@
 """soundings render name name ... : each named player in song/band.py, song/voice.py or song/world.py renders its stems."""
-import importlib
+import importlib.util
 import sys
 import time
 
@@ -12,7 +12,8 @@ from . import BUILD, SR, ledger
 def players():
     out = {}
     for m in ("band", "voice", "world"):
-        out |= getattr(importlib.import_module(f"song.{m}"), "PLAYERS", {})
+        if importlib.util.find_spec(f"song.{m}"):  # a song may have no world, or nobody singing
+            out |= getattr(importlib.import_module(f"song.{m}"), "PLAYERS", {})
     return out
 
 

@@ -35,9 +35,10 @@ def steel(string, layer, midi):
     return y / (np.sqrt((y[:round(.25 * SR)] ** 2).mean()) + 1e-9)
 
 
-def strum(score, hands, play, seed=0, capo=0, who="strum"):
+def strum(score, hands, play, seed=0, capo=0, who="strum", loud=None):
     """play(bar) -> [(sixteenth, how hard 0-1, "D" full down / "d" short down / "u" up, rings?)] or None for a bar of nothing.
-    Strings ring until they are struck again or the hand comes down."""
+    "u3" and "u4" say how many strings an upstroke catches; plain "u" decides by how hard it is. "x" is the hand coming down on all of them.
+    Strings ring until they are struck again or the hand comes down. loud: (from, to) in seconds, where the level is set; the whole song if left out."""
     rng, out, ring = np.random.default_rng(seed), np.zeros(score.N, "f"), {}
     tuning = [p + capo for p in STANDARD]
 
@@ -58,12 +59,16 @@ def strum(score, hands, play, seed=0, capo=0, who="strum"):
                 let_go(s, score.at(bar), .25)
             continue
         for six, f, way, rings in got:
+            if way == "x":
+                for s in list(ring):
+                    let_go(s, score.at(bar, six / 4), .05)
+                continue
             shape = [x for q, x in hands[score.bars[bar]] if q <= six][-1]
             notes = [(s, tuning[s] + int(c)) for s, c in enumerate(shape) if c != "x"]
-            notes = notes if way == "D" else notes[-4:] if way == "d" else notes[::-1][: 4 if f > .5 else 3]
+            notes = notes if way == "D" else notes[-4:] if way == "d" else notes[::-1][: int(way[1:] or (4 if f > .5 else 3))]
             f *= rng.uniform(.93, 1.06)
             t = score.at(bar, six / 4) + rng.normal(0, .0035) - (.006 if way == "D" else 0)
-            width = dict(D=.017, d=.012, u=.010)[way] / max(1, len(notes) - 1) * rng.uniform(.8, 1.25)
+            width = dict(D=.017, d=.012, u=.010)[way[0]] / max(1, len(notes) - 1) * rng.uniform(.8, 1.25)
             for j, (s, m) in enumerate(notes):
                 let_go(s, t + j * width - .002, .012)
                 y = steel(s, 1 if f < .45 else 2 if f < .85 else 3, m)
@@ -72,15 +77,18 @@ def strum(score, hands, play, seed=0, capo=0, who="strum"):
                     y = y[: 3 * n] * np.exp(-np.arange(min(len(y), 3 * n)) / n * 1.6).astype("f")
                 else:
                     ledger.note(who, t, m, score.long(bar, six / 4, 1))
-                ring[s] = (y, t + j * width, f ** 1.3 * rng.uniform(.85, 1.1) * (.8 if s == 0 else 1) * (.9 if way == "u" else 1))
+                ring[s] = (y, t + j * width, f ** 1.3 * rng.uniform(.85, 1.1) * (.8 if s == 0 else 1) * (.9 if way[0] == "u" else 1))
     for s in list(ring):
         let_go(s, score.at(score.total) + 1, .5)
     y = fx(band(both(out), 105, 15000), bell(210, -2.5, .8), bell(2400, 1.5), shelf(5500, 2.5))
-    return fx(y * db(-20 - level(y)), comp(-20, 2.5, 10, 100))
+    a, z = (round(t * SR) for t in loud or (0, len(y) / SR))
+    return fx(y * db(-20 - level(y[a:z])), comp(-20, 2.5, 10, 100))
 
 
-def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked"):
-    """One continuous performance. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None."""
+def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked", misses=False):
+    """One continuous performance. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
+    misses: a stroke that finds only damped strings still moves the hand, which changes every small unevenness after it. Honey in the Wires and
+    Gold in the Throat were played that way."""
     last = last or score.total
     tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
     begin = max(0, score.at(first) - .4)
@@ -93,6 +101,7 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked")
             hand = next(g for a, g in reversed(grips) if a <= t + .02)
             line = [6 - int(k) for k in path if hand[6 - int(k)] is not None]
             if not line:
+                misses and rng.normal(0, .003)
                 continue
             down = line[-1] > line[0] if len(line) > 1 else six % 2 == 0
             go = t + late / 1000 + rng.normal(0, .003)

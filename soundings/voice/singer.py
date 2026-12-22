@@ -28,6 +28,10 @@ TURN = (.09, .25)  # seconds after the vowel
 HOLDS = [((.1, 1.1), (.4, .9), (.85, .55)), ((.14, .97), (.5, .95), (.88, .9)), ((.12, .66), (.5, .9), (.86, 1.08)), ((.15, .76), (.45, 1.08), (.85, .6)), ((.08, 1.02), (.32, .7), (.8, 1.0))]
 
 
+# how much a held note shakes and when it starts to: (depths in semitones, how often each, earliest and latest part of the note)
+SHAKES = dict(little=((0, .035, .07, .11), (.35, .25, .25, .15), (.3, .65)), more=((0, .05, .11, .17), (.25, .25, .3, .2), (.3, .6)))
+
+
 @dataclass
 class Breath:
     pitch: np.ndarray
@@ -38,8 +42,10 @@ class Breath:
     airy: np.ndarray  # how much breath gets out where the voice starts and stops; most lines, none
 
 
-def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0):
-    """vary: how differently she treats one long note from the next: 0 is the same swell every time. clean: 1 strikes a new word on its pitch, hidden in its consonant, unless it is marked /. 0 slides into everything."""
+def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mouth=1.0, clean=1.0, vary=0.0, steps=(1, 3, 8, 10), shake="little"):
+    """shake: "little" or "more", for held notes when vary is on.
+    steps: the notes (0 is C) that have a whole tone above them in this key, for grace notes and shakes; the others go up a half tone.
+    vary: how differently she treats one long note from the next: 0 is the same swell every time. clean: 1 strikes a new word on its pitch, hidden in its consonant, unless it is marked /. 0 slides into everything."""
     t = np.arange(round(seconds * RATE)) / RATE + begin
     rng = np.random.default_rng(seed)
     pitch, force, lips, head = np.full(len(t), np.nan), np.zeros(len(t)), np.zeros(len(t)), np.zeros(len(t))
@@ -77,7 +83,7 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
                 else:
                     f += step * ramp((u + (lead * .8 if not tied else .05)) / run)
             if "\\" in m:
-                f += (2 if p % 12 in (1, 3, 8, 10) else 1) * ramp((u + lead + .03) / .03) * ramp((.045 - u) / .035)  # a grace note, not a slide
+                f += (2 if p % 12 in steps else 1) * ramp((u + lead + .03) / .03) * ramp((.045 - u) / .035)  # a grace note, not a slide
             elif "^" in m:
                 f += 1.1 * np.exp(-np.maximum(u - .03, 0) / .05) * ramp((u + .03) / .05)
             elif d > .45 and not tied:
@@ -86,7 +92,7 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
                 f -= .28 * np.exp(-np.maximum(u, 0) / .17) * (u > -lead)
             if "*" in m:  # his shake, the way a person would do it: up and back, twice, and then stay
                 for c in TURN:
-                    f += (2 if p % 12 in (1, 3, 8, 10) else 1) * ramp((u - c) / .028) * ramp((c + .1 - u) / .028)
+                    f += (2 if p % 12 in steps else 1) * ramp((u - c) / .028) * ramp((c + .1 - u) / .028)
             if "_" in m:
                 f -= 1.6 * ramp((u - d * .45) / (d * .6))
             get = VOWEL[said]
@@ -136,7 +142,8 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, gentle=1.0, mo
                 if rng.random() < .4:  # some of them begin on a breath
                     airy += .8 * vary * np.exp(-((t - a) / .07) ** 2)
                 if d > .55:
-                    sway, late_ = rng.choice([0, .035, .07, .11], p=(.35, .25, .25, .15)), rng.uniform(.3, .65) * d
+                    depths, often, when = SHAKES[shake]
+                    sway, late_ = rng.choice(depths, p=often), rng.uniform(*when) * d
                     f += ramp((u - late_) / .35) * ramp((d + .02 - u) / .16) * sway * np.sin(2 * np.pi * (rng.uniform(4.7, 5.7) * u + .1 * u ** 2) + rng.uniform(0, 6))
             elif d > .4:
                 stamps += [a + d * .12, a + d * .45, a + d * .85]

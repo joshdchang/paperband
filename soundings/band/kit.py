@@ -139,3 +139,17 @@ def play(events, seconds, seed=0):
     for stem in stems.values():
         tail(stem, 0.02)
     return stems
+
+
+@lru_cache(maxsize=None)
+def thump(seed, v):
+    """The floor of a wooden room: the marching drum let down until it is under everything, with a real beater on the front. One channel."""
+    rng = np.random.default_rng(seed)
+    a = hit("kick_soft", v, rng)
+    k = np.arange(0, len(a) - 2, .9)
+    a = np.stack([np.interp(k, np.arange(len(a)), a[:, c]) for c in (0, 1)], 1).astype("f")
+    b = hit("kick", v, rng)
+    y = np.zeros((max(len(a), len(b)), 2), "f")
+    y[: len(a)] += a
+    y[: len(b)] += .55 * b
+    return (y.mean(1) * np.interp(np.arange(len(y)) / SR, [0, .17, .34, .6], [1, .8, .22, 0])).astype("f")

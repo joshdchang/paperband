@@ -91,6 +91,32 @@ STARTS = [
 WHOLE = {"~": (0, 1, 0), "one": (46, .55, .7), "ones": (46, .55, .7), "once": (46, .55, .7), "you": (40, .6, .5), "you're": (40, .6, .5), "who": (50, .45, 0)}
 
 
+# The mouth the first songs had (Leave It On, Honey in the Wires): two rounder vowels and slightly quicker consonants. For own().
+EARLY_VOWELS = dict(aw=[(620, 980, 2600)], oh=[(560, 1000, 2550), (420, 880, 2500)])
+EARLY_STARTS = [
+    (("squ", "str", "spr"), 112, .12, 0), (("st", "sl", "sh", "sp"), 98, .16, 0), (("pl", "dr", "tr", "cl", "fl"), 72, .14, 0), (("s",), 78, .2, 0),
+    (("f", "ph", "th"), 60, .34, 0), (("p", "t", "k", "c"), 54, .06, 0), (("b", "d", "g"), 46, .14, .2), (("h",), 50, .45, 0), (("m", "n", "kn"), 48, .62, 1),
+    (("l",), 50, .62, .7), (("w", "r", "y"), 44, .6, .6), (("v", "'v", "j"), 44, .4, .4)]
+HUMS = SHUTS = None  # a song that says for itself which words hum and which shut; see own()
+
+
+def own(vowels=None, said=None, starts=None, whole=None, hums=None, shuts=None):
+    """A song that decides all of this for itself, word by word, instead of leaving it to the tables and the spelling. The first songs were written
+    that way, and they only sound like themselves with their own lists. said: {vowel: "words that have it"}; hums, shuts: sets of words."""
+    global STARTS, HUMS, SHUTS
+    if vowels is not None:
+        VOWEL.update(vowels)
+    if said is not None:
+        SAID.clear()
+        SAID.update({w: v for v, words in said.items() for w in words.split()})
+    if starts is not None:
+        STARTS = starts
+    if whole is not None:
+        WHOLE.clear()
+        WHOLE.update(whole)
+    HUMS, SHUTS = hums if hums is not None else HUMS, shuts if shuts is not None else SHUTS
+
+
 def word(s):
     return s.lower().strip(".,?…:!;")
 
@@ -108,9 +134,13 @@ def start(w):
 
 def hums(w):
     """Ends on m, n or ng: the lips or tongue close and the note goes on through the nose."""
+    if HUMS is not None:
+        return word(w) in HUMS
     return bool(re.search(r"(m|n|ng|me|ne|mb|nd|nt|mp|nk|ns|nds|ned|med)$", word(w)))
 
 
 def shuts(w):
     """Ends on a stop or a hiss that cuts the note: it can't fade away, it has to be closed."""
+    if SHUTS is not None:
+        return word(w) in SHUTS
     return bool(re.search(r"(p|t|k|ck|b|pe|te|ke|ch|tch|ts|ps|ks|ped|ked|st|ft|ct|pt|sk|sh|th|ff|gh)$", word(w))) and word(w) not in ("the", "through", "though", "high")
