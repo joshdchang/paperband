@@ -122,11 +122,6 @@ def hillwide():
     @shot(2.1)
     def f(t): x=9-4.5*ez(t/1.8)*1.; put(E,W,x+0,-1.1,.03,math.pi,0,-x); look((17,-23+.5*t,3.4),(-14.5,4,5.4),30)
     return f
-def hillout():
-    E,W,h=hillset(5000.,.0,.01); put(E,W,0,-1.1,.03,math.pi); H=D.objects[E['hinge']]; a=warm('AREA',(-.2,.0,1.1),(-.2,3.2,-.1),420,1.,.8,95)
-    @shot(2.2)
-    def f(t): d=ez((t-.1)/.55); H.rotation_euler=(0,0,1.15*d); a.data.energy=420*d; look((9.2-.2*t,6.4,1.7),(-10,-1.5,3.6),27)
-    return f
 def hillhide():
     E,W,h=hillset(0.); put(E,W,2,-1.1,.03,math.pi)
     @shot(2.6)
@@ -216,4 +211,4 @@ def goldstep():
     @shot(2.6)
     def f(t): look((.45+.10*t,-7.5+.10*t,1.0),(.75,0,1.12),32)
     return f
-SETS=dict(air=air,air2=air2,sundown=sundown,run=run,woodcar=woodcar,skyward=skyward,swing=swing_,swings=lambda:swing_(True),bus=bus,lockers=lockers,hillwide=hillwide,hillout=hillout,hillhide=hillhide,far=far,front=front,beam=beam,tunnel=tunnel,sidecar=sidecar,goldwide=goldwide,goldstep=goldstep,**{f'prints{n}':prints(n) for n in (2,4,6,8,10)},**{f'one{n}':one(n) for n in (1,2,3)},**{f'pair{n}':pair(n) for n in (2,3,4,5)})
+SETS=dict(air=air,air2=air2,sundown=sundown,run=run,woodcar=woodcar,skyward=skyward,swing=swing_,swings=lambda:swing_(True),bus=bus,lockers=lockers,hillwide=hillwide,hillhide=hillhide,far=far,front=front,beam=beam,tunnel=tunnel,sidecar=sidecar,goldwide=goldwide,goldstep=goldstep,**{f'prints{n}':prints(n) for n in (2,4,6,8,10)},**{f'one{n}':one(n) for n in (1,2,3)},**{f'pair{n}':pair(n) for n in (2,3,4,5)})

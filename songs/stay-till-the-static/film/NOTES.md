@@ -6,7 +6,7 @@ Five films share this folder. `soundings -s stay-till-the-static film ...` works
 
 | File | Film | Timed to |
 | --- | --- | --- |
-| `film.py` | The Cut 3: The Cut 2 with one rate of movement, still cameras in the driving shots, wax laid anew, solid cars and a new ending. Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut-3.mp4`. He hasn't said what he thinks of it yet | the recut song (`song.json`, `env.npz`; its sound is in `songs/stay-till-the-static-recut/build/print/`) |
+| `film.py` | The Cut 4: The Cut 3 with one new shot, `let_out` (1:13). Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut-4.mp4`. He hasn't said what he thinks of it yet | the recut song (`song.json`, `env.npz`; its sound is in `songs/stay-till-the-static-recut/build/print/`) |
 | `cut.py` | The Cut, 128 hard cuts, before the lit places. Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut.mp4` | the recut song |
 | `first.py` | Film 1: pencil, static and crayon | the first song (`first/`) |
 | `wordless.py` | Film 1 without any lettering | the first song |
@@ -30,6 +30,13 @@ places are also in `versions/v1/`, on the machine it was drawn on.
 | The headlight scenes | The car is solid, with glass, grille and bumper, drawn from its own parts |
 | "I want the outro to be more inspired and really elegant" (the video, not the song) | From 3:04: the two of them under the sun, then the place `sundown`, where they drive into it, it sets, and it snows until there is only snow |
 
+## What he said about The Cut 3, and what The Cut 4 does
+
+"the guy just appearing out of nowhere here is weird" (1:13, beside the open car door). A try at him climbing out, made by bending the traced walk, was stopped:
+"We try to fake him, like getting out of the car. Just think of something stylistically different to do in the scene." So: no man and no 3D place. Straight down
+on the red edge of the car, the door swings, its light opens on black snow like a fan, and his shadow, the traced walk, gets up in it. It cuts to his dad, a black
+shape in a gold window. The Cut 3 is in `versions/v2/`, on the machine it was drawn on.
+
 **What he asked for in The Cut 2:** "how can we make some of the other designed shots way better produced...", and "the school theme is kinda weird like
 the circles and the lights and such it kinda lingers on that for a while idk". So: no school buildings and no circle. What is left is an empty swing
 (0:22), a buried bus (0:26), a corridor with one locker open (0:34), and both swings going together near the end (2:52).
@@ -46,7 +53,7 @@ soundings -s stay-till-the-static film sets 6        # the lit places, about 20 
 soundings -s stay-till-the-static film finish 8 The-Cut-3
 ```
 
-`sets/places.py` builds the 32 places on the kit in `soundings/video/lit.py`, and `lit()` in `film.py` turns them into chalk and wax. They are drawn into
+`sets/places.py` builds the 31 places on the kit in `soundings/video/lit.py`, and `lit()` in `film.py` turns them into chalk and wax. They are drawn into
 `sets/out/` (725 MB, not in git), numbered as the film's 24 frames a second and drawn for the even ones. A place with a car is drawn twice: `air` is its
 light, `air_id` says which parts are the car. `film sets bus:24` draws one still, one second in, to look at. Blender needs a few window libraries that a
 server lacks; they are in `models/blender/x11`, taken from Ubuntu's packages libegl1 libgl1 libglvnd0 libglx0 libice6 libsm6 libx11-6 libxext6 libxfixes3

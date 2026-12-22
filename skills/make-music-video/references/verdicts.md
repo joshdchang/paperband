@@ -67,6 +67,13 @@ On "The Cut 2" (22 Dec 2026), overall **"it looks so much better"**, and then:
   into it, it sets, and the snow thickens into static. One idea, one still picture, things he
   has already seen in the film. His view of this isn't in yet.
 
+On "The Cut 3": **"the guy just appearing out of nowhere here is weird"**, of him suddenly standing
+beside the open car door. Then, of a repair that bent the traced walk into climbing out: **"We try
+to fake him, like getting out of the car. Just think of something stylistically different to do in
+the scene."** General: **if there is no footage of an action, don't fake it. Tell it another way**:
+a shadow, a light, what is left behind. Now the door's light opens on the snow, seen from above,
+and his shadow walks in it.
+
 ## What this says about his taste
 
 **Up:** cuts that land on the beat, people big enough to feel, mood, darkness with one hot colour in it, hand-made texture, an idea you

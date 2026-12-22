@@ -221,11 +221,19 @@ def walk2(t,l):
 def ppt(eye,at,lens,p):
     """where a point of a set lands on the picture"""
     e,a,p=(np.array(v,float) for v in (eye,at,p)); f=a-e; f/=np.linalg.norm(f); r_=np.cross(f,(0,0,1.)); r_/=np.linalg.norm(r_); u=np.cross(r_,f); d=p-e; z=d@f; k=1920*lens/36/z; return 960+k*(d@r_),540-k*(d@u),k
-def outwalk(W_,t,l,m):
-    """he gets out and starts up the hill"""
-    q=l-.80
-    if q<0: return W_
-    x,y,k=ppt((9.2-.2*l,6.4,1.7),(-10,-1.5,3.6),27,(-.1-1.0*q,1.15+.75*q,.05)); p,c,b_=walker(x,y,1.78*k,q+.9); W_.g=W_.g*(1-b_); W_.who=p; W_.wx=[(n,z*(1-b_),v) for n,z,v in W_.wx]+[('red',c,1.)]; return W_
+def let_out(t,l):
+    """you let me out: straight down on the edge of the car. The door swings, its light opens on the snow like a fan, and his shadow gets up in it and walks"""
+    th=np.deg2rad(-7.); ax=np.array([np.cos(th),np.sin(th)]); up=np.array([np.sin(th),-np.cos(th)]); o=np.array([960.,905.]); at=lambda u,v:o+u*ax+v*up                 # u along the car, v out from it
+    U=(_gx-o[0])*ax[0]+(_gy-o[1])*ax[1]; V=(_gx-o[0])*up[0]+(_gy-o[1])*up[1]; e=ez((l-.10)/.75); A=np.deg2rad(3+66*e); hinge,D=330.,640.; tip=(hinge-D*np.cos(A),D*np.sin(A)); lamp=(20.,-300.)
+    ang=lambda u,v:np.arctan2(u-lamp[0],v-lamp[1]); a0,a1=ang(hinge-D,0.),ang(*tip); a_=ang(U,V); r_=np.hypot(U-lamp[0],V-lamp[1]); fan=sstep(a0-.012,a0+.012,a_)*sstep(a1+.012,a1-.012,a_)*(V>0)*(e>0)
+    # his shadow: the traced walk, feet at the sill, wider the further it falls
+    _,_,b_,cx,fy,hh=_man(int((l+.35)*12)%140); b_=np.float32(cv2.morphologyEx(np.uint8(b_>.4),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))); cs,_h=cv2.findContours(np.uint8(b_),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); b_=cv2.drawContours(np.zeros_like(b_),cs,-1,1.,-1)
+    q=V/lerp(210,700,ez((l-.30)/1.05))/(1+.07*l); wide=(.80+.62*np.clip(q,0,1))*430/hh*lerp(.62,1.,ez((l-.30)/1.05)); mid=-105-150*q                                                      # q: 0 at his feet, 1 at the top of his head
+    sh=cv2.remap(cv2.GaussianBlur(b_,(0,0),1.2),np.float32(cx+(U-mid)/wide),np.float32(fy-hh*q),cv2.INTER_LINEAR); sh=sstep(.35,.65,sh)*(V>-4)
+    lit_=fan*(1-sh); near=sstep(1230,760,r_+60*np.sin(U*.011+V*.004)); door=cv2.fillPoly(Z(),[np.int32([at(hinge,-6),at(*tip),at(tip[0]+30*np.sin(A),tip[1]+30*np.cos(A)),at(hinge+34,4)])],1.,cv2.LINE_AA)
+    car=sstep(2,-2,V); roof=sstep(-150,-154,V); glass=sstep(-92,-96,V)*(1-roof)*sstep(-640,-634,U)*(1-sstep(-12,-6,np.abs(U+175)*-1)); drift=.16+.13*np.sin(U*.006+V*.017+1.2*np.sin(V*.006))
+    g=np.maximum(np.clip(drift,0,1)*(1-car)*(1-fan)*(1-door),roof*.85); g=np.maximum(g,edge(door,2.)*.8)
+    W_=World(1,g,NO,wx=[('orange',lit_*(1-door)*sstep(1700,1300,r_),.97),('yellow',lit_*(1-door)*near,.98),('red',np.maximum(car*(1-roof)*(1-glass),door),1.)],sn=snowfall(t,240,(2,6))*(1-car*(1-roof))); W_.chalk=True; return W_
 def watching(W_,t,l,m):
     """his back, close to us; the lights are a long way off"""
     g,a=plate(134,2+l*.3,1.0,.5,.5); hy0=SC.head(a)[1]; M=np.float32([[.62,0,-140],[0,.62,430]]); q=lambda z:cv2.warpAffine(z,M,(W,H),flags=cv2.INTER_AREA); g,a=q(g),q(a); hy=430+.62*hy0; W_.g=W_.g*(1-a); W_.who=g*a*.95; W_.wx=[(n,z*(1-a),v) for n,z,v in W_.wx]+[('red',a*sstep(hy+125,hy+150,_gy),1.)]; W_.sn=W_.sn*(1-.8*a); W_.ln=[(n,z*(1-a)) for n,z in W_.ln]; return W_
@@ -300,7 +308,7 @@ T=[(0,D1),(b(1),pic(MIR,(1.9,2.0),(1000,380),L=(.5,.5))),(b(1)+E8,pic(dialw,(1.9
  (b(19),pic(PALM,(1.,1.06),L=(0,.18))),(b(20),pic(HIM,(1.12,1.18),(1060,560),L=(0,.18))),(b(21),pic(HER,(1.,1.06),(800,420),L=(0,.18))),(b(22),halves(pic(HIM,(1.25,1.3),(1390,470),off=1.5),pic(HER_,(1.2,1.25),(560,440)),960)),(b(22)+HB,halves(pic(HER,(1.6,1.65),(1118,430),off=2),pic(HIM_,(1.5,1.55),(860,440)),900,-.06)),
  (b(23),pic(palm,(1.,1.06),off=.7)),(b(24),pic(gap,(1.,1.10),(960,560),L=(0,.3))),(b(25),pic(nohead,(1.,1.04))),(b(26),pic(nohead,(1.45,1.55),(980,0),off=.2,L=(0,.45),keep=(1150,380,300))),
  (b(27),pic(painted,(1.,1.04))),(b(28),pic(painted2,(1.,1.03))),(62.3,pic(back_through,(1.12,1.18),(900,440))),(b(30),pic(echo,(1.,1.06),(960,500))),(b(31),pic(lit('run',2.25),(1.,1.03))),(b(32),halves(pic(MIR,(1.5,1.55),(1000,380)),pic(who(134,5,1.6,.52,.35,None,[('red',0,W,640,H)],L=.8),(1.,1.04)),900,.05)),
- (b(33),pic(lit('hillwide'),(1.,1.04))),(72.85,pic(lit('hillout',add=outwalk),(1.,1.02))),(74.9,pic(dad,(1.,1.05))),(77.2,pic(lit('hillhide'),(1.,1.04)))]
+ (b(33),pic(lit('hillwide'),(1.,1.04))),(72.85,pic(let_out,(1.,1.03))),(74.9,pic(dad,(1.,1.05))),(77.2,pic(lit('hillhide'),(1.,1.04)))]
 ST=[legs(4893,.3,1.35,.5,.62),lit('prints2',snow=None),legs(4855,1.,2.1,.5,.74),lit('prints4',snow=None),legs(134,1.0,1.1,.5,.5),lit('prints6',snow=None),legs(4893,1.6,1.9,.5,.8),lit('prints8',snow=None),legs(4855,3,1.35,.45,.6),lit('prints10',snow=None)]
 STEP=BAR/4
 T+=[(b(37)+k*STEP,pic(w,(1.,1.03))) for k,w in enumerate(ST)]
