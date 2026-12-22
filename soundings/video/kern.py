@@ -93,6 +93,47 @@ def waxline(im, m, pp, c, k):
 
 
 @J
+def rub(im, m, D, pp, c, k):
+    """wax rubbed on: m how much colour is asked for, D how each stroke lies, pp the paper's high points"""
+    r = im.copy()
+    mean = (c[0] + c[1] + c[2]) / 3
+    for i in range(im.shape[0]):
+        for j in range(im.shape[1]):
+            M = m[i, j]
+            if M < 0.02:
+                continue
+            d = D[i, j]
+            M = 1.0 if M > 1 else M
+            P = M**0.8 * (0.42 + 1.06 * d)
+            a = ss(-0.15, 0.17, P - 0.10 - 0.84 * pp[i, j]) * k
+            if a <= 0.003:
+                continue
+            t = (0.55 - d) * 0.80 + (0.5 - pp[i, j]) * 0.16  # thick wax is deep and glossy, thin wax shows the sheet
+            for q in range(3):
+                v = c[q] * (1 + 0.52 * t) - (c[q] - mean) * 0.22 * t
+                v = 0.0 if v < 0 else (1.0 if v > 1 else v)
+                r[i, j, q] = im[i, j, q] * (1 - a) + v * a
+    return r
+
+
+@J
+def chalk(im, g, D, pp, c):
+    """dry chalk dragged on its side: mostly grain, a little streak"""
+    r = im.copy()
+    for i in range(im.shape[0]):
+        for j in range(im.shape[1]):
+            M = g[i, j]
+            if M < 0.02:
+                continue
+            M = 1.0 if M > 1 else M
+            P = M**0.72 * (0.78 + 0.46 * D[i, j])
+            a = ss(-0.16, 0.20, P * 1.12 - 0.08 - 0.86 * pp[i, j]) * (0.62 + 0.36 * M)
+            for q in range(3):
+                r[i, j, q] = im[i, j, q] * (1 - a) + c[q] * a
+    return r
+
+
+@J
 def holes(n, pp, L):
     h = np.empty_like(n)
     r = np.empty_like(n)

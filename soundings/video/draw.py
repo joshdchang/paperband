@@ -30,12 +30,12 @@ def name(f):
 
 
 def two(f):
-    """One drawing, two film frames. The camera keeps gliding between drawings."""
+    """One drawing, two film frames, unless the film draws every one (on=1). The camera keeps gliding between drawings."""
     engine.BEAT[0] = f // 4
     im = film.FILM.draw(f)
     yield f, film.grade(im, f)
     g = film.FILM.glide(f)
-    if g and abs(g[0]) < 0.9995:  # pulling back shows more than was drawn, so draw it
+    if getattr(film.FILM, "on", 2) == 1 or g and abs(g[0]) < 0.9995:  # pulling back shows more than was drawn, so draw that too
         im = film.FILM.draw(f + 1)
     elif g:
         a, c = g

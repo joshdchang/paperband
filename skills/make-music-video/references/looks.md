@@ -28,7 +28,8 @@ so it breathes instead of crawling. If the camera moves, texture must move with
 the picture (`Tex`), or it looks like a dirty window. Coverage by threshold, not
 opacity: a stroke is there or it isn't.
 
-What is in the kit: `soundings/video/crayon.py` (wax, chalk, graphite; dark or cream paper)
+What is in the kit: `soundings/video/crayon.py` (wax, chalk, graphite; dark or cream paper),
+`soundings/video/wax.py` (the same box pressed on to the paper's tooth and laid anew, as in The Cut 3)
 and `soundings/video/flow.py` (strokes that run round the forms; lush, bright, easily too
 much). A look is one function, `render(world, fm, T)`.
 

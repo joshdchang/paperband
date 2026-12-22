@@ -2,8 +2,10 @@
 One render holds three things: blue is moonlight, red is every warm light, green is what gets coloured in (a car, a bus).
 
 This is the kit: materials, a car, pines, bare trees, snow, fog, lamps, a camera. The film's own places are in film/sets/places.py, one function each, listed in SETS.
-`soundings film sets` runs it, in Blender's own Python (models/blender), not this one's:  lit.py FOLDER PLACE [first last]  draws FOLDER/PLACE/0000.png ... at 12 a second."""
-import bpy,sys,os,math,numpy as np
+`soundings film sets` runs it, in Blender's own Python (models/blender), not this one's:  lit.py FOLDER PLACE [first last]
+draws FOLDER/PLACE/0000.png, 0002.png ...: numbered as the film's 24 a second, and drawn for every other one, 12 a second.
+A place with a car is drawn a second time into FOLDER/PLACE_id, which says what is what instead of how it is lit: see parts()."""
+import bpy,sys,os,math,time,numpy as np
 from mathutils import Vector,Matrix
 OUT,SHOT=sys.argv[1:3]; rng=np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; D=bpy.data; COL=S.collection
@@ -87,7 +89,7 @@ def sedan(lights=0.,dome=0.,door=0.,snow=True,tail=.0,fog=1.):
             tube((x,s*.70,.31),(x,s*.886,.31),.36,DARK,E,28); w=D.objects.new('wh',None); COL.objects.link(w); w.location=(x,s*.76,.30); w.parent=E; tube((0,0,0),(0,s*.13,0),.30,mat('tyre',.05),w,28); tube((0,s*.12,0),(0,s*.145,0),.20,CHROME,w,14)
             for k in range(5): a=k*2*math.pi/5; tube((.13*math.cos(a),s*.146,.13*math.sin(a)),(.13*math.cos(a),s*.152,.13*math.sin(a)),.035,DARK,w,6)
             W.append(w)
-    box('bumpF',(2.27,0,.45),(.10,1.70,.13),CHROME,.03,E); box('bumpR',(-2.29,0,.45),(.10,1.70,.13),CHROME,.03,E); box('grille',(2.235,0,.64),(.03,.74,.17),DARK,0,E); box('trim',(0,-.885,.62),(3.9,.012,.025),CHROME,0,E); box('trim',(0,.885,.62),(3.9,.012,.025),CHROME,0,E)
+    box('bumpF',(2.27,0,.45),(.10,1.70,.13),CHROME,.03,E); box('bumpR',(-2.29,0,.45),(.10,1.70,.13),CHROME,.03,E); box('grille',(2.235,0,.64),(.03,.86,.19),DARK,0,E); [box('slat',(2.256,0,.565+.05*k),(.012,.84,.012),CHROME,0,E) for k in range(4)]; box('badge',(2.262,0,.64),(.012,.07,.09),CHROME,.01,E); box('skirt',(2.14,0,.34),(.12,1.62,.16),DARK,.02,E); box('under',(0,0,.24),(3.9,1.5,.16),DARK,0,E); box('trim',(0,-.885,.62),(3.9,.012,.025),CHROME,0,E); box('trim',(0,.885,.62),(3.9,.012,.025),CHROME,0,E)
     for x in (-.32,): box('seam',(x,-.884,.60),(.012,.012,.62),DARK,0,E); box('seam',(x,.884,.60),(.012,.012,.62),DARK,0,E)
     for s in (-1,1):
         tube((2.23,s*.58,.64),(2.262,s*.58,.64),.115,mat('lamp',.9,r=60. if lights else .0,b=0 if lights else .25,cam=1. if lights else 0.),E,20); box('tl',(-2.262,s*.62,.68),(.02,.28,.13),mat('tail',.2,r=tail or .02),0,E); box('mir',(.80,s*.93,1.0),(.09,.16,.11),BODY,.02,E)
@@ -123,14 +125,33 @@ def forest(n,x0,x1,y0,y1,h,ok,kind='pine',s=(.7,1.25),gap=2.2):
         if not ok(x,y) or c in cell: continue
         cell[c]=1; plant(kind,x,y,float(h(x,y))-.15,rng.uniform(*s)); P.append((x,y))
         if len(P)>=n: break
-SAMPLES=int(os.environ.get('SM','6')); RES=(960,540)
+SAMPLES=int(os.environ.get('SM','6')); RES=(960,540)      # a place can ask for more: global RES
 exec(open(os.environ['PLACES']).read())
 f=SETS[SHOT](); N=f.n
-S.render.engine='CYCLES'; c=S.cycles; c.samples=SAMPLES; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_quality='FAST'; c.use_denoising=os.environ.get('DN','1')=='1'; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=2; c.volume_bounces=0; c.transparent_max_bounces=4; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.sample_clamp_indirect=4
+def parts():
+    """instead of light, say what is what: red = any of the car, green = its paint (more where a face looks up or forward), blue = its bright parts"""
+    def flat(name,rgb,shade=False):
+        m=D.materials.new(name); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); o=n.nodes.new('ShaderNodeOutputMaterial'); e.inputs[0].default_value=(*rgb,1); n.links.new(e.outputs[0],o.inputs[0])
+        if shade:
+            g=n.nodes.new('ShaderNodeNewGeometry'); d=n.nodes.new('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; d.inputs[1].default_value=(.28,-.42,.86); n.links.new(g.outputs['Normal'],d.inputs[0]); r=n.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value=-.3; r.inputs[2].default_value=1.; r.inputs[3].default_value=.16; r.inputs[4].default_value=1.; n.links.new(d.outputs['Value'],r.inputs[0]); c=n.nodes.new('ShaderNodeCombineColor'); c.inputs[0].default_value=1.; n.links.new(r.outputs[0],c.inputs[1]); n.links.new(c.outputs[0],e.inputs[0])
+        return m
+    no,pa,dk,ch,la=flat('i0',(0,0,0)),flat('i1',(1,1,0),True),flat('i2',(1,0,0)),flat('i3',(1,0,.22)),flat('i4',(1,0,1)); done=set()
+    for o in list(S.objects):
+        if o.type=='LIGHT' or o.name.startswith('fog'): o.hide_render=True; continue
+        if o.type!='MESH' or o.data.name in done: continue
+        p=o; 
+        while p and not p.name.startswith('car'): p=p.parent
+        nm=o.data.materials[0].name; done.add(o.data.name); o.data.materials[0]=no if not p else pa if nm.startswith('body') else la if nm.startswith('lamp') else ch if nm.startswith(('chrome','snow')) else dk
+    S.world.node_tree.nodes['Background'].inputs[1].default_value=0
+S.render.engine='CYCLES'; c=S.cycles; c.samples=SAMPLES; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_quality='FAST'; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=2; c.volume_bounces=0; c.transparent_max_bounces=4; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.sample_clamp_indirect=4
 S.render.resolution_x,S.render.resolution_y=RES; S.render.threads_mode='FIXED'; S.render.threads=int(os.environ.get('TH','4')); S.render.use_persistent_data=os.environ.get('PD','1')=='1'; S.view_settings.view_transform='Standard'; c.debug_use_spatial_splits=False; S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGB'
-a=[int(x) for x in sys.argv[3:]]; R_=range(a[0],min(a[1],N),a[2] if len(a)>2 else 1) if a else range(N); out=OUT+'/'+SHOT; os.makedirs(out,exist_ok=True)
-for k in R_:
-    p=f'{out}/{k:04d}.png'
-    if os.path.exists(p): continue
-    import time; t0=time.time(); f(k/12.); S.render.filepath=p+'.part.png'; bpy.ops.render.render(write_still=True); print('FRAME',k,round(time.time()-t0,1),'cpu',round(time.process_time()),flush=True); os.replace(p+'.part.png',p)
+a=[int(x) for x in sys.argv[3:]]; R_=range(a[0],min(a[1],N),a[2] if len(a)>2 else 1) if a else range(0,N,2)
+def draw(out):
+    os.makedirs(out,exist_ok=True)
+    for k in R_:
+        p=f'{out}/{k:04d}.png'
+        if os.path.exists(p): continue
+        t0=time.time(); f(k/24.); S.render.filepath=p+'.part.png'; bpy.ops.render.render(write_still=True); print('FRAME',k,round(time.time()-t0,1),'cpu',round(time.process_time()),flush=True); os.replace(p+'.part.png',p)
+draw(OUT+'/'+SHOT)
+if 'car' in D.objects: parts(); c.samples=8; c.use_denoising=False; c.use_adaptive_sampling=False; draw(OUT+'/'+SHOT+'_id')
 print('SET',SHOT,N,'done',flush=True)

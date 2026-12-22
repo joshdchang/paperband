@@ -7,7 +7,8 @@
   clip NAME FILE [--person] [--crop x y w] [--from s] [--long s]    trace a clip; look at film/plates/NAME.jpg
 
   sets [workers] [PLACE ..]      build and light the 3D places in film/sets/places.py; draws what isn't drawn yet
-  sets PLACE:12 ..               one still of each, to look at first, in film/sets/still/
+                                 (a place with a car twice: PLACE is its light, PLACE_id which parts are the car)
+  sets PLACE:24 ..               one still of each, one second in, to look at first, in film/sets/still/
 
   peek COLS t t t ...            those moments side by side in film/out/peek.jpg
   render [workers] [t0 t1]       draw what isn't drawn yet
@@ -80,7 +81,7 @@ BLENDER = "bpy==5.3.1"
 
 def setup(args):
     from .. import MODELS
-    from . import BANK, MATTE, engine
+    from . import BANK, MATTE, engine, wax
 
     if "sets" in args and not (MODELS / "blender/bin/python").exists():
         for cmd in (["uv", "venv", "-q", "-p", "3.13", str(MODELS / "blender")], ["uv", "pip", "install", "-q", "-p", str(MODELS / "blender"), BLENDER, "numpy", "--extra-index-url", "https://download.blender.org/pypi/"]):
@@ -89,6 +90,9 @@ def setup(args):
     if not (BANK / "tex/grain.npy").exists():
         print("making the paper, wax and grain, once")
         engine.build()
+    if not (BANK / "tex/crayon3.npy").exists():
+        print("rubbing the crayon sheets, once")
+        wax.build()
     for p in (MATTE, BANK / "fonts/ReenieBeanie.ttf"):
         if not p.exists():
             print(f"missing: {p} (banks/README.md says where it comes from)")

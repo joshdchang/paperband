@@ -66,10 +66,11 @@ def kal(im, n, rot, cx, cy, rad=1.0):
 
 class World:
     """One picture. night: black paper and chalk (g = how much chalk). day: cream paper and graphite (g = grey, 1 is bare paper).
-    bg: [(ink, mask, how full)] under the drawing. wx: the same, over it. ln: [(ink, mask)] fat lines. sn: snow or dust."""
+    bg: [(ink, mask, how full)] under the drawing. wx: the same, over it. ln: [(ink, mask)] fat lines. sn: snow or dust.
+    For the look in wax.py: chalk draws g as rubbed chalk instead of pencil, who is a traced person's chalk, laid last."""
 
-    def __init__(s, night, g, door=None, bg=(), wx=(), ln=(), sn=None):
-        s.night, s.g, s.door, s.bg, s.wx, s.ln, s.sn = night, g, door, bg, wx, ln, sn
+    def __init__(s, night, g, door=None, bg=(), wx=(), ln=(), sn=None, chalk=False, who=None):
+        s.night, s.g, s.door, s.bg, s.wx, s.ln, s.sn, s.chalk, s.who = night, g, door, bg, wx, ln, sn, chalk, who
 
 
 class Door:
@@ -171,7 +172,8 @@ def who(i, t0, z=1.0, cx=0.5, cy=0.5, bg=None, wx=(), night=1, L=0.25, sp=1.0, k
 
 
 class Cuts:
-    """shots: [(start s, fn)], fn(t, u, l) -> RGB picture; u runs 0..1 through the shot, l is seconds since it began"""
+    """shots: [(start s, fn)], fn(t, u, l) -> RGB picture; u runs 0..1 through the shot, l is seconds since it began.
+    on: film frames a drawing lasts, 2 or 1. With 1 every frame is asked for, so a film can count its drawings from each cut."""
 
     def __init__(s, shots, on=2):
         s.shots, s.on = shots, on
