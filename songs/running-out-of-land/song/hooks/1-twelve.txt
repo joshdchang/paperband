@@ -1,0 +1,64 @@
+# Twelve hooks for the same moment. The horn of the boat is an F, which is 5 here. "now" is the hook the song had on 22 December.
+bpm 148
+key Bb
+form horn 9, empty 9, one 9, stair 9, runout 9, shout 9, mutter 9, long 9, again 9, name 9, what 9, now 9
+
+== horn 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ................|5--5-5--3-------|..3-5-5-5-5-3---|5--5-5--3-------|..3-5-5-5-5-2---|5--5-5--6-------|..5-6-6-6-6-5---|5--5-5--3-------|..3-3-3-2-2-1---
+words    SAY it a GAIN i ON ly HEARD my NAME SAY it a GAIN i'm RUN ning OUT of LAND SAY it a GAIN or SAY it WITH your HANDS SAY it a GAIN i ON ly HEARD my NAME
+
+== empty 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ................|..3-3-3-5-------|................|..3-3-3-5-------|..3-5-5-3-5-3---|..3-3-3-6-------|................|..3-3-3-5---3-2-|1---............
+words    SAY it a GAIN SAY it a GAIN i ON ly HEARD my NAME SAY it a GAIN SAY it a GAIN ~ ~ ~
+
+== one 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Gm7|F|Ebmaj7|Bb|Gm7|F
+sing     ................|3--3-3--3---....|3--3-3--3---....|..3-3-3-3-3-3---|5---3---........|3--3-3--3---....|3--3-3--3---....|..3-3-3-5-5-1'--|----7-5-........
+words    SAY it a GAIN SAY it a GAIN i ON ly HEARD my NAME ~ ~ SAY it a GAIN SAY it a GAIN i'm RUN ning OUT of LAND ~ ~
+
+== stair 1-9
+chords   Gm7|Gm7|Ebmaj7|Bb|F|Gm7|Ebmaj7|Bb|F
+sing     ................|6--6-6--5-------|5--5-5--3-------|3--3-3--2-------|..2-3-3-3-3-2---|6--6-6--5-------|5--5-5--3-------|3--3-3--5-------|..5-6-6-5-3-2---
+words    SAY it a GAIN SAY it a GAIN SAY it a GAIN i ON ly HEARD my NAME SAY it a GAIN SAY it a GAIN SAY it a GAIN i'm RUN ning OUT of LAND
+
+== runout 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Gm7|F|Ebmaj7|Bb|Gm7|F
+sing     ..............3-|5-5-5-5-3-------|5-5-5-5-........|5-5-5---........|5-5-..........3-|6-6-6-6-5-------|5--5-5--3-------|..3-5-5-3-3-2---|1---............
+words    i'm RUN ning OUT of LAND RUN ning OUT of RUN ning OUT RUN ning i'm RUN ning OUT of LAND SAY it a GAIN i ON ly HEARD my NAME ~
+
+== shout 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Gm7|F|Ebmaj7|Bb|Gm7|F
+sing     ............5-5-|5-1'------..5-5-|5-1'--7-5---....|..3-5-5-5-5-6---|5---........5-5-|5-1'------..5-5-|5-2'--1'--7-5---|..3-5-5-5-5-3---|................
+words    SAY it a GAIN SAY it a GAIN ~ ~ i ON ly HEARD my NAME ~ SAY it a GAIN SAY it a GAIN ~ ~ ~ i'm RUN ning OUT of LAND
+
+== mutter 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ................|1-1-1-1---......|1-1-1-1---......|1-1-1-5-------3-|2---............|1-1-1-1---......|1-1-1-1---......|1-1-1-6-----5-3-|..3-3-3-2-2-1---
+words    SAY it a GAIN SAY it a GAIN SAY it a GAIN ~ ~ SAY it a GAIN SAY it a GAIN SAY it a GAIN ~ ~ i ON ly HEARD my NAME
+
+== long 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Gm7|F|Ebmaj7|Bb|Gm7|F
+sing     ................|5-------5-5-3---|----------......|6-------6-6-5---|----------......|5-------5-5-1'--|------7---5-----|..3-5-5-3-3-2---|1---------......
+words    SAY it a GAIN SAY it a GAIN SAY it a GAIN ~ ~ i'm RUN ning OUT of LAND ~
+
+== again 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ................|5-3-3-5---3-5---|3-5---3-2-......|..3-5-5-5-5-3---|................|6-3-3-6---3-6---|3-6---5-3-......|..3-5-5-3-3-2---|1---............
+words    SAY it a GAIN a GAIN a GAIN ~ ~ i ON ly HEARD my NAME SAY it a GAIN a GAIN a GAIN ~ ~ i'm RUN ning OUT of LAND ~
+
+== name 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ..............3-|5-5-5---5-3-----|..............3-|5-5-5---5-3-----|..5-5-3-5-----3-|6-6-6---6-5-----|..............3-|5-5-5---3-2-----|1---............
+words    i ON ly HEARD my NAME i ON ly HEARD my NAME SAY it a GAIN / i ON ly HEARD my NAME i'm RUN ning OUT of LAND ~
+
+== what 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ................|5-5-5-6-5-......|................|5-5-5-6-5-......|..3-5-5-5-5-3---|5-5-5-1'--7-5---|................|..3-5-5-5-3-2---|1---............
+words    WHAT did you SAY ~ WHAT did you SAY ~ i ON ly HEARD my NAME WHAT did you SAY ~ ~ i'm RUN ning OUT of LAND ~
+
+== now 1-9
+chords   Ebmaj7|Ebmaj7|Bb|Ebmaj7|Bb|Gm7|F|Ebmaj7|Ebmaj7
+sing     ..............3-|--2-1-5-------1-|3-2-1-6,1-----3-|--2-1-5-------1-|3-2-1-2-----..3-|--2-1-6-------3-|5-3-2-1-7,------|..1-2-3-5---3-6-|------5-----....
+words    SAY it a GAIN / the WA ters GET ting WIDE / SAY it a GAIN / say IT with your HANDS SAY it a GAIN / i'm RUN ning OUT of LAND i ON ly HEARD my NAME ~

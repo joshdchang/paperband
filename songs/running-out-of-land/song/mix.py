@@ -1,70 +1,68 @@
-"""Levels, section by section, in dB against her. The beat is as loud as she is from the first hook on, which is what makes a fast song fast. soundings mix [final]"""
+"""Levels, section by section, in dB against her, and what happens once. Every hit has room to land in: the band steps back a tenth of a second for it. soundings mix [final]"""
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-import numpy as np
-
+from soundings import moves
 from soundings.desk import Desk
 from soundings.players.ensemble import DESK as USUAL, KIT
 from soundings.sound import SR, band, bell, fx, room, shelf
 from . import SLUG, TITLE
-from .score import SCORE as s, STOPS
+from .score import SCORE as s, SHEET as page, STOPS
 
-W = "over the water"
-BUS = dict(drums=KIT | dict(kick=8, snare=4.5, hats=-10.5, over=-6, toms=5.5), bass=dict(bass=0), runner=dict(fingers=0), steel=dict(strum=0), wide=dict(ring=0, chime=-6), keys=dict(piano=0), bows=dict(cello=0, violin=-5), bells=dict(vibes=0), crowd=dict(others=0), rail=dict(boat=0),
-           after=dict(joiners=0), air=dict(sea=0, horn=0, man=-3), voice=dict(lead=0))
+BUS = dict(drums=KIT | dict(kick=8, snare=9, hats=-9, over=-6, toms=5.5, clap=-3, air=0, shakes=-4), bass=dict(bass=0), runner=dict(fingers=0), steel=dict(strum=0), wide=dict(ring=0), keys=dict(piano=0), bows=dict(cello=0, violin=-3), bells=dict(vibes=0),
+           crowd=dict(others=0), rail=dict(boat=0), after=dict(joiners=0), air=dict(sea=0, horn=0, man=-3), voice=dict(lead=0))
 PLAN = dict(
-    drums=dict(harbour=(-9, -3), v1=(-1.5, .5), pre1=(-1, 3), h1=6.5, after1=3, v2=(1, 3.5), pre2=(3, 6.5), h2=7.2, bridge=-6, rise=(-4, 6), alone=-9, h3=8.5, last=0) | {W: 6.5},
-    bass=dict(harbour=-2, v1=1, pre1=2, h1=7, after1=4, v2=3.5, pre2=4, h2=7.5, bridge=-1, rise=(0, 5), h3=8.2, last=0) | {W: 6.5},
-    runner=dict(harbour=(0, 1.5), v1=-2.5, pre1=-2, h1=-4, after1=-1, v2=-3, pre2=-3, h2=-3, bridge=-3, rise=-4, alone=-6, h3=-5, last=-4) | {W: -3},
-    steel=dict(v1=-12, pre1=(-9, -5), h1=-1, after1=-5, v2=-8, pre2=(-7, -3), h2=-2.8, rise=(-10, -2), h3=.5, last=-6),
-    wide=dict(pre1=-7, h1=-2, after1=-5, v2=-10, pre2=(-7, -2), h2=-2.4, rise=(-8, 1), h3=1, last=-6) | {W: -1},
-    keys=dict(v2=-7, h2=-6, bridge=-7, h3=-5, last=-8),
-    bows=dict(far=(-5, 1), harbour=(-4, 1), v1=-8, pre1=(-7, -4), h1=-9, after1=-2, v2=-8.5, pre2=(-6, -3), h2=-9, bridge=-6, rise=(-5, -1), h3=-7, last=-2) | {W: -5},
-    bells=dict(harbour=-5, v1=-12, h1=-10, v2=-12, h2=-10, bridge=-10, h3=-8, last=-7),
-    crowd=dict(h2=-4, h3=-1),
-    rail={W: (-1, 0), "far": (-9, -8), "h3": -5},
-    after=dict(v1=-7, pre1=-6, h1=-5, v2=-6, pre2=-6, h2=-5, bridge=-7, h3=-4),
-    air=dict(far=(-2, -4), harbour=(-7, -16), pre1=-10, bridge=-18, alone=-17, last=(-10, -9)) | {W: -9},
-)
-SING = {"v1": 2.4, "pre1": 2.6, "h1": 5.4, "v2": 3.4, "pre2": 3.2, "h2": 6, W: 4, "bridge": 4.6, "rise": 3.4, "alone": .5, "h3": 7.2, "last": 2.5}
-FADE = {"far": (-3, -1), "harbour": (-2, 0), "h1": -.6, "bridge": -.8, "alone": -1.5, "h3": .6, "last": (-.5, -2)}
+    drums=dict(harbour=(-9, -3), v1=(.5, 2), pre1=(.5, 4), h1=7, after1=4, v2=(2, 3.5), pre2=(3, 7), h2=7.5, wood=(1, 3), water=7, bridge=-6, rise=(-4, 6.5), alone=-8, h3=8.5, last=2),
+    bass=dict(harbour=-2, v1=2, pre1=3, h1=7, after1=5, v2=4, pre2=4.5, h2=7.5, wood=3.5, water=7, bridge=0, rise=(0, 5), h3=8.2, last=2),
+    runner=dict(harbour=(0, 1.5), v1=-1.8, pre1=-3, after1=-1, v2=-2, wood=-1.5, water=-1, bridge=-3, rise=-4, alone=-5, last=-4),
+    steel=dict(v1=-11, pre1=(-9, -5), h1=-2, after1=-5, v2=-9, pre2=(-7, -3), h2=-3, rise=(-10, -2), h3=-.5, last=-6),
+    wide=dict(pre1=-7, h1=-1.5, after1=-5, pre2=(-7, -2), h2=-1.5, wood=(-8, -5), water=-3.5, rise=(-9, 1), h3=1),
+    keys=dict(v2=-7, h2=-6, bridge=-7, h3=-4),
+    bows=dict(far=(-5, 1), harbour=(-4, 1), v1=-8, pre1=(-7, -4), h1=-8, after1=-2, v2=-8, pre2=(-6, -3), h2=-6, wood=-5, water=-9, bridge=-6, rise=(-6, -1), h3=-4, last=-3),
+    bells=dict(harbour=-5, v1=-11, h1=-9, v2=-6, alone=-9),
+    crowd=dict(h2=-1, wood=-3, h3=0),
+    rail=dict(far=(-9, -8), water=(1, 0)),
+    after=dict(v1=-7, pre1=-6, h1=-5, v2=-6, h2=-5, bridge=-7, h3=-4),
+    air=dict(far=(-2, -4), harbour=(-7, -16), pre1=-5, v2=-16, water=-4, bridge=-17, rise=-16, last=(-14, -8)))
+SING = dict(v1=2.2, pre1=2.6, h1=5, v2=3, pre2=3.6, h2=6, wood=4, water=4.2, bridge=3.8, rise=3.4, alone=.5, h3=7, last=3.5)
+FADE = dict(far=(-3, -1), harbour=(-2, 0), h1=-.6, water=0, bridge=-.8, alone=-1.5, h3=.6, last=(-.5, -2))
 PAN = dict(fingers=-.25, cello=.18, violin=-.3, vibes=.35, piano=-.12)
 # The strummed guitar's top string rings at 880 to 930 Hz on F and B flat, louder than the rest of the chord. Two listeners flinched at it.
-TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(6500, 2)), ring=lambda y: fx(y, bell(340, -3, .7), bell(1300, -4, .7), bell(3600, -5.5, .7)),
-    violin=lambda y: fx(y, bell(2800, -3, .8)), boat=lambda y: fx(y, bell(400, -3, .7)), strum=lambda y: fx(y, bell(300, -5, .7), bell(3200, -6, .7), bell(905, -6, 3.5)), chime=lambda y: fx(y, shelf(3500, -4)))
+TONE = USUAL["tone"] | dict(ring=lambda y: fx(y, bell(340, -2, .7), bell(1300, -3, .7)), strum=lambda y: fx(y, bell(300, -4, .7), bell(3200, -7, .7), bell(905, -6, 3.5), shelf(6500, -4)),
+                            fingers=lambda y: fx(y, bell(250, -3), bell(2600, -1.5, .7), shelf(5000, .5)), violin=lambda y: fx(y, bell(2800, -3, .8)), boat=lambda y: fx(y, bell(400, -3, .7)), lead=lambda y: fx(y, bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(6500, 2)))
 FAR = ("cello", "violin", "boat")
-WET = ("sea", "horn", "man", "lead", "others", "throw")
-
-
-def under(x, d, a, z, top, open_=.03):
-    """Between a and z the band is heard through water: only what is under `top` Hz. It takes open_ seconds to come up."""
-    p, q = max(0, round((a - .02) * SR)), round((z + .05) * SR)
-    t = np.arange(q - p, dtype="f") / SR + p / SR
-    wet = np.interp(t, [a - .01, a + .02, z - open_, z], [0 if a > .1 else 1, 1, 1, 0]).astype("f")[:, None]
-    for k in x:
-        if k not in WET:
-            y = x[k][p:q]
-            x[k][p:q] = y * (1 - wet) + 1.4 * band(y, 30, top) * wet
 
 
 def treat(x, d):
-    """It starts far out, and then somebody is sitting next to you with a guitar. Before the last chorus she goes under, and comes up on the highest note so far."""
-    if d.part is None or "far" in d.score.form:
-        z = round((d.score.at(3) + 2.5) * SR)
+    """It starts far out, and then somebody is sitting next to you with a guitar. After that, one thing at a time."""
+    here = d.score.form
+    if "far" in here:
+        a = round(d.score.at(s.S("far", 2), 1.9) * SR)
+        z = a + round(3.0 * SR)
         for k in FAR:  # everything before the guitar is out on the water; the guitar is beside you
             if k in x:
                 y = x[k][:z].copy()
-                y[round(d.score.at(3) * SR):] = 0
-                x[k][: round(d.score.at(3) * SR)] = 0
+                y[a:] = 0
+                x[k][:a] = 0
                 x[k][:z] += .45 * band(y, 90, 2200) + 1.3 * room(band(y, 120, 2600), 3.0, 1.2, 3400)
-    if d.part is None or "h3" in d.score.form:
-        under(x, d, d.score.at(s.S("h3")), d.score.at(s.S("h3"), 1.5), 420)
+    if "h1" in here and "pre1" in here:  # in the hole where the wood stops: the horn, and her first word coming at you backwards
+        moves.back(x, d, "lead", (s.S("h1"), 0), beats=1.75, gain=-7, take=1.5)
+    for name in ("pre1", "h1", "h2"):  # where the wood stops, and the hole where the echo should be: only what hangs in the air
+        if name in here:
+            moves.ring_out(x, d, (s.S(name, 3), 2), gain=-3)
+    if "v2" in here:  # the last light goes out across the water
+        moves.throw(x, d, "lead", page.when("one", 1, "v2"), beats=1.5, gain=-8)
+    if "rise" in here:  # it starts as if from under the pier and comes up into the open
+        moves.open_up(x, d, ("strum", "ring"), (s.S("rise", 4), 0), 16, low=500)
+    if "alone" in here and "h3" in here:
+        moves.back(x, d, "lead", (s.S("h3"), 0), beats=1.0, gain=-7, take=1.5)
+    if "last" in here:
+        moves.throw(x, d, "lead", page.when("ning", -1, "last"), beats=.6, gain=-7, times=7)
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL["yields"] | dict(boat=2, ring=9, strum=8, chime=7, clap=2.5, vibes=5), hall=USUAL["hall"], near=USUAL["near"], stops=STOPS + [(s.S("rise", 7), 3, 1), (s.S("alone", 3), 3, 1)],
-            loud="h2", asis=("drums",), duck=dict(bass=2.5, wide=1.5, steel=1), throw=-17, goal=-9.5, crew=("crowd", "after", "rail"), treat=treat, sides=.25,
-            wide=dict(strum=6, ring=5, chime=4, over=4, hats=3, others=5, joiners=4, fingers=3, vibes=3, violin=3, boat=4, piano=3))
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL["yields"] | dict(boat=2, ring=9, strum=8, clap=2.5, vibes=4), hall=USUAL["hall"], near=USUAL["near"], stops=STOPS,
+            loud="h2", asis=("drums",), duck=dict(bass=2.5, wide=1, steel=1), clear=dict(bass=6, wide=5, steel=4, keys=4, bows=2, runner=3), throw=-17, goal=-9.5, crew=("crowd", "after", "rail"), treat=treat, sides=.25, wide_from=125, lifts=page.lifts(),
+            wide=dict(strum=6, ring=6, over=4, hats=3, others=6, joiners=4, fingers=3, vibes=3, violin=4, boat=4, piano=4, cello=3))
 
 if __name__ == "__main__":
     DESK.build()
