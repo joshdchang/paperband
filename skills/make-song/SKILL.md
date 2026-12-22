@@ -109,7 +109,7 @@ style kept the thing that was wrong with it.
 Come up with several and pick the one that gives the *music* something to do. A
 test: can you say how it is heard in the first ten seconds, in the hook, and in
 the last five? If it only lives in the lyrics, keep looking. Write it in one
-sentence at the top of `song/score.py`.
+sentence at the top of `song/song.txt`.
 
 ## 3. Write the words and the tune together
 
@@ -126,9 +126,17 @@ Read [writing.md](references/writing.md). In short:
   the beat; little words are quick and light. This is what most often makes the
   voice feel stiff or "a beat behind".
 
-Write several hooks and several versions of the main lines before choosing.
-Place every syllable by hand in `song/score.py`, then run `soundings score`. Its
-numbers are symptoms to look at, not targets to hit.
+**Hold a contest for the hook before anything else.** Write ten or more in
+`song/hooks.txt`, different in kind and not ten versions of one. `soundings hooks`
+sings them all over the same small band, `soundings hooks ask` has a listener say which
+it can still sing with nothing playing, and the best two or three go round again with
+their answers applied. Choosing between short hooks is where the listener has agreed
+with Josh most often. The hook the song first had came last of twelve this way.
+
+Then the whole song goes on **one page**, `song/song.txt`: her words, her tune and every
+player under them in the same columns ([writing.md](references/writing.md)).
+`soundings score` checks it and `soundings read SECTION` prints it. Its numbers are
+symptoms to look at, not targets to hit.
 
 ## 4. Plan how it travels
 
@@ -195,16 +203,22 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 - Use **recordings of real instruments**. Synthesised ones were heard as
   synthetic nearly every time. Note each source and licence in `NOTES.md`; only
   sounds free for commercial use go into a song.
-- Pick few players and give each a job. If two do the same job, cut one. "Way
-  too busy… just sounds like noise" was too many things competing.
+- **Write a phrase, not a player.** Every entrance, hit and hole on the page answers a
+  word: they play her rhythm with her, finish her line, or get out of the way of it. Parts
+  written one player at a time came in on bar lines in the middle of her sentence, and he
+  heard it: "it's not the amount of layers but how they coherently interact with each other
+  and how complexity and suprise comes in and out and the rigth moments".
+- Give each player a job. If two do the same job, cut one or let them do it together, in
+  the same rhythm. How many there are is not the question: his records are fuller than ours.
 - Write each as a person: what their hand repeats, what changes the second time,
   where they breathe. A pattern looped unchanged is the fastest way to boring.
 - Hits land on the grid; feel comes from a few milliseconds and from strength.
 
 **The voice** is a stand-in that hums the vowels so he can sing over it. Aim for
-pretty and clear. The nearly human version was "uncanny". Start from
-`soundings.voice.close`, which is the hum he likes with a mouth. The older, brighter
-voice (`choir`) needs a loud band around it: alone and close it reads as a buzzy horn. A clear, high voice with no body under it
+pretty and clear. The nearly human version was "uncanny". Two singers, both the hum he
+likes with a mouth: `voice.close` when she is nearly alone, `voice.front` when a band is
+playing. `front` can say one note twice, so a hook may repeat notes. The older `choir`
+reads as a buzzy horn. A clear, high voice with no body under it
 is "grating": keep the soft hum and its low shadow leading, and let the open
 mouth only say which vowel. Never use a recording of a real singer: he has ruled
 it out. Letting an instrument or other voices join as she lets go of a line was
@@ -238,6 +252,13 @@ that mattered:
 - Guitars and keys give up some of that range only while she sings.
 - Choruses get wider and gain parts; they don't just get louder.
 - Leave the quiet parts quiet. The last fader (`FADE`) is there for that.
+- **Hits need room.** `clear` makes the band step back a tenth of a second for each kick
+  and snare. Without it everything smears, which he called "cluttered", then "poor production".
+- **`soundings records`** puts a section beside four records he sent, octave by octave, and
+  names the player each gap comes from. Run it before you believe your own mix.
+- **One thing happens once.** `soundings.moves` has what a producer does at one moment: a
+  word thrown down the pier, a sound running backwards into a downbeat, the band under water,
+  what hangs in the air in a stop.
 
 Change one thing at a time and re-run `soundings round`. A round of a full song
 takes about a minute, so many small rounds beat one large rewrite.
@@ -263,7 +284,9 @@ safer than Josh does, so never let it talk you out of the song's strangest idea.
 
 When a section comes across wrong, don't guess: `soundings blame SECTION` removes one
 sound at a time and shows which one is responsible. That is how a harsh cricket
-and an accidental heavy-metal ending were found.
+and an accidental heavy-metal ending were found. When he has a **word** for it ("scratchy"),
+`soundings point "scratchy" FROM LONG FOLDER` gives a listener his word, the passage and
+every player in it alone, unnamed, and asks which one he meant.
 
 Then ask yourself, honestly: is the hook memorable? Is there a moment someone
 would replay? Would he call it pleasant? If the answer is weak, go back to step

@@ -45,7 +45,8 @@ Things he has said about the whole effort:
 | scattered, "not inspired" | Parts that don't share a pulse or a reason. In an opening: several good ideas in turn, when he wants one that is run with |
 | "it just sort of dies", "nothing, weird gaps" | A promise with no payoff. Single events with nothing carrying on between them. It isn't the beat, and louder won't fix it |
 | robotic | Even timing and strength, one recorded hit repeated, a lead guitar too clean |
-| scratchy, "like a brush" | Brushes, breath noise, hiss, pick noise too close |
+| scratchy, "like a brush" | Brushes, breath noise, hiss, pick noise too close. Under a full song: held chords through a driven amplifier, a picked bass that growls on every note, bow grain |
+| cluttered, "poor production" | Not the number of players. Parts that come in on bar lines instead of on her words; hits with no room round them; a singer with no top, so guitars fill it and she is turned up until the bottom is mud |
 | static | Steady crickets, tape or radio noise. A short quiet amount was fine once |
 | grating, whiny | A high, hollow voice, worse when it is alone: loud at 500 Hz-1 kHz, no body under 250 Hz, held long |
 | chaotic, no emotional resonance | A tune with leaps nobody would speak; clever parts competing; images with nobody in them |
@@ -92,6 +93,7 @@ Newest last. Pages are at `https://kraken.tail922cf9.ts.net/soundings/NAME.html`
 | Not Yet (asked for as "upbeat, and fast", "incredibly atmospheric and nostalgic", "entirely of samples", "a really… incredible bridge that is surprising") | "kinda sucked", "noisy and annoying" (said of the upbeat ones together; see the last row) | A child who won't come in, on the two notes children are called with. Every sound is a recording: a screen door for a snare, a light's hum for a bass, a harmonica for the voice. Three of the first four blind listeners drifted in a 16-bar first verse, with the first chorus only at 0:44; two rounds of mixing left that alone, and then the verse was halved. The bridge, a bouncing ball that speeds up into a note, was the best moment for most of them, though its long roll reached one as a "malfunctioning machine" |
 | The upbeat batch of 22 Dec: Look, No Hands · Not Yet · Everybody Waves at Trains · Supper's Almost · Never Came Down · Same Speed | "I made a bunch of more upbeat stuff and they all kinda sucked… why did these just sound noisy and annoying?" | General. Checked against Stay Till the Static and Honey in the Wires, one measured thing held up: the snare. It came every .7 to .8 s in these, against 2.1 s in Static, 2.7 then 1.3 in Honey, 1.46 in the "Watch" clip and 1.6 in Whale in the Pool, the one he partly liked. They also had more hard hits up top (2.5 to 5.3 a second; Static 1.7, Honey 2.1). Did NOT hold up: "the voice is level with the band at 1-2.5 kHz" and "the top never clears between hits" are both just as true of Static. Readings, not measured: door slams, sprinklers and boxcars doing the drums' job, so every beat was a small burst of noise; quick words on a voice with no consonants ("kazoo", "cartoonish", "nasal buzz"); each began from a clever sound, and nearly all became one lyric (dusk, moon, somebody called home). The blind listener put five of the six above Stay Till the Static at least once. Said next: "Stay Till the Static, on the other hand, is really excellent. What I want is to be able to make something faster that still feels as excellent, but it seems like this is very hard" |
 | Static, Faster (his favourite's tune, words and chords over a running guitar at 144) | "the opening of this does not have the emotional resonance of the original one, yet it still feels mellow and subdued" | General: speed added underneath doesn't make a song urgent. The tune, the singer and the words were still those of a slow song, and what made the opening ache (a cello and soft vibraphone with room round them) was what had to go to make it run. A fast song has to be fast because of what it is about |
+| Running Out of Land, v5 (his ask for something fast that aches) | "This new song is much better so it's a good note to remember but it's still not quite there yet. I think it just feels a little cluttered and doesn't have quite the hook it could have." Then: "it's not the amount of layers but how they coherently interact with each other and how complexity and suprise comes in and out and the rigth moments", "maybe "clutter" i just mean "poor production"", and "some of the underlying sound in v5 seems kinda scratchy" | General, and the first fast song he called better: somebody is leaving, so it can't wait. What held it back was the software, which had been bending the writing: a voice that smeared repeated notes made every hook wander; players written blind to her arrived in the middle of her sentences; nothing made room for a hit; nobody had put it beside a record. All four are fixed in the program (`sheet.py`, `voice/front.py`, `clear`, `soundings records`). v6 is the same song written again with them |
 
 **About those five seconds.** 0.0 a quiet real night field, its crickets heard
 only through a long reverb, an owl. 1.3 a real phone bell far away that happens
@@ -139,8 +141,8 @@ piano. So low scores on bare sketches say little about the writing.
 ## 5. What nobody has solved yet
 
 - **A truly inspired melody, and singing that sells it.** Named as the main gap
-  on the best-received song. Ideas not yet tried enough: writing ten hooks and
-  keeping one; letting the tune break its own pattern once per verse; leaving
+  on the best-received song. Writing twelve hooks and keeping one is
+  now a command (`soundings hooks`) and found a better one the first time. Not yet tried enough: letting the tune break its own pattern once per verse; leaving
   whole beats empty; a harmony that changes under a repeated phrase; an
   instrument finishing her line.
 - **Held notes that sound alive.** The blind listener's main complaint about every
@@ -153,6 +155,8 @@ piano. So low scores on bare sketches say little about the writing.
   quieter than the last ("a pneumatic valve"), because they were alike and sat apart
   from the voice. Nearly silent is right. Quick low words are where a voice turns
   "cartoonish"; hushed, breathy and darker versions all ranked below the open one.
+  Tried on Running Out of Land: brighter, doubled a few cents apart, struck harder, or with a mouth that wanders and talks: "brass", "an accordion", "mechanical".
+  Softer and cleaner won each time, by a little, and the curls it could not carry were rewritten as straight notes.
   Tried on Look, No Hands: notes hit, slid into or set apart at random, and lines that stop, fall or fade, by pitch and strength
   alone. Over a band nobody could hear it (tied in a blind test). What did help was fewer words: a line left empty for the birds
   beat a full verse. A hook dropped an octave and left exposed was "a comic imitation of singing"; a crowd singing it that low, "growling".

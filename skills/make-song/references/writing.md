@@ -53,6 +53,14 @@ would anybody else have written it?
 - Held notes should sit in the chord, or lean on it on purpose. `soundings score`
   lists held notes a semitone from a chord note.
 
+**The hook, measured** (Feels Like, Wildest Dreams, Watch, War, read from their split voices):
+17 to 36% of notes say the same note again, half the hook sits on two notes, it is silent for 20 to
+40% of its length, and it leaps more than a third 7 to 18% of the time. Ours wandered, never said
+a note twice and never stopped. Of twelve, listeners remembered the ones built like somebody
+calling: one word held, the rest quick, a hole after it, and something small coming back out of the
+hole. What made the winner better each round, in their words: take out the second echo, and let the
+third call go up and stay there.
+
 ## Phrasing
 
 This is most of what makes the voice feel human, more than its tone.
@@ -86,21 +94,36 @@ This is most of what makes the voice feel human, more than its tone.
    | `GAIN^` | her voice breaks into the light one. Once or twice in a song |
    | `SALT/` | slides up to it. Rare |
 
-   And how hard, per line: `close.lead(..., touch={("alone", 0): .5})`. When a line comes
-   back, change at least two of: where it starts, where it is cut, how hard, the top note.
+   And how hard, per line: `touch={("alone", 0): .5}` on `front.lead` or `close.lead`. When a line comes
+   back, change at least two of: where it starts, where it is cut, how hard, the top note. When a whole chorus
+   comes back, give it another attitude (asking, wanting an answer, past being polite), or it is "interchangeable".
+
+   **No curls on a held high note** (up a fourth and back down inside one vowel, or a swell with `<` over a band).
+   Every listener laughed at them: "bwaa-OO", "a very enthusiastic horn player". Go up and stay, or sink a half step
+   when the chord does.
 
 Then test it the way he will: tap the beat and speak the words in rhythm. Any
 spot where your mouth trips is a spot he'll trip.
 
-## Writing it down
+## Writing it down: the page
 
-In `song/score.py`, one line is one breath:
+`song/song.txt` is the whole song. One character is a sixteenth, so everything that happens together is in one column:
 
-```python
-L((-.5, 62, "it"), (0, 66, "DRIPPED"), (1, 66, "a"), (1.5, 69, "LAKE"), (3, 62, "~"), 5.5)
+```
+== hook 1-2
+chords   Ebmaj7|Bb
+sing     5-------5-5-3---|--..5-3-..5-3-..      steps of the key; - holds, . is silence, ' up an octave, , down
+words    SAY it a GAIN a GAIN a GAIN            CAPITALS are leaned on, ~ carries a vowel to a new note
+kick     9.....5.....8...|9.....8.....8...      1 to 9, how hard
+ring     8-------6-6-8---|7---..7---..7---      the band says it in her rhythm
+crowd    ................|..........5-3-..      anybody else who sings, and what: "crowd: a GAIN"
+== hook 3-4 like hook 1-2                       again, except the rows written here
 ```
 
-Each entry is (beat in the section, note, syllable); the last number is where
-she lets go. CAPITALS are leaned on, `~` carries the vowel to a new note, beats
-may be negative for a pickup. `moved(16, line)` repeats a line later. Unknown
-words go in `SAY` with a vowel from `soundings/voice/mouth.py`; `soundings score` lists them.
+`soundings/sheet.py` begins with every rule. Unknown words go in `SAID` in `song/score.py` with a vowel from
+`soundings/voice/mouth.py`; `soundings score` lists them. `SHEET.when("coat")` is the bar and beat she sings a word on,
+for anything in `mix.py` or `world.py` that should happen there. Songs from before 22 Dec 2026 write the tune as
+`L((-.5, 62, "it"), (0, 66, "DRIPPED"), …, 5.5)` in `score.py`: beat in the section, note, syllable, and where she lets go.
+
+**Read it as one person before you render.** `soundings read hook` and go down the columns: who is with her on the
+leaned words, who is in the hole, what is new since the last time, and is there a bar where nobody would miss anything?

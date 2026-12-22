@@ -18,7 +18,7 @@ verdicts.md, and here if it changes how far to trust the listener.
 
 ## Contents
 
-1. A full listen · 2. An audition · 3. How to read what it says · 4. The loop ·
+1. A full listen · 2. One word, one passage; an audition · 3. How to read what it says · 4. The loop ·
 5. When it goes wrong
 
 ## 1. A full listen
@@ -44,7 +44,16 @@ anything to the task: not which song is yours, not what you changed, not what yo
 hope. It will find what it is told to look for. The key is in `build/blind/`;
 open it after the report.
 
-## 2. An audition
+## 2. One word, one passage
+
+He says a word about how something sounds ("scratchy"). Export every player at the level it has in the mix
+into a folder, then `soundings point "scratchy" 54 13 build/solo`. The listener gets his word, the passage, and each
+player alone and unnamed. It named two guitars and the bass in v5, then the voice's own breath in the next
+mix, which no measurement had put first. Send it again after the fix, to somebody new.
+
+And for hooks, `soundings hooks ask`: it hears each once and then has to sing back what it remembers.
+
+## An audition
 
 For one decision (a voice, a sound, a hook), compare versions of the same 15 to
 29 seconds instead of asking about whole songs.
@@ -181,6 +190,13 @@ over". Its best moment both times was the same: the band gone, the tune alone, t
 different and every line directed, the third version came first, over Static. A fourth try at her
 tone (closing her mouth between notes, starting each one differently) was four identical clips to
 a new listener.
+
+**On the second Running Out of Land** (22 Dec 2026) two listeners ranked twelve hooks nearly alike, then five
+better ones exactly alike at the top, and a third, given only the whole song, sang the hook back right. The full
+listens put the new version over the old and over Static (70%). Four listens out of four called the lead "a horn" and still
+followed what she meant. Brighter, livelier, doubled and struck versions of her tone were each "brass", "an accordion",
+"mechanical" beside the soft one; less breath at the starts was the only change to her that won. So with this voice: soft,
+clean, few bends, and spend the rounds on the tune and what the band does with it.
 
 ## 5. When it goes wrong
 

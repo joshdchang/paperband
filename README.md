@@ -14,11 +14,14 @@ cd songs/stay-till-the-static-recut
 soundings round                          # render everybody, mix, run every check
 ```
 
+To write one: `soundings new "Title"`, put a dozen hooks in `song/hooks.txt` and run `soundings hooks`, then write the
+whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
+
 `soundings help` lists every command.
 
 | Folder | What is in it |
 | --- | --- |
-| `soundings/` | The program. `score` and `desk` are the two ends; between them are `players/`, `voice/`, `band/` and `guitar/`. `check/` measures, `listen/` prepares blind tests, `taste/` knows what he likes, `video/` draws, `page/` publishes |
+| `soundings/` | The program. A song is one page (`sheet`) that says what everybody does under each word; `desk` mixes it and `moves` does what happens once. Between them are `players/`, `voice/`, `band/` and `guitar/`. `check/` measures, `listen/` prepares blind tests, `taste/` knows what he likes, `video/` draws, `page/` publishes |
 | `songs/` | One folder a song: `song/` is its words, tune, players and levels, `NOTES.md` is what was asked for and what he said |
 | `starter/` | What `soundings new` copies |
 | `skills/` | How to use all this to make something good: `make-song` and `make-music-video` |

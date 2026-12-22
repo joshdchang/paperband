@@ -25,8 +25,10 @@ with the old behaviour as its default, then render one song that uses it.
 
 | You write (`songs/<title>/song/`) | What |
 | --- | --- |
-| `score.py` | idea, form, chords, words, tune, stops. The only clock |
-| `band.py` | one function per player; `PLAYERS` names them |
+| `song.txt` | **the song**: tempo, form, chords, her words and tune, and what every player does, in the same columns |
+| `hooks.txt` | the hook contest, written the same way |
+| `score.py` | opens the page; chord notes, vowels for unknown words, stops. The only clock |
+| `band.py` | who the players are: which instrument, how it is held. What they play comes from the page |
 | `voice.py` | who sings where |
 | `world.py` | the place: found sounds |
 | `mix.py` | levels per section, tone, who gives way, rooms |
@@ -39,7 +41,9 @@ with the old behaviour as its default, then render one song that uses it.
 | `sound.py` | `keys(...)`, `put`, `band`, `room`, `fx`, `bell`, `shelf`, `comp`, `humanize` |
 | `players/ensemble.py` | **start here.** The band most songs share: `pick` `strum` `ring` `chime` `mutes` `glide` `bass` `bowed` `vibes` `piano` `strings` `drums` `whistle`. You write a function that says what each plays in a bar. `KIT` and `DESK` are levels, tones and rooms that already suit them |
 | the rest of `players/` | `drums` `electric` `acoustic` `field` `foley`, and the odd ones: `bowed` (one close cello), `wall` (driven guitars held back), `sampler` and `tape` (any recording as an instrument), `railway`, `whales`, `oscillator`, `clicks`, `passing` (a whole song going by) |
-| `voice/` | `close` is the singer he likes best: `lead`, `many` (a crowd or a harmony), `joiners` (others who come in as she lets go). `vary` changes how each note starts, `reach` is how far she scoops up to one; keep `reach` near .03 in a low, talked line. `choir` is the older, brighter singer; `whistle`, `talk`, `wordless` and `carrier` are other kinds of voice |
+| `sheet.py` | the page: `SHEET.bass("bass")`, `.pick`, `.strum`, `.ring`, `.notes("cello", 46)`, `.chords`, `.drums()`, `.sings("crowd")`, `.when("word")`, `.lifts()` |
+| `moves.py` | what happens once: `throw` `back` `suck` `under` `far` `ride` `open_up` `ring_out`, called from `treat` in `mix.py` |
+| `voice/` | `front` is the singer when a band plays: `Way(bright, hum, presence, twice, air, grain…)` a section, `touch` a line. `close` is the same person nearly alone: `lead`, `many` (a crowd or a harmony), `joiners` (others who come in as she lets go). `vary` changes how each note starts, `reach` is how far she scoops up to one; keep `reach` near .03 in a low, talked line. `choir` is the older, brighter singer; `whistle`, `talk`, `wordless` and `carrier` are other kinds of voice |
 | `desk.py` | the mix. `treat=` is a function for anything only this song does (a band behind a door, heard through water) |
 
 **Time.** The starter is in 4 at 100. Everything else is an argument of `Score`:
@@ -59,6 +63,9 @@ section short bars (`meter` 2). A list, `hill=[.45, .45, .5, .6]`, says it bar b
 | Argument | What it does |
 | --- | --- |
 | `goal=-9.6` | finished loudness. About −13 suits something quiet and close |
+| `clear=dict(bass=6, wide=5)` | dB each group gets out of the way of every kick, snare and clap, back within a tenth of a second |
+| `lifts=SHEET.lifts()` | the `strum~ 0|-3` rows on the page: dB for one player in one bar |
+| `wide_from=125` | from how low the sides are allowed. 220 keeps the body of the song in mono |
 | `throw=-13` | echo of her line endings, in dB. `None` turns it off, which suits a dry, close voice |
 | `duck=dict(bass=3, guitars=1.5)` | dB each group dips under the kick |
 | `pan=dict(piano=-.1)` | −1 left to 1 right |
@@ -191,7 +198,7 @@ The machine is shared and usually busy.
 | Symptom | Cause |
 | --- | --- |
 | "was rendered for another version of the form" | Form or tempo changed: `soundings render` with no names |
-| "NO VOWEL for…" | Add the word to `SAY` in `song/score.py` |
+| "NO VOWEL for…" | Add the word to `SAID` in `song/score.py` (`SAY` in older songs) |
 | page says "the page says X, the score sings Y" | `TEXT` in `page.py` and the lines in `score.py` differ, or a word needs a hyphen between syllables |
 | Kick, bass or guitar "late" with a wide spread in `tune` | It found other notes near that beat, common in 3 and in busy parts. Look at the spread and the count before moving anything |
 | "singer 100% on top" in a quiet song | Expected when she is nearly alone. In a full section it means a singer in front of a backing track |
@@ -221,7 +228,7 @@ Read them for working code, not for music to copy.
 | --- | --- |
 | `stay-till-the-static-recut` | his favourite: 6/8, picked guitars, recorded cello, the hummed lead, other voices joining as she lets go |
 | `honey-in-the-wires` | `world.py`: the opening he loves. `band.py`: strumming, slides, a tuned bell |
-| `running-out-of-land` | the shared band at 148; a band heard through water (`under` in `mix.py`); wide guitars around a low voice |
+| `running-out-of-land` | **start here.** The whole song on one page (`song/song.txt`), the hook contest that found its chorus (`song/hooks/`), a singer in front of a full band at 148 |
 | `leave-it-on` | a kick that builds and stays |
 | `dog-star` | an electric band, a whistle bent into the tune, a band behind a door |
 | `everybody-waves-at-trains` | a song made only of recordings, and a different way in and out for every sung line |

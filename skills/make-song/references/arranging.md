@@ -74,8 +74,8 @@ and lost the reason for them, and speed under a calm singer is only a calm song 
 - **A picked guitar can be the hi-hat.** Running eighths carry speed with a pitch in them.
 - **Drums do the drumming.** A clean kick, one clean snare or clap. A found sound gets the
   opening, one answer or the bridge, never the hi-hat or the backbeat.
-- **Few words, longer notes.** The stand-in has no consonants, so quick words turn into
-  "wah-oo-ee". Let the band be the fast thing.
+- **Quick words are allowed.** They used to turn into "wah-oo-ee" because the stand-in had no
+  consonants. `voice.front` has their shapes (not their sound), so she can chatter on one note.
 - **A tune in six goes straight into four.** Static's syllables sit almost exactly on eighths
   2, 3, 4 and 6 of a 4/4 bar (`songs/static-faster/song/score.py`, `straight`). It fits, and
   it wasn't enough.
@@ -123,6 +123,26 @@ and further away did the same job. Snow footsteps came back as "a small air pump
 and "sandpaper", twice, until only their low thud was left. If a sound has to be
 distorted, hissy or rhythmic noise to make its point, make the point with an
 instrument or with who stops playing.
+
+## How a record is put together
+
+Measured on four records he sent against v5 of Running Out of Land, the one he called "cluttered", then
+"poor production" (`soundings records` prints the same rows for any song):
+
+| | Records | Ours then | What does it |
+| --- | --- | --- | --- |
+| Hits over the band, 500 Hz–4 kHz | 9 to 13 dB | 4 to 5 | `clear=dict(bass=6, wide=5, steel=4…)` |
+| The middle 150 ms after a hit | 3 to 16 dB lower | 0 to 3 | the same |
+| 31–62 Hz | the loudest octave | almost nothing | `bass(..., sub=.7)` |
+| Width | from 125 Hz up | only the top | `wide_from=125` |
+| The singer, 1–8 kHz under her body | 5 to 15 dB | 20 to 30 | `voice.front` |
+
+The last row caused the others. She had no top, so guitars filled the hole, so she was turned up until
+the bottom was mud. **When a mix is crowded, look for what is missing before what is too much.**
+
+"Scratchy" turned out to be held chords through a driven amplifier, a bass played with a pick, the strummed guitar's
+hardest recordings, the grain of bows over 3 kHz, and her own breath at every start. Under a singer use
+`ring(..., drive=2, cab="warm", push=1, bite=.15, touch="soft")` and `bass(..., smooth=True)`.
 
 ## Mixing
 
