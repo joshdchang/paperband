@@ -1,0 +1,106 @@
+# Stay Till the Static
+
+His favourite. A song of the first engine, kept to read: `song/` holds only its name, so `soundings songs` can list it. Its films are in `film/`, with their own notes.
+
+**The idea:** two people in a car, and a song on the radio that they stay with until the signal goes. "Stay till the static takes the song, I'll hum the part that's gone."
+
+**The finished file:** `~/Downloads/Stay-Till-the-Static/Full/Stay-Till-the-Static.mp3`. D flat, 6/8, 56 dotted quarters a minute, 3:02.
+
+**Its finished stems**, fifteen of them, are in `songs/stay-till-the-static-recut/stems/`. The recut is the version that plays from the shared program.
+
+**He asked for** a production round their best hook that flows with the words and the tune: "Something inspired, like Watch or Feels Like or Wildest Dreams."
+
+## How it was built, stage by stage
+
+It took six stages in one day. Each kept what he had liked, identical, and changed the rest. The files are in `archive/first-engine/`, and how to run each stage is in `HANDOFF.md` there.
+
+### 1. The hook
+
+21 Dec. One of six half-minute hooks on guitar and piano, tried again harder in the second batch and sung by the hum in the third.
+
+**Files:** `tools/sketch/songs.py`, `songs2.py`, `songs3.py`, played by `tools/sketch/engine.py`
+
+**The sound:** none was delivered
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static | 2026-12-21 16:13 | hook | rated 3 of 5 on a page |
+| Stay Till the Static (pushed) | 2026-12-21 16:30 | hook | rated 3 of 5 on a page |
+| Stay Till the Static, sung | 2026-12-21 19:27 | hook | rated 3 of 5 on a page |
+
+### 2. The first band, 71 seconds
+
+A band of recorded instruments round the hook, and a car radio.
+
+**Files:** `tools/sketch/static.py`, `static_band.py`, `static_mix.py`, `static_release.py`
+
+**The sound:** `~/Downloads/Stay-Till-the-Static/Earlier-mix.mp3`
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static (first band mix, 71 s) | 2026-12-21 19:59 | whole song | "This is directionally a lot better but I generally like the production. Although, go back to the very beginning of my intention, the first one that I had for this that I handed you off from. A lot of it was trying to recreate a specific type of atmospheric, kind of cinematic production, a kind of nostalgic production. Right now it's close but it's still feeling just a bit scattered." |
+| Stay Till the Static (first band mix, 71 s) | 2026-12-21 20:00 | sound | "It's not that we want less production or fewer things layered in. In fact maybe we want more. It just needs to feel like it works together while still managing to surprise us as well." |
+
+### 3. First Light, 78 seconds
+
+New guitars with six strings that share a bridge, backwards chords before the chorus, an answer one beat late, and the opening's bend back at the end.
+
+**Files:** `tools/sketch/resonance.py`, `first_light.py`, `first_light_space.py`, `first_light_mix.py`, `first_light_finish.py`, `round_hum.py`
+
+**The sound:** `~/Downloads/Stay-Till-the-Static/Stay-Till-the-Static.mp3`
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static (First Light, 78 s) | 2026-12-21 20:26 | sound | "there is still that scratchy sound" |
+| Stay Till the Static (First Light, 78 s) | 2026-12-21 20:28 | opening | "i love the intro build overall" |
+| Stay Till the Static (First Light, 78 s) | 2026-12-21 20:28 | one section | "after the drop the guitar sort of is just lame, it doesn't match the emotional beaty and prettieness of paper teth" |
+| Stay Till the Static (First Light, 78 s) | 2026-12-21 20:31 | sound | "i think maybe partially because its just too slow, the strumming" |
+
+### 4. Reprise, 1:31
+
+A quicker strum, the scratchy brush and its room taken out, and a new opening made from the song's own ending.
+
+**Files:** `tools/sketch/strum.py`, `opening.py`, `reprise.py`, `reprise_release.py`
+
+**The sound:** `~/Music/Soundings/build/static/strum/master/mix.mp3`
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static (strummed entrance, 25 s) | 2026-12-21 20:42 | opening | "I feel like the opening before the drop needs to feel even more nostalgic and smooth and the last moment of it before the drop needs to really feel amazing and the way it fades in super well produced and inspired and throughful. also" |
+| Stay Till the Static (new opening) | 2026-12-21 20:52 | opening | "this is a real step in the right direction, the first 6ish seconds in particular are so so pretty" |
+| Stay Till the Static (Reprise, 1:31) | 2026-12-21 20:56 | whole song | "this is pretty nice." |
+| Stay Till the Static (Reprise, 1:31) | 2026-12-21 20:56 | voice | "our simualted voice sounds less good in this context than it did in the feels like mix. maybe we need something closer to elias hix's voice than gracie abrams." |
+
+### 5. Afterglow, 1:36
+
+A new tune for the chorus, a softer hum without breath noise, a recorded cello and a soft vibraphone, and a wordless ending.
+
+**Files:** `tools/sketch/afterglow.py`, `afterglow_release.py`
+
+**The sound:** `~/Downloads/Stay-Till-the-Static/Afterglow/Stay-Till-the-Static.mp3`
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static (chorus, new melody and softer hum) | 2026-12-21 21:04 | one section | "so much better" |
+| Stay Till the Static (chorus, new melody and softer hum) | 2026-12-21 21:04 | sound | "there is still some quiet static in the back of the track that sounds weird" |
+| Stay Till the Static (chorus, hiss removed) | 2026-12-21 21:07 | sound | "Maybe there is some other texture we can add that is prettier and does not sound digital something naturalistic" |
+| Stay Till the Static (Afterglow) | 2026-12-21 21:39 | whole song | "that's really great." |
+| Stay Till the Static (Afterglow) | 2026-12-21 21:51 | words | "I tried singing it and I think some of the phrasing doesn't sound very good or is awkward." |
+
+### 6. The full song, 3:02
+
+Forty more bars between the new name and the return: a second verse, headlights, a wordless answer, the bridge and three steps. The first 20 and last 7 seconds are Afterglow's, untouched. The timing of every syllable was written again, after he sang it.
+
+**Files:** `tools/sketch/full_song.py`, `full_phrasing.py`, `full_voice.py`, `full_guitars.py`, `full_rhythm.py`, `full_strings.py`, `full_space.py`, `full_singer.py`, `full_mix.py`, `full_release.py`
+
+**The sound:** `~/Downloads/Stay-Till-the-Static/Full/Stay-Till-the-Static.mp3`
+
+| Version | When (UTC) | About | His words |
+| --- | --- | --- | --- |
+| Stay Till the Static (full song, 3:02) | 2026-12-21 23:17 | whole song | "okay great." |
+| Stay Till the Static (full song, 3:02) | 2026-12-22 04:24 | whole song | "I like "Stay till the Static" way better. It just feels more pretty, thoughtful, and creative." |
+| Stay Till the Static (full song, 3:02) | 2026-12-22 17:30 | whole song | "Stay Till the Static, on the other hand, is really excellent." |
+
+## Sounds used
+
+Band of recorded instruments, all CC0 (`banks/README.md`, `band`), outdoor recordings by timsc (CC0), and guitars, radio and voice made in code. The guitars use GuitarSet's statistics, which need credit: `Full/Session.txt` has the line.

@@ -13,7 +13,7 @@ Rules the whole record keeps, so that breaking one means something:
 
 Written in G, played with every string tuned down a half step.
 """
-from soundings.guitar.__init__ import STANDARD
+from soundings.guitar import STANDARD
 from soundings.score import L, Score
 
 DOWN = -1  # everything below is written in G and sounds a half step lower

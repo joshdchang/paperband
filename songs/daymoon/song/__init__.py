@@ -1,0 +1,1 @@
+TITLE, SLUG = "Daymoon", "daymoon"
