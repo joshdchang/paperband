@@ -1,0 +1,53 @@
+# @TITLE@. PLACEHOLDER: every row below only shows how to write it down. Replace all of it. soundings read SECTION shows it with her words over the notes.
+#
+# One character is a sixteenth. Notes are steps of the key, 1 to 7; ' is an octave up and , an octave down; - holds; . is nothing; % is the bar before again.
+# Write a phrase for everybody at once: what she sings, who says it with her, who gets out of the way of the hole she leaves, who fills it the second time.
+bpm 100
+key C
+form open 2, verse 8, lift 8, end 2
+
+== open 1-2
+chords   C|C
+piano    C---------------|C-------....3-5-
+
+# She talks. Two people under her, and the kick is her feet.
+== verse 1-4
+chords   C|C|Am|Am
+sing     3---..3-5---3-3-|--2-----------1-|1-3-----3-5-----|3-------........
+words    THIS is WHERE the WORDS go. say it LIKE you'd SAY it.
+piano    C---------c-----|%|%|%
+piano!   5         4
+kick     7.......6.......|%|%|%
+== verse 5-8
+chords   F|F|G|G
+sing     4-----4-6-----5-|4-------......2-|2-5-----........|................
+words    LEAVE some ROOM to BREATHE. and then STOP.
+piano    C---------c-----|%|%|C---------------
+kick     7.......6.......|%|%|7...............
+cello    ................|................|........7-------|5---------------
+
+# The band says it with her. In the hole after "ones" somebody answers; the last time nobody does.
+== lift 1-4
+chords   F|F|C|C
+sing     1'-------6-1'---|6---------------|5---5-1'--7-5---|----............
+words    HOLD the LONG ones. LET the SHORT ones RUN.
+kick     9.....6...8.....|%|%|%
+snare    ....8.......8...|%|%|%
+hat      5.3.5.3.5.3.5.3.|%|%|%
+bass     r---------r-r---|r-----r---......|r---------r-r---|r-----r---r-r-r-
+strum    D...d.u.D.u.D.u.|D...d.u.D.......|D...d.u.D.u.D.u.|D...d.u.D...d.u.
+vibes    ................|........6-4-6-4-|................|................
+== lift 5-8
+chords   Am|Am|G|G
+sing     1'-------6-1'---|6---------------|5---5-2'--------|7-----------....
+words    HOLD the LONG ones. LET it GO. ~
+kick     9.....6...8.....|%|%|9...............
+snare    ....8.......8...|%|%|....8...........
+hat      5.3.5.3.5.3.5.3.|%|%|5.3.5.3.........
+bass     r---------r-r---|r-----r---......|r---------r-r---|r-----------....
+strum    D...d.u.D.u.D.u.|D...d.u.D.......|D...d.u.D.u.D.u.|D-----------....
+cello    3---------------|1---------------|2---------------|5---------------
+
+== end 1-2
+chords   C|C
+piano    C---------------|----------------

@@ -57,9 +57,35 @@ For each: one or two sentences on what stands out, good and bad. Then rank them 
 """
 
 
-def hear(path):
+HOOK = LISTEN + """Each is a chorus for a pop song, eight bars long, sung by the same voice over the same small band. Only the tune and the words' rhythm differ. The voice is a stand-in that sings
+vowels, and the band is plain on purpose: judge neither. The words are given below so that you know what she would be singing. She is on a pier, shouting to somebody on a boat that has already left.
+
+{words}
+
+Do it in this order and write each step down before the next:
+1. Listen to each ONCE, in order. After each, one line: what is it like, and where in it did something happen to you, if anywhere?
+2. When you have heard all of them, and WITHOUT loading any again: which can you still sing? Write those in syllables with their rhythm, as well as you can. This matters most. Leave out the ones that are gone.
+3. Now load the three or four you remembered best once more. For each: is it somebody saying something to somebody, or a pattern? Which bar is the one you wait for? Where does it go slack?
+4. Rank all of them by which would be in your head tomorrow morning, saying how sure you are of each step. Name any two that sounded the same to you.
+5. The best one: what is the single change that would make it unforgettable? Be musical and exact: which word, which note goes where, what gets left out.
+
+Say it when you are unsure, and say it if none of them is good enough.
+"""
+
+POINT = LISTEN + """Somebody who knows this song well said this about it: "{word}". You have to find out what they meant.
+
+whole.wav is the passage as they heard it. The others are each one player of it alone, brought up to the same loudness, so a quiet one is easier to hear than it is in the passage.
+
+1. Listen to whole.wav first. Do you hear what they mean? Where, and what is it like? Say so if you don't.
+2. Then each of the others, once. One line each: what instrument is it, and does that remark fit it, not at all, a little or very much? What exactly in it: the start of notes, the middle, the end, all the time?
+3. Listen to whole.wav again. Which of them is what they heard? Rank the ones that fit, and say how sure you are.
+4. For the worst one: what would you change about that sound so the remark stops being true and nothing good is lost?
+"""
+
+
+def hear(path, silent=False):
     x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map_metadata", "-1", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True, timeout=60).stdout, "f4")
-    assert len(x) > SR, f"{path} has no sound in it"
+    assert silent or (len(x) > SR and np.isfinite(x).all() and np.abs(np.diff(x)).std() > 1e-5), f"{path} has no sound in it"
     return x
 
 
@@ -126,6 +152,44 @@ def audition(a, long, paths):
     finish(d, key, PICK.format(files=listed(d)))
 
 
+def hooks(paths):
+    """Which one is still in your head. One of them is there twice."""
+    from song.score import CHORDS
+
+    from ..hooks import page
+    d, takes = place(), [*paths, random.choice(paths)]
+    order = random.sample(range(len(takes)), len(takes))
+    said, key = {}, []
+    text = next((a for a in sys.argv[1:] if a.endswith(".txt")), "song/hooks.txt")
+    for k, r in page(text, CHORDS).tune:
+        said.setdefault(k, []).append(" ".join(w.strip("*^!<_\\/=") for *_, w, _ in r if w != "~").lower())
+    lines = []
+    for letter, i in zip("abcdefghijklmnopqrstuvwxyz", order):
+        write(d / f"{letter}.wav", even(hear(takes[i])))
+        key.append(f"{letter} = {Path(takes[i]).stem}")
+        lines.append(f"{letter}: {' / '.join(said[Path(takes[i]).stem])}")
+    key.append("one is there twice: if the listener ranks those two far apart, its ranking is noise")
+    finish(d, key, HOOK.format(files=listed(d), words="\n".join(lines)))
+
+
+def point(word, a, long, folder):
+    """He said a word about how something sounds. Which player is it? The passage whole, then every player in it alone, as loud as they are in it."""
+    a, long, d, key = float(a), min(float(long), LONG), place(), []
+    from song import SLUG
+    whole = Path(folder).parent / f"print/{SLUG}.wav"
+    whole = whole if whole.exists() else BUILD / f"print/{SLUG}.wav"
+    cut = lambda p: hear(p, True)[int(a * SR): int((a + long) * SR)]
+    solos = {p.stem: cut(p) for p in sorted(Path(folder).glob("*.wav"))}
+    top = max(np.sqrt((x ** 2).mean()) for x in solos.values())
+    solos = {k: x for k, x in solos.items() if np.sqrt((x ** 2).mean()) > top * .012}
+    write(d / "whole.wav", even(cut(whole)))
+    names = random.sample(list(solos), len(solos))
+    for i, k in enumerate(names, 1):
+        write(d / f"alone-{i}.wav", even(solos[k]))
+        key.append(f"alone-{i} = {k}")
+    finish(d, key, POINT.format(word=word, files=listed(d)))
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    blind(rest) if what == "blind" else audition(*rest[:2], rest[2:])
+    dict(blind=lambda: blind(rest), audition=lambda: audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()

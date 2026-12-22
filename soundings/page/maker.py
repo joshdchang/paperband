@@ -8,7 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from song import SLUG, TITLE, page as p
-from song.score import HOW, SCORE as s
+from song import score
+from song.score import SCORE as s
 from .. import BUILD, PAGES, SONG
 from ..voice.mouth import word
 
@@ -18,15 +19,18 @@ clock = lambda t: f"{int(t // 60)}:{int(t % 60):02d}"
 
 def words():
     """[(section, [[(from, to, written syllable), ...] for each word])], and a complaint if the page and the score disagree."""
-    out = []
-    for name, rows in (HOW | getattr(p, "SUNG", {})).items():  # SUNG: a section where the page shows what the others sing too
-        b, syl = s.S(name), []
-        for *row, stop in rows:
-            for (q, _, w), end in zip(row, [*(r[0] for r in row[1:]), stop]):
-                if word(w) == "~":
-                    syl[-1][1] = end
-                else:
-                    syl.append([q, end, w])
+    out, sung = [], {}
+    others = getattr(p, "SUNG", {})  # a section where the page shows what the others sing too
+    said = s.tune(score.HOW | others) if hasattr(score, "HOW") else [*(r for r in score.TUNE if r[0] not in others), *s.tune(others)]  # a song on one page (sheet.py) has only a tune
+    for name, line in said:
+        sung.setdefault(name, []).extend(line)
+    for name, notes in sung.items():
+        syl = []
+        for t, _, d, w, _ in notes:
+            if word(w) == "~":
+                syl[-1][1] = t + d
+            else:
+                syl.append([t, t + d, w])
         i = 0
         for text in p.TEXT.get(name, []):
             line = []
@@ -34,7 +38,7 @@ def words():
                 bits = w.split("-")
                 for j, x in enumerate(bits):
                     assert i + j < len(syl) and word(x) == word(syl[i + j][2]), f"{name}: the page says \"{x}\" in \"{text}\", the score sings {[q[2] for q in syl[i:i + 4]]}"
-                line.append([(round(s.at(b, syl[i + j][0]), 2), round(s.at(b, syl[i + j][1]), 2), x) for j, x in enumerate(bits)])
+                line.append([(round(syl[i + j][0], 2), round(syl[i + j][1], 2), x) for j, x in enumerate(bits)])
                 i += len(bits)
             out.append((name, line))
         assert i == len(syl), f"{name}: {len(syl) - i} sung syllables are not on the page, from {[q[2] for q in syl[i:i + 5]]}"

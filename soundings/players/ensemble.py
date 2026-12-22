@@ -40,8 +40,10 @@ def strum(s, shapes, play, capo, seed=21):
     return side(a, -.8) + side(b, .8)
 
 
-def ring(s, voicing, hits, drive=9, cab="chime", seed=60, tight=190, spread=.85):
-    """Two electric guitars holding whole chords, wide. hits(bar, which side) -> [(beat, strength, beats long)]."""
+def ring(s, voicing, hits, drive=9, cab="chime", seed=60, tight=190, spread=.85, push=3, bite=.5, touch="hard"):
+    """Two electric guitars holding whole chords, wide. hits(bar, which side) -> [(beat, strength, beats long)].
+    A chord held through a driven amp frays: every note grinds on every other, which is what a listener picked first for his "kinda scratchy". Under a singer use drive=2, cab="warm", push=1, bite=.15,
+    and touch="soft": the same strings picked gently have 9 dB less between 2 and 4 kHz."""
     out = silence(s.N)
     for q in (0, 1):
         rng, st = np.random.default_rng(seed + q), []
@@ -49,7 +51,7 @@ def ring(s, voicing, hits, drive=9, cab="chime", seed=60, tight=190, spread=.85)
             for b, v, d in hits(bar, q) or ():
                 st.append((s.at(bar, b) + rng.normal(0, .003), voicing[s.bars[bar]], v, s.long(bar, b, d), 0, b % 1 == 0))
         if st:
-            out += side(both(electric.amp(electric.strings(st, s.N, seed + 10 + q, who="ring"), drive + 1.5 * q, cab, tight, 3, .5, 21 + q)), (-spread, spread)[q])
+            out += side(both(electric.amp(electric.strings(st, s.N, seed + 10 + q, tag=touch, who="ring"), drive + 1.5 * q, cab, tight, push, bite, 21 + q)), (-spread, spread)[q])
     return fx(out, bell(420, -2), shelf(4500, 1.5), comp(-24, 2.5, 10, 130))
 
 
@@ -78,14 +80,47 @@ def glide(s, rows):
 
 # low
 
-def bass(s, play, seed=8, dirt=.3):
-    """An electric bass through a small amp. play(bar) -> [(beat, midi, beats, strength)]"""
+def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False):
+    """An electric bass through a small amp. play(bar) -> [(beat, midi, beats, strength)]
+    smooth: another bass, played with the fingers and no amp. The first one is a Growlybass with a pick: it buzzes as fast as the note itself, on every note, however little
+    dirt it is given. He called a song "kinda scratchy" and two listeners who were told only that picked it, with the driven guitars. It has 13 to 30 dB more over 500 Hz.
+    dirt: how much of the amp's growl is on top of the first one.
+    sub: 0 to 1, a plain low note under either, between 35 and 62 Hz. Records are loudest there and a recorded bass has little."""
     rng = np.random.default_rng(seed)
     st = [(s.at(bar, q) - .008 + rng.normal(0, .002), [p], v * rng.uniform(.95, 1.04), s.long(bar, q, d), 0, True) for bar in range(s.total) for q, p, d, v in play(bar) or ()]
-    di = electric.strings(st, s.N, seed, "bass", "f", 1.0, who="bass")
-    low, top = band(di, 32, 300, 2), electric.amp(di, 9, "fridge", 90, 2, .2, 55)
+    if not st:
+        return silence(s.N)
+    if smooth:
+        di = keys("bass_electric", [(t, p[0], d, min(1, v)) for t, p, v, d, *_ in st], secs(s), seed=seed, who="bass").mean(1)[: s.N]
+        low, top = band(di, 32, 5000, 2), 0
+    else:
+        di = electric.strings(st, s.N, seed, "bass", "f", 1.0, who="bass")
+        low, top = band(di, 32, 300, 2), electric.amp(di, 9, "fridge", 90, 2, .2, 55)
     y = low * .1 / (low[np.abs(low) > 1e-4].std() + 1e-9) + dirt * top
+    if sub:
+        y = y + sub * under(s, st)
     return fx(both(y.astype("f")), bell(65, 2), bell(250, -2.5), comp(-20, 4, 9, 90))
+
+
+def under(s, strokes):
+    """The same notes as a bass, as one soft low tone each, moved by octaves to where a speaker still moves: about .1 rms."""
+    out = np.zeros(s.N, "f")
+    strokes = sorted(strokes, key=lambda r: r[0])
+    for i, (t, (p, *_), v, d, *_) in enumerate(strokes):
+        while p > 35:
+            p -= 12
+        while p < 24:
+            p += 12
+        long = min(d, (strokes[i + 1][0] if i + 1 < len(strokes) else 1e9) - t) + .03
+        u = np.arange(round(long * SR)) / SR
+        f = 440 * 2 ** ((p - 69) / 12)
+        y = np.sin(2 * np.pi * f * u) + .12 * np.sin(4 * np.pi * f * u + .5)
+        y *= np.minimum(1, u / .012) * np.minimum(1, (long - u) / .03) * (.75 + .25 * np.exp(-u / .25))
+        a = round(t * SR)
+        if 0 <= a < s.N:
+            y = y[: s.N - a]
+            out[a: a + len(y)] += (.15 * v * y).astype("f")
+    return out
 
 
 # bows, bars and keys

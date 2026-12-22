@@ -18,6 +18,8 @@ start
   taste [...]                    what he has loved and disliked; soundings taste help
 
 write
+  read [SECTION [2-4]] ..        the song's page as it plays: her words over her notes over every player, all in the same columns
+  hooks [FILE] [ask]             every hook in song/hooks.txt sung over the same small band, beside the numbers of ones he loves; ask makes the blind test
   score                          check words, breath, range, stress and chords before any sound
   render ["a b" c]               render players (a quoted group shares one process); no names renders everybody
   mix [final]                    mix and print the report; final also makes the band-only version
@@ -27,6 +29,7 @@ write
 
 check
   tune | rub | look | last       pitch and timing; clashes; a picture; the exact files
+  records [SECTION ...]          how it is produced beside four records he sent, octave by octave, and who each gap comes from
   journey A.mp3 B.mp3            how songs travel, side by side
   mask SECTION                   who is in front of the singer
   blame SECTION [a+b only:c+d]   which sound makes a section come across the way it does
@@ -34,6 +37,7 @@ check
   names FILE ..                  what it would call each of many recordings, from a list of ordinary things
   pace [final]                   where the mix spends its time
   blind [OTHER.mp3 ...]          clips for a listener that can hear, and its brief
+  point "WORD" FROM LONG FOLDER   he said a word about the sound: which player is it? the passage whole and every stem in FOLDER alone, unnamed
   audition FROM LONG A B ..      the same passage of several versions, shuffled and evened, for ranking
 
 find sounds
@@ -304,7 +308,7 @@ def songs(args):
 ALONE = dict(new=new, setup=setup, songs=songs)
 MACHINE = dict(taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
-CHECKS = "score tune rub look last mask reference singer sheet pitches pace".split()
+CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 FIND = dict(found="soundings.players.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
 
 
@@ -336,7 +340,9 @@ def main():
         return s.run(f"soundings.check.{what}", *rest)
     if what in FIND:
         return s.run(FIND[what], *(rest or ["look"] if what == "found" else rest), timeout=900)
-    if what in ("blind", "audition"):
+    if what in ("read", "hooks"):
+        return s.run("soundings.sheet" if what == "read" else "soundings.hooks", *rest)
+    if what in ("blind", "audition", "point"):
         return s.run("soundings.listen.blind", what, *rest)
     if what in ("ears", "name", "names", "blame"):
         if what == "blame" and s.run("soundings.check.blame", *rest):

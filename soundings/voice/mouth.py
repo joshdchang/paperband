@@ -2,6 +2,9 @@
 
 Built up over four songs. A new song adds its own words in song/score.py (SAY); `soundings score` lists the ones that are missing."""
 import re
+from dataclasses import dataclass
+
+import numpy as np
 
 # First, second and third resonance in Hz. Two rows when the vowel turns ("night" is ah-ee), which it does late.
 VOWEL = dict(
@@ -89,6 +92,40 @@ STARTS = [
     (("f", "ph", "th"), 60, .34, 0), (("p", "t", "k", "c", "q"), 56, .06, 0), (("b", "d", "g"), 46, .14, .2), (("h", "wh"), 50, .45, 0),
     (("m", "n", "kn"), 48, .62, 1), (("l",), 50, .62, .7), (("w", "r", "y"), 44, .6, .6), (("v", "j"), 44, .4, .4)]
 WHOLE = {"~": (0, 1, 0), "one": (46, .55, .7), "ones": (46, .55, .7), "once": (46, .55, .7), "you": (40, .6, .5), "you're": (40, .6, .5), "who": (50, .45, 0)}
+
+
+@dataclass(frozen=True)
+class Begins:
+    """How a word's first sound is made. Without this every word is only its vowel. None of it is words: it is what lets two notes on one pitch be two notes."""
+    place: tuple = ()  # the three resonances while the mouth is there; nan means the vowel's own
+    held: float = 0.0  # seconds before the note that it lets go
+    moves: float = .05  # seconds from there into the vowel
+    open: float = 1.0  # how much of the voice still gets out
+    breath: tuple = ()  # (seconds long, lowest Hz, highest Hz, dB under the vowel)
+
+
+_N = np.nan
+LIPS, TEETH, ROOF, BACK = (260, 880, 2250), (290, 1720, 2650), (280, 2050, 2750), (290, _N, 2300)
+_hiss, _hush, _soft = (4800, 10500, -17), (2600, 7000, -17), (3500, 9500, -29)
+BEGINS = [
+    (("str", "st"), Begins(TEETH, .004, .045, .02, ((.05, *_hiss), (.012, 3200, 9000, -19)))), (("sp", "sm"), Begins(LIPS, .004, .045, .03, ((.055, *_hiss),))), (("sk", "sc", "squ"), Begins(BACK, .004, .045, .02, ((.055, *_hiss), (.014, 1500, 4200, -20)))),
+    (("sh",), Begins(ROOF, .01, .06, .04, ((.075, *_hush),))), (("ch", "tr", "j", "dr"), Begins(ROOF, .008, .055, .03, ((.035, *_hush),))), (("sl", "sn", "sw", "s", "ce", "ci"), Begins(TEETH, .012, .05, .04, ((.075, *_hiss),))), (("z",), Begins(TEETH, .012, .05, .3, ((.05, 4800, 10000, -24),))),
+    (("thr", "f", "ph"), Begins(LIPS, .01, .05, .1, ((.05, *_soft),))), (("the", "that", "this", "they", "then", "there", "than", "them", "these", "those", "though", "v"), Begins(TEETH, .006, .045, .45)), (("th",), Begins(TEETH, .01, .05, .12, ((.045, *_soft),))),
+    (("kn", "n"), Begins(TEETH, .006, .04, .5)), (("m",), Begins(LIPS, .006, .04, .5)), (("p",), Begins(LIPS, .012, .045, .01, ((.012, 700, 4200, -24),))), (("k", "c", "q"), Begins(BACK, .016, .045, .01, ((.016, 1500, 4500, -20),))),
+    (("t",), Begins(TEETH, .014, .045, .01, ((.015, 3000, 9000, -18),))), (("b",), Begins(LIPS, .004, .045, .12)), (("g",), Begins(BACK, .004, .05, .12)), (("d",), Begins(TEETH, .004, .045, .12, ((.008, 2800, 7500, -26),))),
+    (("who", "h"), Begins((), .0, .05, .25, ((.05, 1200, 5200, -27),))), (("wh", "w", "one"), Begins((300, 700, 2250), .02, .085, .5)), (("wr", "r"), Begins((340, 1150, 1650), .02, .08, .5)), (("l",), Begins((350, 1150, 2750), .012, .055, .5)), (("y",), Begins((280, 2150, 2850), .02, .08, .5))]
+CAUGHT, TIED = Begins((), 0, .05, .35), Begins((), 0, .05, .85)  # a word that starts on its vowel: the throat catches if it is meant, and hardly does if not
+
+
+def opens(w, meant):
+    """How this word's first sound is made."""
+    w = word(w)
+    return next((how for heads, how in BEGINS if w.startswith(heads)), CAUGHT if meant else TIED)
+
+
+def closes(w):
+    """Ends on a sound that stops the breath: t, k, p, d, s."""
+    return bool(re.search(r"(p|t|k|ck|d|b|g|pe|te|ke|de|ch|tch|ts|ps|ks|st|ft|ct|pt|sk|s|se|ce|sh|x)$", word(w))) and word(w) not in ("is", "his", "as", "was", "goes")
 
 
 # The mouth the first songs had (Leave It On, Honey in the Wires): two rounder vowels and slightly quicker consonants. For own().
