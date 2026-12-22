@@ -1,0 +1,11 @@
+# What a listening model is asked to choose between, for each section. One a line.
+pop punk song
+indie rock song
+garage rock band with a singer
+heavy metal
+synth pop
+folk song
+orchestral film music
+video game music
+a chaotic noisy recording
+an instrumental rock track
