@@ -1,0 +1,1 @@
+TITLE, SLUG = "@TITLE@", "@SLUG@"

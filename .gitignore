@@ -1,0 +1,25 @@
+# sound banks, models and pages: fetched or built, never committed (see banks/README.md)
+/banks/*
+!/banks/README.md
+!/banks/manifest.json
+!/banks/tools/
+/models/
+/site/
+/.blind/
+# one song's working files
+build/
+private/
+found/*
+!found/SOURCES.*
+stems/
+tries/
+versions/
+# machines
+.venv/
+native/target/
+__pycache__/
+.pytest_cache/
+*.wav
+*.mp3
+*.flac
+*.ogg

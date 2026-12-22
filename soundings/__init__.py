@@ -1,0 +1,25 @@
+"""Soundings: write a song as code, play it with recorded instruments, mix it, check it, film it.
+
+Every path the program needs is decided here and nowhere else."""
+import os
+from pathlib import Path
+
+SR = 48_000
+ROOT = Path(__file__).resolve().parents[1]
+BANKS = Path(os.environ.get("SOUNDINGS_BANKS", ROOT / "banks"))      # recorded instruments and places; `soundings banks get` fetches them
+MODELS = Path(os.environ.get("SOUNDINGS_MODELS", ROOT / "models"))   # listening and splitting models; never committed
+PAGES = Path(os.environ.get("SOUNDINGS_PAGES", ROOT / "site"))       # listening pages, served at LINK
+LINK = os.environ.get("SOUNDINGS_LINK", "https://kraken.tail922cf9.ts.net/soundings")
+DOWNLOADS = Path(os.environ.get("SOUNDINGS_DOWNLOADS", Path.home() / "Downloads"))
+
+
+def _song():
+    """The song being worked on: SOUNDINGS_SONG if the command line set it, or the nearest folder above here that has a song/score.py."""
+    if given := os.environ.get("SOUNDINGS_SONG"):
+        return Path(given)
+    here = Path.cwd()
+    return next((d for d in (here, *here.parents) if (d / "song" / "score.py").is_file()), here)
+
+
+SONG = _song()
+BUILD = SONG / "build"

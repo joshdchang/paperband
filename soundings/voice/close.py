@@ -1,0 +1,84 @@
+"""The singer he likes best: a hum, with a little mouth for the vowels, and other people joining as she lets go. Start here; choir.py is the older, brighter voice."""
+from dataclasses import replace
+
+import numpy as np
+
+from .. import ledger
+from ..sound import band, bell, comp, db, fx, level, put, shelf, trim
+from . import hum, singer
+from .throat import RATE, blur
+
+CROWD = [(71, .85, .014, .92, 0), (72, -.85, -.004, 1.06, -12), (73, .45, .024, 1.1, 0), (74, -.45, .01, .95, 0), (75, .65, .02, .9, -12), (76, -.65, .006, 1.0, 0)]
+
+
+def span(rows):
+    return min(r[0][0] for r in rows) - .3, max(r[-1][0] + r[-1][2] for r in rows) + .6
+
+
+def even(y, vol):
+    y = fx(y.astype("f"), comp(-24, 3, 6, 90))
+    return trim(y * db(vol - level(y)), .02, .3).astype("f")
+
+
+def lead(s, tune, how, seed=841):
+    """how: {section: (bright, open, how much hum, how much chest, seconds late)}"""
+    out = np.zeros((s.N, 2), "f")
+    for name, (bright, wide, low, chest, late) in how.items():
+        rows = [r for k, r in tune if k == name]
+        a, z = span(rows)
+        a = max(0, a)
+        for r in rows:
+            for t, p, d, *_ in r:
+                ledger.note("lead", t, p, d)
+        b = singer.performance(rows, a, z - a, seed, late, mouth=1.0, clean=1.0, vary=.4)
+        y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.1, fat=.3, air=.6)
+        h = hum.close(b, low=chest, wide=.55, clear=.2, edge=.06, air=.4)[: len(y)]
+        y = y[: len(h)]
+        lips = np.interp(np.arange(len(y)) / 48000, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
+        y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
+        put(out, even(y, -22), a)
+    return fx(out, bell(300, -1, .8), bell(820, -1.5, .7), bell(2400, 1.5, .8))
+
+
+def many(s, rows, who=CROWD, bright=.4, low=1.0, move=None, vol=-24, size=1.0):
+    """rows sung by several people."""
+    out = np.zeros((s.N, 2), "f")
+    if not rows:
+        return out
+    a, z = span(rows)
+    a = max(0, a)
+    for j, (seed, pan, late, big, down) in enumerate(who):
+        part = [[(t, (move(p, t) if move else p) + down, d, w, k) for t, p, d, w, k in r] for r in rows]
+        b = singer.performance(part, a, z - a, seed, late, 1.7, mouth=1.0, vary=.8)
+        y = singer.sing(b, seed, size=big * size, bright=bright, open_=.96, dark=1.05, fat=.3, air=.5)
+        h = hum.sing(b, seed + 5, size=big, wide=.7, clear=.25)[: len(y)]
+        y = y[: len(h)] / y.std() + low * h / h.std()
+        put(out, even(np.stack([y, y], 1), vol), a, 0, pan)
+    return fx(band(out, 140, 11000), bell(400, -3, .7))
+
+
+def joiners(s, tune, want, beats=2.0, vol=-24):
+    """As she lets go of a long note, two others are already holding it and the note above. want(section, line number) -> bool."""
+    rows, seen = [], {}
+    for name, r in tune:
+        k = seen[name] = seen.get(name, -1) + 1
+        if not want(name, k):
+            continue
+        t, p, d, *_ = r[-1]
+        bar = s.where(t + .1)[0]
+        both = s.tones(bar) & s.tones(min(s.total - 1, bar + 1)) or s.tones(bar)
+        up = next(p + q for q in range(3, 13) if (p + q) % 12 in both)
+        rows += [(j, [(t + .06 + .06 * j, q, d + beats * s.U, "OH", 2)]) for j, q in enumerate((up, p))]
+    out = np.zeros((s.N, 2), "f")
+    for j, (_, r) in enumerate(rows):
+        seed, pan, late, size, _ = CROWD[j % 4]
+        a, z = span([r])
+        a = max(0, a)
+        b = singer.performance([r], a, z - a, seed, late, 1.4, vary=.6)
+        b = replace(b, force=b.force * np.clip((np.arange(len(b.force)) / RATE - .25) / .4, .12, 1))
+        y = singer.sing(b, seed, size=size, bright=.4, open_=.92, dark=1.05, fat=.3, air=.6)
+        h = hum.sing(b, seed + 5, size=size, wide=.6)[: len(y)]
+        y = y[: len(h)] / y.std() + h / h.std()
+        put(out, even(np.stack([y, y], 1), vol), a, 0, pan * .8)
+        ledger.note("joiners", r[0][0], r[0][1], r[0][2])
+    return band(out, 150, 10000)

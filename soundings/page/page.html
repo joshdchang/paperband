@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root { {{LOOK}} }
+* { box-sizing:border-box; margin:0 }
+html { background:var(--ground); color:var(--text); font:17px/1.5 var(--body); -webkit-text-size-adjust:100% }
+body { padding-bottom:130px }
+button { font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer }
+:focus-visible { outline:2px solid var(--light); outline-offset:3px; border-radius:4px }
+.scene { position:relative; height:min(76vh,780px); min-height:440px; overflow:hidden }
+canvas { position:absolute; inset:0; width:100%; height:100% }
+h1 { position:absolute; left:max(24px,calc(50% - 520px)); top:24px; font:700 clamp(40px,7vw,92px)/.95 var(--title); color:var(--bright); text-wrap:balance }
+#line { position:absolute; left:20px; right:20px; bottom:22px; text-align:center; font:700 clamp(25px,3.8vw,46px)/1.15 var(--title); color:var(--dim); min-height:1.15em; text-wrap:balance }
+#line i { font-style:normal } #line .on { color:var(--bright) }
+main { max-width:1088px; margin:0 auto; padding:32px 24px 0 }
+.idea { max-width:58ch; margin-bottom:36px }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; align-items:start }
+section { margin-bottom:24px }
+section p { font-size:20px; color:var(--dim); cursor:pointer }
+section p:hover, section p.on { color:var(--bright) }
+.w { white-space:nowrap }
+h2 { font-size:17px; font-weight:700; margin-bottom:8px; color:var(--bright) }
+ol { list-style:none; padding:0; margin-bottom:34px }
+li button { display:grid; grid-template-columns:3.2em 1fr; padding:9px 0; width:100% }
+li button:hover { color:var(--bright) }
+time { font-variant-numeric:tabular-nums; color:var(--light) }
+.marks > div { display:flex; gap:10px; align-items:baseline; padding:5px 0 }
+.marks input { flex:1; min-width:0; font:inherit; color:inherit; background:none; border:0; border-bottom:1px solid var(--line); padding:2px 0 }
+.pill { border:1px solid var(--line); border-radius:6px; padding:9px 16px; min-height:44px }
+.pill:hover, .pill[aria-pressed=true] { background:var(--light); color:var(--ground); border-color:var(--light) }
+.tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--ground); border-top:1px solid var(--line); padding:12px 24px max(14px,env(safe-area-inset-bottom)) }
+.bar > div { max-width:1040px; margin:0 auto; display:flex; gap:14px; align-items:center }
+#play { flex:none; width:52px; height:52px; border-radius:50%; background:var(--light); color:var(--ground); display:grid; place-items:center }
+#play svg { width:22px; height:22px }
+.parts { flex:1; display:flex; gap:3px; min-width:0 }
+.part { position:relative; min-width:0; height:48px }
+.part i { position:absolute; left:0; right:0; top:8px; height:5px; border-radius:3px; background:linear-gradient(90deg,var(--light) var(--p,0%),var(--line) var(--p,0%)) }
+.part b { font-weight:400; font-size:14px; white-space:nowrap; opacity:0; position:absolute; left:0; top:19px; pointer-events:none }
+.part:nth-last-child(-n+3) b { left:auto; right:0 }
+.part.on b { opacity:1 } .parts:hover .part.on:not(:hover) b { opacity:0 } .part:hover b { opacity:1 }
+#clock { flex:none; font-variant-numeric:tabular-nums; width:3em; text-align:right }
+@media (max-width:760px) { .scene { height:62vh; min-height:400px } main { padding:24px 18px 0 } h1 { left:18px; right:18px; top:18px } .cols { grid-template-columns:minmax(0,1fr); gap:18px } .cols > :first-child { order:2 } .bar { padding:10px 14px max(12px,env(safe-area-inset-bottom)) } .part b { display:none } .part { height:44px } .part i { top:20px } }
+</style>
+</head>
+<body>
+<div class="scene"><canvas id="film" aria-hidden="true"></canvas><h1>{{TITLE}}</h1><div id="line"></div></div>
+<main>
+<p class="idea">{{IDEA}}</p>
+<div class="cols">
+<div id="words">{{VERSES}}</div>
+<div>
+<h2>Moments</h2>
+<ol>{{MOMENTS}}</ol>
+<h2>Mark what you hear</h2>
+<div class="tools"><button class="pill" data-mark="good">Love this</button><button class="pill" data-mark="bad">Not this</button><button class="pill" id="copy" hidden>Copy marks</button></div>
+<div class="marks" id="marks"></div>
+<div id="solo"><h2>Listen without the voice</h2>
+<div class="tools"><button class="pill" id="band" aria-pressed="false">Band only</button></div></div>
+</div>
+</div>
+</main>
+<div class="bar"><div><button id="play" aria-label="Play"></button><div class="parts">{{PARTS}}</div><div id="clock">0:00</div></div></div>
+<audio id="song" preload="auto" src="{{SONG}}"></audio>
+<audio id="bandonly" preload="auto" src="{{BAND}}"></audio>
+<script>
+{{SCENE}}
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const full = $('#song'), band = $('#bandonly'), CUE = {{CUE}}, BEAT = {{BEAT}}, ZERO = {{ZERO}}, END = {{END}}; let a = full;
+if (!band.getAttribute('src')) $('#solo').remove();
+const icon = p => p ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';
+const tick = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+$('#play').innerHTML = icon(false); $('#play').onclick = () => a.paused ? a.play() : a.pause();
+for (const x of [full, band]) for (const e of ['play', 'pause', 'ended']) x.addEventListener(e, () => { $('#play').innerHTML = icon(!a.paused); $('#play').setAttribute('aria-label', a.paused ? 'Play' : 'Pause') });
+document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; let t = +b.dataset.t; if (b.classList.contains('part')) { const r = b.getBoundingClientRect(), n = b.nextElementSibling ? +b.nextElementSibling.dataset.t : END; if (e.clientX) t += (n - t) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) } a.currentTime = Math.max(0, t - (b.tagName === 'P' ? .25 : 0)); a.play() });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('input,button')) { e.preventDefault(); $('#play').click() } });
+if ($('#band')) $('#band').onclick = () => { const on = a === full, t = a.currentTime, was = !a.paused; a.pause(); a = on ? band : full; a.currentTime = t; if (was) a.play(); $('#band').setAttribute('aria-pressed', on) };
+const marks = []; all('[data-mark]').forEach(b => b.onclick = () => { marks.push({ t: a.currentTime, k: b.dataset.mark, note: '' }); draw() });
+function draw() { marks.sort((x, y) => x.t - y.t); $('#copy').hidden = !marks.length; $('#marks').replaceChildren(...marks.map(m => { const d = document.createElement('div'), t = document.createElement('time'), s = document.createElement('span'), i = document.createElement('input'); t.textContent = tick(m.t); s.textContent = m.k === 'good' ? 'Love' : 'Not this'; i.placeholder = 'why (optional)'; i.setAttribute('aria-label', 'Note at ' + tick(m.t)); i.value = m.note; i.oninput = () => m.note = i.value; d.append(t, s, i); return d })) }
+$('#copy').onclick = async () => { const text = document.title + '\n' + marks.map(m => tick(m.t) + ' ' + (m.k === 'good' ? 'love' : 'not this') + (m.note ? ': ' + m.note : '')).join('\n'); try { await navigator.clipboard.writeText(text) } catch { const x = document.createElement('textarea'); x.value = text; document.body.append(x); x.select(); document.execCommand('copy'); x.remove() } $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy marks', 1500) };
+const rows = all('#words p').map(p => ({ p, a: +p.dataset.t, b: +p.lastElementChild.lastElementChild.dataset.b, w: [...p.querySelectorAll('.w')].map(w => [...w.children].map(s => [+s.dataset.a, s.textContent])) })), parts = all('.part'), when = parts.map(p => +p.dataset.t).concat(END);
+const c = $('#film'), g = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size() { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); c.width = Math.round(r.width * d); c.height = Math.round(r.height * d) } addEventListener('resize', size); size();
+let shown = -1;
+function frame() { const t = a.currentTime; g.save(); scene(g, c.width, c.height, t, t < ZERO ? 0 : BEAT, CUE, calm); g.restore(); $('#clock').textContent = tick(t);
+  const i = rows.findIndex((r, j) => t >= r.a - .3 && t < Math.min(r.b + .7, rows[j + 1] ? rows[j + 1].a - .3 : 1e9));
+  if (i !== shown) { shown = i; rows.forEach((r, j) => r.p.classList.toggle('on', j === i)); $('#line').innerHTML = i < 0 ? '' : rows[i].w.map(w => '<span class="w">' + w.map(([, x]) => { const s = document.createElement('i'); s.textContent = x; return s.outerHTML }).join('') + '</span>').join(' ') }
+  if (i >= 0) { const at = rows[i].w.flat(); all('#line i').forEach((s, j) => s.classList.toggle('on', t >= at[j][0] - .03)) }
+  parts.forEach((p, j) => { const q = Math.max(0, Math.min(1, (t - when[j]) / (when[j + 1] - when[j]))); p.style.setProperty('--p', q * 100 + '%'); p.classList.toggle('on', q > 0 && q < 1) }); requestAnimationFrame(frame) }
+frame();
+</script>
+</body>
+</html>

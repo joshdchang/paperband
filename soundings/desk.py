@@ -1,0 +1,264 @@
+"""The mixing desk. A song gives it tables (song/mix.py); it turns them into levels.
+
+The idea: the singer hardly moves, and everything else is set against the singer, section by section, in dB, both measured while they are
+playing. On top of that:
+  - guitars and keys give up 650-4500 Hz only while there is singing, because overall level hides masking
+  - bass and guitars dip a little under each kick
+  - real stops, where nothing rings through
+  - one last hand (FADE) that lets the quiet parts be quiet, so that the loud ones are
+"""
+import json
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import soundfile as sf
+from scipy.signal import butter, sosfilt, sosfiltfilt, welch
+
+from . import BUILD, SR
+from .sound import band, bell, comp, db, fx, level, limit, put, room, shelf, trim
+
+STEP = 480  # 10 ms
+GONE = -90  # not in this section
+WAY = [650, 4500]
+
+
+def power(x):
+    m = len(x) // STEP
+    y = x[: m * STEP].reshape(m, -1)
+    return np.einsum("ij,ij->i", y, y) / (2 * STEP)
+
+
+def held(x):
+    """Level while it is actually playing, dB."""
+    e = power(x)
+    return -99. if not len(e) or e.max() < 1e-12 else 10 * np.log10(e[e > e.max() * 10 ** -2.6].mean() + 1e-14)
+
+
+def pair(v):
+    return v if isinstance(v, tuple) else (v, v)
+
+
+class Part:
+    """Some sections in a row of a song, with their own zero: the same questions a Score answers, only sooner. soundings mix pre..chorus"""
+
+    def __init__(self, score, first, last):
+        names = list(score.form)
+        keep = names[names.index(first): names.index(last) + 1]
+        self.whole, self.form = score, {k: score.form[k] for k in keep}
+        self.skip = round(max(0, score.edges(first)[0] - (score.lead if first == names[0] else 0)) * SR)
+        self.N = min(score.N, round((score.edges(last)[1] + (9 if last == names[-1] else 0)) * SR)) - self.skip
+        self.U, self.S, self.section, self.total = score.U, score.S, score.section, score.total
+
+    def at(self, bar, beat=0.0):
+        return self.whole.at(bar, beat) - self.skip / SR
+
+    def edges(self, name):
+        a, z = self.whole.edges(name)
+        return a - self.skip / SR, z - self.skip / SR
+
+
+class Desk:
+    def __init__(self, score, bus, plan, *, sing=None, fade=None, tone=None, pan=None, yields=None, hall=None, near=None, stops=(), asis=("drums", "world"),
+                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",)):
+        """bus: {bus: {stem: dB against its neighbours}}. plan: {bus: {section: dB against the singer, or (start, end)}}; a section left out is GONE.
+        A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
+        asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
+        yields: {stem: dB it gives up while somebody sings}. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
+        treat: a function (x, desk) for anything only this song does, called after the levels are set."""
+        part = next((q for q in sys.argv[1:] if ".." in q), None)
+        self.skip = 0
+        if part:
+            score = Part(score, *part.split(".."))
+            self.skip = score.skip
+            plan = {b: {k: v for k, v in row.items() if k in score.form} for b, row in plan.items()}
+            stops = [r for r in stops if any(a <= r[0] < a + n for a, n in score.form.values())]
+        self.part, self.memory = part, BUILD / "held.json"
+        self.score, self.bus, self.plan, self.lead = score, bus, plan, lead
+        self.sing, self.fade, self.tone, self.pan = sing or {}, fade or {}, tone or {}, pan or {}
+        self.yields, self.hall, self.near, self.stops, self.asis = yields or {}, hall or {}, near or {}, stops, asis
+        self.duck = duck if duck is not None else dict(bass=3.0, guitars=1.5)
+        self.loud, self.throw, self.goal, self.treat = loud or max(score.form, key=lambda k: score.form[k][1]), throw, goal, treat
+        self.names = [k for b in bus.values() for k in b]
+        assert len(set(self.names)) == len(self.names), "a stem can only be in one bus"
+        for b, row in plan.items():
+            assert b in bus, f"plan has a bus the desk does not: {b}"
+            assert not (odd := set(row) - set(score.form)), f"{b}: no such section {odd}"
+        self.voices = [k for k in (lead, *(s for b in crew for s in bus.get(b, {})), "throw") if k]
+        self.clock = np.arange(score.N // STEP + 2) * STEP / SR
+        self.order = tuple(score.form)
+        self.x = {}
+
+    # helpers
+    def cut(self, y, name):
+        a, z = self.score.edges(name)
+        return y[round(a * SR): round(z * SR)]
+
+    def curve(self, g):
+        # straight lines between breakpoints 10 ms apart, a block at a time: the same numbers as np.interp, many times faster
+        g = np.asarray(g, "f")
+        m = self.score.N // STEP + 1
+        up = np.arange(STEP, dtype="f") / STEP
+        return (g[:m, None] + (g[1:m + 1] - g[:m])[:, None] * up).reshape(-1)[: self.score.N, None]
+
+    def follow(self, e, fall):
+        k, v, out = np.exp(-STEP / SR / fall), 0., np.empty(len(e))
+        for i, q in enumerate(e.tolist()):
+            v = max(q, v * k)
+            out[i] = v
+        return np.interp(self.clock, (np.arange(len(e)) + .5) * STEP / SR, out)
+
+    def load(self, name):
+        p = BUILD / f"parts/{name}.wav"
+        if not p.exists():
+            raise SystemExit(f"no stem called {name}: run soundings render first")
+        whole = getattr(self.score, "whole", self.score)
+        assert sf.info(p).frames == whole.N, f"{name} was rendered for another version of the form: render it again"
+        y = sf.read(p, dtype="float32", always_2d=True, start=self.skip, frames=self.score.N)[0]
+        y = self.tone[name](y) if name in self.tone else y
+        p = self.pan.get(name, 0)
+        return y * np.sqrt([1 - p, 1 + p]).astype("f") if p else y
+
+    def by_section(self, table, ref=None, ready=.03, out=.06):
+        """Breakpoints for a table of (start, end) values, arriving just before each section's first beat."""
+        t, v = [], []
+        for name in self.order:
+            a, z = self.score.edges(name)
+            p, q = pair(table.get(name, 0))
+            t += [a - ready, z - out]
+            v += [p, q]
+        return np.interp(self.clock, t, v)
+
+    def build(self):
+        s, x = self.score, self.x
+        with ThreadPoolExecutor(6) as crew:
+            x |= dict(zip(self.names, crew.map(self.load, self.names)))
+        voice = self.lead if self.lead in x and np.abs(x[self.lead]).max() > 1e-5 else None
+        known = json.loads(self.memory.read_text()) if self.part and self.memory.exists() else {}
+        found = {}
+        # even the stems out inside each bus, then put the singer where she belongs in every section
+        for b, inside in self.bus.items():
+            for k, g in inside.items():
+                if b not in self.plan and k != voice:
+                    continue  # kept as recorded, set below
+                if b in self.asis:
+                    x[k] *= np.float32(db(g))
+                    continue
+                if k in known:
+                    h = known[k]
+                else:
+                    h = held(self.cut(x[k], self.loud)) if self.loud in s.form else -99
+                    all_ = held(x[k])
+                    h = h if h > all_ - 14 else all_  # only its tail rings into the loud section: go by where it really plays
+                found[k] = float(h)
+                x[k] *= np.float32(db(g - 24 - h) if h > -90 else 1)
+        if not self.part:
+            self.memory.write_text(json.dumps(found))
+        ref = self.ref = -24.0
+        if voice:
+            sets = {n: ref + self.sing.get(n, 0) - h if (h := held(self.cut(x[voice], n))) > -80 else 0 for n in self.order}
+            x[voice] *= self.curve(db(self.by_section(sets, ready=.02, out=.1)))
+            sung = np.clip(20 * np.log10(self.follow(np.sqrt(power(x[voice])), .14) / db(ref) + 1e-6) / 14 + 1.1, 0, 1)
+            sung = np.convolve(sung, np.hanning(9) / np.hanning(9).sum(), "same")
+        else:
+            sung = np.zeros(len(self.clock))
+        kick = np.zeros(len(self.clock))
+        if "kick" in x:
+            kick = self.follow(np.sqrt(power(x["kick"])), .07)
+            kick = np.clip(kick / (np.percentile(kick, 97) + 1e-9), 0, 1)
+        stop = np.ones(len(self.clock))
+        for bar, q, n in self.stops:
+            a, z = s.at(bar, q) - .015, s.at(bar, q + n) - .012
+            stop = np.minimum(stop, np.interp(self.clock, [a - .02, a + .03, z, z + .008], [1, 0, 0, 1]))
+        for b, inside in self.bus.items():
+            if b not in self.plan:
+                for k in inside:
+                    if k != voice:
+                        x[k] *= np.float32(db(inside[k] + ref + 20))
+                continue
+            both, table = sum(x[k] for k in inside), {}
+            for name in self.order:
+                have = held(self.cut(both, name))
+                want = pair(self.plan[b].get(name, GONE))
+                table[name] = tuple(float(np.clip(ref + max(w, -40) - have, -45, 40)) if have > -80 else 0 for w in want)
+            g = db(self.by_section(table)) * db(-self.duck.get(b, 0) * kick) * (stop if b != "drums" and not set(inside) & set(self.voices) else 1)
+            for k in inside:
+                x[k] *= self.curve(g)
+        sos = butter(1, WAY, fs=SR, btype="bandpass", output="sos")
+
+        def give_way(kv):
+            k, amount = kv
+            y = sosfiltfilt(sos, x[k], axis=0).astype("f")
+            y *= self.curve(1 - db(-amount * sung))
+            return k, x[k] - y
+        with ThreadPoolExecutor(5) as crew:
+            x |= dict(crew.map(give_way, [kv for kv in self.yields.items() if kv[0] in x]))
+        if self.treat:
+            self.treat(x, self)
+        # two rooms: a long one far away, a short one everybody is standing in
+        send = lambda amounts, lo, hi, *size: room(band(sum((v * x[k] for k, v in amounts.items() if v and k in x), np.zeros((s.N, 2), "f")), lo, hi), *size)
+        with ThreadPoolExecutor(2) as crew:
+            hall, near = crew.submit(send, self.hall, 300, 7500, 1.7, 1.0, 5200), crew.submit(send, self.near, 180, 9000, .38, .45, 7000)
+            x["hall"], x["near"] = .8 * hall.result(), .8 * near.result()
+        if voice and self.throw is not None:  # the ends of lines come back a dotted eighth later, dark, from the other wall
+            y, x["throw"] = band(x[voice], 450, 3600).mean(1), np.zeros((s.N, 2), "f")
+            for i in range(1, 4):
+                put(x["throw"], y, .75 * s.U * i, self.throw - 5 * i, (.7, -.7)[i % 2])
+        return x
+
+    def total(self, leave=(), scale=None):
+        g = self.curve(db(self.by_section(self.fade, ready=.02, out=.07)))
+        return sum(v * (scale or {}).get(k, 1) for k, v in self.x.items() if k not in leave) * g
+
+    def master(self, y):
+        """Gentle glue, a soft ceiling, then a real one. About -9.6 is a loud modern record; -14 is a quiet one."""
+        y = fx(band(y, 30, 18500), bell(300, -1, .7), comp(-14, 1.6, 22, 110))
+        y = trim(y, .05, .4)
+        for _ in range(2):
+            y = limit(1.25 * np.tanh(y * float(db(self.goal - level(y))) / 1.25), -1.1, .004, .07)
+        return y
+
+    # out of the room
+    def export(self, slug, y, title):
+        p = BUILD / "print" / slug
+        p.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(p.with_suffix(".wav"), y, SR, subtype="PCM_24")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p) + ".wav", "-metadata", "title=" + title, "-b:a", "256k", str(p) + ".mp3"], check=True, timeout=90)
+
+    def note_form(self):
+        """What the listening checks need to know, for tools that can't import the song."""
+        (BUILD / "form.json").write_text(json.dumps({k: self.score.edges(k) for k in self.order}))
+
+    def report(self, y):
+        x, s = self.x, self.score
+        mid = butter(2, [500, 4000], fs=SR, btype="bandpass", output="sos")
+        voice = sum((x[k] for k in self.voices if k in x), np.zeros((s.N, 2), "f"))
+        rest = self.total(self.voices)
+        ev, eo, lead = power(sosfilt(mid, voice, axis=0)), power(sosfilt(mid, rest, axis=0)), power(x.get(self.lead, voice))
+        t = (np.arange(len(ev)) + .5) * STEP / SR
+        rides = [b for b in self.plan if not set(self.bus[b]) & set(self.voices)]
+        print("section   loud | voice over band 500-4k Hz, how often on top | " + " ".join(rides) + " against the voice | width")
+        out = {}
+        for name in self.order:
+            a, z = s.edges(name)
+            i = (t >= a) & (t < z)
+            on = i & (lead > max(1e-10, lead[i].max() * .02))
+            sings = on.sum() * STEP / SR > .5  # a pickup into the next section is not singing here
+            v, w = held(self.cut(voice, name)) if sings else -99, self.cut(y, name)
+            out[name] = loud = 20 * np.log10(np.sqrt((w ** 2).mean()) + 1e-9)
+            top = 100 * np.mean(ev[on] > eo[on]) if sings else None
+            print(f"{name:8s} {loud:6.1f} |", f"{10 * np.log10(ev[on].mean() / (eo[on].mean() + 1e-15)):+5.1f} dB {top:3.0f}%" + ("  <- buried" if top < 50 else "") if sings else "      -      ",
+                  "|", " ".join(f"{h - v:+5.1f}" if v > -60 and (h := held(self.cut(sum(x[k] for k in self.bus[b]), name))) > -60 else "   - " for b in rides),
+                  f"| {(w[:, 0] - w[:, 1]).std() / (w.sum(1).std() + 1e-9):.2f}")
+            if sings and top < 62:  # who is standing in front of the singer
+                g = {k: 10 * np.log10(power(sosfilt(mid, self.cut(v_, name)[::1], axis=0)).mean() + 1e-15) for k, v_ in x.items() if k not in self.voices}
+                me = 10 * np.log10(ev[on].mean() + 1e-15)
+                print("           in the way (500-4k, dB against the voice):", ", ".join(f"{k} {q - me:+.0f}" for k, q in sorted(g.items(), key=lambda r: -r[1])[:7]))
+        if self.loud not in s.form:
+            return
+        L = self.cut(y, self.loud)
+        f, p = welch(L.mean(1), SR, nperseg=8192)
+        c = [10 * np.log10(p[(f >= a) & (f < b)].sum() + 1e-14) for a, b in ((30, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000))]
+        print(f"loudest section against the first: {max(out.values()) - out[self.order[0]]:+.1f} dB; loudness {level(y):.1f}, peaks over average in {self.loud} {20 * np.log10(np.abs(L).max() / (L.std() + 1e-9)):.1f} dB")
+        print(f"{self.loud} colour, 30 Hz to 16 kHz by octave:", [round(q - max(c)) for q in c], "\n  (a bright rock record: -1 0 0 -2 -3 -5 -8 -13 -21; Stay Till the Static, his favourite and mostly acoustic: -4 0 -3 -2 -6 -9 -14 -19 -24)")

@@ -1,0 +1,4 @@
+[tools]
+rust = "1.100.1"
+ffmpeg = "9.0.2"
+uv = "latest"
