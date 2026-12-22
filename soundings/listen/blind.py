@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 
-from song import SLUG
 from .. import BUILD, ROOT
 
 SR, LONG, STEP = 24000, 29, 28
@@ -100,6 +99,7 @@ def finish(d, key, brief):
 
 
 def blind(others):
+    from song import SLUG
     songs = [BUILD / f"print/{SLUG}.wav", *map(Path, others)]
     names = random.sample("one two three four five six".split()[: max(3, len(songs))], len(songs))
     d, key = place(), []
