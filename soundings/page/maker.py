@@ -19,7 +19,7 @@ clock = lambda t: f"{int(t // 60)}:{int(t % 60):02d}"
 def words():
     """[(section, [[(from, to, written syllable), ...] for each word])], and a complaint if the page and the score disagree."""
     out = []
-    for name, rows in HOW.items():
+    for name, rows in (HOW | getattr(p, "SUNG", {})).items():  # SUNG: a section where the page shows what the others sing too
         b, syl = s.S(name), []
         for *row, stop in rows:
             for (q, _, w), end in zip(row, [*(r[0] for r in row[1:]), stop]):

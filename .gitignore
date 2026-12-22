@@ -9,8 +9,8 @@
 # one song's working files
 build/
 private/
-found/*
-!found/SOURCES.*
+**/found/*
+!**/found/SOURCES.*
 stems/
 tries/
 versions/

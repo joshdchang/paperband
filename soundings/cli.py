@@ -31,6 +31,8 @@ check
   mask SECTION                   who is in front of the singer
   blame SECTION [a+b only:c+d]   which sound makes a section come across the way it does
   ears | name FILE "a" "b"       what a listening model would call each section, or one sound
+  names FILE ..                  what it would call each of many recordings, from a list of ordinary things
+  pace [final]                   where the mix spends its time
   blind [OTHER.mp3 ...]          clips for a listener that can hear, and its brief
   audition FROM LONG A B ..      the same passage of several versions, shuffled and evened, for ranking
 
@@ -39,6 +41,8 @@ find sounds
   free find "words" | get ID     the same from freesound.org, CC0 only
   gather key=ia:Item:regex ..    the same from archive.org and FSD50K, CC0 only
   cast NAME .. | sheet OUT.png NAME.. | pitches NAME:from:to     what is in a recording
+  hits NAME[:from:to] ..         every separate hit: when, how long, how bright, what notes
+  tone NAME [low high] | tone NAME:from:to ..                    steady notes in a recording; the overtones of one
   split NAME FILE [from]         split 40 s of a reference for measuring (private/), then: reference NAME [bpm], singer NAME BPM
 
 finish
@@ -299,8 +303,8 @@ def songs(args):
 ALONE = dict(new=new, setup=setup, songs=songs)
 MACHINE = dict(taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
-CHECKS = "score tune rub look last mask reference singer sheet pitches".split()
-FIND = dict(found="soundings.players.field", free="soundings.find.freesound", gather="soundings.find.gather", cast="soundings.find.cast")
+CHECKS = "score tune rub look last mask reference singer sheet pitches pace".split()
+FIND = dict(found="soundings.players.field", free="soundings.find.freesound", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
 
 
 def main():
@@ -333,10 +337,10 @@ def main():
         return s.run(FIND[what], *(rest or ["look"] if what == "found" else rest), timeout=900)
     if what in ("blind", "audition"):
         return s.run("soundings.listen.blind", what, *rest)
-    if what in ("ears", "name", "blame"):
+    if what in ("ears", "name", "names", "blame"):
         if what == "blame" and s.run("soundings.check.blame", *rest):
             return 1
-        code = s.heard(*{"ears": ["song", s.print / f"{s.slug}.wav"], "name": ["name", *rest], "blame": ["blame"]}[what])
+        code = s.heard(*{"ears": ["song", s.print / f"{s.slug}.wav"], "name": ["name", *rest], "names": ["names", *rest], "blame": ["blame"]}[what])
         s.tail("heard")
         return code
     sys.exit(f"no command called {what}\n\n{HELP}")

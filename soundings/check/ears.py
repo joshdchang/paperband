@@ -1,4 +1,4 @@
-"""What a listening model thinks it hears. soundings ears, soundings name, soundings blame.
+"""What a listening model thinks it hears. soundings ears, soundings name, soundings names, soundings blame.
 
 It is a namer, not a judge. It can tell you a thing sounds like beeps or like heavy metal, and which part is to blame. It scored a song Josh
 disliked as high as one he loved, so never quote it as proof that something is good."""
@@ -51,6 +51,10 @@ def share(clips, say):
     return e / e.sum(1, keepdims=True)
 
 
+THINGS = """children playing outside|children laughing|children shouting hooray|children saying goodbye|a crowd of adults|people screaming|a lawn sprinkler|water spray|a bicycle bell|
+a bicycle wheel spinning|a doorbell|a music box|an ice cream truck|a wooden door slamming|a squeaky door|a squeaky playground swing|a basketball bouncing|a ball bouncing|footsteps running|
+a skateboard rolling|a dog barking|a bird singing|crickets at night|a firework whistle|a firework exploding|a camera shutter|a lawn mower|an engine|a car horn|a train whistle|a slide whistle|
+a rubber band being plucked|a guitar string|blowing across a bottle|wind|electrical hum|a car door closing|a drum|gunshots|a soda can opening|static noise|a machine|ping pong|a flute|marbles and coins|a telephone ringing""".replace("\n", "").split("|")
 say = [q for r in (SONG / "song/listen.txt").read_text().splitlines() if (q := r.strip()) and q[0] != "#"]
 what, *rest = sys.argv[1:]
 if what == "song":  # the middle of every section
@@ -61,6 +65,13 @@ if what == "song":  # the middle of every section
 elif what == "name":  # name FILE "a phone ringing" "a bicycle bell" ... : can it be recognised?
     r = share([clip(rest[0])], rest[1:])[0]
     print("%", "; ".join(f"{rest[1 + i]} {r[i] * 100:.0f}" for i in np.argsort(-r)))
+elif what == "names":  # names FILE ... : what is each of these, from a long list of ordinary things?
+    things = text(["the sound of " + q for q in THINGS])
+    clips = [(Path(f).stem, x) for f in rest if len(x := clip(f)) > 4800]
+    for i in range(0, len(clips), 8):
+        for (name, _), v in zip(clips[i:i + 8], heard([x for _, x in clips[i:i + 8]])):
+            q = things @ v
+            print(f"%{name:16s}", " | ".join(f"{THINGS[k]} {q[k]:.2f}" for k in np.argsort(-q)[:4]))
 elif what == "blame":  # every clip in build/blame, one part missing from each
     files = sorted(Path(rest[0] if rest else SONG / "build/blame").glob("*.wav"), key=lambda p: p.stem != "everything")
     R = share([clip(p) for p in files], say)

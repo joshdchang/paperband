@@ -33,7 +33,7 @@ class Breath:
     shape: np.ndarray  # three resonances
 
 
-def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, colour=1.0, vibrato=.1, soft=0.0, plain=0.0, arc=0.0):
+def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, colour=1.0, vibrato=.1, soft=0.0, plain=0.0, arc=0.0, uneven=0.0, manner=None, jaw=.016):
     """Lines from Score.tune() become one breath curve.
 
     The vowel lands on the note's time, so the word starts before it. A leaned-on word opens up; a little word is lighter and rounder.
@@ -41,17 +41,24 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, colour=1.0, vi
     soft: 0 to 1, how gently notes begin and lines end, each one a little differently. For a voice close to the ear.
     plain: 0 to 1, less mouth: vowels nearer each other, no scoop up into held notes, quicker steps. For when "wah-oo-ee" reads as a cartoon.
     arc: 0 to 1, how far a line knows where it is going: a leaned-on word on the note just sung is lighter, the highest one gets more breath, and no two
-    held notes are scooped into alike. For a hook that repeats a word."""
+    held notes are scooped into alike. For a hook that repeats a word.
+    uneven: 0 to 1, how differently notes arrive and leave: some hit straight on, some slid into, some words set apart by a gap; a line may stop short, fall or fade,
+    and a long one runs low on air.
+    manner: a whole way of singing. None treats every note alike. "leaning": no two notes start or stop alike, and held ones are hit, swelled or let go early.
+    "spoken": every step, scoop, swell and shake is drawn by lot, with air between words and lines thrown away or held to the end of the breath.
+    jaw: seconds a mouth takes to move; quick, wide vowels one after another are what makes a voice a cartoon."""
+    assert manner in (None, "leaning", "spoken"), manner
+    leaning, spoken = manner == "leaning", manner == "spoken"
     colour = colour * (1 - .5 * plain)
     t = np.arange(round(seconds * RATE)) / RATE + begin
-    rng = np.random.default_rng(seed)
+    rng, how = np.random.default_rng(seed), np.random.default_rng(seed + 9)
     pitch, force, lips = np.full(len(t), np.nan), np.zeros(len(t)), np.zeros(len(t))
     shape = np.repeat(NEUTRAL[None], len(t), 0)
     for line in lines:
         shift = late + rng.normal(0, .004 * loose)
         row = [(a + shift + (rng.normal(0, .006) * loose if j else 0), p, d, w, k) for j, (a, p, d, w, k) in enumerate(line)]
         first, last = start(row[0][3])[0] / 1000, row[-1]
-        a0, z0 = row[0][0], last[0] + last[2]
+        a0, z0 = row[0][0], last[0] + last[2] * (how.uniform(.86, 1.02) if leaning else 1)
         shut = shuts(last[3])
         on = (t >= a0 - first - .06) & (t < z0 + .1)
         s = t[on]
@@ -64,18 +71,29 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, colour=1.0, vi
             u = s - a
             lead, depth, hum = start(w)
             lead = lead / 1000
+            if leaning:  # plain: one unbroken line, not "bwuh, bwuh"
+                depth, hum = depth + (1 - depth) * .55 * plain, hum * (1 - .5 * plain)
             tied = word(w) == "~"
             said = said if tied else SAID[word(w)]
             if j:  # the note changes in 50 to 110 ms, during the consonant
                 step = p - row[j - 1][1]
-                run = (.13 if tied else .055 + .006 * abs(step)) + (.02 if d > .6 else 0)
+                run = ((.09 if spoken else .13) if tied else .055 + .006 * abs(step)) + (.02 if d > .6 else 0)
                 run *= 1 - .35 * plain
+                run *= rng.uniform(1 - .55 * uneven, 1 + .45 * uneven) if uneven else 1
+                if spoken and soft:  # some steps are taken, some are slid into, and now and then one is reached for late
+                    run *= rng.choice([.45, .8, 1.2, 1.9], p=[.35, .3, .25, .1]) if not tied else rng.uniform(.6, 1.5)
                 f += step * ramp((u + (lead * .8 if not tied else .05)) / run)
-            if d > .45 and not tied:
-                f -= (1 - plain) * (1 - arc + arc * rng.uniform(.1, 1.4) if arc else 1) * (.32 if k else .14) * np.exp(-np.maximum(u + .01, 0) / .05) * (u > -lead)
+            come = rng.choice(["hit", "slide", "on"], p=[.4, .25, .35]) if uneven and not tied and (k or d > .3) else "on"
+            if spoken:
+                if d > .2 and not tied:  # most from just under, some straight on, a few from well below or a hair above
+                    deep = rng.choice([0, .12, .3, .6, -.15], p=[.4, .25, .2, .05, .1]) * (1 if k else .5) * loose
+                    f -= deep * np.exp(-np.maximum(u + .01, 0) / rng.uniform(.03, .085)) * (u > -lead)
+            elif d > .45 and not tied:
+                deep = (how.choice((0, .5, 1, 1.5)) if leaning else 1) * {"hit": 1 - .9 * uneven, "slide": 1 + .5 * uneven, "on": 1}[come]
+                f -= deep * (1 - plain) * (1 - arc + arc * rng.uniform(.1, 1.4) if arc else 1) * (.32 if k else .14) * np.exp(-np.maximum(u + .01, 0) / .05) * (u > -lead)
             get = VOWEL[said]
             one, two = np.array(get[0], "d"), np.array(get[-1], "d")
-            size = colour * (.82 if k else .55)
+            size = colour * (.82 if k else .55) * (rng.uniform(1 - .25 * uneven, 1 + .2 * uneven) if uneven else 1)
             turn = ramp((u - d * .58) / max(.09, d * .36))[:, None] if len(get) > 1 else 0
             want = NEUTRAL * (1 - size) + size * (one * (1 - turn) + two * turn)
             here = ramp((u + lead + .02) / .06)[:, None]
@@ -84,46 +102,83 @@ def performance(lines, begin, seconds, seed, late=0.0, loose=1.0, colour=1.0, vi
             if arc and k:
                 top *= 1 + arc * (.1 if p == crest else -.2 if p == before else -.06)
                 before = p
+            if uneven and not k:
+                top *= 1 - .3 * uneven * (j / max(6, len(row))) ** 1.5
             if not tied:  # the breath stops for the consonant and is back by the beat
-                ease_in = soft * rng.uniform(.03, .13) * (1 if d > .3 or not j else .3) if soft else 0
+                ease_in = soft * rng.uniform(.03, .13) * (how.choice((.1, .6, 1.2, 1.7)) if leaning else 1) * (1 if d > .3 or not j else .3) if soft else 0
+                if uneven and j:  # sometimes a word stands on its own
+                    apart = rng.random() < .4 * uneven and k and row[j - 1][2] > .25
+                    depth *= .15 if apart else rng.uniform(1 - .5 * uneven, 1)
+                    if apart:
+                        stamps.append(a - lead - .075), amps.append(amps[-1] * .3)
+                ease_in *= {"hit": 0, "slide": 1.4, "on": 1}[come]
                 stamps += [a - lead - .012, a - lead * .55 - .004, a + .012 + ease_in]
                 amps += [amps[-1] if j else 0.0, depth * top * (1 if j else .5), top * .9]
+                if come == "hit":
+                    stamps += [a + .045, a + min(.16, d * .5)]
+                    amps += [top * (1 + .22 * uneven), top * .94]
                 if hum:
                     m = np.maximum(m, hum * np.exp(-((u + lead * .5) / (lead * .45 + .006)) ** 2))
             if d > .45:  # a held note peaks early and then lets go
-                stamps += [a + d * .3, a + d * .72]
-                amps += [top * 1.04, top * (.96 if j < len(row) - 1 else .84)]
+                more = j < len(row) - 1
+                if spoken:  # its own swell
+                    early, mid, late_ = [(1.06, .94, .82), (.84, 1.1, .92), (1.1, .78, .62), (.9, 1.0, 1.08)][rng.choice(4, p=[.35, .3, .2, .15])]
+                    stamps += [a + d * .12, a + d * .42, a + d * .78]
+                    amps += [top * early, top * mid, top * (late_ + (.06 if more else 0))]
+                    if soft and more and word(row[j + 1][3]) != "~" and rng.random() < .45:  # air: the note is over a little before the next one starts
+                        stamps += [a + d * .8, a + d * .92]
+                        amps += [top * late_, top * .12]
+                else:
+                    early, later = 1.04, .96 if more else .84
+                    if leaning:  # hit and ease off, swell into the next one, or let it go early
+                        early, later = ((1.08, .8), (.86, 1.1), (1.0, .68))[how.choice(3, p=(.4, .35, .25) if more else (.55, 0, .45))]
+                    stamps += [a + d * .3, a + d * .72]
+                    amps += [top * early, top * later]
                 if d > .75:
-                    grow = ramp((u - .3) / .4) * ramp((d + .02 - u) / .16) * (rng.choice([0, 0, .6, 1]) if arc else 1)  # most people hold most notes straight
+                    wait, much = (rng.uniform(.2, .65), rng.choice([.15, .8, 1.3, 2.0], p=[.35, .3, .2, .15])) if spoken and soft else (.3, 1)
+                    much = rng.choice([0, 0, .6, 1]) if arc else much  # most people hold most notes straight
+                    grow = much * ramp((u - wait) / .4) * ramp((d + .02 - u) / .16)
                     f += grow * vibrato * np.sin(2 * np.pi * (rng.uniform(4.8, 5.3) * u + .08 * u ** 2) + rng.uniform(0, 6))
             if hums(w) and d > .2:
                 close = min(.15, d * .3)
                 m = np.maximum(m, .85 * ramp((u - d + close) / (close * .7)) * (u < d + .12))
-        end = .04 if shut else min(.2, last[2] * .35)
-        if soft and last[2] > .3:
+        end, drop = .04 if shut else min(.2, last[2] * .35), .35
+        if leaning:
+            end = .04 if shut else min(.26, last[2] * .4) * how.uniform(.45, 1.1)
+        leave = rng.choice(["fade", "stop", "fall"], p=[1 - .6 * uneven, .35 * uneven, .25 * uneven]) if uneven and not shut and last[2] > .3 else "fade"
+        if leave == "stop":  # she has said it
+            z0, end, shut = z0 - last[2] * rng.uniform(.08, .25), .06, True
+        elif leave == "fall":
+            f -= rng.uniform(.9, 1.9) * ramp((s - z0 + .2) / .24)
+        if spoken and soft and last[2] > .3:  # thrown away, let go, or held to the end of the breath and falling off it
+            way = rng.choice(3, p=[.3, .4, .3])
+            end = (min(.09, end), max(end, min(.55, last[2] * .5) * soft * rng.uniform(.6, 1)), max(end, min(.8, last[2] * .6)))[way]
+            drop = (.05, .25, .6)[way]
+        elif soft and last[2] > .3 and leave != "stop":
             end = max(end, min(.55, last[2] * .5) * soft * rng.uniform(.6, 1))
         stamps += [z0 - end, z0 - end * .4, z0 + (.012 if shut else .06)]
         amps += [amps[-1] * (.95 if shut else .8), amps[-1] * (.8 if shut else .35), 0]
         order = np.argsort(stamps, kind="stable")
         e = np.interp(s, np.array(stamps)[order], np.array(amps)[order], left=0, right=0)
         if not shut and last[2] > .5:
-            f -= .35 * ramp((s - z0 + .1) / .16)
+            f -= drop * ramp((s - z0 + max(.1, end * .6)) / max(.16, end * .7) if spoken else (s - z0 + .1) / .16)
         pitch[on], force[on], lips[on], shape[on] = f, np.maximum(force[on], e), m, v
     live = np.isfinite(pitch)
     pitch = np.interp(t, t[live], pitch[live])
     ease = lambda w: (lambda z: z / z.std())(blur(rng.normal(size=len(t)), w))  # nobody holds quite still
     pitch = pitch + .07 * ease(.12) + .03 * ease(.02)
     force = np.clip(force * (1 + .06 * ease(.07)), 0, 1.2)
-    return Breath(blur(pitch, .006), blur(force, .006), blur(lips, .012), np.stack([blur(shape[:, i], .016) for i in range(3)], 1))
+    return Breath(blur(pitch, .006), blur(force, .006), blur(lips, .012), np.stack([blur(shape[:, i], jaw) for i in range(3)], 1))
 
 
 def hill(x, c, w):
     return w * w / (w * w + (x - c) ** 2)
 
 
-def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0.0):
+def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0.0, gentle=0.0):
     """size: under 1 a bigger throat, over 1 a smaller one. bright: 0 is a hum behind a hand, 1 is somebody singing out.
-    open_: how far the mouth opens. buzz: how much the top glitters. dark: takes the top off. Returns one channel."""
+    open_: how far the mouth opens. buzz: how much the top glitters. dark: takes the top off.
+    gentle: 0 to 1, how much softer singing is also a mouth less open and a rounder sound, not only a quieter one. Returns one channel."""
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
@@ -133,10 +188,10 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0
     pitch = b.pitch + 12 * octave + .05 * drift(.09) + .02 * drift(.012)
     f = 440 * np.exp2((pitch - 69) / 12)
     push = np.clip(blur(b.force, .06), 0, 1.1)
-    a = open_ * (1 - b.lips)
-    r1 = np.maximum(size * b.shape[:, 0] * (1 + .012 * drift(.13)), f * 1.02)  # the first resonance follows a high note up
-    r2, r3 = size * b.shape[:, 1] * (1 + .01 * drift(.16)), size * b.shape[:, 2]
-    tilt = 1.3 + dark - .3 * bright - .3 * push + .04 * drift(.1)
+    a = open_ * (1 - b.lips) * (1 - gentle * (.26 - .32 * push))
+    r1 = np.maximum(size * b.shape[:, 0] * (1 + (.012 + .01 * gentle) * drift(.13)), f * 1.02)  # the first resonance follows a high note up
+    r2, r3 = size * b.shape[:, 1] * (1 + (.01 + .01 * gentle) * drift(.16)), size * b.shape[:, 2]
+    tilt = 1.3 + dark - .3 * bright + .42 * gentle - (.3 + .55 * gentle) * push + .04 * drift(.1)
     gains = []
     for k in range(1, 60):
         q = k * f
