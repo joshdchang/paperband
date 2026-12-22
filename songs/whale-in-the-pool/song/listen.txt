@@ -1,0 +1,13 @@
+# phrases the listening model may choose from
+a dreamy indie pop song with a big beat
+a stadium pop song
+lo-fi bedroom pop
+an acoustic folk ballad
+heavy metal
+cinematic orchestral music
+ambient underwater music
+whale song
+electronic beeps
+noise and static
+children playing at a swimming pool
+a cartoon
