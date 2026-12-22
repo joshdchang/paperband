@@ -61,11 +61,12 @@ class Part:
 
 class Desk:
     def __init__(self, score, bus, plan, *, sing=None, fade=None, tone=None, pan=None, yields=None, hall=None, near=None, stops=(), asis=("drums", "world"),
-                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",)):
+                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0):
         """bus: {bus: {stem: dB against its neighbours}}. plan: {bus: {section: dB against the singer, or (start, end)}}; a section left out is GONE.
         A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
         asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
-        yields: {stem: dB it gives up while somebody sings}. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
+        yields: {stem: dB it gives up while somebody sings}. sides: how much of that it gives up at the edges, where she is not standing; 1 is as much as in the middle,
+        .3 leaves guitars wide and loud around her. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
         treat: a function (x, desk) for anything only this song does, called after the levels are set."""
         part = next((q for q in sys.argv[1:] if ".." in q), None)
         self.skip = 0
@@ -85,6 +86,7 @@ class Desk:
         for b, row in plan.items():
             assert b in bus, f"plan has a bus the desk does not: {b}"
             assert not (odd := set(row) - set(score.form)), f"{b}: no such section {odd}"
+        self.sides = sides
         self.voices = [k for k in (lead, *(s for b in crew for s in bus.get(b, {})), "throw") if k]
         self.clock = np.arange(score.N // STEP + 2) * STEP / SR
         self.order = tuple(score.form)
@@ -190,7 +192,11 @@ class Desk:
         def give_way(kv):
             k, amount = kv
             y = sosfiltfilt(sos, x[k], axis=0).astype("f")
-            y *= self.curve(1 - db(-amount * sung))
+            if self.sides == 1:
+                y *= self.curve(1 - db(-amount * sung))
+            else:
+                middle = y.mean(1, keepdims=True)
+                y = middle * self.curve(1 - db(-amount * sung)) + (y - middle) * self.curve(1 - db(-amount * self.sides * sung))
             return k, x[k] - y
         with ThreadPoolExecutor(5) as crew:
             x |= dict(crew.map(give_way, [kv for kv in self.yields.items() if kv[0] in x]))
@@ -236,6 +242,7 @@ class Desk:
         voice = sum((x[k] for k in self.voices if k in x), np.zeros((s.N, 2), "f"))
         rest = self.total(self.voices)
         ev, eo, lead = power(sosfilt(mid, voice, axis=0)), power(sosfilt(mid, rest, axis=0)), power(x.get(self.lead, voice))
+        one = [power(np.repeat(sosfilt(mid, q.mean(1))[:, None], 2, 1)) for q in (voice, rest)] if self.sides != 1 else None  # the middle, where she stands
         t = (np.arange(len(ev)) + .5) * STEP / SR
         rides = [b for b in self.plan if not set(self.bus[b]) & set(self.voices)]
         print("section   loud | voice over band 500-4k Hz, how often on top | " + " ".join(rides) + " against the voice | width")
@@ -248,7 +255,7 @@ class Desk:
             v, w = held(self.cut(voice, name)) if sings else -99, self.cut(y, name)
             out[name] = loud = 20 * np.log10(np.sqrt((w ** 2).mean()) + 1e-9)
             top = 100 * np.mean(ev[on] > eo[on]) if sings else None
-            print(f"{name:8s} {loud:6.1f} |", f"{10 * np.log10(ev[on].mean() / (eo[on].mean() + 1e-15)):+5.1f} dB {top:3.0f}%" + ("  <- buried" if top < 50 else "") if sings else "      -      ",
+            print(f"{name:8s} {loud:6.1f} |", f"{10 * np.log10(ev[on].mean() / (eo[on].mean() + 1e-15)):+5.1f} dB {top:3.0f}%" + (f" (middle {100 * np.mean(one[0][on] > one[1][on]):3.0f}%)" if one else "") + ("  <- buried" if (100 * np.mean(one[0][on] > one[1][on]) if one else top) < 50 else "") if sings else "      -      ",
                   "|", " ".join(f"{h - v:+5.1f}" if v > -60 and (h := held(self.cut(sum(x[k] for k in self.bus[b]), name))) > -60 else "   - " for b in rides),
                   f"| {(w[:, 0] - w[:, 1]).std() / (w.sum(1).std() + 1e-9):.2f}")
             if sings and top < 62:  # who is standing in front of the singer
