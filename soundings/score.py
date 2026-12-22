@@ -111,3 +111,35 @@ class Score:
                     line.append((self.at(b, q), p, self.at(b, end) - self.at(b, q), w, lean))
                 out.append((name, line))
         return sorted(out, key=lambda r: r[1][0][0])
+
+
+class Leaning(Score):
+    """A score whose bars may change chord inside, ("Eb/G", 2, "Fm9"), and whose in-between sixteenths can come a little late.
+
+    drag: how late, in beats; only at(bar, beat, True) hears it. bars keeps the first chord of each bar, for everything that wants one."""
+    def __init__(self, bpm, form, bars, chords, drag=0.0, tail=2.5, **how):
+        super().__init__(bpm, form, [b if isinstance(b, str) else b[0] for b in bars], chords, tail=tail, **how)
+        self.changes, self.drag = bars, drag
+        self.N = round((self.at(self.total) + tail) * SR)
+
+    def at(self, bar, beat=0.0, late=False):
+        t = self.lead + (bar * 4 + beat) * self.U
+        return t + self.drag * self.U if late and round(beat * 4) % 2 else t
+
+    def inside(self, bar):
+        """[(beat, chord name, beats)] for one bar."""
+        c = self.changes[bar]
+        return [(0, c, 4)] if isinstance(c, str) else [(0, c[0], c[1]), (c[1], c[2], 4 - c[1])]
+
+    def chord_at(self, bar, beat=0.0):
+        return self.chords[[n for b, n, _ in self.inside(bar) if b <= beat + .01][-1]]
+
+    def under(self, t):
+        """The chord sounding at a time in seconds."""
+        q = max(0, (t - self.lead) / self.U)
+        return self.chord_at(min(self.total - 1, int(q // 4)), q % 4)
+
+    def above(self, midi, t, need=3):
+        low, mid = self.under(t + .2)
+        have = {low % 12, *(m % 12 for m in mid)}
+        return next(midi + d for d in range(need, 13) if (midi + d) % 12 in have)

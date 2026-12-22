@@ -2,9 +2,9 @@
 import numpy as np
 
 from soundings import SR
-from soundings.sound import band, bell, comp, db, fx, level, put, shelf, trim
+from soundings.sound import band, comp, db, fx, level, put, trim
 from soundings.voice.singer import performance, sing, word
-from .score import FORM, HOOKS, SAYS, SCORE, TUNE, hook, ohs
+from .score import HOOKS, SAYS, SCORE, TUNE, hook, ohs
 
 at, S, N = SCORE.at, SCORE.S, SCORE.N
 BIRD = tuple(at(S(k), o) for k, o in HOOKS) + tuple(at(S("intro", b)) for b in (4, 6, 8))

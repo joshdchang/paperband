@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.sound import band, bell, comp, db, fx, level, put, shelf, trim
+from soundings.sound import band, comp, db, fx, level, put, trim
 from soundings.voice.throat import performance, sing
 from .score import SCORE, TUNE
 

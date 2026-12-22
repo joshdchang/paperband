@@ -2,6 +2,8 @@
 
 strum    a steel-string guitar recorded one string at a time, and a wrist
 picked   the string model, for fingerpicking that has to ring through itself
+brushed  the string model again, softer and closer, one hand that never stops. For a Leaning score
+charted  the string model under a hand learned from other guitarists, from a chart of patterns written as letters
 glide    a clean electric sliding between long notes, far away
 
 Hands are written as {chord name: [(sixteenth, shape), ...]}, shapes low string to high: "x32010". A second shape inside the bar
@@ -15,6 +17,7 @@ from scipy.interpolate import PchipInterpolator
 
 from .. import BANKS, ledger
 from ..guitar import STANDARD, Pluck, resonance
+from ..guitar.hand import Hand, Planned, force
 from ..sound import SR, band, bell, both, comp, db, fx, level, put, render_voice, shelf, trim
 
 
@@ -85,6 +88,16 @@ def strum(score, hands, play, seed=0, capo=0, who="strum", loud=None):
     return fx(y * db(-20 - level(y[a:z])), comp(-20, 2.5, 10, 100))
 
 
+def ringing(strokes, grips, tuning, end, seed):
+    """Strokes, [(seconds, string, midi, down?, force)], as sound: a string rings until it is struck again, the finger lifts, or 2.6 seconds."""
+    plucks = []
+    for j, (t, s, m, down, v) in enumerate(strokes):
+        lift = next((a - .018 for a, g in grips if a > t + .01 and g[s] != m), end)
+        again = min((a + .009 + .27 * max(0., 1 - w / v) ** 1.5 for a, k, _, _, w in strokes[j + 1: j + 40] if k == s), default=end)
+        plucks.append(Pluck(s, m, down, v, t, min(lift, again, end, t + 2.6), .075, 0))
+    return resonance.render(plucks, grips, [], tuning, round(end * SR), seed, round_pick=True)
+
+
 def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked", misses=False):
     """One continuous performance. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
     misses: a stroke that finds only damped strings still moves the hand, which changes every small unevenness after it. Honey in the Wires and
@@ -113,20 +126,54 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
     if not strokes:
         return out
     strokes.sort(key=lambda r: r[0])
-    end, plucks = score.at(last) - begin + 2.5, []
-    for j, (t, s, m, down, v) in enumerate(strokes):
-        lift = next((a - .018 for a, g in grips if a > t + .01 and g[s] != m), end)
-        again = min((a + .009 + .27 * max(0., 1 - w / v) ** 1.5 for a, k, _, _, w in strokes[j + 1: j + 40] if k == s), default=end)
-        plucks.append(Pluck(s, m, down, v, t, min(lift, again, end, t + 2.6), .075, 0))
-    y = resonance.render(plucks, grips, [], tuning, round(end * SR), seed, round_pick=True)
+    y = ringing(strokes, grips, tuning, score.at(last) - begin + 2.5, seed)
     y = fx(band(y, 90, 14000), bell(245, -1), bell(968, -3.5, 1.4), bell(1720, 1.6, 1.7), shelf(3500, 2.5))
     y = fx(y * db(-20 - level(y)), comp(-21, 2, 18, 110))
     put(out, trim(y, .01, .6), begin)
     return out
 
 
-def glide(score, lines, who="glide"):
-    """lines: [(bar, beat, [(beats in, midi), ...], pan -1..1, dB)]. Best in twos and threes, long, and high above everybody."""
+def brushed(score, hands, play, first, last, seed, capo=0, tone=(-1.9, .6, 0, -5.0, 1.6), who="brushed"):
+    """play(bar) -> (pattern, push) or None. A pattern is [(sixteenth, strength 14-74, strings crossed with 1 the highest, ms late)].
+    tone: dB at 117, 245, 520 and 968 Hz, and above 3500."""
+    tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
+    begin = max(0, score.at(first) - .4)
+    grips, strokes = [], []
+    for bar in range(first, last):
+        for beat, name, n in score.inside(bar):
+            for six, shape in hands[name]:
+                if six / 4 < n:
+                    grips.append((score.at(bar, beat + six / 4) - begin, tuple(None if k == "x" else p + int(k) for p, k in zip(tuning, shape))))
+        got = play(bar)
+        if not got:
+            continue
+        pattern, push = got
+        for six, v, path, late in pattern:
+            t = score.at(bar, six / 4, True) - begin
+            hand = next(g for a, g in reversed(grips) if a <= t + .02)
+            line = [6 - int(k) for k in path if hand[6 - int(k)] is not None]
+            if not line:
+                continue
+            down = line[-1] > line[0] if len(line) > 1 else six % 2 == 0
+            go = t + late / 1000 + rng.normal(0, .003)
+            width = (.0062 if down else .0046) * rng.uniform(.85, 1.3)
+            for j, s in enumerate(line):
+                force = v * push * .01 * (1 if j == 0 else .84) * (1.3 if s == 5 else .84 if s in (3, 4) else 1) * rng.uniform(.9, 1.12) * min(1, (v * push / 30) ** .6)
+                ledger.note(who, begin + go, hand[s], score.U)
+                strokes.append((go, s, hand[s], down, force))
+                go += width * rng.uniform(.6, 1.4)
+    y = ringing(strokes, grips, tuning, score.at(last) - begin + 2.5, seed)
+    low, chest, box, nose, top = tone
+    y = fx(band(y, 78, 14000), *(bell(f, g, *q) for f, g, *q in ((117, low), (245, chest), (520, box), (968, nose, 1.4), (1720, 1.4, 1.7)) if g), shelf(3500, top))
+    y = fx(y * db(-20 - level(y)), comp(-21, 2, 18, 110))
+    out = np.zeros((score.N, 2), "f")
+    put(out, trim(y, .01, .6), begin)
+    return out
+
+
+def glide(score, lines, who="glide", after=.9, shake=(.1, 4.6), swell=(.4, .8), low=200, top=-2):
+    """lines: [(bar, beat, [(beats in, midi), ...], pan -1..1, dB)]. Best in twos and threes, long, and high above everybody.
+    after: seconds the last note goes on. shake: semitones, times a second. swell: seconds in and out. low, top: where its sound starts, and dB off the top."""
     cents = json.loads((BANKS / "electric" / "tuning.json").read_text())
     bank = sorted({int(k.split("_")[0]) for k in cents})
     out = np.zeros((score.N, 2), "f")
@@ -135,22 +182,66 @@ def glide(score, lines, who="glide"):
         for a, b, m in zip(u, [*u[1:], u[-1] + .5], p):
             ledger.note(who, score.at(bar, beat + a), m, score.long(bar, beat + a, b - a))
         U = score.long(bar, beat, 1)
-        span = u[-1] * U + .9
+        span = u[-1] * U + after
         n = round(span * SR)
         t = np.arange(0, n + 96, 48) / SR
-        pitch = PchipInterpolator([*u, u[-1] + 4], [*p, p[-1]])(t / U) + .1 * np.sin(2 * np.pi * 4.6 * t + j) * np.clip((t - .9) / .9, 0, 1)
+        pitch = PchipInterpolator([*u, u[-1] + 4], [*p, p[-1]])(t / U) + shake[0] * np.sin(2 * np.pi * shake[1] * t + j) * np.clip((t - .9) / .9, 0, 1)
         base = min(bank, key=lambda b: abs(b - max(p)))
         key = f"{base}_{1 + j % 2}"
         raw, _ = sf.read(BANKS / "electric" / f"{key}.flac", dtype="float32")
         rate = 2 ** ((pitch - base - cents[key] / 100) / 12)
         raw = np.pad(raw, (0, max(0, int(rate.sum() * 48) + 4800 - len(raw))))
-        env = np.sin(.5 * np.pi * np.clip(t / .4, 0, 1)) ** 1.6 * np.sin(.5 * np.pi * np.clip((span - t) / .8, 0, 1)) ** 2
+        env = np.sin(.5 * np.pi * np.clip(t / swell[0], 0, 1)) ** 1.6 * np.sin(.5 * np.pi * np.clip((span - t) / swell[1], 0, 1)) ** 2
         y = render_voice(raw, np.stack([rate, np.ones(len(t))], 1).astype("f"), 48, n)
-        y = fx(band(both(y), 200, 5200), comp(-46, 6, 6, 260))
+        y = fx(band(both(y), low, 5200), comp(-46, 6, 6, 260))
         y = np.tanh(y / (np.abs(y).max() + 1e-9) * 1.5) * np.interp(np.arange(n) / SR, t, env)[:, None].astype("f")
         put(out, y.mean(1), score.at(bar, beat), v - 28 - 20 * np.log10(y.std() + 1e-9), pan)
-    out = fx(out, bell(420, -1.5), bell(1500, 1.5), shelf(3200, -2)).astype("f")
+    out = fx(out, bell(420, -1.5), bell(1500, 1.5), shelf(3200, top)).astype("f")
     late = np.zeros_like(out)
     put(late, out[:, ::-1], .75 * score.U, -9)
     put(late, out, 1.5 * score.U, -15)
     return out + band(late, 250, 3200)
+
+
+def charted(score, shapes, bars, seed, capo=0, who="charted"):
+    """bars: [(chord, pattern, how hard 0-1)], one for each bar. A pattern is letters for equal steps of a bar: D S d down strokes (S all six strings, held),
+    u up, b the lowest string of the shape, a number the strings from the top, . nothing. The hand decides when each string really sounds."""
+    rng = np.random.default_rng(seed)
+    tuning = tuple(p + capo for p in STANDARD)
+    held = [tuple(None if f == "x" else p + int(f, 16) for p, f in zip(tuning, shapes[c])) for c, _, _ in bars]
+    at = [score.at(i) for i in range(len(bars) + 1)]
+    lifts = [(at[i] - .08, bars[i][2], held[i - 1], held[i]) for i in range(1, len(bars)) if held[i] != held[i - 1]]
+    planned, how = [], []
+    for i, (_, pattern, press) in enumerate(bars):
+        offered = tuple(k for k, p in enumerate(held[i]) if p is not None)
+        steps = pattern.split()
+        for j, tok in enumerate(steps):
+            if tok == ".":
+                continue
+            beat, kind, use = j * 4 / len(steps), "down", offered
+            if tok in "uU":
+                kind = "up"
+            elif tok not in "SDd":
+                kind, use = "pluck", tuple(sorted({offered[0] if c == "b" else 6 - int(c) for c in tok} & set(offered)))
+            if use:
+                planned.append(Planned(at[i] + beat * 60 / score.bpm, beat, i, kind, use, pattern, tok == "S"))
+                how.append((held[i], press))
+    per = [[] for _ in range(6)]
+    for stroke, (notes, press), struck in zip(planned, how, Hand.load().perform(planned, rng)):
+        for x in struck:
+            per[x.string].append((x.time, notes[x.string], stroke.kind != "up", force(x.level, press), 0.0, stroke.bar))
+    plucks = []
+    for k, line in enumerate(per):
+        line.sort()
+        for j, (t, note, down, hit, mute, i) in enumerate(line):
+            end = i + 1
+            while end < len(bars) and held[end][k] == held[i][k]:
+                end += 1
+            stop = min(at[end] - .03 if end < len(bars) else at[-1] + 2.6, at[i] + 6.5) - rng.uniform(0.0, .03)
+            release = .07
+            if j + 1 < len(line) and line[j + 1][0] < stop:
+                stop, release = line[j + 1][0] + .009, .022
+            if stop > t + .03:
+                ledger.note(who, t, note, score.U)
+                plucks.append(Pluck(k, note, down, hit, t, stop, release, mute))
+    return resonance.render(sorted(plucks, key=lambda p: p.start), list(zip(at, held)), lifts, tuning, score.N, seed)

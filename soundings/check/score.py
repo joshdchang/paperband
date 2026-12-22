@@ -1,7 +1,8 @@
 """Before any sound: are the words sayable, singable and in the right places? soundings score"""
 import numpy as np
 
-from song.score import HOW, SCORE as s, TUNE
+from song import score as song
+from song.score import SCORE as s, TUNE
 from ..voice.mouth import SAID, word
 
 NAMES = "C C# D Eb E F F# G Ab A Bb B".split()
@@ -14,7 +15,7 @@ if not TUNE:
 lines = [r for _, r in TUNE]
 g = [n for r in lines for n in r]
 said = [n for n in g if word(n[3]) != "~"]
-if gone := sorted({word(n[3]) for n in said} - set(SAID)):
+if getattr(song, "WORDS", True) and (gone := sorted({word(n[3]) for n in said} - set(SAID))):  # WORDS = False: a voice that never says them
     print("NO VOWEL for", gone, "- add them to SAY in song/score.py")
 LITTLE = set("a am an and are as at be but by can for from had has have he her his i i'll i'm if in into is it it's its me my of on or our she so than that that's the their them then there they to too up us was we were when with you you'd your".split())
 pos = lambda n: round(s.where(n[0] + 1e-4)[1], 2)

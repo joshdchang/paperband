@@ -1,0 +1,49 @@
+// A blackbird on a branch at first light. Whatever is being sung comes out of his beak and drifts off, high notes high. It gets light while you listen.
+const scene = (() => {
+  let g, CUE, calm;
+  const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) };
+  let W, H, D, K, wide, hedge, mug;
+  const mix = (a, b, u) => a + (b - a) * u, ease = u => (u = Math.max(0, Math.min(1, u)), u * u * (3 - 2 * u)), inside = (l, t) => l.some(([s, e]) => t >= s && t < e);
+  const DAWN = [[0, [15, 27, 33], [34, 56, 60], [88, 98, 82]], [.3, [27, 48, 54], [86, 117, 112], [201, 164, 96]], [.62, [52, 84, 90], [142, 172, 158], [240, 190, 92]], [.78, [84, 128, 134], [186, 206, 178], [255, 221, 140]], [1, [112, 154, 156], [205, 219, 196], [250, 233, 184]]];
+  function light(u) { let i = 0; while (i < DAWN.length - 2 && u > DAWN[i + 1][0]) i++; const [a, ...p] = DAWN[i], [b, ...q] = DAWN[i + 1], v = Math.max(0, Math.min(1, (u - a) / (b - a))); return p.map((x, k) => `rgb(${x.map((n, m) => Math.round(mix(n, q[k][m], v)))})`) }
+  function size() { D = Math.min(2, devicePixelRatio || 1); wide = W > H * 1.1; K = D * (wide ? 1.25 : .82);
+    hedge = document.createElement('canvas'); hedge.width = W; hedge.height = H; const q = hedge.getContext('2d'); q.fillStyle = '#0e1512'; const top = x => H * (.79 + .018 * Math.sin(x / W * 4 + .6) + .01 * Math.sin(x / W * 17));
+    q.beginPath(); q.moveTo(0, H); for (let x = 0; x <= W + 6; x += 6) q.lineTo(x, top(x)); q.lineTo(W, H); q.fill();
+    for (let i = 0; i < W / D / 1.5; i++) { const x = rnd(i + 1) * W, y = top(x) + (rnd(i * 3) - .35) * 16 * D; q.save(); q.translate(x, y); q.rotate(rnd(i * 7) * 6.3); q.beginPath(); q.ellipse(0, 0, (4 + 6 * rnd(i * 5)) * D, (2 + 2.4 * rnd(i * 9)) * D, 0, 0, 7); q.fill(); q.restore() } }
+  const beak = () => [W * (wide ? .6 : .56), H * (wide ? .43 : .42)], near = () => W / (wide ? 10 : 6), high = m => H * (.62 - (m - 60) / 21 * .5);
+  let warm = 0, open = 0, puff = 0;
+  /* one long breath of notes: x is how long ago, y is how high */
+  function thread(t, pts, width, color) { if (pts.length < 2) return; const [bx, by] = beak(); g.beginPath(); for (const [when, m] of pts) { const ago = t - when, x = bx - ago * near(), y = mix(by, high(m), ease(ago / .55)) - ago * H * .006 + (calm ? 0 : Math.sin(ago * 1.7 + when) * ago * 1.1 * D); g.lineTo(x, y) } g.lineWidth = width; g.strokeStyle = color; g.lineCap = g.lineJoin = 'round'; g.stroke() }
+  function field(t) {
+    const u = t / CUE.end, b = Math.max(0, (t - CUE.start) / CUE.beat), hit = !calm && inside(CUE.kick, t) ? Math.exp(-(b % 1) * 3) : 0; let big = 0; for (const [s, e, v] of CUE.big) if (t >= s && t < e) big = v; warm += (big - warm) * .05;
+    const [hi, mid, low] = light(u), k = g.createLinearGradient(0, 0, 0, H * .82); k.addColorStop(0, hi); k.addColorStop(.55, mid); k.addColorStop(1, low); g.fillStyle = k; g.fillRect(0, 0, W, H);
+    const sx = W * (wide ? .24 : .2), sy = H * (.86 - .42 * ease((u - .3) / .6)), sun = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * .55); sun.addColorStop(0, `rgba(255,226,140,${.15 + .5 * ease((u - .15) / .6) + .2 * warm})`); sun.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    /* raining all upward */
+    if (!calm) for (const [s, e] of CUE.up) if (t > s && t < e + 1.5) { const v = Math.min(1, t - s, (e + 1.5 - t)); g.strokeStyle = `rgba(246,242,226,${.5 * v})`; g.lineWidth = 1.4 * D; g.beginPath(); for (let i = 0; i < 80; i++) { const x = rnd(i) * W, y = (1 - (rnd(i * 3) + t * (.55 + .4 * rnd(i * 5))) % 1) * H * .9; g.moveTo(x, y); g.lineTo(x, y + 16 * D) } g.stroke() }
+    g.drawImage(hedge, 0, 0);
+    /* a door in the hedge */
+    let ajar = 0; for (const [s, e] of CUE.door) if (t > s && t < e) ajar = Math.min(ease((t - s) / 2), ease((e - t) / 2)); if (ajar > 0) { const x = W * (wide ? .13 : .16), y = H * .835, w = 13 * K, h = 34 * K, q = g.createRadialGradient(x, y, 0, x, y, 60 * K); q.addColorStop(0, `rgba(255,205,96,${.5 * ajar})`); q.addColorStop(1, 'rgba(255,205,96,0)'); g.fillStyle = q; g.fillRect(x - 60 * K, y - 60 * K, 120 * K, 120 * K); g.fillStyle = `rgba(255,223,140,${ajar})`; g.beginPath(); g.moveTo(x - w * ajar, y + h * .5); g.lineTo(x - w * ajar, y - h * .2); g.quadraticCurveTo(x - w * ajar, y - h * .62, x, y - h * .62); g.lineTo(x, y + h * .5); g.fill() }
+    /* what has been sung */
+    const back = beak()[0] / near() + .5; let now = null, line = [], style = null; const flush = () => { if (line.length) { thread(t, line, style[0], style[1]); line = [] } };
+    for (const [a, m, d, lean, who, first] of CUE.notes) { if (a > t) break; if (a + d < t - back) continue; const e = Math.min(t, a + d); if (first) flush(); style = who ? [3 * K, 'rgba(24,38,36,.75)'] : [5 * K, '#f0b32e']; for (let x = a; x < e; x += .045) line.push([x, x < a + .05 && line.length ? (line[line.length - 1][1] + m) / 2 : m]); line.push([e, m]); if (t < a + d + .03) now = [m, lean, who] } flush();
+    for (const [a, m, d, lean, who] of CUE.notes) { if (a > t) break; if (who || !lean || a + d < t - back) continue; const ago = t - a, [bx, by] = beak(); g.fillStyle = '#f0b32e'; g.beginPath(); g.arc(bx - ago * near(), mix(by, high(m), ease(ago / .55)) - ago * H * .006 + (calm ? 0 : Math.sin(ago * 1.7 + a) * ago * 1.1 * D), 5 * K * ease(ago / .3), 0, 7); g.fill() }
+    /* the real bird: the same line, written small */
+    let real = 0; for (const [a, slow] of CUE.birds) { if (a > t || a + 8 < t) continue; const pts = CUE.shape.map(([q, m]) => [a + q * slow, m]).filter(([w]) => w <= t); thread(t, pts, (slow === 1 ? 3.4 : 2.4) * K, slow === 1 ? '#fffbea' : 'rgba(255,251,234,.5)'); if (t < a + CUE.shape[CUE.shape.length - 1][0] * slow) real = Math.max(real, slow === 1 ? 1 : .5) }
+    /* him */
+    const sing = real || (now && !now[2] ? .55 + .25 * now[1] : 0); open += (sing - open) * .35; puff += ((now && !now[2] ? 1 : real) - puff) * .12; const [bx, by] = beak(); g.save(); g.translate(bx, by); g.scale(K, K);
+    g.strokeStyle = '#141d19'; g.lineCap = 'round'; g.lineWidth = 7; g.beginPath(); g.moveTo(W / K, 78); g.quadraticCurveTo(150, 104, 40, 92); g.quadraticCurveTo(0, 88, -34, 100); g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(8, 90); g.quadraticCurveTo(-12, 74, -30, 72); g.moveTo(170, 100); g.quadraticCurveTo(190, 122, 214, 124); g.stroke(); g.fillStyle = '#1b2822'; for (const [x, y, r] of [[-34, 71, .3], [-38, 101, -.2], [-22, 66, 1.1], [216, 125, .4], [200, 116, -1]]) { g.beginPath(); g.ellipse(x, y, 11, 4.6, r, 0, 7); g.fill() }
+    g.strokeStyle = '#7a5a1c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(66, 62); g.lineTo(62, 91); g.moveTo(80, 62); g.lineTo(79, 94); g.stroke();
+    g.translate(60, 40); g.rotate(.05 + .13 * open + .02 * hit); g.translate(-60, -40); const f = 3.5 * puff;
+    g.fillStyle = '#0c110f'; g.beginPath(); g.moveTo(17, -6); g.bezierCurveTo(18, -25, 48, -28, 54, -8); g.bezierCurveTo(66, 4, 104, 12, 122, 36); g.lineTo(196, 74); g.lineTo(188, 86); g.lineTo(118, 62); g.bezierCurveTo(96, 78, 52, 76, 34 - f, 48); g.bezierCurveTo(25 - f * 1.6, 32, 24 - f * 1.4, 16, 17, 5); g.closePath(); g.fill();
+    g.fillStyle = '#1d2723'; g.beginPath(); g.moveTo(62, 22); g.bezierCurveTo(92, 18, 118, 38, 150, 64); g.bezierCurveTo(112, 64, 74, 62, 62, 22); g.fill();
+    if (puff > .02) { g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(30, 22, 0, 30, 22, 26 + 8 * open); q.addColorStop(0, `rgba(255,186,40,${.85 * puff})`); q.addColorStop(.5, `rgba(240,150,20,${.35 * puff})`); q.addColorStop(1, 'rgba(240,150,20,0)'); g.fillStyle = q; g.beginPath(); g.arc(30, 22, 34, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over' }
+    const jaw = 9 * open; g.fillStyle = '#f0b32e'; g.beginPath(); g.moveTo(20, -11); g.quadraticCurveTo(8, -8 - jaw * .3, -5, -3 - jaw * .5); g.lineTo(18, -1); g.fill(); g.beginPath(); g.moveTo(18, 0); g.lineTo(-1, 1 + jaw); g.quadraticCurveTo(10, 6 + jaw * .6, 20, 6); g.fill();
+    g.strokeStyle = '#f0b32e'; g.lineWidth = 1.8; g.beginPath(); g.arc(32, -9, 4.4, 0, 7); g.stroke(); g.fillStyle = '#000'; g.beginPath(); g.arc(32, -9, 3.2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(30.9, -10.2, .9, 0, 7); g.fill(); g.restore();
+    /* the cup on the sill */
+    const stir = inside(CUE.stir, t), mx = W * (wide ? .9 : .85), my = H * (wide ? .845 : .8), s = K * 1.05; g.save(); g.translate(mx, my); g.scale(s, s); const turn = stir && !calm ? t / CUE.beat * Math.PI * 2 : .9;
+    if (stir || t < CUE.start) { g.strokeStyle = '#c3ccc5'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(turn) * 8, -18 + Math.sin(turn) * 2); g.lineTo(16 + Math.cos(turn) * 5, -52 + Math.sin(turn) * 2); g.stroke() }
+    g.fillStyle = '#d9d6c4'; g.beginPath(); g.moveTo(-22, -20); g.lineTo(-18, 20); g.quadraticCurveTo(0, 26, 18, 20); g.lineTo(22, -20); g.fill(); g.strokeStyle = '#d9d6c4'; g.lineWidth = 5; g.beginPath(); g.arc(24, -1, 10, -1.3, 1.5); g.stroke(); g.fillStyle = '#2a1b12'; g.beginPath(); g.ellipse(0, -20, 20, 4.6, 0, 0, 7); g.fill(); g.strokeStyle = '#eeebda'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, -20, 21.4, 5.4, 0, 0, 7); g.stroke();
+    if (stir) { g.strokeStyle = '#c3ccc5'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(turn) * 9, -19 + Math.sin(turn) * 2); g.lineTo(16 + Math.cos(turn) * 5, -52 + Math.sin(turn) * 2); g.stroke() }
+    if (!calm) for (let j = 0; j < 3; j++) { g.strokeStyle = `rgba(246,242,226,${.26 - .06 * j})`; g.lineWidth = 3; g.beginPath(); for (let y = 0; y < 46; y += 4) g.lineTo((j - 1) * 9 + Math.sin(y * .11 - t * 1.4 + j * 2) * (2 + y * .1), -28 - y - j * 4); g.stroke() } g.restore() }
+  return (canvas, w_, h_, t, beat, cue, still) => { g = canvas; CUE = cue; calm = still; if (w_ !== W || h_ !== H) { W = w_; H = h_; size() } field(t) };
+})();

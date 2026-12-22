@@ -20,7 +20,7 @@ from scipy.signal import butter, sosfiltfilt
 
 from . import BUILD, SR
 from .dsp import strongest
-from .sound import band, bell, comp, db, fx, level, limit, put, room, shelf, trim
+from .sound import band, comp, db, fx, level, limit, put, room, trim
 
 STEP = 48  # gains are drawn once a millisecond and joined with straight lines
 RAMP = (np.arange(STEP) / STEP).astype("f")
@@ -290,6 +290,70 @@ class Rides:
             still[on] = left ** ((self.clock[on] - a) / (z - a))
         apply(out["hall"], still.astype("f"))
         apply(out["near"], np.full(self.K, db(-5), "f"))
+        return out
+
+    def together(self, x, g, *, stops, duck, pans, hall, near, lean_on, squeeze, lean, smack, smacked, room_of, echo, also, wide, narrow, shut, off, left, floor, lead="lead"):
+        """Everything after the levels, for a small band in one place: the early versions of Leave It On.
+
+        stops: [(bar, beats before it)] where the band lets go. floor: what is left of the squeezed copy in a stop; left: of the hall.
+        lean_on, squeeze, lean: a hard-squeezed copy of these parts tucked under them, and how loud, as (bar, dB) steps.
+        smack, smacked, room_of: how much of each drum goes to one short room, how loud it is, and its (top, seconds, size, dark).
+        echo, also: the ends of her lines, as steps, and other parts that are in it. wide, narrow: how wide it all is, and the parts that stay in the middle.
+        shut: the parts heard through a wall for the first four bars. off: (seconds, fade), when everything but the light stops."""
+        at, S, n = self.score.at, self.score.S, self.N // 240
+        kick = np.sqrt(power(x["kick"], 240)) * g["kick"][::5][:n]
+        lean_ = self.follow(np.clip(kick / .2, 0, 1), 240, .13)
+        for k, amount in duck.items():
+            g[k] = g[k] * db(-amount * lean_)
+
+        def finish_(k):
+            y = apply(x[k], g[k])
+            return y * np.sqrt([1 - pans[k], 1 + pans[k]]).astype("f") if k in pans else y
+        a, z = (round(at(S(q)) * SR) for q in ("c2", "bridge"))
+
+        def pressed():
+            y = total({k: out[k] for k in lean_on})
+            y *= float(db(-18 - level(y[a:z])))
+            y = fx(y, *squeeze)
+            return apply(y, db(self.ride(*self.step(*lean)) + level(total({k: out[k] for k in lean_on})[a:z]) - level(y[a:z])).astype("f"))
+
+        def struck():
+            top, *size = room_of
+            y = room(band(sum(v * out[k] if v != 1 else out[k] for k, v in smack.items()), 110, top), *size)
+            y *= float(db(-18 - level(y[a:z])))
+            y = fx(y, comp(-28, 6, 3, 90))
+            return apply(y, db(self.ride(*self.step(*smacked)) + level(out["snare"][a:z]) - level(y[a:z]) - 1).astype("f"))
+        with ThreadPoolExecutor(4) as crew:
+            out = dict(zip(x, crew.map(finish_, x)))
+            jobs = dict(hall=crew.submit(self.send, out, hall, 250, 6000, 2.4, 1.1, 4200), near=crew.submit(self.send, out, near, 170, 8000, .45, .4, 6200),
+                        throw=crew.submit(lambda: self.throw(band(sum((v * out[k] for k, v in also.items()), out[lead]), 420, 3200), db(self.ride(*self.step(*echo))), .62, 1.5)), lean=crew.submit(pressed), smack=crew.submit(struck))
+            out |= {k: j.result() for k, j in jobs.items()}
+        still = np.ones(self.K)
+        for bar, beat in stops:
+            p, q = at(bar, beat), at(bar)
+            on = (self.clock >= p) & (self.clock < q)
+            still[on] = left ** ((self.clock[on] - p) / (q - p))
+        apply(out["hall"], still.astype("f"))
+        apply(out["lean"], np.where(still < 1, floor, 1).astype("f"))
+        apply(out["smack"], (still ** 2).astype("f"))
+        apply(out["near"], np.full(self.K, db(-5), "f"))
+        out["throw"][:] = apply(out["throw"], (.35 + .65 * still).astype("f"))
+        opening = self.curve((0, 0), (1, .1), (2, .35), (3, .8), (3.7, 1), (self.score.total, 1))
+        e = round(at(S("v1")) * SR) // STEP * STEP
+        for k in shut:
+            y = out[k][:e]
+            w = draw(opening, 0, e)
+            out[k][:e] = band(y, 40, 1100, 1) * (1 - w) + y * w
+        for k, y in out.items():
+            if k != "light":
+                apply(y, self.line([off[0], off[0] + off[1]], [1, 0]).astype("f"))
+        broad = self.line(*zip(*[(max(0, at(b)), v) for b, v in self.step(*wide)])).astype("f")
+        for k, y in out.items():
+            if k not in narrow:
+                m = y.mean(1, keepdims=True)
+                y -= m
+                apply(y, broad)
+                y += m
         return out
 
     # out of the room
