@@ -54,12 +54,14 @@ machine
 """
 
 
-def song_home(name=None):
+def song_home(name=None, film=False):
+    """The song's folder. A film can also belong to a song that is only audio, with no score here."""
+    there = lambda d: (d / "song/score.py").is_file() or (film and (d / "film/film.py").is_file())
     if name:
-        home = next((p for p in (Path(name), ROOT / "songs" / name) if (p / "song/score.py").is_file()), None)
+        home = next((p for p in (Path(name), ROOT / "songs" / name) if there(p)), None)
         return home.resolve() if home else sys.exit(f"no song called {name}; there is: {' '.join(sorted(p.parent.parent.name for p in ROOT.glob('songs/*/song/score.py')))}")
     here = Path.cwd()
-    return next((d for d in (here, *here.parents) if (d / "song/score.py").is_file()), None)
+    return next((d for d in (here, *here.parents) if there(d)), None)
 
 
 class Song:
@@ -312,7 +314,7 @@ def main():
         return 0
     if what in ALONE:
         return ALONE[what](rest)
-    home = song_home(name)
+    home = song_home(name, film=what == "film")
     if what in MACHINE:
         env = os.environ | (dict(SOUNDINGS_SONG=str(home), PYTHONPATH=str(home)) if home else {})
         return subprocess.run([*PY, MACHINE[what], *rest], env=env).returncode
