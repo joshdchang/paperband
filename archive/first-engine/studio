@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export PATH="$HOME/.cargo/bin:$PATH"
+if [[ "${1:-}" == setup ]]; then
+  if command -v uv >/dev/null; then
+    uv venv --allow-existing --python 3.12 "$here/.venv"
+    uv pip install --python "$here/.venv/bin/python" -r "$here/requirements.txt"
+  else
+    python3 -m venv "$here/.venv"
+    "$here/.venv/bin/python" -m pip install -r "$here/requirements.txt"
+  fi
+  cargo build --manifest-path "$here/native/Cargo.toml" --release
+  "$here/.venv/bin/python" -c 'from soundings.dsp import kernel; print("Soundings ready, audio API", kernel().soundings_api())'
+  exit
+fi
+if [[ ! -x "$here/.venv/bin/python" ]]; then
+  echo 'Run ./studio setup once to install the local environment.' >&2
+  exit 1
+fi
+# A bare mise shim outside the project it came from can lack an active version.
+if ! ffmpeg -version >/dev/null 2>&1 && [[ -x "$HOME/.local/share/mise/installs/ffmpeg/latest/bin/ffmpeg" ]]; then
+  export PATH="$HOME/.local/share/mise/installs/ffmpeg/latest/bin:$PATH"
+fi
+exec "$here/.venv/bin/python" -m soundings "$@"

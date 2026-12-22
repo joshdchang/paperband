@@ -1,0 +1,218 @@
+{
+  "title": "From the Steps",
+  "feel": "folk",
+  "seed": 8406,
+  "bpm": 127,
+  "bars": [
+    {
+      "chord": "D",
+      "section": "verse",
+      "pattern": "hush",
+      "groove": "pulse",
+      "energy": 0.44
+    },
+    {
+      "chord": "G",
+      "section": "verse",
+      "pattern": "hush",
+      "groove": "pulse",
+      "energy": 0.53
+    },
+    {
+      "chord": "Bm7",
+      "section": "verse",
+      "pattern": "hush",
+      "groove": "pocket",
+      "energy": 0.56
+    },
+    {
+      "chord": "A",
+      "section": "verse",
+      "pattern": "flow",
+      "groove": "pocket",
+      "energy": 0.66
+    },
+    {
+      "chord": "D/F#",
+      "section": "turn",
+      "pattern": "hush",
+      "groove": "pulse",
+      "energy": 0.64
+    },
+    {
+      "chord": "Gadd9",
+      "section": "turn",
+      "pattern": "flow",
+      "groove": "pulse",
+      "energy": 0.68
+    },
+    {
+      "chord": "Em7",
+      "section": "turn",
+      "pattern": "flow",
+      "groove": "pocket",
+      "energy": 0.75
+    },
+    {
+      "chord": "Asus4",
+      "section": "turn",
+      "pattern": "stop",
+      "groove": "break",
+      "energy": 0.68
+    },
+    {
+      "chord": "D",
+      "section": "refrain",
+      "pattern": "drive",
+      "groove": "lift",
+      "energy": 0.95
+    },
+    {
+      "chord": "G",
+      "section": "refrain",
+      "pattern": "flow",
+      "groove": "pocket",
+      "energy": 0.8
+    },
+    {
+      "chord": "Bm7",
+      "section": "refrain",
+      "pattern": "flow",
+      "groove": "pocket",
+      "energy": 0.8
+    },
+    {
+      "chord": "A",
+      "section": "refrain",
+      "pattern": "drive",
+      "groove": "pocket",
+      "energy": 0.85
+    },
+    {
+      "chord": "D/F#",
+      "section": "second",
+      "pattern": "drive",
+      "groove": "lift",
+      "energy": 0.96
+    },
+    {
+      "chord": "Gadd9",
+      "section": "second",
+      "pattern": "flow",
+      "groove": "lift",
+      "energy": 0.93
+    },
+    {
+      "chord": "Em7",
+      "section": "second",
+      "pattern": "flow",
+      "groove": "pocket",
+      "energy": 0.79
+    },
+    {
+      "chord": "Asus4",
+      "section": "second",
+      "pattern": "hush",
+      "groove": "bass",
+      "energy": 0.59
+    },
+    {
+      "chord": "D",
+      "section": "close",
+      "pattern": "ring",
+      "groove": "end",
+      "energy": 0.45
+    }
+  ],
+  "capo": 0,
+  "tail": 2.5,
+  "lead": "wood",
+  "swells": [
+    16,
+    32,
+    48
+  ],
+  "mix": {
+    "lead": -2.65,
+    "guitar": 0.14,
+    "drums": -2.0,
+    "bass": -0.9,
+    "room": -1.1
+  },
+  "write": {
+    "tonic": "D",
+    "scale": "major",
+    "range": [
+      55,
+      74
+    ],
+    "phrases": [
+      {
+        "bar": 0,
+        "shape": "air",
+        "center": 62,
+        "recall": "a"
+      },
+      {
+        "bar": 2,
+        "shape": "answer",
+        "center": 66,
+        "recall": null
+      },
+      {
+        "bar": 4,
+        "shape": "air",
+        "center": 62,
+        "recall": "a"
+      },
+      {
+        "bar": 6,
+        "shape": "air",
+        "center": 66,
+        "recall": null
+      },
+      {
+        "bar": 8,
+        "shape": "tide",
+        "center": 68,
+        "recall": "b"
+      },
+      {
+        "bar": 10,
+        "shape": "lamp",
+        "center": 66,
+        "recall": null
+      },
+      {
+        "bar": 12,
+        "shape": "tide",
+        "center": 68,
+        "recall": "b"
+      },
+      {
+        "bar": 14,
+        "shape": "answer",
+        "center": 66,
+        "recall": null
+      },
+      {
+        "bar": 16,
+        "shape": "hold",
+        "center": 62,
+        "pin": {
+          "0": 62
+        }
+      }
+    ],
+    "cells": {
+      "hold": [
+        [
+          0.06,
+          3.8,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

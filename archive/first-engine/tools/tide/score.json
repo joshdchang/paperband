@@ -1,0 +1,681 @@
+{
+  "title": "All the Birds Go White",
+  "bpm": 106.0,
+  "intro": "harbor",
+  "tail": 4.94,
+  "feel": "pop",
+  "timing_ms": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      12,
+      10
+    ],
+    [
+      16,
+      2
+    ],
+    [
+      24,
+      14
+    ],
+    [
+      32,
+      -7
+    ],
+    [
+      46,
+      15
+    ],
+    [
+      48,
+      5
+    ],
+    [
+      56,
+      -27
+    ],
+    [
+      60,
+      -18
+    ],
+    [
+      62,
+      21
+    ],
+    [
+      64,
+      27
+    ],
+    [
+      72,
+      -8
+    ],
+    [
+      87,
+      -12
+    ],
+    [
+      95,
+      5
+    ],
+    [
+      108,
+      4
+    ],
+    [
+      110,
+      24
+    ],
+    [
+      112,
+      51
+    ],
+    [
+      128,
+      14
+    ],
+    [
+      144,
+      -8
+    ],
+    [
+      150,
+      4
+    ],
+    [
+      152,
+      13
+    ],
+    [
+      168,
+      -22
+    ],
+    [
+      182,
+      5
+    ],
+    [
+      184,
+      52
+    ],
+    [
+      188,
+      84
+    ],
+    [
+      192,
+      94
+    ],
+    [
+      194,
+      96
+    ],
+    [
+      196,
+      87
+    ],
+    [
+      200,
+      48
+    ],
+    [
+      204,
+      16
+    ],
+    [
+      206,
+      88
+    ],
+    [
+      208,
+      74
+    ],
+    [
+      224,
+      23
+    ],
+    [
+      239,
+      -6
+    ],
+    [
+      246,
+      17
+    ],
+    [
+      248,
+      78
+    ],
+    [
+      252,
+      109
+    ],
+    [
+      256,
+      126
+    ]
+  ],
+  "melody": [],
+  "bends": [],
+  "bars": [
+    {
+      "section": "shore",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.55,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 41,
+      "chord": "Fadd9",
+      "energy": 0.57,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 41,
+      "chord": "Fsus2",
+      "energy": 0.52,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.53,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.52,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 36,
+      "chord": "F/C",
+      "energy": 0.543,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 34,
+      "chord": "Bbmaj7",
+      "energy": 0.5660000000000001,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.589,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.612,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 36,
+      "chord": "C",
+      "energy": 0.635,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 35,
+      "chord": "G/B",
+      "energy": 0.658,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.681,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 31,
+      "chord": "Gm7",
+      "energy": 0.7,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 41,
+      "chord": "Dm/F",
+      "energy": 0.76,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.82,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "breath",
+      "root": 34,
+      "chord": "Bbm",
+      "energy": 0.83,
+      "pattern": "flow",
+      "cut": 1.06
+    },
+    {
+      "section": "flood",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.97,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 37,
+      "chord": "A7/C#",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.91,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 34,
+      "chord": "Bbadd9",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.96,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 36,
+      "chord": "C",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 31,
+      "chord": "Gm7",
+      "energy": 0.95,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 2.49
+    },
+    {
+      "section": "flood",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.9,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 36,
+      "chord": "F/C",
+      "energy": 0.82,
+      "pattern": "flow",
+      "cut": 2.51
+    },
+    {
+      "section": "flood",
+      "root": 35,
+      "chord": "G/B",
+      "energy": 0.88,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "breath",
+      "root": 34,
+      "chord": "Bbm",
+      "energy": 0.81,
+      "pattern": "flow",
+      "cut": 2.13
+    },
+    {
+      "section": "shore",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.43,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 36,
+      "chord": "F/C",
+      "energy": 0.633,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 34,
+      "chord": "Bbmaj7",
+      "energy": 0.656,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.6789999999999999,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.702,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 36,
+      "chord": "C",
+      "energy": 0.725,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 35,
+      "chord": "G/B",
+      "energy": 0.748,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "verse",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.771,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.82,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 34,
+      "chord": "Bbm",
+      "energy": 0.85,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.97,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 37,
+      "chord": "A7/C#",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.91,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "flood",
+      "root": 34,
+      "chord": "Bbadd9",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.96,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 36,
+      "chord": "C",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 31,
+      "chord": "Gm7",
+      "energy": 0.95,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 34,
+      "chord": "Bbm",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 2.49
+    },
+    {
+      "section": "shore",
+      "root": 37,
+      "chord": "Dbmaj7",
+      "energy": 0.39,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 39,
+      "chord": "Ebadd9",
+      "energy": 0.42,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.51,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "shore",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.57,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "rise",
+      "root": 34,
+      "chord": "Bbadd9",
+      "energy": 0.76,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "breath",
+      "root": 36,
+      "chord": "Csus4",
+      "energy": 0.79,
+      "pattern": "flow",
+      "cut": 0.94
+    },
+    {
+      "section": "crest",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.97,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 37,
+      "chord": "A7/C#",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.91,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 34,
+      "chord": "Bbadd9",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 33,
+      "chord": "F/A",
+      "energy": 0.96,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 36,
+      "chord": "C",
+      "energy": 0.87,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 31,
+      "chord": "Gm7",
+      "energy": 0.95,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 34,
+      "chord": "Bb",
+      "energy": 0.84,
+      "pattern": "flow",
+      "cut": 2.49
+    },
+    {
+      "section": "crest",
+      "root": 38,
+      "chord": "Dm7",
+      "energy": 0.9,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "crest",
+      "root": 34,
+      "chord": "Bbm",
+      "energy": 0.88,
+      "pattern": "flow",
+      "cut": 2.06
+    },
+    {
+      "section": "ebb",
+      "root": 41,
+      "chord": "Fadd9",
+      "energy": 0.52,
+      "pattern": "flow",
+      "cut": 4
+    },
+    {
+      "section": "ebb",
+      "root": 41,
+      "chord": "F",
+      "energy": 0.36,
+      "pattern": "flow",
+      "cut": 4
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Side Street",
+  "seed": 1279, "bpm": 105, "feel": "pop", "lead": "piano", "intro": "none",
+  "tail": 1.85,
+  "mix": {"guitar": -1.8, "lead": -2.45, "bass": -0.12, "drums": -1.75, "room": -1.36, "bed": 0.9},
+  "bars": [
+    {"chord":"Cmaj7","groove":"pulse","pattern":"rest","bed":"off","energy":0.48,"section":"hook"},
+    {"chord":"G/B","groove":"pulse","pattern":"rest","bed":"off","energy":0.42,"section":"hook"},
+    {"chord":"Am7","groove":"pocket","pattern":"hush","energy":0.63,"section":"verse"},
+    {"chord":"G","groove":"pocket","pattern":"hush","energy":0.58,"section":"verse"},
+    {"chord":"Cadd9","groove":"pocket","pattern":"hush","energy":0.64,"section":"verse"},
+    {"chord":"G/B","groove":"pocket","pattern":"hush","energy":0.73,"section":"verse"},
+    {"chord":"Am7","groove":"pocket","pattern":"hush","energy":0.68,"section":"rise"},
+    {"chord":"D7","groove":"break","pattern":"stop","energy":0.72,"section":"rise"},
+    {"chord":"Em7","groove":"lift","pattern":"flow","energy":0.95,"section":"chorus"},
+    {"chord":"Cadd9","groove":"lift","pattern":"flow","energy":0.78,"section":"chorus"},
+    {"chord":"G","groove":"lift","pattern":"flow","energy":0.87,"section":"chorus"},
+    {"chord":"D/F#","groove":"lift","pattern":"flow","energy":0.84,"section":"chorus"},
+    {"chord":"Em7","groove":"pocket","pattern":"hush","energy":0.64,"section":"coda"},
+    {"chord":"Cmaj7","groove":"pulse","pattern":"rest","energy":0.51,"section":"coda"},
+    {"chord":"G","groove":"end","pattern":"ring","energy":0.57,"section":"last"}
+  ],
+  "swells":[8,32,48], "bends":[{"beat":29.15,"from":"A4","to":"B4","length":4.75,"db":-25},{"beat":49.63,"from":"D5","to":"E5","length":6.26,"db":-27.4}],
+  "strings": {
+    "cello": [[25.25,"E3",2.55,-33],[28,"F#3",1.31,-31.9],[32,"G3",3.89,-29.66],[36,"E3",4,-30.7],[40,"G3",4,-31.5],[44,"A3",3.81,-30.42]],
+    "violins": [[31.7,"B4",3.69,-30.6],[35.54,"C5",3.38,-30.8],[39.32,"B4",4.46,-32],[43.93,"A4",3.62,-30.43]]
+  },
+  "write": {
+    "tonic":"G", "scale":"major", "range":["D4","E5"],
+    "cells":{"close":[[0.03,3.4,0,0]]},
+    "phrases":[
+      {"bar":0,"shape":"cross","center":"G4","recall":"first","pin":{"0":"G4"}},
+      {"bar":2,"shape":"answer","center":"C5"},
+      {"bar":4,"shape":"cross","center":"G4","recall":"first","quote":5},
+      {"bar":6,"shape":"lamp","center":"C5"},
+      {"bar":8,"shape":"tide","center":"B4","recall":"top"},
+      {"bar":10,"shape":"tide","center":"A4","recall":"top","quote":4},
+      {"bar":12,"shape":"cross","center":"G4","recall":"first","quote":4},
+      {"bar":14,"shape":"close","center":"G4","pin":{"0":"G4"}}
+    ]
+  }
+}

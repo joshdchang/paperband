@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c28">
+<title>Stay Till the Static · __LABEL__ · Soundings</title>
+<style>
+:root{color-scheme:dark;--paper:#fff4df;--ink:#101c28;--mist:#b4c6d4;--dusk:#87a1b5;--amber:#ffbf82;--hair:#afc8dd38;--mono:ui-monospace,"Courier New",monospace}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 35% 4%,#273e52 0,transparent 80%),var(--ink);color:var(--paper);margin:0;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+button,a,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+main{width:min(1020px,92%);margin:auto;padding:24px 0 32px}
+header,footer,.row,.sub,.line,.controls,.time,.parts{display:flex;align-items:center}
+header,footer,.sub,.time,.parts{justify-content:space-between}
+header,footer,.tag{font:12px var(--mono);letter-spacing:1.65px;color:var(--mist);text-transform:uppercase}
+header{padding:0 0 17px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--paper)}
+#lamp{color:var(--amber);display:inline-block;margin-right:.45em}
+.cover{height:clamp(180px,22vw,247px);border-radius:8px;position:relative;overflow:hidden;isolation:isolate;background:#3b5061}
+.sky,.shade{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.shade{background:linear-gradient(99deg,#102033d4 4%,#13243678 40%,transparent 75%)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0}
+h1{font-size:clamp(45px,6.1vw,72px);line-height:.99;letter-spacing:-.048em;position:absolute;left:4.7%;bottom:16%;text-shadow:0 1px 20px #1831427d}
+h1 em{font-weight:400}
+.cover .tag{color:#ecf4f8;position:absolute;left:4.9%;top:17%;font-size:11px}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:32px 0}
+.side{min-width:0}
+.sub{gap:10px;margin-bottom:16px}
+.tag{font-size:11px;letter-spacing:1.45px}
+.sub a,.sub button{font-size:13px;color:var(--amber);text-decoration:none}
+.tab{display:flex;padding:4px;gap:2px;background:#0d1926a6;border:1px solid var(--hair);border-radius:9px}
+.tab button{font-weight:540;font-size:13px;border-radius:5px;line-height:1.2;height:40px;flex:auto;color:#c6d3de;white-space:nowrap;padding:0 5px}
+.tab button:hover,select:hover{background-color:#ffffff12}
+.tab button[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+p{color:var(--mist);font-size:14px;line-height:1.56;margin:10px 0}
+#note{font-size:13px;min-height:2.7em}
+.controls{gap:19px;margin:16px 0 20px}
+.circle{width:60px;height:60px;flex:none;border-radius:100%;display:grid;place-items:center;background:var(--amber);color:var(--ink);transition:transform .18s}
+.circle:hover{transform:scale(1.05)}
+.circle svg{width:24px;height:24px;fill:currentColor}
+button .pausing,.playing .starting{display:none}
+button.playing .pausing{display:block}
+.scrub{flex:1;position:relative;min-width:0}
+.waves{height:52px;position:relative;display:flex;align-items:center;gap:1px}
+.waves i{flex:1;background:#678698;border-radius:1px}
+.waves i.past{background:var(--amber)}
+.waves:after{content:"";position:absolute;top:0;left:var(--p,0);width:2px;height:100%;background:var(--paper);box-shadow:0 0 6px #111a}
+#seek{position:absolute;top:0;left:0;width:100%;height:54px;margin:0;opacity:0;cursor:pointer;z-index:2}
+.scrub:focus-within{outline:1px solid var(--amber);outline-offset:4px}
+.time{margin-top:4px;font:12px var(--mono);color:var(--mist)}
+.parts{border-top:1px solid var(--hair);padding:8px 0 0;gap:4px}
+.parts button{font-size:13px;color:#dfebef;display:grid;text-align:left;gap:3px;padding:6px 0}
+.parts small{font:11px var(--mono);color:var(--dusk)}
+.parts button:hover,.parts button:hover small,.line:hover,.line:hover time{color:var(--amber)}
+.words{height:288px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b6677 transparent;padding:0 7px 0 0;position:relative}
+.words:before,.words:after{display:block;content:"";height:5px}
+.words:after{height:95px}
+.line{width:100%;gap:18px;min-height:40px;line-height:1.25;color:#afc5d2;text-align:left;padding:5px 0;transition:color .25s}
+.line time{color:#839dad;font:12px var(--mono);min-width:35px;letter-spacing:.1px}
+.line span{font:clamp(19px,2.05vw,24px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:-.35px}
+.line b{font-weight:400}
+.line.now{color:var(--paper)}
+.line.now time,.line.now b.lit{color:var(--amber)}
+.line.now b.lit{text-shadow:0 0 15px #ff884855}
+.line:focus-visible{outline-offset:-2px}
+#part{color:var(--amber)}
+details{border-block:1px solid var(--hair);padding:0 2px}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;padding:17px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:26px var(--mono);color:var(--amber)}
+details[open] summary:after{content:'−'}
+summary strong{font:24px Georgia,serif}
+summary .tag{margin-left:auto;margin-right:10px}
+.check{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:0 0 22px}
+select{background:#142737;border:1px solid var(--hair);border-radius:6px;padding:10px 18px;max-width:100%}
+select option{background:#142737}
+audio{width:100%;height:42px;margin-top:12px}
+.feedback{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:19px 0 4px}
+.feedback button{font:14px var(--mono);border:1px solid var(--hair);padding:6px 10px;border-radius:5px}
+.feedback button:hover,.feedback button[aria-pressed=true]{color:var(--amber);border-color:var(--amber)}
+#verdict{color:var(--amber);font-size:13px;margin-left:3px}
+footer{margin-top:20px;font-size:11px;letter-spacing:1px}
+footer button{color:var(--paper);text-transform:uppercase;letter-spacing:inherit}
+#copied{border:1px solid var(--hair);background:#112232;color:var(--paper);padding:9px;width:100%;height:5em;margin:15px 0}
+#error{color:#ffd3a6}
+@media(max-width:800px){
+ main{width:min(94%,600px);padding-top:17px}
+ .panel,.check{grid-template-columns:1fr;gap:21px}
+ .panel{padding:21px 0}
+ .cover{height:188px}
+ .sky{width:128%;left:-22%}
+ .cover .tag{top:13%}
+ .side+.side{border-top:1px solid var(--hair);padding-top:17px}
+ .sub{margin-bottom:9px}
+ .line{min-height:39px;gap:11px}
+ .line span{font-size:21px}
+ .words{height:225px}
+ .controls{margin:10px 0 14px}
+ .feedback{margin-top:10px}
+ .parts{padding-top:5px}
+ #note{min-height:0}
+ .check{gap:7px}
+ .check p{margin-top:0}
+}
+@media(max-width:500px){
+ main{width:91%}
+ header,footer,header .tag,.sub .tag{font-size:10px}
+ .cover{height:153px}
+ .sky{width:141%;left:-32%}
+ h1{font-size:41px;bottom:12%}
+ .tab button{font-size:12px;padding:0 3px}
+ .circle{width:51px;height:51px}
+ .parts button{font-size:12px}
+ summary .tag{display:none}
+ .line span{font-size:19px}
+ .line time{font-size:11px;min-width:30px}
+ .words{height:196px}
+ .waves,#seek{height:44px}
+ .controls{gap:13px}
+ #note{font-size:12px}
+ .row{gap:9px}
+}
+@media(max-width:384px){
+ #arrangements{display:grid;grid-template-columns:1fr 1fr}
+ #arrangements button{height:33px}
+ .parts button{font-size:11px}
+ .feedback{gap:6px}
+ #verdict{width:100%}
+ footer{font-size:9px}
+ h1{font-size:37px}
+}
+@media(max-width:410px){.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px}.parts button{padding:4px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg width="24" height="18" viewBox="0 0 24 18" stroke="#ffbf82" stroke-width="2" stroke-linecap="round"><path d="M2 8v2M7 4v10M12 1v16M17 5v8M22 8v2"/></svg>Soundings</div><div><span id="lamp">●</span>Studio playback</div></header>
+<section class="cover">
+<svg class="sky" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="haze" x2="0" y2="1"><stop stop-color="#3e607e"/><stop offset=".41" stop-color="#8dabb9"/><stop offset=".7" stop-color="#eab696"/><stop offset="1" stop-color="#93afc0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffebac" stop-opacity=".82"/><stop offset="1" stop-color="#ffc1ad" stop-opacity="0"/></radialGradient>
+<linearGradient id="route" x2=".5" y2="1"><stop stop-color="#88939d"/><stop offset="1" stop-color="#293d50"/></linearGradient>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="pole" fill="#293d4e"><path d="M-2 0L2 0 3 141H-3Z M-21 7H21V10H-21Z M-14 21H14V23H-14Z"/><path d="M-17 8V4M17 8V4M-9 21V18M9 21V18" stroke="#293d4e" stroke-width="2"/></g>
+</defs>
+<path fill="url(#haze)" d="M0 0H1000V250H0Z"/>
+<ellipse cx="707" cy="164" rx="304" ry="144" fill="url(#glow)"/>
+<path d="M0 88Q135 84 248 100T409 118Q450 107 520 125L605 135Q668 133 711 151L748 146L815 123Q877 106 908 108L1000 86V225H0" fill="#768b9d" opacity=".76"/>
+<path d="M0 121Q103 100 380 156Q480 116 685 165L735 161Q865 138 1000 128V209H0" fill="#536c81"/>
+<g id="fir"></g>
+<path d="M0 160Q306 202 488 177C687 166 751 183 1000 158V250H0" fill="#a5bcc5"/>
+<path d="M0 170L266 201Q478 166 706 179L879 174L1000 159V171L927 178L804 181L722 180Q486 181 323 221L0 232" fill="#d5d5cb"/>
+<path d="M715 179C786 183 841 184 763 192C682 200 654 218 751 250H465C547 208 631 198 737 190Q827 184 710 179" fill="url(#route)"/>
+<path d="M719 179Q869 185 744 191Q516 216 534 252M643 251Q571 209 751 193" stroke="#baced7" stroke-width="2" opacity=".65" fill="none"/>
+<g fill="#2a4154" opacity=".83"><path d="M504 161H612V177H504ZM498 161L527 151L614 156L618 161ZM556 142H572V157H556Z"/><path fill="#e7e1d8" d="M496 161L526 150L614 155L619 159L528 154Z"/></g>
+<path d="M508 166H606" stroke="#ffda91" stroke-width="4" stroke-dasharray="5 6"/>
+<g fill="#384e5f" stroke="#354c5d"><path d="M765 185L767 181H776L780 186V190H765Z"/></g>
+<path d="M766 186H769M776 186H779" stroke="#ff906b" stroke-width="2.8"/>
+<g fill="none" stroke="#253d51" stroke-width="1">
+<path d="M1034 -36Q935 54 882 46Q842 104 806 110Q789 136 777 141L747 162M1018 -28Q948 64 913 46Q867 114 818 110L783 141L749 162"/>
+<path d="M1034 2Q961 73 906 58Q857 116 815 116L782 145" opacity=".77"/>
+</g>
+<use href="#pole" transform="translate(898 39) scale(1.14 1.21) rotate(-2)"/>
+<use href="#pole" transform="translate(812 106) scale(.53 .61)"/>
+<use href="#pole" transform="translate(780 139) scale(.25 .31)"/>
+<use href="#pole" transform="translate(748 161) scale(.14 .15)"/>
+<path fill="#c8dae0" d="M750 250Q700 216 821 202L1000 180V250" opacity=".61"/>
+<path d="M0 0H1000V250H0Z" filter="url(#rough)" opacity=".18" style="mix-blend-mode:soft-light"/>
+<g id="snow"></g>
+</svg>
+<div class="shade"></div><div class="tag">D♭ major &nbsp; / &nbsp; 6/8</div>
+<h1>Stay Till<br><em>the Static</em></h1>
+</section>
+<div class="panel">
+<section class="side">
+<div class="sub"><span class="tag">Arrangement</span><a id="save" download>Save MP3 ↓</a></div>
+<div class="tab" id="arrangements" role="group" aria-label="Arrangement">
+<button data-id="mix" aria-pressed="true">__LABEL__</button><button data-id="early">__PREVIOUS__</button><button data-id="band">Instrumental</button><button data-id="guitars">Guitars</button>
+</div>
+<p id="note"></p>
+<div class="controls"><button id="play" aria-label="Play" class="circle">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path class="starting" d="M6 3.5 Q6 2 7.5 2.9 L21 11 Q22.5 12 21 13 L7.5 21.1 Q6 22 6 20.5Z"/><path class="pausing" d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg>
+</button><div class="scrub"><div class="waves" aria-hidden="true"></div>
+<input id="seek" aria-label="Track position" min="0" max="__SECONDS__" value="0" type="range" step="0.05">
+<div class="time"><span id="elapsed">0:00</span><span id="total">__TIME__</span></div></div></div>
+<div class="parts" id="sections" aria-label="Jump to section"></div>
+<div class="feedback" aria-label="Rate this version"><span class="tag">Rate</span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><span id="verdict"></span></div>
+</section>
+<section class="side">
+<div class="sub"><span class="tag">Lyrics &nbsp; / &nbsp; <span id="part">Intro</span></span><button id="follow">Follow on</button></div>
+<div class="words" aria-label="Play from a lyric"></div>
+</section>
+</div>
+<details id="bench"><summary><strong>Compare the guitars</strong><span class="tag">Three solo sketches</span></summary>
+<div class="check">
+<div><p>The same score and playing model, matched for loudness. Switch as the chord rings to hear the difference between the two synths.</p>
+<select aria-label="Guitar sketch" id="chart">
+<option value="static-sung">Stay Till the Static</option>
+<option value="a-thing-that-size">A Thing That Size</option>
+<option value="changed-the-door">Changed the Door</option>
+</select></div>
+<div><div class="tab" id="pair" role="group" aria-label="Guitar synthesis"><button data-id="old">Original</button><button data-id="new" aria-pressed="true">Shared bridge</button></div>
+<audio id="solo" preload="none" controls></audio></div></div></details>
+<footer><span>Soundings &nbsp; · &nbsp; __LABEL__</span><button id="copy">Copy ratings</button></footer>
+<p style="font-size:11px;color:#96abba">Guitar performance statistics derived from <a href="https://zenodo.org/records/3371780">GuitarSet</a> by Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Both guitars are synthesized.</p>
+<textarea id="copied" readonly hidden aria-label="Ratings to copy"></textarea><p id="error" role="status"></p>
+</main>
+<script>
+'use strict';
+const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const edition=__EDITION__, score=__SCORE__, waves=__WAVE__, offset=edition.offset;
+const files=__FILES__;
+const urls={};
+function url(key){
+  if(!urls[key]){
+    const raw=atob(files[key].split(',')[1]), bytes=new Uint8Array(raw.length);
+    for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i);
+    urls[key]=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+  }
+  return urls[key];
+}
+let seed=17;
+const next=()=>((seed=seed*16807%2147483647)-1)/2147483646;
+for(let i=0;i<274;i++){
+ const x=400+next()*607,y=171-Math.max(0,x-749)*.057-Math.max(0,628-x)*.016+next()*5;
+ const h=(5+31*next())*(.21+Math.min(1,Math.abs(x-706)/181));
+ q('#fir').insertAdjacentHTML('beforeend','<path d="M'+x+' '+(y-h)+'l'+(h*.27)+' '+h+'h-'+(h*.54)+'Z" fill="#35526a" opacity="'+(.42+next()*.46)+'"/>');
+}
+for(let i=0;i<440;i++)q('#snow').insertAdjacentHTML('beforeend','<circle fill="white" opacity="'+(.16+next()*.51)+'" cx="'+next()*1000+'" cy="'+next()*250+'" r="'+(.33+Math.pow(next(),5)*1.6)+'"/>');
+const song=new Audio(),solo=q('#solo'),seek=q('#seek'),lyrics=q('.words'),wave=q('.waves');
+const titles={mix:'__LABEL__',early:'__PREVIOUS__',band:'Instrumental',guitars:'Acoustic guitars'};
+const notes=edition.notes||{mix:'A hum carries the melody. Tap a lyric to play from it.',early:'The earlier arrangement goes straight to the guitars.',band:'First Light without the hum and its backing voices.',guitars:'Both acoustic parts in First Light, with capos on frets 1 and 6.'};
+const time=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,Math.floor(t))%60).padStart(2,'0');
+const picks=edition.sections;
+// On a mix change, align the opening swells to their drops. Once the
+// voice enters, align to the syllable. The new mix has a longer lead-in.
+function switchAt(t,from,to){
+ if(from===to||!t||offset===0)return t;
+ const a=from?edition.oldDrop:edition.drop, b=to?edition.oldDrop:edition.drop;
+ if(t<a)return t*b/a;
+ const first=score[0][0][0];
+ if(t>=first-(from?offset:0))return t+(from?offset:-offset);
+ const matched=b+t-a;
+ return matched>=first-(to?offset:0) ? Math.max(0,b-.38) : matched;
+}
+let key='mix',version='new',row=-2,follow=true,frame=0;
+const shift=()=>key==='early'?offset:0;
+function press(selector,value){
+ all(selector+' button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===value));
+}
+function play(a){
+ q('#error').textContent='';
+ a.play().catch(e=>{if(e.name!=='AbortError')q('#error').textContent='Couldn’t start playback. Press play to try again.';});
+}
+function change(a,k,t,resume){
+ a.pause();
+ const source=url(k);
+ a.src=source;
+ a.preload='auto';
+ a.load();
+ if(t>0)a.currentTime=t;
+ if(resume)play(a);
+}
+function followAlong(state){
+ follow=state;q('#follow').textContent=state?'Follow on':'Follow off';
+ q('#follow').setAttribute('aria-pressed',String(state));
+ if(state)row=-2;
+}
+function jump(t){
+ followAlong(true);
+ song.currentTime=Math.max(0,t-shift());
+ play(song);refresh();
+}
+score.forEach((group,i)=>{
+ const el=document.createElement('button');
+ el.className='line';
+ el.append(document.createElement('time'));
+ const words=document.createElement('span');
+ group.forEach(([t,p,d,w],j)=>{
+  if(j&&!group[j-1][3].endsWith('-'))words.append(' ');
+  const s=document.createElement('b');
+  s.textContent=w.replace(/-$/,'').replaceAll("'",'’');
+  words.append(s);
+ });
+ el.append(words);
+ el.onclick=()=>jump(group[0][0]-.12);
+ lyrics.append(el);
+});
+const rows=all('.line');
+function refresh(){
+ const t=song.currentTime||0, moment=t+shift(), fraction=t/Number(seek.max);
+ seek.value=t;
+ q('#elapsed').textContent=time(t);
+ wave.style.setProperty('--p',Math.min(100,fraction*100)+'%');
+ [...wave.children].forEach((stick,i)=>stick.classList.toggle('past',i<wave.children.length*fraction));
+ const idx=score.findLastIndex(g=>g[0][0]<=moment+.042);
+ const k=moment>=edition.coda?'Coda':idx<0?'Intro':idx<8?'Verse':idx<14?'Chorus':idx<17?'The new name':'Return';
+ q('#part').textContent=k;
+ if(idx!==row){
+  rows.forEach((el,i)=>{
+    el.classList.toggle('now',i===idx);
+    if(i===idx)el.setAttribute('aria-current','true');
+    else el.removeAttribute('aria-current');
+    el.querySelectorAll('.lit').forEach(a=>a.classList.remove('lit'));
+  });
+  if(follow){
+   const active=rows[Math.max(0,idx)];
+   lyrics.scrollTo({top:Math.max(0,active.offsetTop-lyrics.clientHeight*.34),behavior:Math.abs(idx-row)>1||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  row=idx;
+ }
+ if(idx>=0)rows[idx].querySelectorAll('b').forEach((b,j)=>{
+  const [start,p,d]=score[idx][j];
+  b.classList.toggle('lit',moment>=start-.042&&moment<start+d-.035);
+ });
+}
+function animate(){
+ cancelAnimationFrame(frame);
+ refresh();if(!song.paused)frame=requestAnimationFrame(animate);
+}
+const ratings={},feel=['','Nothing','Fine','Something there','Want it again','Chills'];
+function marks(){
+ const r=ratings[key]||0;
+ all('.feedback button').forEach((el,i)=>{
+   el.setAttribute('aria-pressed',r===i+1);
+   el.setAttribute('aria-label',(i+1)+' of 5, '+feel[i+1]);
+   el.onclick=()=>{ratings[key]=r===i+1?0:i+1;marks();};
+ });
+ q('#verdict').textContent=feel[r];
+}
+function choose(newKey,first=false){
+ if(!first&&key===newKey)return;
+ const old=song.ended?0:song.currentTime||0, live=!song.paused;
+ let start=switchAt(old,key==='early',newKey==='early');
+ key=newKey;
+
+ if(key==='guitars'&&start<edition.solo)start=edition.solo;
+ const duration=key==='early'?edition.previous:edition.duration;
+ if(start>=duration)start=0;
+ press('#arrangements',key);
+ q('#note').textContent=notes[key];
+ q('#save').href=url(key);
+ q('#save').download='Stay Till the Static - '+titles[key]+'.mp3';
+ seek.max=duration;
+ q('#total').textContent=time(Math.round(seek.max));
+ wave.replaceChildren();
+ let top=Math.max(...waves[key]);
+ for(let amp of waves[key]){
+  const i=document.createElement('i');
+  i.style.height=Math.max(5,amp*98/top)+'%';wave.append(i);
+ }
+ rows.forEach((el,i)=>el.firstChild.textContent=time(Math.round(score[i][0][0]-shift())));
+ q('#sections').replaceChildren();
+ for(const [label,mark] of picks){
+  let at=Math.max(0,mark-shift());
+  if(label==='Start')at=key==='guitars'?edition.solo:0;
+  if(label==='Drop')at=Math.max(0,(key==='early'?edition.oldDrop:edition.drop)-.38);
+  const el=document.createElement('button');
+  el.innerHTML=label+'<small>'+time(Math.round(at))+'</small>';
+  el.onclick=()=>jump(at+shift());
+  q('#sections').append(el);
+ }
+ change(song,key,start,live);marks();refresh();
+}
+function state(){
+ q('#play').classList.toggle('playing',!song.paused);
+ q('#play').setAttribute('aria-label',song.paused?'Play':'Pause');
+ animate();
+}
+song.onplay=()=>{solo.pause();state();};
+song.onpause=song.onended=state;
+song.onseeked=refresh;
+song.onloadedmetadata=refresh;
+q('#play').onclick=()=>{if(song.paused){if(song.ended)song.currentTime=key==='guitars'?edition.solo:0;play(song);}else song.pause();};
+seek.oninput=()=>{song.currentTime=Number(seek.value);refresh();};
+q('#follow').onclick=()=>{followAlong(!follow);refresh();};
+for(let event of ['wheel','touchmove'])lyrics.addEventListener(event,()=>followAlong(false),{passive:true});
+all('#arrangements button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+solo.onplay=()=>song.pause();
+function compare(v,reset=false){
+ if(v===version&&!reset&&solo.src)return;
+ version=v;press('#pair',version);
+ change(solo,q('#chart').value+'-'+v,reset?0:solo.currentTime,!solo.paused);
+}
+q('#bench').ontoggle=()=>{if(!q('#bench').open)solo.pause();else if(!solo.src)compare('new',true);};
+q('#chart').onchange=()=>compare(version,true);
+all('#pair button').forEach(b=>b.onclick=()=>compare(b.dataset.id));
+q('#copy').onclick=async()=>{
+ const report=Object.entries(ratings).filter(([k,v])=>v).map(([k,v])=>titles[k]+' — '+v+'/5 ('+feel[v]+')').join('\n');
+ if(!report){q('#copy').textContent='Rate a version first';}
+ else try{await navigator.clipboard.writeText('Stay Till the Static\n'+report);q('#copy').textContent='Copied';}
+ catch{q('#copied').hidden=false;q('#copied').value=report;q('#copied').select();}
+ setTimeout(()=>q('#copy').textContent='Copy ratings',2100);
+};
+if(edition.excerpts){
+ const pick=q('#chart');
+ q('#bench strong').textContent='Compare the two mixes';
+ q('#bench .tag').textContent='Matched volume';
+ q('#bench p').textContent=edition.compareNote||'Pick a passage, press play and switch takes. The clips line up at the same beat.';
+ pick.setAttribute('aria-label','Comparison passage');
+ pick.replaceChildren(...Object.entries(edition.excerpts).map(([k,label])=>new Option(label,k)));
+ q('#pair').setAttribute('aria-label','Choose mix');
+ q('#pair [data-id="old"]').textContent=titles.early;
+ q('#pair [data-id="new"]').textContent=titles.mix;
+}
+choose('mix',true);
+</script></body></html>

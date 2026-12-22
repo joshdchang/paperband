@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call Me In · Sing along</title>
+<style>
+:root{--paper:#f8f5eb;--ink:#153f3b;--light:#69796e;--faint:#d8dace;--rust:#ab421f;--serif:Georgia,"Liberation Serif",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}main{width:min(890px,91%);margin:0 auto;padding:29px 0 48px}h1,h2,p{margin:0}header,footer,.row,.line,.track,.range,.group,.tape,.meter{display:flex;align-items:center;gap:14px}header,footer,.row,.line{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:15px}h1{font:italic clamp(40px,6.2vw,68px)/1.02 var(--serif);letter-spacing:-.045em}
+small,summary,.label,.time{font:600 11px/1.3 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}.time{font:13px 'Liberation Mono',monospace;letter-spacing:.03em;text-transform:none}small{display:block}header small:last-child{margin-top:6px;color:var(--light)}.wave{width:68px;height:39px;color:var(--rust)}
+button,a,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #bdc5b8;background:none;padding:11px 19px;border-radius:8px;transition:background .15s ease}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c66b41;outline-offset:3px}
+button:hover:not(:disabled),a:hover,summary:hover,select:hover{background-color:#e8e9df}button:disabled,input:disabled,select:disabled{opacity:.53;cursor:default}button[aria-pressed=true],#play{color:var(--paper);background:var(--ink);border-color:var(--ink)}button[aria-pressed=true]:hover:not(:disabled),#play:hover:not(:disabled){background:#22554f}
+.row{padding:22px 0}.group{gap:8px}select{min-width:175px;padding-right:12px}.group .label{margin-right:6px}
+#keys{display:flex;border:1px solid #bdc5b8;border-radius:9px;padding:3px;gap:2px}#keys button{padding:6px 14px;line-height:1.32;font-size:18px;border:none;border-radius:6px;min-width:57px}#keys sup{font-size:10px;opacity:.72;margin-right:5px}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:232px;padding:25px 18px 30px;background:#eeefe4;border-radius:5px;overflow-wrap:anywhere}
+#cue{color:var(--rust);min-height:17px;margin-bottom:21px}#lyric{font:normal clamp(31px,5vw,50px)/1.09 var(--serif);letter-spacing:-.039em;text-wrap:balance}
+#next{font:italic clamp(22px,3.2vw,30px)/1.18 var(--serif);letter-spacing:-.016em;color:#65776c;margin:13px 0;min-height:1.18em;text-wrap:balance}
+#lyric span.hot{background:transparent;color:var(--rust);text-decoration:underline;text-underline-offset:.12em;text-decoration-thickness:2px}
+#lyric i{white-space:nowrap;font-style:normal}.beat{height:6px;display:flex;gap:7px;margin-top:8px}.beat b{width:6px;background:#c1c9ba;border-radius:7px}.beat b.on{background:var(--rust)}
+.track{padding:19px 0 18px}.track input{width:100%;flex:1}.track .time{min-width:36px}input[type=range]{margin:0;accent-color:var(--ink);height:20px;cursor:pointer;min-width:0}
+.controls{flex-wrap:wrap;gap:13px}.actions{display:flex;align-items:center;gap:8px}.actions button{font-size:15px;font-weight:500}.ico{font-size:13px;margin-right:8px}
+#play{min-width:114px}#rec{color:var(--rust);border-color:#cb9178;min-width:114px}#rec[aria-pressed=true]{color:white;background-color:var(--rust);border-color:var(--rust)}
+#restart{font-size:23px;line-height:1.12;padding:9px 13px}#loop{line-height:1.28;padding:12px 16px}
+.range{gap:10px;font-size:14px}.range input{width:126px}#guideLabel{display:block;width:33px;text-align:right;font-size:12px}
+#tip{font:italic 22px/1.32 var(--serif);max-width:735px;letter-spacing:-.01em}.note{display:flex;flex-direction:column;gap:8px;margin:25px 0 24px;padding-top:22px;border-top:1px solid var(--faint)}
+#status,#privacy,.sub{color:#4d6359;font-size:14px}#status.error{color:var(--rust)}#takes{margin:15px 0}.tape{padding:12px 0;border-top:1px solid var(--faint);flex-wrap:wrap}.takeName{flex:1;min-width:170px}.tape a{font-size:14px;padding:9px 13px;text-decoration:none;color:white;background:var(--ink)}.tape a:hover{background:#255a51}.tape audio{height:41px;max-width:100%;min-width:0;flex:2}.meter{height:5px;background:#e0e3d8;width:125px;overflow:hidden;border-radius:3px}.meter span{background:var(--rust);width:0;height:5px}.meter[hidden]{display:none}
+details{border-top:1px solid var(--faint)}summary{cursor:pointer;padding:16px 0;letter-spacing:.1em}details p{max-width:680px;margin:0 0 15px;font-size:15px}details#text button{display:block;line-height:1.06;font:22px/1.2 var(--serif);padding:2px 0;text-align:left;border:none}details#text h2{margin-top:18px;color:var(--rust);margin-bottom:7px}details#text h2:first-of-type{margin-top:2px}details#text{padding-bottom:8px}#credits{font-size:12px;color:var(--light);overflow-wrap:anywhere}.smallprint{color:var(--light);font-size:13px}footer{padding-top:16px;border-top:1px solid var(--ink);color:var(--light)}
+@media(max-width:760px){.range{width:100%;justify-content:space-between}.range input{flex:1}.actions{width:100%}.actions button:not(#restart){flex:1}.stage{min-height:210px}.group{gap:5px}#keys button{min-width:45px;padding:7px 10px}.row .group .label{margin-right:0}.row{gap:8px}.tape audio{order:3;width:100%;flex:auto}}
+@media(max-width:610px){main{padding-top:18px}header{gap:6px;padding-bottom:12px}header small{font-size:9px}.wave{display:none}.row{flex-direction:column;align-items:stretch;padding:13px 0}.group{justify-content:space-between}select{padding:7px 14px}select,#keys{width:71%}#keys button{flex:1;padding:5px 3px;min-width:0}.stage{min-height:213px;padding:18px 13px 17px}#cue{margin-bottom:12px}#lyric{font-size:clamp(29px,8.1vw,39px)}#next{margin:9px 0;min-height:2.26em;font-size:22px}.track{padding:11px 0}#rec,#play{min-width:0}.actions{gap:5px}.actions button,#restart,#loop{padding:12px 8px;font-size:14px;line-height:1.3}#restart{font-size:20px;padding:8px 10px}.controls{gap:14px}#tip{font-size:20px}.ico{margin-right:4px}.note{margin:16px 0;padding-top:15px}.tape .takeName{min-width:108px}footer small{font-size:9px}}
+</style>
+</head><body>
+<main>
+<header><div class="group">
+<svg aria-hidden="true" viewBox="0 0 74 42" class="wave" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="39" cy="13" r="9" fill="currentColor"/><path d="M0 21Q9 15 18 21T36 21T54 21T72 21 M0 28Q9 22 18 28T36 28T54 28T72 28 M0 35Q9 29 18 35T36 35T54 35T72 35"/></svg>
+<h1>Call Me In</h1></div><div style="text-align:right"><small>Vocal rehearsal</small><small>106 BPM &nbsp; / &nbsp; 4/4</small></div></header>
+<div class="row">
+<label class="group"><span class="label">Practice</span><select id="section" aria-label="Practice section"></select></label>
+<div class="group"><span class="label">Key</span><div role="group" aria-label="Key from low to high" id="keys"></div></div>
+</div>
+<div class="stage"><div id="cue" class="label"></div><div id="lyric"></div><div id="next"></div><div class="beat" aria-hidden="true"><b></b><b></b><b></b><b></b></div></div>
+<div class="track"><span id="elapsed" class="time"></span><input id="seek" type="range" min="0" value="0" step=".01" aria-label="Playback position"><span id="length" class="time"></span></div>
+<div class="line controls"><div class="actions">
+<button id="restart" aria-label="Rewind to the beginning" title="Rewind"><svg width="20" height="20" aria-hidden="true" style="display:block;margin:2px 0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8 8 0 1 1 1.4 7.5"/></svg></button>
+<button id="play"><span class="ico">▶</span>Play</button>
+<button id="loop" aria-pressed="false">Loop</button>
+<button id="rec" aria-pressed="false"><span class="ico">●</span>Record</button>
+</div>
+<label class="range">Piano guide <input type="range" id="guide" min="0" max="125" value="95" step="5"><span id="guideLabel" class="time">95%</span></label></div>
+<div class="note"><p id="tip"></p><div class="line"><p role="status" id="status">Listen once. Then use headphones and record a take after the four taps.</p><div class="meter" hidden><span></span></div></div></div>
+<div id="takes"></div>
+<details id="help"><summary>How to find your key &amp; record</summary>
+<p>Start with the first two lines of the chorus. Hum the piano melody after the four taps. Try a lower key if you have to reach for “call”. Then sing verse one. Move higher if the word “frame” gets lost. Choose the one that feels easy twice in a row. Singing an octave higher or lower is fine.</p>
+<p>Leave the piano up to learn the tune. Sing “I wan-na” before the beat that carries “hear”. When you feel ready, turn the guide down. Try one close, almost speaking take and another a little brighter. A short, relaxed take is enough to start.</p>
+<p>Use headphones and a quiet room. Record always starts at the beginning of the selected section. Only the microphone goes into the WAV. Stop early or let it finish. Save each take before closing the tab. The room works offline and sends nothing.</p>
+<p>If the microphone is unavailable, open the downloaded file in a desktop browser or play it over headphones and record a voice memo on a second device. Keep the dry audio and share your key number with the take.</p></details>
+<details id="text"><summary>Full lyrics &amp; jump to a line</summary><p class="sub">Choose any line to hear it in the full song with a short lead-in.</p></details>
+<details><summary>Session notes</summary><p>The studio backing is in D. The other keys use a newly played piano line over a transposed backing, with percussion and shore sounds kept at their original pitch.</p><p id="credits"></p></details>
+<footer><small>Soundings &nbsp; / &nbsp; 01</small><span class="smallprint">Saved takes stay on your device.</span></footer>
+</main>
+<script>
+'use strict';
+const song=__SONG__,audioSources=__TRACKS__;
+const el=id=>document.getElementById(id), set=(id,text)=>el(id).textContent=text;
+const step=60/song.bpm, rows=song.lyrics, options=song.sections;
+const playIcon='<span class="ico">▶</span>Play',recIcon='<span class="ico">●</span>Record';
+let key=2, sec=options[0], pos=sec.start, looping=false, ctx, cache, run, mic, activeRow=-1;
+let token=0, preparing=false, takeNo=0, seekResume=false, workletReady=false;
+function status(s,bad=false){set('status',s);el('status').classList.toggle('error',bad)}
+function clock(s){let n=Math.max(0,Math.floor(s+.01));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function show(){
+  const recording=!!mic;
+  el('play').innerHTML=run?'<span class="ico">Ⅱ</span>Pause':preparing?'Loading…':playIcon;
+  el('rec').innerHTML=recording?'<span class="ico">■</span>Stop':recIcon;
+  el('rec').setAttribute('aria-pressed',recording);
+  el('loop').setAttribute('aria-pressed',looping);
+  el('rec').disabled=preparing;
+  el('play').disabled=preparing||recording;
+  for(const e of document.querySelectorAll('#keys button,#seek,#section,#restart,#loop,#text button'))e.disabled=preparing||recording;
+  [...el('keys').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===key));
+  document.querySelector('.meter').hidden=!recording;
+}
+function lineHTML(r){
+  let str='<i>';
+  r.notes.forEach(([t,u,w],i)=>{
+    str+='<span>'+w.replace(/-$/,'')+'</span>';
+    if(!w.endsWith('-')&&i<r.notes.length-1) str+='</i> <i>';
+  });
+  return str+'</i>';
+}
+function paint(t){
+  let id=sec.a;
+  while(id+1<sec.b && t>=Math.min(rows[id+1].first-.25,rows[id].end+.52))id++;
+  let r=rows[id], first=rows[sec.a].first;
+  if(activeRow!==id){
+    activeRow=id;
+    el('lyric').innerHTML=lineHTML(r);
+    set('next',id<sec.b-1?rows[id+1].words:'');
+  }
+  const dt=first-t;
+  let count=dt>0&&dt<=4*step+.02&&run?Math.max(0,Math.min(3,Math.floor(4-dt/step+.025))):-1;
+  [...el('lyric').querySelectorAll('span')].forEach((e,i)=>e.classList.toggle('hot',!!run&&t+.024>=r.notes[i][0]&&t<r.notes[i][1]));
+  [...document.querySelectorAll('.beat b')].forEach((e,i)=>e.classList.toggle('on',count>=0?i<=count:false));
+  let label=r.section;
+  if(count>=0)label='Count in   ·   '+(count+1)+' / 4';
+  else if(run&&r.first-t>1.08)label=(id===0?'Intro':'Next up')+'   ·   '+Math.ceil(r.first-t)+'s';
+  else if(run&&t>r.end+.3&&id===sec.b-1)label='Let it ring';
+  else if(!run&&sec===options[0])label='Chorus   ·   in after four taps';
+  if(run&&run.cue!==first&&t<first)label='Lead-in';
+  set('cue',label);
+  set('elapsed',clock(t-sec.start));el('seek').value=t-sec.start;
+}
+function choose(i){
+  stop(false);sec=options[i];el('section').value=i;
+  pos=sec.start;el('seek').max=sec.end-sec.start;set('length',clock(Math.round(sec.end-sec.start)));
+  set('tip',sec.note);activeRow=-1;paint(pos);show();
+}
+function setKey(i){
+  const restart=!!run;
+  stop(false);key=i;cache=null;
+  status('Key '+(key+1)+' · '+song.keys[key]+'   /   '+['Lowest','Lower','Studio key','Highest'][key]);
+  show();if(restart)start();
+}
+function unpack(a){let s=atob(a),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);return u.buffer}
+async function buffers(){
+  if(cache&&cache.key===key)return cache.b;
+  const b=await Promise.all(audioSources[key].map(s=>ctx.decodeAudioData(unpack(s))));
+  if(b.some(x=>Math.abs(x.duration-song.seconds)>.12))throw Error('The audio did not decode to the right length.');
+  cache={key,b};return b;
+}
+function stop(pause=false){
+  ++token;preparing=false;
+  if(run){
+    if(pause)pos=Math.max(sec.start,Math.min(sec.end,run.offset+ctx.currentTime-run.wall));
+    const old=run;run=null;
+    old.bus.gain.cancelScheduledValues(ctx.currentTime);
+    old.bus.gain.setTargetAtTime(0,ctx.currentTime,.006);
+    old.srcs.forEach(src=>{try{src.stop(ctx.currentTime+.036)}catch{}});
+    setTimeout(()=>old.bus.disconnect(),90);
+  }
+  if(!pause)pos=sec.start;
+  if(mic)finishTake();
+  show();paint(pos);
+}
+function tick(r,when,j,ref){
+  function tone(freq,level,duration){
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.frequency.value=freq;
+    g.gain.setValueAtTime(.00001,when);g.gain.linearRampToValueAtTime(level,when+.003);
+    g.gain.exponentialRampToValueAtTime(.00001,when+duration);
+    osc.connect(g).connect(r.bus);osc.start(when);osc.stop(when+duration+.02);r.srcs.push(osc);
+  }
+  tone(j===0?1180:832,.149,.105);
+  if(j===0)tone(440*2**((ref+[-7,-4,0,3][key]-69)/12),.157,.88);
+}
+function startAudio(b,cue){
+  const wall=ctx.currentTime+(mic ? .32 : .082),end=wall+(sec.end-pos);
+  const bus=ctx.createGain();bus.connect(ctx.destination);
+  const r=run={srcs:[],offset:pos,wall,bus,end,cue};
+  bus.gain.setValueAtTime(0,wall);
+  bus.gain.linearRampToValueAtTime(1,wall+.065);
+  bus.gain.setValueAtTime(1,Math.max(wall+.066,end-.15));
+  bus.gain.linearRampToValueAtTime(0,end);
+  b.forEach((buffer,i)=>{
+    const src=ctx.createBufferSource(),g=ctx.createGain();
+    src.buffer=buffer;
+    if(i===0)g.gain.value=.484;
+    else{
+      r.lead=g;g.gain.value=+el('guide').value*.005;
+      const gate=ctx.createGain();src.connect(gate);
+      if(cue>pos+.19){
+        gate.gain.setValueAtTime(0,wall);gate.gain.setValueAtTime(0,wall+cue-pos-.12);
+        gate.gain.linearRampToValueAtTime(1,wall+cue-pos-.045);
+      }
+      gate.connect(g);
+    }
+    if(i===0)src.connect(g);
+    g.connect(bus);src.start(wall,pos,sec.end-pos);r.srcs.push(src);
+  });
+  const first=rows.find(row=>row.first>=cue-.001);
+  if(first)for(let i=0;i<4;i++){
+    const when=wall+cue-pos-(4-i)*step;
+    if(when>=wall)tick(r,when,i,first.notes[0][3]);
+  }
+  if(mic){mic.wall=wall;status('Recording your microphone only. Sing after the four taps.')}
+  else status('Key '+(key+1)+' · '+song.keys[key]+'   /   '+sec.name+(looping?'   /   Loop on':''));
+  preparing=false;show();
+  function draw(){
+    if(run!==r)return;
+    const t=Math.max(r.offset,ctx.currentTime-wall+r.offset);
+    paint(Math.min(t,sec.end));
+    if(ctx.currentTime>=end+(mic ? .38 : 0)){
+      const again=looping&&!mic;
+      stop(false);if(again)start();else if(!r.taking)status('Press play to go again or record a take with headphones.');
+    }else requestAnimationFrame(draw);
+  }
+  r.taking=!!mic;draw();
+}
+async function start(recording=false,cue=rows[sec.a].first){
+  if(preparing||run)return;
+  if(pos>sec.end-.19||recording)pos=sec.start;
+  for(let a of document.querySelectorAll('audio'))a.pause();
+  const id=++token;preparing=true;show();status('Getting '+song.keys[key]+' ready…');
+  try{
+    ctx??=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    await ctx.resume();
+    const b=await buffers();
+    if(id!==token)return;
+    if(recording){
+      status('Allow microphone access to record a dry take on this device.');
+      await openMic();
+    }
+    if(id!==token){if(mic)finishTake();return}
+    startAudio(b,cue);
+  }catch(err){
+    stop(false);
+    status((recording?'Mic unavailable. You can still use Play and record a voice memo on your phone. ':'Open the downloaded file in a desktop browser. ')+err.message,true);
+  }
+}
+async function openMic(){
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone access is disabled in this viewer.');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  try{
+    const src=ctx.createMediaStreamSource(stream),silent=ctx.createGain();silent.gain.value=0;
+    const cap={stream,src,silent,chunks:[],section:sec.name,key:key,count:0,peak:0,rate:ctx.sampleRate};
+    function append(when,pcm){
+      if(mic!==cap||cap.wall===undefined)return;
+      const skip=Math.max(0,Math.round((cap.wall-when)*cap.rate));
+      if(skip>=pcm.length)return;
+      const x=pcm.slice(skip);cap.chunks.push(x);cap.count+=x.length;
+      let peak=0;for(let f of x)peak=Math.max(peak,Math.abs(f));cap.peak=Math.max(peak,cap.peak);
+      document.querySelector('.meter span').style.width=Math.min(100,Math.sqrt(peak)*117)+'%';
+      if(cap.count/cap.rate>sec.end-sec.start+.7)stop(false);
+    }
+    let node;
+    if(ctx.audioWorklet&&window.AudioWorkletNode){
+      if(!workletReady){
+        const code="class Tape extends AudioWorkletProcessor{constructor(){super();this.x=new Float32Array(2048);this.i=0}process(inputs){const a=inputs[0][0];if(!a)return true;if(!this.i)this.t=currentTime;this.x.set(a,this.i);this.i+=a.length;if(this.i>=2048){this.port.postMessage([this.t,this.x]);this.i=0}return true}}registerProcessor('tape',Tape)";
+        // A downloaded file may have an opaque origin. An inline data URL
+        // avoids the blocked cross-origin blob fetch in local Chromium.
+        try{await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(code));workletReady=true}
+        catch(e){if(!ctx.createScriptProcessor)throw e}
+      }
+      if(workletReady){
+        node=new AudioWorkletNode(ctx,'tape',{channelCount:1,channelCountMode:'explicit'});
+        node.port.onmessage=e=>append(e.data[0],e.data[1]);
+      }
+    }
+    if(!node){
+      node=ctx.createScriptProcessor(2048,1,1);
+      node.onaudioprocess=e=>append(ctx.currentTime-2048/ctx.sampleRate,e.inputBuffer.getChannelData(0));
+    }
+    cap.node=node;src.connect(node).connect(silent).connect(ctx.destination);
+    mic=cap;
+  }catch(error){stream.getTracks().forEach(t=>t.stop());throw error}
+}
+function asWav(cap){
+  const size=cap.count*2,b=new ArrayBuffer(size+44),v=new DataView(b);
+  function text(off,s){for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
+  function put(off,n){v.setUint32(off,n,true)}
+  text(0,'RIFF');put(4,size+36);text(8,'WAVEfmt ');put(16,16);
+  put(20,65537);put(24,cap.rate);put(28,cap.rate*2);put(32,1048578);text(36,'data');put(40,size);
+  let k=44;for(let x of cap.chunks)for(let f of x){v.setInt16(k,Math.round(Math.min(1,Math.max(-1,f))*32767),true);k+=2}
+  return new Blob([b],{type:'audio/wav'});
+}
+function finishTake(){
+  let cap=mic;mic=null;
+  cap.node.disconnect();cap.src.disconnect();cap.silent.disconnect();
+  cap.stream.getTracks().forEach(t=>t.stop());
+  if(cap.node.port)cap.node.port.close();else cap.node.onaudioprocess=null;
+  if(cap.count<cap.rate*.15){status('That take was too short. Start again when you’re ready.');return}
+  const url=URL.createObjectURL(asWav(cap)), div=document.createElement('div');div.className='tape';
+  const name=document.createElement('div');name.className='takeName';
+  name.textContent='Take '+(++takeNo)+' · '+song.keys[cap.key]+' · '+cap.section;
+  const playback=new Audio(url);playback.controls=true;playback.preload='metadata';
+  playback.onplay=()=>{if(run)stop(false);document.querySelectorAll('audio').forEach(a=>{if(a!==playback)a.pause()})};
+  const a=document.createElement('a');a.textContent='Save WAV';a.href=url;
+  a.download=['Call-Me-In',cap.section.replaceAll(' ','-'),['G','Bb','D','F'][cap.key],'take-'+takeNo].join('-')+'.wav';
+  div.append(name,playback,a);el('takes').prepend(div);
+  status((cap.peak>.988?'The mic peaked. Try a little farther away. ':cap.peak<.003?'Almost silent. Check your input. ':'You’ve got a take. ')+'Save the WAV before closing this tab.');
+}
+options.forEach((s,i)=>el('section').add(new Option(s.name,i)));
+song.keys.forEach((k,i)=>{
+  const b=document.createElement('button');b.innerHTML='<sup>'+(i+1)+'</sup>'+k;b.onclick=()=>setKey(i);b.title=['Lowest','Lower','Studio key','Highest'][i];el('keys').append(b);
+});
+rows.forEach((r,i)=>{
+  if(!i||r.section!==rows[i-1].section){
+    const h=document.createElement('h2');h.className='label';h.textContent=r.section+'   /   '+clock(r.first);el('text').append(h);
+  }
+  const b=document.createElement('button');b.textContent=r.words;b.onclick=()=>{
+    choose(options.length-1);pos=r.first-4*step-.16;
+    window.scrollTo({top:0,behavior:'smooth'});start(false,r.first);
+  };el('text').append(b);
+});
+set('credits',song.credits);
+el('section').onchange=e=>{choose(+e.target.value);status('Play to listen. Record to start a new take with headphones.')};
+el('play').onclick=()=>{if(run){stop(true);status('Paused. Rewind for another count-in.')}else start()};
+el('restart').onclick=()=>{const was=!!run;stop(false);if(was)start();else status('Ready from the top of this section.')};
+el('loop').onclick=()=>{looping=!looping;show();status(looping?'Loop on for playback. Recording always captures one pass.':'Loop off.')};
+el('rec').onclick=()=>{const done=!!mic;stop(false);if(!done)start(true)};
+el('guide').oninput=e=>{
+  const value=+e.target.value;
+  set('guideLabel',value?value+'%':'Off');
+  if(run)run.lead.gain.setTargetAtTime(value*.005,ctx.currentTime,.018);
+};
+el('seek').oninput=e=>{
+  const value=+e.target.value;
+  if(run){seekResume=true;stop(true)}
+  pos=sec.start+value;paint(pos);
+};
+el('seek').onchange=()=>{if(seekResume){seekResume=false;start()}};
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!e.repeat&&!/^(INPUT|SELECT|BUTTON|AUDIO|SUMMARY|A)$/.test(e.target.tagName)){
+    e.preventDefault();el(mic?'rec':'play').click();
+  }
+});
+window.addEventListener('pagehide',()=>stop(false));
+choose(0);
+</script>
+</body></html>

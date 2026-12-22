@@ -1,0 +1,35 @@
+{
+  "system": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "duration_s": 49.16608,
+  "runs": 5,
+  "threads": 3,
+  "median_seconds": {
+    "guitar": 0.24546,
+    "lead": 0.2006,
+    "rhythm": 0.02721,
+    "distance": 0.12265,
+    "bed": 0.20338,
+    "tracking": 0.36979,
+    "mix": 0.55338,
+    "master": 0.23755,
+    "render": 1.17586,
+    "with_export": 2.0472
+  },
+  "speed": 41.8,
+  "trial_seconds": [
+    1.27737,
+    1.21692,
+    1.13142,
+    1.17586,
+    1.15038
+  ],
+  "exported_seconds": [
+    2.13692,
+    2.07692,
+    1.99315,
+    2.0472,
+    2.01209
+  ]
+}

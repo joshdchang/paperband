@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All the Birds Go White · First take</title>
+<style>
+:root{--ink:#203c43;--fog:#536c71;--mist:#e4ebe8;--line:#b9cac5;--clay:#aa401e;--paper:#f7f5ed;--title:Georgia,'Liberation Serif',serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 'Helvetica Neue',Arial,sans-serif}
+main{width:min(810px,92%);margin:auto;padding:30px 0}button,a,select{border:1px solid var(--line);font:inherit;font-size:15px;color:inherit;text-decoration:none;cursor:pointer;background:transparent;border-radius:9px;padding:11px 15px;touch-action:manipulation}button:disabled,select:disabled{opacity:.58;cursor:default}button:hover:enabled,summary:hover{background:#dae5df}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+header,.row,.actions,.tape,footer{display:flex;justify-content:space-between;gap:12px;align-items:center}header{border-bottom:1.5px solid var(--ink);padding:0 0 21px;margin-bottom:21px}h1,p,h2{margin:0}h1{font:italic clamp(35px,6.4vw,61px)/1.07 var(--title);letter-spacing:-.049em;text-wrap:balance}header svg{width:115px;color:var(--ink);margin-left:10px}
+.label,h2,summary,footer{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.15em}header .label{color:var(--clay);margin-bottom:6px}.row label{display:flex;align-items:center;gap:14px}select{font-size:16px;max-width:100%;padding:8px 13px;color:var(--ink)}.row small{color:var(--fog);letter-spacing:.04em}
+#stage{position:relative;margin:17px 0;background:var(--mist);border-radius:6px;min-height:278px;padding:31px 14px 28px;display:flex;justify-content:center;align-items:center;flex-direction:column;text-align:center}
+#stage.live{background:#f4e6d9}#phase{color:var(--clay);margin-bottom:25px}
+#lyric{font:normal clamp(35px,6vw,50px)/1.09 var(--title);letter-spacing:-.034em;text-wrap:balance}i{font-style:normal;white-space:nowrap}#lyric span.active{color:var(--clay);text-decoration:underline;text-underline-offset:.105em;text-decoration-thickness:2px}
+#next{font:italic clamp(22px,4vw,29px)/1.18 var(--title);min-height:1.3em;letter-spacing:-.01em;margin:15px 0;color:var(--fog);text-wrap:balance}
+.progress{position:absolute;bottom:0;width:100%;height:4px;background:#cbd7d2;left:0}.progress span{display:block;background:var(--clay);width:0;height:100%}
+.dots{display:flex;gap:9px;height:7px}.dots b{width:7px;border-radius:100%;background:var(--line)}.dots .on{background:var(--clay)}
+.actions button{flex:1}.actions #listen,.tape a{background:var(--ink);color:white;border-color:var(--ink)}#listen:hover:enabled,.tape a:hover{background:#275361}#record{border-color:#c77659;color:var(--clay)}#record.stop{background:var(--clay);color:white}#record.stop:hover{background:#98391a}#tip{font:italic 23px/1.31 var(--title);letter-spacing:-.014em;margin:22px 0 8px;max-width:715px}
+#status,.secondary{font-size:14px;color:var(--fog)}#status.error{color:var(--clay)}.meter{height:6px;border-radius:5px;background:var(--line);margin-top:9px;max-width:215px}.meter span{display:block;background:var(--clay);height:6px;border-radius:5px}
+#takes{margin:17px 0 24px}.tape{padding:12px 0;flex-wrap:wrap;border-top:1px solid var(--line);font-size:15px}.takeName{flex:1;min-width:136px}audio{max-width:100%;height:39px}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:18px 0}details p{margin:0 0 13px;max-width:630px}#sheet .lyrics{display:grid;grid-template-columns:1fr 1fr;gap:21px 30px;padding:4px 0 24px}#sheet button{display:block;padding:0 1px;border:none;text-align:left;font:21px/1.34 var(--title);border-radius:0}#sheet h2{color:var(--clay);margin-bottom:6px}footer{border-top:1px solid var(--ink);padding-top:15px;color:var(--fog);font-size:10px}
+@media(max-width:580px){main{padding-top:18px}header{margin-bottom:13px;padding-bottom:14px}header svg{width:56px;flex-shrink:0}header .label,footer{font-size:9px}h1{font-size:36px}.row small{display:none}.row label{width:100%;justify-content:space-between}select{max-width:77%;padding:9px}#stage{min-height:228px;margin:14px 0;padding:19px 11px 15px}#phase{margin-bottom:15px}#lyric{font-size:33px}#next{min-height:2.28em;font-size:22px;margin:11px 0}.actions{gap:6px}.actions button{padding:12px 6px;font-size:14px}#tip{font-size:20px;margin-top:16px}#sheet .lyrics{grid-template-columns:1fr}.tape audio{width:100%;order:3}}
+
+#stage{min-height:220px;padding:28px 12px}#phase{margin-bottom:19px}
+#lyric{font-size:clamp(27px,5.9vw,48px);line-height:1.19;padding:0 0 22px}
+#lyric span{display:inline-block}
+.actions #listen{background:transparent;color:var(--ink);border-color:var(--line)}.actions #listen:hover:enabled{background:#dbe5e1}
+.actions #record{color:white;background:var(--clay);border-color:var(--clay);font-weight:600}.actions #record:hover{background:#933717}
+#phase,.takeName{font-variant-numeric:tabular-nums}
+.meter{position:absolute;left:calc(50% - 60px);width:120px;bottom:14px;height:4px}.meter span{height:4px}
+.tape{display:block}.takeName{font-weight:600;margin-bottom:9px}
+.tape button,.tape a{display:inline-block;margin:3px 5px 4px 0;font-size:14px;padding:10px}
+.tape div.secondary{margin:8px 0}
+#tip{margin:15px 0 10px}
+#helptext{font-size:13px}.row label{gap:8px}#choose{max-width:80%}
+#hint{margin:10px 0 15px}
+@media(max-width:580px){#stage{min-height:204px}#lyric{font-size:clamp(24px,7.5vw,35px)}#phase{margin-bottom:14px}.actions button{font-size:15px;padding:13px 5px}.tape button,.tape a{font-size:13px;padding:10px 8px}h1{font-size:32px}#tip{font-size:19px}#helptext{font-size:13px}header svg{width:56px}.tape{padding-top:14px}}
+#cloud[hidden],.tape button[hidden]{display:none}
+#cloud{display:flex;align-items:center;flex-wrap:wrap;gap:3px 13px;margin:4px 0 14px}
+#cloud label{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:600}
+#cloud input{width:18px;height:18px;accent-color:var(--ink);margin:1px 3px 1px 0}
+.receipt{margin:7px 0 0;font-size:14px;color:var(--fog)}
+.receipt.saved{font-weight:600;color:#216352}.receipt.failed{color:var(--clay)}
+.tape button.send{font-weight:600;border-color:var(--ink)}
+#stage{transition:background-color .14s}
+#phase{line-height:1.35;min-height:1.35em;margin-bottom:15px}
+.dots{width:min(315px,88%);height:30px;align-items:center;gap:6px;position:relative}
+.dots b{border-radius:4px;position:relative;flex:1;height:5px;background:#c1d2cc;overflow:hidden}
+.dots b:before{display:block;content:'';width:100%;height:100%;transform:scaleX(var(--p,0));transform-origin:left;background:var(--ink)}
+.dots b:nth-child(n+3):before{background:var(--clay)}
+#stage.counting .dots b{height:8px}
+#stage.counting #lyric span:first-child{color:var(--clay)}
+#stage.counting .progress{visibility:hidden}
+#stage.live .dots{visibility:hidden}
+#stage #lyric span:first-child{position:relative}
+#stage.counting #lyric span:first-child:after{content:'';height:3px;background:var(--clay);position:absolute;bottom:-4px;left:0;width:100%;transform:scaleX(var(--breath,0));transform-origin:left}
+#stage:not(.counting) .dots{opacity:.34}
+@media(prefers-reduced-motion:reduce){#stage{transition:none}}
+</style></head><body>
+<main>
+<header><div><div class="label">Soundings &nbsp; / &nbsp; Two Entrances · First take</div><h1>All the Birds Go White</h1></div>
+<svg viewBox="0 0 124 75" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"><circle cx="85" cy="33" r="19" fill="#dc8051" stroke="none"/><path d="M3 34q19-7 32 7 7-14 26-13M49 12q12-4 19 5 5-10 18-10M72 38q9-7 19-1 3-9 20-12M14 55h99M44 61h65M67 67h26"/></svg></header>
+<div class="row"><label for="choose"><span class="label">Key</span><select id="choose"><option value="0">C · Lower</option><option value="1">F · Original</option></select></label><small>106 BPM &nbsp; · &nbsp; 1 phrase</small></div>
+<div id="stage">
+<div class="label" id="phase">Listen first</div>
+<div id="lyric"><span>You</span> <span>move</span><br><span>and</span> <span>all</span> <span>the</span> <span>birds</span> <span>go</span> <span>white</span></div>
+<div class="dots" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+<div class="meter" hidden><span></span></div><div class="progress"><span></span></div></div>
+<div id="cloud" hidden><label><input id="auto" type="checkbox" checked>Save takes to Kraken</label><span id="notice" class="secondary"></span></div>
+<div class="actions"><button id="listen">▶ Listen</button><button id="try">Practice</button><button id="record">● Record</button></div>
+<p id="tip">Two soft taps, then two quiet beats to breathe. Come in as the line under “You” fills.</p>
+<p id="status" role="status">Record plays the line first. Then sing into the quiet. You can hear your take with the music afterward.</p>
+<div id="takes"></div>
+<div id="hint"><label style="display:flex;align-items:center;gap:6px;font-size:14px"><input id="phones" type="checkbox" style="width:18px;height:18px;accent-color:#203c43"> I’m wearing headphones</label><span class="secondary" id="helptext">The speakers stay silent while you sing.</span></div>
+<details><summary>Recording tips</summary>
+<p>Set your speaker to a low volume. Face the microphone from about a handspan away, slightly to one side. Listen for two soft taps. Let the last two beats pass in silence. The line under “You” fills as you breathe. Sing as the panel turns peach.</p>
+<p>Start with the lower key. If “white” feels too low, try the original key. You can hum or use your own phrasing.</p>
+<p>Choose <b>Record</b> and allow the browser to use your microphone. Recording starts a little early and runs past the last note. “With music” estimates where you sang “You” and lines it up with the band. The saved WAV keeps your original timing.</p>
+<p id="storage"><b>Save WAV</b> keeps your unprocessed vocal. Attach that file in the chat. Takes stay in this tab until you close or reload it. If microphone access is unavailable, learn the line here and record it in Voice Memos.</p>
+</details>
+<footer><span>Vocal study &nbsp; / &nbsp; 01</span><span id="place">Local audio only</span></footer>
+</main>
+<script>
+'use strict';
+const song=__SESSION__;
+const el=id=>document.getElementById(id),words=[...document.querySelectorAll('#lyric span')],dots=[...document.querySelectorAll('.dots b')];
+const beat=song.period,d=song.duration,preRoll=.94,tail=1.19;
+const maxCaptureSeconds=preRoll+d+tail;
+const counterName='soundings.birds.first-take.counter';
+let ctx,run,mic,busy=false,workletReady=false,takeNo=0,key=0,voices=[],music=[],audition;
+try{const count=Number(localStorage.getItem(counterName));if(Number.isInteger(count)&&count>0&&count<9999)takeNo=count}catch{}
+function status(m,bad=false){el('status').textContent=m;el('status').classList.toggle('error',bad)}
+function ui(){
+ let lock=!!run||busy;
+ for(let id of ['choose','listen','try','phones','auto'])el(id).disabled=lock;
+ document.querySelectorAll('.tape button:not(.send)').forEach(b=>b.disabled=lock);
+ el('record').disabled=busy;el('record').textContent=run?'■ Stop':'● Record';
+ el('record').classList.toggle('stop',!!run);
+}
+function show(phase,t=-1,pulse=-1,live=false){
+ el('phase').textContent=phase;
+ el('stage').classList.toggle('live',live);
+ const points=song.parts[key].notes;
+ words.forEach((e,i)=>e.classList.toggle('active',t>=points[i][0]-.017&&t<points[i][1]));
+ el('stage').classList.toggle('counting',pulse>=0);
+ el('stage').style.setProperty('--breath',String(Math.min(1,Math.max(0,(pulse-2)/2))));
+ dots.forEach((e,i)=>e.style.setProperty('--p',String(Math.min(1,Math.max(0,pulse-i)))));
+ document.querySelector('.meter').hidden=!(live&&mic);
+ document.querySelector('.progress span').style.width=Math.max(0,Math.min(100,100*t/d))+'%';
+}
+function stopReview(){
+ if(!audition)return;
+ const r=audition;audition=null;
+ r.nodes.forEach(node=>{try{node.stop()}catch{}});
+ r.button.textContent=r.label;
+}
+function stop(complete=false){
+ const old=run;run=null;
+ if(old){old.out.disconnect();clearTimeout(old.timer);for(const n of old.nodes){try{n.stop()}catch{}}}
+ busy=false;
+ if(mic)finishTake(complete);
+ else status('Ready for another pass.');
+ show('Ready');ui();
+}
+function cue(buf,at,dest,gain=1){
+ const node=ctx.createBufferSource(),vol=ctx.createGain();
+ node.buffer=buf;vol.gain.value=gain;
+ node.connect(vol).connect(dest);node.start(at);return node;
+}
+function decode(text){
+ return ctx.decodeAudioData(Uint8Array.from(atob(text),v=>v.charCodeAt(0)).buffer);
+}
+async function play(mode){
+ if(run){stop();return}
+ stopReview();
+ busy=true;ui();
+ try{
+   ctx??=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+   await ctx.resume();
+   const part=song.parts[key];
+   voices[key]??=await decode(part.guide);
+   if(mode==='record'){
+     music[key]??=await decode(part.backing);
+     status('Allow microphone access for this take.');
+     await openMic();await ctx.resume();
+   }
+   const out=ctx.createGain();out.connect(ctx.destination);
+   const wall=ctx.currentTime+.22,count=wall+d+.61,answer=count+beat*4;
+   const finish=mode==='listen'?wall+d:answer+d+tail;
+   const r=run={out,wall,count,answer,finish,mode,nodes:[]};
+   r.nodes.push(cue(voices[key],wall,out,.89));
+   if(mode!=='listen'){
+     for(let j=0;j<2;j++){
+       const t=count+j*beat,osc=ctx.createOscillator(),v=ctx.createGain();
+       osc.frequency.value=j?493.88:659.25;
+       v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.085,t+.004);v.gain.exponentialRampToValueAtTime(.00001,t+.106);
+       osc.connect(v).connect(out);osc.start(t);osc.stop(t+.12);r.nodes.push(osc);
+     }
+     if(el('phones').checked)r.nodes.push(cue(voices[key],answer,out,.33));
+     if(mic)mic.wall=answer-preRoll;
+   }
+   busy=false;ui();
+   status(mode==='listen'?'Follow the underline.':mode==='record'?'Your mic starts early. Let the last word ring.':'Sing along when the panel changes colour.');
+   r.timer=setTimeout(()=>{if(run===r)stop(true)},(finish-ctx.currentTime+.65)*1000);
+   const draw=()=>{
+     if(run!==r)return;
+     let t=ctx.currentTime;
+     if(t>=finish){stop(true);return}
+     if(t<wall+d)show('Listen',t-wall);
+     else if(t<answer){
+       const n=(t-count)/beat;
+       show(n<0?'Get ready':n<2?'Tap  ·  '+(1+Math.floor(n))+' of 2':'Breathe in',-1,Math.max(n,0));
+     }else show(t>=answer+d?'Let it ring':mic?'Sing  ·  Recording':'Sing  ·  Your turn',t-answer,-1,true);
+     requestAnimationFrame(draw)
+   };draw();
+ }catch(e){
+   stop();
+   if(song.upload){
+     status(mode==='record'?'Microphone unavailable. Allow microphone access in Safari or Chrome, then try again.':'Open this page in Safari or Chrome and try again.',true);
+     return;
+   }
+   status(mode==='record'?'Couldn’t access the mic. Open the downloaded page in a browser, or use Voice Memos. '+e.message:'Open the downloaded page in a browser. '+e.message,true);
+ }
+}
+async function openMic(){
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone access is disabled in this viewer.');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  try{
+    const src=ctx.createMediaStreamSource(stream),silent=ctx.createGain();silent.gain.value=0;
+    const cap={stream,src,silent,chunks:[],key:key,count:0,peak:0,rate:ctx.sampleRate};
+    function append(when,pcm){
+      if(mic!==cap||cap.wall===undefined)return;
+      const skip=Math.max(0,Math.round((cap.wall-when)*cap.rate));
+      if(skip>=pcm.length)return;
+      const room=Math.round(maxCaptureSeconds*cap.rate)-cap.count;
+      const x=pcm.slice(skip,skip+room);cap.chunks.push(x);cap.count+=x.length;
+      let peak=0;for(let f of x)peak=Math.max(peak,Math.abs(f));cap.peak=Math.max(peak,cap.peak);
+      document.querySelector('.meter span').style.width=Math.min(100,Math.sqrt(peak)*117)+'%';
+      if(cap.count>=Math.round(maxCaptureSeconds*cap.rate))stop(true);
+    }
+    let node;
+    if(ctx.audioWorklet&&window.AudioWorkletNode){
+      if(!workletReady){
+        const code="class Tape extends AudioWorkletProcessor{constructor(){super();this.x=new Float32Array(2048);this.i=0}process(inputs){const a=inputs[0][0];if(!a)return true;if(!this.i)this.t=currentTime;this.x.set(a,this.i);this.i+=a.length;if(this.i>=2048){this.port.postMessage([this.t,this.x]);this.i=0}return true}}registerProcessor('tape',Tape)";
+        // A downloaded file may have an opaque origin. An inline data URL
+        // avoids the blocked cross-origin blob fetch in local Chromium.
+        try{await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(code));workletReady=true}
+        catch(e){if(!ctx.createScriptProcessor)throw e}
+      }
+      if(workletReady){
+        node=new AudioWorkletNode(ctx,'tape',{channelCount:1,channelCountMode:'explicit'});
+        node.port.onmessage=e=>append(e.data[0],e.data[1]);
+      }
+    }
+    if(!node){
+      node=ctx.createScriptProcessor(2048,1,1);
+      node.onaudioprocess=e=>append(ctx.currentTime-2048/ctx.sampleRate,e.inputBuffer.getChannelData(0));
+    }
+    cap.node=node;src.connect(node).connect(silent).connect(ctx.destination);
+    mic=cap;
+  }catch(error){stream.getTracks().forEach(t=>t.stop());throw error}
+}
+function asWav(cap){
+  const size=cap.count*2,b=new ArrayBuffer(size+44),v=new DataView(b);
+  function text(off,s){for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
+  function put(off,n){v.setUint32(off,n,true)}
+  text(0,'RIFF');put(4,size+36);text(8,'WAVEfmt ');put(16,16);
+  put(20,65537);put(24,cap.rate);put(28,cap.rate*2);put(32,1048578);text(36,'data');put(40,size);
+  let k=44;for(let x of cap.chunks)for(let f of x){v.setInt16(k,Math.round(Math.min(1,Math.max(-1,f))*32767),true);k+=2}
+  return new Blob([b],{type:'audio/wav'});
+}
+
+function offerUpload(div,blob,key,number,auto){
+ const stamp=new Uint8Array(16);
+ crypto.getRandomValues(stamp);
+ const uid=Array.from(stamp,n=>n.toString(16).padStart(2,'0')).join('');
+ const info=document.createElement('p'),send=document.createElement('button');
+ info.className='receipt';info.setAttribute('role','status');
+ info.textContent='Only in this tab. Save a copy before leaving.';
+ send.className='send';send.textContent='Send to Kraken';
+ div.append(info,send);
+ async function upload(){
+   if(send.disabled)return;
+   send.hidden=true;send.disabled=true;
+   info.className='receipt';info.textContent='Saving to Kraken… Keep this page open.';
+   const abort=new AbortController();
+   const timer=setTimeout(()=>abort.abort(),20000);
+   try{
+     const response=await fetch(song.upload,{
+       method:'POST',mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'same-origin',
+       headers:{'Content-Type':'audio/wav','X-Take-Id':uid,'X-Take-Key':key,'X-Take-Number':String(number)},
+       body:blob,signal:abort.signal
+     });
+     if(!response.ok)throw Object.assign(Error('save failed'),{http:response.status});
+     const receipt=await response.json();
+     if(receipt.saved!==uid || receipt.bytes!==blob.size)throw Error('unconfirmed');
+     info.textContent='✓ Saved on Kraken · Take '+number+' in '+key;
+     info.className='receipt saved';
+     send.remove();
+   }catch(e){
+     const reason={403:'Kraken declined this browser request.',413:'This take is too large.',422:'Kraken could not read this WAV.',507:'The studio inbox is full.'};
+     const issue=reason[e.http]||(e.http?'Kraken returned '+e.http+'.':e.name==='AbortError'?'The save timed out.':'The save could not be confirmed.');
+     info.textContent=issue+' Keep this tab open. Use Save WAV for a copy, then retry.';
+     info.className='receipt failed';send.textContent='Retry save';send.disabled=false;send.hidden=false;
+   }finally{clearTimeout(timer)}
+ }
+ send.onclick=upload;
+ if(auto)upload();
+}
+// Locate the attack of the sustained first vowel. Frame energy is measured
+// after removing the steady low hum. Both the saved WAV and its timing stay intact.
+function firstWord(samples,rate,fallback){
+  const stride=Math.max(1,Math.floor(rate/5000)),fs=rate/stride;
+  const length=Math.min(samples.length,Math.round(rate*(fallback+1.35)));
+  const y=new Float32Array(Math.floor(length/stride));
+  const smooth=1-Math.exp(-2*Math.PI*113/fs);
+  let dc=0;
+  for(let i=0;i<y.length;i++){
+    let sum=0;
+    for(let k=0;k<stride;k++)sum+=samples[i*stride+k];
+    const x=sum/stride;dc+=smooth*(x-dc);y[i]=x-dc;
+  }
+  const frame=Math.round(fs*.032), step=Math.round(fs*.01),power=[];
+  for(let i=0;i+frame<y.length;i+=step){
+    let v=0;for(let k=i;k<i+frame;k++)v+=y[k]*y[k];
+    power.push(v/frame)
+  }
+  if(power.length<12)return fallback;
+  const sorted=power.slice().sort((a,b)=>a-b);
+  const reference=sorted[Math.floor(.9*sorted.length)];
+  if(reference<.00000014)return fallback;
+  const threshold=Math.max(.00000005,Math.min(.22*reference,Math.max(3.5*sorted[Math.floor(.12*sorted.length)],.046*reference)));
+  let consecutive=0;
+  for(let i=0;i<power.length;i++){
+    let pitched=false;
+    if(power[i]>=threshold){
+      const from=i*step;
+      for(let lag=Math.floor(fs/305);lag<=Math.ceil(fs/125);lag++){
+        let total=0,cross=0;
+        for(let j=from+lag;j<from+frame;j++){
+           const u=y[j],v=y[j-lag];total+=u*u+v*v;cross+=2*u*v;
+        }
+        if(cross>.68*total){pitched=true;break}
+      }
+    }
+    consecutive=pitched?consecutive+1:0;
+    if(consecutive>=6){
+      const candidate=(i-5)*step/fs;
+      return candidate>=fallback-.73&&candidate<=fallback+1.08?candidate:fallback;
+    }
+  }
+  return fallback;
+}
+function finishTake(complete){
+ const cap=mic;mic=null;
+ cap.node.disconnect();cap.src.disconnect();cap.silent.disconnect();
+ cap.stream.getTracks().forEach(t=>t.stop());
+ if(cap.node.port)cap.node.port.close();else cap.node.onaudioprocess=null;
+ if(cap.count<cap.rate*.15){status('No take saved. Start when you’re ready.');return}
+ let name=song.parts[cap.key].key;
+ const pcm=ctx.createBuffer(1,cap.count,cap.rate);
+ let n=0;for(const x of cap.chunks){pcm.copyToChannel(x,0,n);n+=x.length}
+ const entrance=firstWord(pcm.getChannelData(0),cap.rate,preRoll);
+ const blob=asWav(cap),url=URL.createObjectURL(blob),div=document.createElement('div');div.className='tape';
+ const heading=document.createElement('div');heading.className='takeName';heading.textContent='Take '+(++takeNo)+'  ·  '+name;
+ if(song.upload){try{localStorage.setItem(counterName,String(takeNo))}catch{}}
+ div.append(heading);
+ for(const mix of [false,true]){
+   const b=document.createElement('button'),label=mix?'With music':'Voice only';
+   b.textContent=label;
+   b.onclick=async()=>{
+     const same=audition?.button===b;stopReview();if(same)return;
+     await ctx.resume();const start=ctx.currentTime+.11,nodes=[];
+     const current=audition={button:b,label,nodes};
+     b.textContent='■ Stop';
+     if(mix)nodes.push(cue(music[cap.key],start,ctx.destination,.76));
+     const amp=Math.min(32,(mix?.57:.79)/Math.max(.002,cap.peak));
+     nodes.push(cue(pcm,start+(mix?song.off-entrance:0),ctx.destination,amp));
+     let waiting=nodes.length;
+     for(const n of nodes)n.onended=()=>{if(--waiting===0&&audition===current)stopReview()};
+   };
+   div.append(b);
+ }
+ const a=document.createElement('a');a.textContent='Save WAV';a.href=url;
+ a.download='Birds-'+name+'-take-'+takeNo+'.wav';div.append(a);
+ if(song.upload){
+   offerUpload(div,blob,name,takeNo,complete&&el('auto').checked&&cap.count>=cap.rate*song.duration);
+ }else{
+   const note=document.createElement('div');note.className='secondary';
+   note.textContent='Save this vocal before leaving the page, then attach it in chat.';
+   div.append(note);
+ }
+ el('takes').prepend(div);
+ status(cap.peak>=.991?'Loud peak. Move back slightly for the next take.':cap.peak<.003?'Very quiet take. Check your microphone.':'Try “With music” to hear your voice in place.');
+ el('takes').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+el('choose').onchange=e=>{stopReview();key=+e.target.value;show('Listen first');status('The melody and the backing are now in '+song.parts[key].key+'.')};
+el('phones').onchange=()=>el('helptext').textContent=el('phones').checked?'The guide will play softly as you sing.':'The speakers stay silent while you sing.';
+for(const id of ['listen','try','record'])el(id).onclick=()=>play(id);
+window.addEventListener('pagehide',()=>{stopReview();stop(false)});
+el('choose').value='0';el('phones').checked=false;
+if(song.upload){
+ el('cloud').hidden=false;
+ el('auto').checked=true;
+ el('auto').onchange=()=>{el('notice').textContent=el('auto').checked?'Record sends your finished vocal automatically.':'You choose which takes to send.'};
+ el('auto').onchange();
+ el('storage').textContent='Only the recorded vocal goes to the studio on Kraken. Listen and Practice never send audio. Stopped takes stay in this tab unless you send them. Wait for “Saved on Kraken” before closing the page. Use Save WAV for your own copy.';
+ el('place').textContent='Kraken · Vocal studio';
+ document.querySelector('header .label').textContent='Soundings   /   Vocal studio';
+ status('When you see “Saved on Kraken”, tell me in chat that you’re done.');
+}
+ui();
+</script></body></html>

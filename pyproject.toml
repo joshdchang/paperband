@@ -43,3 +43,7 @@ torchaudio = { index = "torch-cpu" }
 
 [tool.ruff]
 line-length = 180
+extend-exclude = ["archive"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["archive", ".venv", "build"]

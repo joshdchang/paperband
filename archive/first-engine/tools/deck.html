@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soundings · Listening room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4eb;color:#142e33;font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1030px;margin:auto;padding:30px 40px 55px}button,input{font:inherit;cursor:pointer;accent-color:#166457}button{background:transparent;color:inherit;border:0}button:focus-visible,input:focus-visible{outline:3px solid #cc753b;outline-offset:3px}button:hover{background:#142e3310}.small,header,footer{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:19px;border-bottom:1px solid #18363d55}header strong{display:flex;gap:11px;align-items:center;font-size:14px;letter-spacing:.18em}.brand{display:inline-block;width:32px;height:20px;background:repeating-linear-gradient(90deg,#166457 0 3px,transparent 3px 6px);clip-path:polygon(0 35%,14% 18%,29% 47%,40% 0,55% 20%,72% 100%,86% 27%,100% 47%,100% 75%,84% 60%,75% 95%,50% 86%,40% 41%,29% 81%,14% 50%,0 70%)}h1,h2,p{margin:0}h1{font:400 clamp(48px,6.6vw,81px)/1.06 Georgia,serif;letter-spacing:-.055em;margin:10px 0 15px}h2{font:normal 31px Georgia;letter-spacing:-.03em}nav{display:flex;flex-wrap:wrap;gap:7px;margin:22px 0 25px}nav button,#ab button,.mini{border:1px solid #bac1b6;padding:8px 14px;border-radius:28px;font-size:13px;line-height:1.3}nav [aria-pressed=true],.mini[aria-pressed=true]{color:#f6f4eb;background:#143f40;border-color:#143f40}#deck{position:relative;background:#12393a;color:#f8f3e6;border-radius:19px;overflow:hidden;padding:29px 34px 25px}#deck p{max-width:610px;color:#d1dfd9;min-height:44px;font-size:15px}#deck .small{color:#cfdfad}svg{display:block;height:100%;width:100%}#transport{display:flex;align-items:center;gap:20px;padding-top:25px}#play{width:53px;height:53px;flex:none;display:grid;place-content:center;border-radius:50%;color:#12393a;background:#e5f0be}#play svg{width:24px;height:24px}#play:hover{background:#fff}#scrub{position:relative;min-width:0;flex:auto}canvas{width:100%;height:66px;display:block}#pos{position:absolute;inset:0;opacity:0;display:block;margin:0;width:100%}#scrub:focus-within{outline:1px solid #e5f0be}#time{white-space:nowrap;font:13px ui-monospace,monospace;color:#e6efdf}#loop{padding:7px;color:#d2e5dc;border:1px solid #87a29a;border-radius:9px}#loop svg{height:20px;width:20px}#loop[aria-pressed=true]{background:#cfdfad;color:#15393a}#places{display:flex;gap:16px;flex-wrap:wrap;padding:14px 0 0;margin:8px 0 0;border-top:1px solid #ffffff36}#places button{font-size:12px;color:#dcf1d5;padding:0}#places button:hover{text-decoration:underline}#places:empty{display:none}section{margin:28px 1px}.line{margin-bottom:16px}#blurb{color:#536466;font-size:14px;margin:10px 0 17px}#ab{display:flex;flex-direction:column;gap:8px}#ab button{display:flex;align-items:center;text-align:left;gap:16px;width:100%;border-radius:13px;padding:15px 21px;font-size:15px}#ab b{min-width:165px}#ab i{font:600 13px ui-monospace,monospace;border-radius:7px;background:#dce1d7;width:30px;height:30px;text-align:center;line-height:30px;flex:none}#ab button[aria-pressed=true]{background:#e0ebd5;border-color:#46785d}#ab button[aria-pressed=true] i{color:white;background:#1e6352}#ab small{color:#435858;font-size:14px}#mixer{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.strip{border-bottom:1px solid #9eb1a6;padding:10px 10px 13px 0}.strip strong{font-weight:540;font-size:14px;margin-right:auto}.strip .line{gap:5px;margin:0}.strip button{font:600 12px ui-monospace,monospace;border:1px solid #a4b4ac;padding:6px 9px;border-radius:6px}.strip .mute[aria-pressed=true]{background:#ffd1b2;color:#7a3017}.solo[aria-pressed=true]{background:#1e6352;color:#fff}.strip input{height:18px;margin:10px 0 0;width:100%}.strip.dim{opacity:.59}.strip output{font:12px ui-monospace,monospace;min-width:48px;text-align:right}.strip div+div{display:flex;align-items:baseline;gap:9px}#error{color:#af3c16}footer{letter-spacing:.04em;color:#46615d;margin-top:28px}footer a{color:inherit}details{margin-top:20px;color:#4e605e;font-size:13px}summary{cursor:pointer}details p{margin:10px 0}a{color:inherit}
+@media(max-width:690px){main{padding:18px 15px 30px}nav{gap:5px;margin:16px 0}nav button{font-size:12px;padding:7px 11px}#deck{padding:22px 19px}#transport{gap:12px;position:relative;padding-top:20px;padding-bottom:13px}#places{gap:6px 13px}#places button{font-size:11px}#play{width:44px;height:44px}#time{position:absolute;left:56px;bottom:0;font-size:11px}#mixer{grid-template-columns:1fr 1fr}#ab button{display:grid;grid-template-columns:30px 1fr;gap:4px 11px;padding:13px}#ab i{grid-row:1/3}#ab b{min-width:0}#ab small{font-size:13px}header strong{font-size:13px}header span:last-child{font-size:10px}#deck p{font-size:14px}h2{font-size:25px}.strip{padding-right:4px}.strip strong{font-size:13px}.strip button{padding:5px 7px}.strip input{min-width:0}.line{gap:6px}.small,footer{font-size:10px}}@media(max-width:420px){#mixer{grid-template-columns:1fr}header span:last-child{display:none}}
+</style>
+<main>
+<header><strong><i class="brand"></i>Soundings</strong><span>01 &nbsp; Listening room</span></header>
+<nav id="tabs" aria-label="Listening studies"></nav>
+<div id="deck">
+<div class="small" id="tag"></div><h1 id="title"></h1><p id="intro"></p>
+<div id="transport">
+<button id="play" aria-label="Play"></button>
+<div id="scrub"><canvas id="wave"></canvas><input type="range" id="pos" min="0" max="1" value="0" step="0.001" aria-label="Play position"></div>
+<span id="time"></span><button id="loop" aria-label="Loop" title="Repeat" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V9c0-3 2-4 5-4h11l-3-3m0 6 3-3m0 8v2c0 3-2 4-5 4H4l3 3m0-6-3 3"/></svg></button>
+</div>
+<div id="places"></div>
+</div>
+<p role="alert" id="error"></p>
+<section>
+<div class="line"><h2 id="label"></h2><button id="reset" class="mini">Reset mix</button></div>
+<p id="blurb"></p><div id="ab"></div><div id="mixer"></div>
+</section>
+<footer><span>Soundings · Session 01</span><span>Space to play / pause</span></footer>
+<details><summary>About these recordings</summary><p>The mixer plays synchronized previews of the individual tracks before final mastering. Piano samples by Alexander Holm from <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano v3</a>, retuned by Markus Fiedler and edited for this piece under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Field recordings by monotraum and richwise. Guitar recordings by Meta Open Sound, Karoryfer Samples, deadrobotmusic and eqavox. Additional samples from VSCO 2 CE, Karoryfer, FreePats and Virtuosity Drums. See the project credits for the source list.</p></details>
+</main>
+<script>
+const sets=__SETS__,clips=__AUDIO__,byId=id=>document.getElementById(id);
+let context,bufs=[],voices=[],current,playing=false,pending=false,cursor=0,origin=0,chosen=0,looped=false,ticket=0,mix=[];
+function icon(v){byId('play').setAttribute('aria-label',v?'Pause':'Play');byId('play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(v?'M6 4h4v16H6zm8 0h4v16h-4z':'M6 3l15 9-15 9z')+'"/></svg>'}
+function fmt(x){let s=Math.floor(Math.max(0,x));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function when(){if(!playing)return cursor;let t=Math.max(0,context.currentTime-origin);return looped?t%current.d:Math.min(t,current.d)}
+function updateLevel(){
+ let solo=mix.some(x=>x.solo);
+ mix.forEach((x,i)=>{
+  let live=current.mixer?!x.mute&&(!solo||x.solo):chosen===i;
+  let level=live&&x.db>-36?Math.pow(10,x.db/20):0;
+  if(voices[i]){let g=voices[i].g.gain;g.cancelScheduledValues(context.currentTime);g.setTargetAtTime(level,context.currentTime,.011)}
+  if(x.row){x.row.classList.toggle('dim',!live);x.row.querySelector('.mute').setAttribute('aria-pressed',x.mute);x.row.querySelector('.solo').setAttribute('aria-pressed',x.solo);x.row.querySelector('output').textContent=x.db<=-36?'off':(x.db>0?'+':'')+x.db+' dB';x.row.querySelector('input').value=x.db;}
+ });
+ [...byId('ab').children].forEach((r,i)=>r.setAttribute('aria-pressed',i===chosen));
+}
+function silence(){
+ if(playing)cursor=when();
+ playing=false;pending=false;ticket++;icon(false);
+ for(let v of voices){v.src.onended=null;v.g.gain.cancelScheduledValues(context.currentTime);v.g.gain.setTargetAtTime(0,context.currentTime,.004);v.src.stop(context.currentTime+.032)}
+ voices=[];byId('tag').textContent=current.tag
+}
+function start(){
+ if(cursor>=current.d-.002)cursor=0;
+ let begin=context.currentTime+.035;origin=begin-cursor;
+ voices=bufs.map((buf,i)=>{
+  let src=context.createBufferSource(),g=context.createGain();g.gain.value=0;src.buffer=buf;src.loop=looped;src.loopEnd=current.d;
+  src.connect(g);g.connect(context.destination);src.start(begin,cursor);
+  if(!i)src.onended=()=>{if(playing&&!looped&&voices[0].src===src){silence();cursor=0;paint()}};
+  return {g,src}
+ });
+ playing=true;icon(true);updateLevel()
+}
+async function toggle(){
+ if(playing||pending){silence();return}
+ let id=++ticket;pending=true;icon(true);byId('error').textContent='';
+ try{
+  context??=new AudioContext({sampleRate:48000});await context.resume();if(id!==ticket)return;
+  if(!bufs.length){
+   byId('tag').textContent='Opening tracks…';
+   let result=await Promise.all(current.tracks.map(async ([key])=>{
+    const binary=atob(clips[key]);let bytes=new Uint8Array(binary.length);for(let j=0;j<bytes.length;j++)bytes[j]=binary.charCodeAt(j);
+    return context.decodeAudioData(bytes.buffer)
+   }));
+   if(id!==ticket)return;
+   bufs=result;current.d=Math.min(current.d,...bufs.map(x=>x.duration));byId('tag').textContent=current.tag;
+  }
+  pending=false;start()
+ }catch(e){if(id===ticket){silence();byId('error').textContent='Could not play these recordings. Open the saved HTML file in a browser with Web Audio enabled. '+e.message}}
+}
+function position(t){
+ let restart=playing;if(restart)silence();cursor=Math.min(current.d-.001,Math.max(t,0));
+ if(restart)start();paint()
+}
+function select(k){
+ if(current)silence();
+ current=sets[k];cursor=0;bufs=[];chosen=current.pick||0;looped=!!current.loop;
+ byId('loop').setAttribute('aria-pressed',looped);byId('error').textContent='';
+ [...byId('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ for(let a of ['title','tag','intro','label','blurb'])byId(a).textContent=current[a];
+ byId('ab').replaceChildren();byId('mixer').replaceChildren();byId('places').replaceChildren();
+ byId('reset').hidden=!current.mixer;
+ (current.chapters||[]).forEach(([t,label])=>{const b=document.createElement('button');b.textContent=fmt(t)+'  '+label;b.onclick=()=>{position(t);if(!playing&&!pending)toggle()};byId('places').appendChild(b)});
+ mix=current.tracks.map(([key,name,desc],i)=>{
+  let x={mute:false,solo:false,db:0};
+  if(current.mixer){
+   const r=document.createElement('div');r.className='strip';r.innerHTML='<div class="line"><strong></strong><button class="mute">M</button><button class="solo">S</button></div><div><input type="range" min="-36" max="2" step="1" value="0"><output></output></div>';
+   r.querySelector('strong').textContent=name;
+   for(let a of ['mute','solo']){let b=r.querySelector('.'+a);b.title=a+' '+name;b.setAttribute('aria-label',b.title);b.onclick=()=>{x[a]=!x[a];updateLevel()}}
+   let slider=r.querySelector('input');slider.setAttribute('aria-label',name+' gain');slider.oninput=()=>{x.db=Number(slider.value);updateLevel();if(x.db<=-36&&voices[i])voices[i].g.gain.setTargetAtTime(0,context.currentTime,.005)};
+   x.row=r;byId('mixer').appendChild(r)
+  }else{
+   let b=document.createElement('button');b.innerHTML='<i></i><b></b><small></small>';b.children[0].textContent=String.fromCharCode(65+i);b.children[1].textContent=name;b.children[2].textContent=desc;
+   b.onclick=()=>{chosen=i;updateLevel();paint();if(!playing&&!pending)toggle()};byId('ab').appendChild(b)
+  }
+  return x
+ });
+ icon(false);updateLevel();paint()
+}
+function paint(){
+ let pos=when(),ratio=pos/current.d;
+ byId('pos').value=ratio;byId('time').textContent=fmt(pos)+' / '+fmt(current.d);
+ let el=byId('wave'),w=el.clientWidth,h=el.clientHeight,r=window.devicePixelRatio||1;
+ if(!w)return;el.width=w*r;el.height=h*r;let ctx=el.getContext('2d');ctx.scale(r,r);
+ let data=current.wave[current.mixer?0:chosen];
+ for(let i=0;i<w;i+=3){let f=i/w;let v=3+data[Math.floor(f*data.length)]/255*(h-5);ctx.fillStyle=f<=ratio?'#e4f1bd':'#719996';ctx.fillRect(i,(h-v)/2,1.95,v)}
+ ctx.fillStyle='#f6f5ed';ctx.fillRect(w*ratio,0,1.15,h)
+}
+sets.forEach((s,k)=>{let b=document.createElement('button');b.textContent=s.tab;b.onclick=()=>select(k);byId('tabs').appendChild(b)});
+byId('play').onclick=toggle;byId('loop').onclick=()=>{looped=!looped;byId('loop').setAttribute('aria-pressed',looped);for(let v of voices)v.src.loop=looped};
+byId('reset').onclick=()=>{mix.forEach(x=>{x.mute=x.solo=false;x.db=0});updateLevel()};
+byId('pos').oninput=e=>position(Number(e.target.value)*current.d);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();toggle()}});
+window.addEventListener('resize',paint);select(0);setInterval(()=>{if(playing)paint()},45)
+</script></html>
