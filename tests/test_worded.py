@@ -18,7 +18,7 @@ def asked(monkeypatch):
     """The model, as somebody who sings one level tone from the first breath to the last."""
     got = []
 
-    def takes(lines, who, seeds, steps, longest, rest):
+    def takes(lines, who, seeds, steps, longest, rest, sounds=None):
         got.append((lines, seeds))
         t = np.arange(int((lines[-1].end - lines[0].start + .6) * SR)) / SR
         return [[SimpleNamespace(y=(.1 * np.sin(2 * np.pi * 220 * t)).astype("f"), start=lines[0].start - .3)]]

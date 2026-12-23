@@ -215,7 +215,7 @@ Every listener liked how it is phrased, and none believed the sound. Choirs of s
 
 ## Real words on the hum's line (`voice/worded.py`)
 
-What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Six blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
+What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Eight blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
 
 | Passage | The man (tenor, an octave under the page) | Others | The hum |
 | --- | --- | --- | --- |
@@ -225,8 +225,10 @@ What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the 
 | The same again, sung in one go | **7 / 8**; in two goes 6 / 6 | | 1 / 6 |
 | The Shape of a Deer, verse into chorus | **6 / 7** | a deeper man (deep) 6 / 7, no telling them apart for sure | 1 / 5 |
 | The Shape of a Deer, last verse into last chorus | **6 / 7** | | 2 / 5 |
+| One House to the Left, verse into chorus | **7 / 8** | a woman (alto) 4 / 6; said and bent, a whisper 3 / 3 | 1 / 5 |
+| Lower When You Leave, verse into chorus | 7 / 6 | **a woman (girl) 7 / 7**: the page lies high, 62 to 76; said and bent, a whisper 6 / 3 | 1 / 6 |
 
-On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests.
+On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests. A small word on a sixteenth is lost even when it turns the line round ("don't unpack" was heard as "don't pack"): give it a quarter of a second and its sounds.
 
 ## Who makes what
 
