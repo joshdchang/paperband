@@ -84,6 +84,9 @@ listeners put the curve first in the chorus and the model left alone last (it lo
 middle of his voice, words held, with others close round him singing softly: a third over him, a soft octave up, one beside him. Weight and roughness were the wrong things to choose by. The man is young, in his twenties, and open: warm, out of the mouth and the chest and not the nose. Ask every listener how old he is and whether
 he sings through his nose, and hide `m4p` among the clips: a listener who doesn't call him nasal and old is not hearing what Josh hears.
 
+**The young man, 22 Dec 2026** (`quartz-765`, a quiet folk line; the hidden pair tied, and it called `m4p` "quite nasal", "35 to 45", "theatrical, trained-sounding", as Josh did, so it can be believed). First `m7` breathy: "24 to 29, warm, low, slightly rough around the edges, cool, intimate, convincing songwriter". Second `m6` breathy:
+"23 to 28, clean, young, direct". "Could easily be the same man", so he is made from those two.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
