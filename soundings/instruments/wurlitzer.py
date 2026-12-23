@@ -7,7 +7,7 @@ import numpy as np
 from scipy.signal import lfilter
 
 from .. import SR
-from ..sound import add, both, db, fade, highpass, hz, passband, room
+from ..sound import add, bell, both, db, fade, fx, highpass, hz, passband, room
 from . import instrument
 from .felt import pianist
 from .playing import FULL, RANGE
@@ -15,8 +15,9 @@ from .sings import sings
 from .synth import warm
 
 KEYS = (33, 45, 56, 61, 67, 73, 79, 92)
-SWING = (6.0, 4.3, 3.7, 2.7, 1.9, 1.0, .45, .2)  # how far the reed goes when it is struck as hard as it can be; 1 is where the slot hears it best
-STOPS = (3, 9, 11, 11, 13, 18, 24, 36)  # dB a second the reed loses. What is heard loses less at first, while it still swings past the slot: that is how it sings
+SWING = (6.0, 5.0, 4.4, 2.9, 1.8, .95, .4, .18)  # how far the reed goes when it is struck as hard as it can be; 1 is where the slot hears it best
+STOPS = (2.0, 4.0, 5.0, 6.0, 8.5, 14, 21, 33)  # dB a second the reed loses. What is heard loses less at first, while it still swings past the slot: that is how it sings
+FADES = (.5, 3.4, 3.2, 3.4, 3.6, 3.0, 2.0, 2.0)  # and what the sound loses besides, bark and all: with all of it in the reed, a low note was a plain hum half a second in
 
 
 def reed(midi, seconds, v, rng, own):
@@ -34,12 +35,12 @@ def reed(midi, seconds, v, rng, own):
     y = (u + aside) / (1 + (u + aside) ** 2) - aside / (1 + aside ** 2)
     a = np.exp(-2 * np.pi * 9000 / rate)
     y = lfilter([1 - a], [1, -a], lfilter([1 - a], [1, -a], y))
-    return (y[::2] * db(-1.6 * t[::2])).astype("f")
+    return (y[::2] * db(-np.interp(midi, KEYS, FADES) * t[::2])).astype("f")
 
 
 @instrument("wurlitzer", 33, 96)
-def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, near=.14, hands=1.0, people=True):
-    """An electric piano with reeds, through its own two small loudspeakers. tremble: the knob on the lid, 0-1. drive: how hot the amplifier is. pedal: [(down, up), ..] in seconds; none if left out.
+def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, near=.14, hands=1.0, people=True, lid=1.0):
+    """An electric piano with reeds, through its own two small loudspeakers. tremble: the knob on the lid, 0-1. drive: how hot the amplifier is. lid: 1 through the loudspeakers in its lid, 0 straight from the socket in the back. pedal: [(down, up), ..] in seconds; none if left out.
     people: chords are spread and weighed as two hands do it."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     out, knocks = np.zeros(n, "f"), np.zeros(n, "f")
@@ -61,7 +62,7 @@ def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, ne
     y = highpass(out, 130, 1)  # the coupling, and loudspeakers four inches by eight
     a = np.exp(-2 * np.pi * 2600 / SR)
     y = .35 * y + .65 * lfilter([1 - a], [1, -a], y).astype("f")
-    y = both(y)
+    y = fx(both(y), bell(2300, 7.0 * lid, .55), bell(420, -1.5 * lid, .8))  # the two loudspeakers in the lid speak loudest here. The reeds were measured at the socket in the back, which is dark
     level = np.sqrt((y ** 2).mean() + 1e-12)
     y = warm(np.pad(y, ((SR // 2, 0), (0, 0))), .15 + .6 * drive)[SR // 2:]  # the valve leans to one side, and a render that began there began with a click
     y *= np.float32(level / np.sqrt((y ** 2).mean() + 1e-12) * 1.25)
@@ -74,11 +75,19 @@ def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, ne
 
 
 @sings("wurlitzer")
-def singing(lines, seconds, seed=0, graces=2, **how):
+def singing(lines, seconds, seed=0, graces=2, weight=1.2, **how):
     """The hand is the piano's (piano.py). The reed answers it with colour: a leaned word barks a little, a thrown-away one is nearly a sine."""
     from .piano import sung
-    rows, _ = sung(lines, np.random.default_rng([seed, 3]), False, False, graces)
+    rows, _ = sung(lines, np.random.default_rng([seed, 3]), False, False, graces, weight)
     how = dict(tremble=.18, drive=.2) | how
     begins = np.array([r[0] for r in rows])
-    rows = [(a, m, min([b, *(begins[begins > a + .09] + .025)[:1]]), v, min(fall, .09)) for a, m, b, v, fall in rows]  # one reed hands over to the next: two at once buzz in the amplifier, "an electronic malfunction"
+    # one reed goes down under the next. Both at once were "two notes competing"; cut clean apart, the tune stopped talking
+    rows = [(a, m, min([b, *(begins[begins > a + .04] + .035)[:1]]), v, max(.2, min(fall, .28))) for a, m, b, v, fall in rows]
+    if len(last := lines[-1]) > 2 and last[-1].hard < .5:  # somebody finishing: each word a little later and lighter than the one before it, and the last left to ring until it is gone
+        rng, tail = np.random.default_rng([seed, 5]), [i for i, x in enumerate(rows) if x[0] > last[0].at - .1]
+        for k, i in enumerate(tail):
+            far, (a, m, b, v, fall) = (k + 1) / len(tail), rows[i]
+            rows[i] = (a + .11 * far ** 2 + rng.uniform(0, .02), m, b + .11 * far ** 2 - .05 * rng.uniform(), v * (1 - .3 * far) * rng.uniform(.85, 1.12), fall)
+        a, m, b, v, _ = rows[-1]
+        rows[-1] = (a, m, max(b, a + 3.2), v, 1.2)
     return play([(a, m, b - a, v, fall) for a, m, b, v, fall in rows], seconds, seed, people=False, **how)
