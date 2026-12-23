@@ -142,13 +142,13 @@ class Piece:
     end: float
 
 
-def pieces(lines, longest=LONGEST, **how):
-    """Lines cut into what he sings in one go, always at a breath: as many lines together as fit, because lines sung together belong together."""
+def pieces(lines, longest=LONGEST, rest=1.5, **how):
+    """Lines cut into what he sings in one go, always at a breath: as many lines together as fit, because lines sung together belong together. rest: a silence longer than this ends a go."""
     out = []
     for line in sorted(lines, key=lambda r: r.start):
         row = cells(line, words.say([n.word for n in line.notes], [n.lean for n in line.notes], **how))
         last = out[-1] if out else None
-        together = last and row[-1].end - last.cells[0][0].mouth < longest and row[0].mouth - last.cells[-1][-1].end < 1.5 and last.lines[0].manner == line.manner and curved(last.lines[0]) == curved(line)
+        together = last and row[-1].end - last.cells[0][0].mouth < longest and row[0].mouth - last.cells[-1][-1].end < rest and last.lines[0].manner == line.manner and curved(last.lines[0]) == curved(line)
         if together:
             last.lines.append(line)
             last.cells.append(row)
@@ -385,11 +385,11 @@ def _sing(asks):
         list(pool.map(go, batches))
 
 
-def takes(lines, who=None, seeds=(1,), steps=32, longest=LONGEST, **how):
+def takes(lines, who=None, seeds=(1,), steps=32, longest=LONGEST, rest=1.5, **how):
     """[[one Sung for each seed] for each piece], in the order of the song. how: spelt=, sounds= as in words.say.
     A piece the song has word for word and beat for beat somewhere else is sung again with another seed, because nobody sings a chorus twice the same."""
     who, seen, asks = singer(who), Counter(), []
-    plan = pieces(lines, longest, **how)
+    plan = pieces(lines, longest, rest, **how)
     for p in plan:
         k = json.dumps(written(p))
         asks.append([_ask(p, who, seed + 1000 * seen[k], steps) for seed in seeds])

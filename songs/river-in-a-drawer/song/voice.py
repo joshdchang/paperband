@@ -11,8 +11,9 @@ import numpy as np
 from scipy.signal import istft, stft
 
 from soundings import BUILD, SR, ledger
-from soundings.sound import bell, comp, fx, put, shelf, silence
-from soundings.voice import close, hum, people, singer
+from soundings.person import vocal as desk
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
+from soundings.voice import close, hum, people, singer, whisper as breath
 from soundings.voice.line import Line
 from soundings.voice.gesture import Gestures
 from soundings.voice.manner import mean
@@ -40,7 +41,7 @@ class Alone:
 
 
 TIE = lambda w: w.strip("*^!<_\\/=") == "~"
-AIR = dict(v1=.13, c1=.12, v2=.1, c2=.11, who=.09, v3=.13, c3=.14, c4=.18, miss=.1)  # how much of the whisper is under the note. With nothing else playing, more than this comes apart from the tune and scratches
+AIR = dict(v1=.13, c1=.12, v2=.1, c2=.11, who=.09, v3=.13, c3=.14, c4=.18, miss=.18)  # how much of the whisper is under the note. With nothing else playing, more than this comes apart from the tune and scratches
 
 
 def clean(b, rows, begin, seed):
@@ -173,18 +174,17 @@ def others(row):
     return [(s.section(s.where(r[0][0] + .05)[0])[0], r) for r in page.sings(row)]
 
 
-def lead():
-    return everybody("lead", TUNE)
-
-
 # how the sister says her words (Kokoro's letters: A is ay, O is oh)
 SAYS = dict(your="jʊɹ", hand="hˈænd", you="jˈu", me="mˈi", one="wˈʌn", of="ʌv", them="ðɛm", was="wʌz", faster="fˈæstəɹ", the="ðə", other="ˈʌðəɹ", goes="ɡˈOz", through="θɹˈu", dont="dˈOnt", miss="mˈɪs", say="sˈA", it="ɪt", hands="hˈændz", shut="ʃˈʌt", mouth="mˈWθ", full="fˈʊl",
-            my="mˈI", nothing="nˈʌθɪŋ", between="bɪtwˈin", whos="hˈuz", now="nˈW", who="hˈu", then="ðˈɛn", **{"and": "ænd", "with": "wɪð"})
+            my="mˈI", nothing="nˈʌθɪŋ", between="bɪtwˈin", whos="hˈuz", now="nˈW", who="hˈu", then="ðˈɛn", 
+            mother="mˈʌðəɹ", had="hæd", a="ɐ", river="ɹˈɪvəɹ", she="ʃi", kept="kˈɛpt", drawer="dɹˈɔɹ", fed="fˈɛd", teaspoon="tˈispˌun", wanted="wˈɔntɪd", more="mˈɔɹ", salt="sˈɔlt", door="dˈɔɹ", never="nˈɛvəɹ", put="pˈʊt", see="sˈi", what="wʌt", its="ɪts", sister="sˈɪstəɹ", button="bˈʌtən", off="ˈɔf", drowned="dɹˈWnd", mans="mˈænz", coat="kˈOt", cheek="ʧˈik", went="wˈɛnt", down="dˌWn", her="hɜɹ", throat="θɹˈOt", two="tˈu", ferry="fˈɛɹi", none="nˈʌn", boat="bˈOt", every="ˈɛvɹi", time="tˈIm", laughs="lˈæfs", can="kæn", hear="hˈɪɹ", something="sˈʌmθɪŋ", float="flˈOt", have="hˈæv", to="tə", swim="swˈɪm", too="tˈu", shoe="ʃˈu", up="ˈʌp", i="ˈI",
+            **{"and": "ænd", "with": "wɪð", "in": "ɪn", "for": "fɔɹ", "if": "ɪf"})
 
 
-def told(row, down=0, who="af_nicole", speed=.7):
-    """A line said whole by one made mouth, its timing bent on to the tune."""
-    bare, said, when, j = ["".join(c for c in q[3].lower() if c.isalpha()) for q in row], [], [], 0
+def told(row, who="af_nicole", speed=.7, most=.6):
+    """A line said whole by one made mouth, its timing bent on to the tune -> the mouth, when each word is, the notes, and [(from, to)] where a word is asked for more than its mouth can hold.
+    No word is stretched past `most` seconds on one note: this voice is good at short ones, and a clapping rhyme has little else. She lets go, and the room has the rest."""
+    bare, said, when, firm, moves, j = ["".join(c for c in q[3].lower() if c.isalpha()) for q in row], [], [], [], [], 0
     while j < len(row):
         n = next((n for n in (2, 1) if j + n <= len(row) and "".join(bare[j:j + n]) in SAYS), 0)
         assert n, f"no way to say {bare[j]!r}"
@@ -192,29 +192,106 @@ def told(row, down=0, who="af_nicole", speed=.7):
         while z < len(row) and TIE(row[z][3]):
             z += 1
         said.append(SAYS["".join(bare[j:j + n])])
-        when.append((row[j][0], row[z - 1][0] + row[z - 1][2] * .92 - row[j][0]))
+        t, long = row[j][0], row[z - 1][0] + row[z - 1][2] * .92 - row[j][0]
+        if z > j + n and long > .9:
+            moves.append((t, t + long))
+        elif z == j + 1:
+            long = min(long, most)
+        when.append((t, long))
+        firm.append(max(q[4] for q in row[j:z]))
         j = z
     mouth = Line(said, who, speed)
-    when[-1] = when[-1][0], min(when[-1][1], 1.6 * (mouth.shape.shape[1] / 400 - mouth.vowels[-1]))
-    return mouth, when, [(q[0], q[1] + down) for q in row]
+    return mouth, *mouth.easy(when, [(q[0], q[1]) for q in row], firm), moves  # only the words she leans on are held to the beat; nailed down one by one they were "individually packaged"
 
 
-def said(rows, who="af_nicole", voice=1.0, pan=.26):
-    """Words, an inch away: a whisper and a little of the same throat, out of one mouth at one moment."""
-    out, power = silence(s.N), lambda y: np.sqrt((y ** 2).mean()) + 1e-9
-    for j, r in enumerate(rows):
-        mouth, when, notes = told(r, who=who)
-        begin, y = mouth.on(when, notes, seed=j)[:2]
-        put(out, y / power(y) * .06, begin, 0, pan)
-        begin, y = mouth.sung(when, notes, seed=j, loose=.7)
-        put(out, np.stack([y, y], 1) / power(y) * .075 * voice, begin, 0, pan)
-        ledger.note("other", r[0][0], r[0][1], r[-1][0] + r[-1][2] - r[0][0])
-    return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90))
+POWER = lambda y: np.sqrt((y ** 2).mean()) + 1e-9
+HERS, SISTERS = "bf_emma", "af_nicole"
+
+
+def flat(y, begin, notes):
+    """How far a line sits from its notes, in cents: the middle of the middles of its notes."""
+    p, off = desk.pitch(y), []
+    for (t, m), (end, _) in zip(notes, [*notes[1:], (notes[-1][0] + .4, 0)]):
+        q = p[max(0, int((t + .06 - begin) * desk.GRID)):max(0, int((min(end, t + .5) - .04 - begin) * desk.GRID))]
+        q = q[np.isfinite(q)]
+        if len(q) > 3:
+            e = np.median(q) - m
+            off.append(100 * (e - 12 * round(e / 12)))
+    return float(np.clip(np.median(off), -70, 70)) if off else 0.0
+
+
+def say(job):
+    """One line: a whisper and a little of the same throat, out of one mouth at one moment."""
+    j, r, who, voice, loose = job
+    mouth, when, notes, moves = told(r, who, (.62, .72, .8, .66, .76)[j % 5])
+    a, z = r[0][0] - 1, r[-1][0] + r[-1][2] + 1
+    out = silence(round((z - a) * SR))
+    begin, y = mouth.on(when, notes, seed=j)[:2]
+    put(out, y / POWER(y) * .052, begin - a)
+    begin, y = mouth.sung(when, notes, seed=j, loose=loose)
+    begin, y = mouth.sung(when, notes, seed=j, loose=loose, off=-flat(y, begin, notes))  # heard once, corrected once, a whole line at a time: the talk stays in it
+    sway = np.interp(np.arange(len(y)) / SR, np.arange(0, len(y) / SR + 1, .14), np.random.default_rng(j).normal(0, 1.1, len(np.arange(0, len(y) / SR + 1, .14))))
+    put(out, (np.stack([y, y], 1) / POWER(y) * .075 * voice * 10 ** (sway[:, None] / 20)).astype("f"), begin - a)
+    hand = np.ones(len(out), "f")  # where one word is carried over several notes she starts it, and the hum takes it from her
+    for t, e in moves:
+        hand *= np.interp(np.arange(len(out)) / SR + a, [t + .3 * (e - t), t + .55 * (e - t), e, e + .1], [1, .3, .3, 1]).astype("f")
+    return a, out * hand[:, None], moves
+
+
+def said(rows, who, voice=lambda r: 1.0, pan=0.0, loose=lambda r: 1.1):
+    out, moves = silence(s.N), []
+    with ProcessPoolExecutor(3) as crew:
+        for a, y, m in crew.map(say, [(j, r, who, voice(r), loose(r)) for j, r in enumerate(rows)]):
+            put(out, y, a, 0, pan)
+            moves += m
+    return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90)), moves
+
+
+def asked():
+    """The last question. Nobody sings it. It is her sister who asks, the one who is gone, as near as a pillow. Of nine last lines this was called "easily the most convincingly human"."""
+    y = np.asarray(breath.say("dˈOnt ju mˈɪs mˌi?", .62, who=SISTERS), "f")
+    on = np.flatnonzero(np.abs(y).max(1) > .05 * np.abs(y).max())
+    y = fx(y[max(0, on[0] - 500):on[-1] + 3000], bell(230, 3, .8), bell(6500, -3.5, .7))
+    y = y / POWER(y) * .06
+    return (.25 * np.tanh(y / .25)).astype("f")  # the d of "don't" pops
+
+
+def answer():
+    """And somebody hums it back from another room: the one voice in the song that never had words."""
+    y = np.zeros((s.N, 2), "f")
+    a, x = sing(("lead", "miss", [r for _, r in others("answer")]))
+    put(y, x, a)
+    y = band(y, 180, 1900)
+    return .5 * y + room(y, 1.3, .6, 2600)[:s.N]
+
+
+def lead():
+    """She says it, near a whisper, on the tune, with every word (soundings/voice/line.py). Two listeners put this before the hum: "sound like a person", "someone telling a story"."""
+    hush = dict(v1=.9, c1=.8, v2=.65, who=.6, v3=.85)  # she teases, then insists
+    shaken = dict(v1=.7, c1=.8, v2=1.0, v3=1.6, c3=1.4, c4=1.4)  # she begins as if it were nothing. By the time she gets to her sister she can't hold a note still
+    where = lambda r: s.section(s.where(r[0][0] + .05)[0])[0]
+    out, moves = said([r for k, r in TUNE if k != "miss"], HERS, lambda r: hush.get(where(r), 1.0), loose=lambda r: shaken.get(where(r), 1.1))
+    for t, p, d, *_ in (n for _, r in TUNE for n in r):
+        ledger.note("lead", t, p, d)
+    under, clock = everybody("lead", [q for q in TUNE if q[0] != "miss"]), np.arange(s.N) / SR
+    open_ = np.zeros(s.N, "f")
+    for t, e in moves:
+        open_ = np.maximum(open_, np.interp(clock, [t + .3 * (e - t), t + .55 * (e - t), e + .1, e + .25], [0, 1, 1, 0]).astype("f"))
+    put(out, asked(), next(r[0][0] for k, r in TUNE if k == "miss"))
+    return out + fx(under * open_[:, None], shelf(1800, -4)) * .055 / (10 ** (-22 / 20))
+
+
+def hummed():
+    """The same tune on vowels only, for the version he sings over."""
+    return everybody("lead", [q for q in TUNE if q[0] != "miss"])
 
 
 def other():
-    """She is the one with words. The first voice hums; when her sister answers, you hear what is said (soundings/voice/line.py)."""
-    return said([r for _, r in others("other")])
+    """Her sister, who only ever answers."""
+    rows = [r for _, r in others("other")]
+    for t, p, d, *_ in (n for r in rows for n in r):
+        ledger.note("other", t, p, d)
+    return said(rows, SISTERS, pan=.26)[0]
 
 
 def crowd():
@@ -235,4 +312,4 @@ def choir():
     return out / out.std() * old.std() + .12 * old
 
 
-PLAYERS = dict(lead=lead, other=other, crowd=crowd, choir=choir)
+PLAYERS = dict(lead=lead, hummed=hummed, answer=answer, other=other, crowd=crowd, choir=choir)

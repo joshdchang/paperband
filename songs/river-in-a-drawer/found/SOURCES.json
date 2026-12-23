@@ -48,6 +48,13 @@
   "page": "FSD50K, clip 252225",
   "title": "deep inhale.wav"
  },
+ "kokoro (her words)": {
+  "by": "hexgrad, Kokoro-82M; voices bf_emma and af_nicole",
+  "file": "models/kokoro, fetched by soundings/voice/whisper.py",
+  "licence": "Apache 2.0",
+  "page": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+  "title": "Kokoro 82M, a speech model"
+ },
  "pour": {
   "by": "swordofkings128",
   "file": "pour.wav",
@@ -67,7 +74,7 @@
   "file": "spoon.wav",
   "licence": "CC0 1.0",
   "page": "FSD50K, clip 429494",
-  "title": "Colher na X\u00edcara // Spoon hit cup (Studio)"
+  "title": "Colher na Xícara // Spoon hit cup (Studio)"
  },
  "spooncup": {
   "by": "samplecat",

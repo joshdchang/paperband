@@ -22,9 +22,14 @@ def night():
     x = trim(x, 1.2, 1.2)
     for i in range(0, s.N, n - f):
         put(out, x, i / 48000)
+    # a dog that barks just after "Or say nothing" is a joke. Quiet night from a little earlier goes there instead
+    i, k = round(174.1 * 48000), round(1.7 * 48000)
+    g = np.interp(np.arange(k), [0, 9600, k - 9600, k], [0, 1, 1, 0]).astype("f")[:, None]
+    j = round(171.4 * 48000)
+    out[i:i + k] = out[i:i + k] * np.sqrt(1 - g) + out[j:j + k] * np.sqrt(g)
     # Under a blanket there is no night. The town brings it: it opens with the first answer, and is what is left when they have breathed out.
     a, z = s.at(s.S("open", 2)), s.at(s.S("v1", 1))
-    b = s.at(s.S("stay", 5))
+    b = s.at(s.S("stay", 4))
     t = np.arange(s.N) / 48000
     return band(out * np.interp(t, [a - .3, a + .8, a + 3.5, z, z + 3, b, b + 2, b + 4], [0, 1, 1, .5, .12, .12, 1, 1]).astype("f")[:, None], 120, 7000)
 

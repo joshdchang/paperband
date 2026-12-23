@@ -46,10 +46,10 @@ def treat(x, d):
     S, at = s.S, s.at
     gone = [(at(S("alone")), 1), (at(S("alone", 4)), 0)]
     home = [(at(S("home"), 1), 1), (at(S("home"), 3), 0)]
-    his = [at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 12)) - .4, at(S("c3", 12))]  # the bars where the tune is his: the people under it are a floor and not a second singer
+    his = [at(S("c3", 12)) - .3, at(S("c3", 12)), at(S("c3", 15)) - .4, at(S("c3", 15))]  # the bars where the tune is his: the people under it are a floor and not a second singer
     for k, much in dict(crowd=-9, squeeze=4, harp=4).items():
         if k in x:
-            x[k] = x[k] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in his], [0, much, much, 0])))
+            x[k] = x[k] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in his], [0, much, much, much if much > 0 else 0])))
     opens(d, x, "harp", [(at(S("v1")), 0), (at(S("v1", 4)), .15), (at(S("lift1")), .45), (at(S("c1")), 1), *gone, *home[1:]])
     opens(d, x, "squeeze", [(at(S("v1", 4)), 0), (at(S("lift1")), .6), (at(S("lift1", 2)), 1), *home])
     opens(d, x, "horns", [(at(S("c1")), .5), (at(S("c1", 4)), 1), *home])

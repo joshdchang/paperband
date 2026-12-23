@@ -32,8 +32,17 @@ Every judge is a listening model that wasn't told whose piece it was or what it 
 | 1 | 7.5, 7.5 | | the form as it is. "I actually felt a lift in my chest" where the guitar comes out of the fan |
 | 2 | 7.5 | 8 against 7 and 7 for the fourth Together | the mouth organ lower in the choruses, no strumming until the last chorus, a second chorus half as long |
 | 3 | | 7.5 against 6.5 and 6.5 for version 2; 8 and 8 against 6.5 for the fourth Together | the first tune behind a wall for four bars; the second verse asks its question higher; the guitar finishes its sentence before anybody joins; the crowd; a fan that hums and doesn't flutter |
+| 4 | | 8 against 7 and 7, and 8 and 8 against 7, for version 3 | no booms under the first loud entrance; no charge before the fan: she tries three notes of his, he answers, the fan takes the answer; the voices and the guitar take turns at the end |
+| 5 | | 8 against 7 and 7, and 8 and 8 against 7, for version 4 | the mouth organ stays behind its wall until the stairs; the horns get to the end of what they were saying; four bars of the last chorus belong to SPRING |
+| 6 | | 8 against 6 and 6 for the fourth Together; 7, 7 and 7 beside version 5, which that listener couldn't tell from it | those four bars again: the people's held notes measured 6 dB louder than the tune they were under |
+| 7, thrown away | | 7 against 8 and 8, and 7 and 7 against 8, for version 6 | his tune twice in the last chorus, the second time with all of hers under it, six seconds longer. "The extra statement ... exactly where the music has already made its point"; "gives me enough time to start evaluating the repetition" |
+| 8 | | 8 against 7 and 7 for the fourth Together; 7 against 7.5 and 7.5 for version 6 | version 6 without the horns under the last phrase before the quiet, which both of version 7's listeners asked for. It lost on something nobody meant to change: with those notes gone the horns drew other recorded breaths for their own verse, measured 4 dB brighter, "almost blatting" |
+| 9 | | 8 against 7 and 7, and 8 and 8 against 7.5, for version 6 | the horns' verse is a performance of its own now, the darkest of ten; the last chorus the other way round: the sigh goes up first, and his tune has the last word, once, with nothing in front of it |
 
-What two listeners said was still wrong with version 3, without knowing of each other: the first loud entrance "almost comically emphatic"; the charge before the fan comes back "assembled to announce another transition"; the last chorus crowded.
+What two listeners at a time agreed on, without knowing of each other, is what each version changed. With version 3: the first loud entrance "almost comically emphatic"; the charge before the fan "assembled to announce another transition"; the last chorus crowded. With 4: the horns' verse "runs out of
+interesting things to say", the reed still "a little comical". With 5: "give the returning main melody the foreground for one complete phrase"; that is what 7 did, and it was too much. With 6: "take out the low, blaring answer beneath the last ensemble phrase".
+
+What nobody has ever asked to change: the first six seconds, the quiet middle, the guitar coming out of the fan, and the last small notes.
 
 ## What needs a line of credit
 

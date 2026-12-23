@@ -59,6 +59,7 @@ find sounds
 
 finish
   page                           build and publish the listening page
+  album albums/NAME.json         several finished songs on one page, one after the other
   shots W H t ..  | press        photograph the page; press its buttons
   keep "note" | deliver          put a version aside; copy the finished files to Downloads
   film [...]                     make the music video; soundings film help
@@ -312,7 +313,7 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(same="soundings.check.same", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(album="soundings.page.album", same="soundings.check.same", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 FIND = dict(found="soundings.world.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")

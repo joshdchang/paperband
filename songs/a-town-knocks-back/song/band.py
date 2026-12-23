@@ -5,7 +5,7 @@ import numpy as np
 from soundings.instruments import marching as m
 from soundings.world.foley import cut
 from soundings import instruments
-from soundings.sound import band, bell, comp, fx, put, room, silence
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
 from soundings.voice import hum as hums, singer, whisper as w
 from . import voice
 from .score import SCORE as s, SHEET as page
@@ -178,7 +178,7 @@ def low():
 
 
 def feet():
-    return m.feet(s, page)
+    return fx(m.feet(s, page), shelf(2600, -6))
 
 
 def crowd():
@@ -200,9 +200,9 @@ def air(at, long, into, together, seed, people=26):
 
 
 def breath():
-    """They have come nine miles. At first each breathes for himself; then it is one breath, as when many people sleep in a room; then they take one in and hold it. The knock has said it: nobody hears them let go."""
+    """After the question the whole street takes one breath in and holds it. The knock has said it: nobody hears them let go. Six listeners heard a longer breathing as a sound effect: a reversed cymbal, a wind, an animal."""
     a, d = s.at(s.S("stay")), 4 * s.U
-    out = air(a + .5, 1.4, True, .5, 1) + air(a + 2.0, 2.3, False, .6, 2) + .6 * air(a + 4.1, 1.2, True, .3, 3) + .7 * air(a + 4.9, 2.6, False, .4, 4) + .8 * air(a + 3 * d + 2.6 * s.U, 1.2, True, .14, 5)
+    out = air(a + 2 * d + 2.6 * s.U, 1.2, True, .14, 5)
     return band(out, 400, 4200)
 
 

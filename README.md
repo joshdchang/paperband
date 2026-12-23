@@ -25,6 +25,7 @@ whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 | --- | --- |
 | `soundings/` | The program; the table below |
 | `songs/` | One folder a song: `song/` is its words, tune, players and levels, `NOTES.md` is what was asked for and what he said |
+| `albums/` | Which songs play one after the other on one page |
 | `starter/` | What `soundings new` copies |
 | `skills/` | How to use all this to make something good: `make-song` and `make-music-video` |
 | `banks/` | The recorded instruments (fetched, not in git), where each came from and its licence |
@@ -47,6 +48,6 @@ Inside `soundings/`, from the ground up:
 After a change in here, `soundings same OTHER` renders songs in two checkouts and says how far apart they are, sample by sample.
 
 Listening pages are built into `site/` and served by `soundings serve`; on Kraken they are at
-<https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only.
+<https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only. `soundings album albums/NAME.json` puts several finished songs on one page.
 
 Reference songs are measured, never sampled, and never stored here. The voice is never a recording of a real singer.

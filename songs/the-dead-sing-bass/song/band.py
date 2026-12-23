@@ -64,14 +64,17 @@ def bass_side():
 
 def dead():
     """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
-    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .15, .8, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
+    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .5, .45, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
     return fx(y + wet, bell(180, 3, .8))
 
 
 def early():
-    """One man, on the right, who can't wait. He is why she says it."""
-    y, wet = side(s, page.sings("early", 56), seats("uncle", 1, .5, 0, seed=41, size=1.03, down=(-12,), loose=.5), name="early", bright=5, walls=-5)
-    return y + wet
+    """One man, on the right, who can't wait. He is why she says it. When she says there is nobody at the window he is an arm's length away, and hardly singing."""
+    rows, (a, z) = page.sings("early", 56), s.edges("window")
+    who = seats("uncle", 1, .5, 0, seed=41, size=1.03, down=(-12,), loose=.5)
+    y, wet = side(s, [r for r in rows if not a <= r[0][0] < z], who, name="early", bright=5, walls=-5)
+    by, hall = side(s, [[(*n[:4], 0) for n in r] for r in rows if a <= r[0][0] < z], seats("uncle", 1, .62, 0, seed=43, size=1.05, down=(-12,), loose=.4), name="early", vol=-21, bright=-2, walls=-19)
+    return y + wet + fx(by + hall, bell(150, 5, .8), shelf(6000, 3))
 
 
 def lows():

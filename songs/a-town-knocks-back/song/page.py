@@ -29,9 +29,9 @@ MOMENTS = [
     ("wall", 0, 0, "Two knocks, by all of them, from no distance at all. Then nothing."),
     ("lean", 0, 0, "They are further off again. This time it is \"you\" who come an inch."),
     ("stay", 0, 0, "They stop, and they are still there."),
-    ("stay", 4, 3, "From the other side of the bed."),
+    ("stay", 3, 3, "From the other side of the bed."),
 ]
 LOOK = dict(ground="#0b0d14", line="#262b3a", dim="#8389a0", text="#d9d6cf", bright="#fff3d6", light="#ffbe62", title="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")
 _go = lambda n, b=0, q=0: round(s.at(s.S(n, b), q), 2)
-CUE = dict(beat=round(s.U, 4), zero=s.lead, answer=_go("open", 2), v1=_go("v1"), c1=_go("c1"), v2=_go("v2"), c2=_go("c2"), stairs=_go("stairs"), door=_go("c3"), stop=_go("wall", 0, 1.4), dark=_go("v2", 3), stay=_go("stay"), hold=_go("stay", 3, 3.2), tap=_go("stay", 4, 3.5), out=_go("stay", 5),
+CUE = dict(beat=round(s.U, 4), zero=s.lead, answer=_go("open", 2), v1=_go("v1"), c1=_go("c1"), v2=_go("v2"), c2=_go("c2"), stairs=_go("stairs"), door=_go("c3"), stop=_go("wall", 0, 1.4), dark=_go("v2", 3), stay=_go("stay"), hold=_go("stay", 2, 3.2), tap=_go("stay", 3, 3.5), out=_go("stay", 4),
            taps=[round(s.at(e.bar, e.beat), 2) for e in SHEET.events("tap")], big=[round(s.at(e.bar, e.beat), 2) for e in SHEET.events("basses") if e.what == "u"])

@@ -83,6 +83,18 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - The choir again (umber-456): everybody with his own mouth for "la", some climbing up to the note, and 5 dB more of the room: 5 to 6 of 10, first for being human and first for a record. The one who stands out front on each bench was "a small brass instrument" when he
   was 4.5 dB over the rest; 2.5 now.
 
+- Whole song, pine-981: 7, "haunted"; verse one is out of the weak list ("an extraordinary inhaling sound around 0:24"). "The low men are its best idea", "the thing I came away wanting to sing was the low men's answer": they come up 2 dB everywhere and the break and the sub
+  step back for their words. Weakest is 1:49 to 1:59, so when she says there is nobody at the window he answers her, an arm's length away and hardly singing, and when she says it of the stove he starts to and leaves it.
+- Her bends (osier-420: all of them, six tenths, three tenths, with a duplicate): nobody could tell them apart, so she stays as she is. The last line's rhythm could be sung back, 9 of 10 sure, the notes 8.
+
+- Whole song, thistle-724: 8, "haunted", "the sense that the dead gradually learn the song, and eventually don't need her to sing it for them". The near man's "fah" after the window was "a very serious man doing a funny voice", so he hums with his mouth shut; the middle is two
+  bars shorter; the low middle of the last chorus thinner; the last stamps are boots on boards and not metal.
+
+- Whole song, umber-426: 8, "haunted", best 1:58 to 2:08, "that's the song in miniature"; "Especially that wait. I thought the song was over, and then somebody was still there." Two in a row at 8 that would play it again. Still said against it: the first verse while she is
+  alone (0:25 to 0:32), a crowd 6 of 10, and the two tunes at the climax on top of each other. The dead sit on the right now, where their chairs are, with the drums and the sub a decibel lower there.
+
+- The last chorus before and after that move (amber-290, with a duplicate, heard in mono, so not where they sit): no difference, 8 and 8 and 7 of 10 for following both tunes. Kept, because the right is where their chairs are.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

@@ -119,6 +119,7 @@ class Gestures:
             row = [(a, p, (row[j + 1][0] - a) if j + 1 < len(row) and line[j + 1][0] - line[j][0] - line[j][2] < .02 else d, w, k) for j, (a, p, d, w, k) in enumerate(row)]
             moved.append(row)
             picks.append(got)
+        self.moved = moved  # where the notes went, for whoever has to sing along (worded.py)
         b = singer.performance(moved, begin, seconds, seed, late, **rules)
         t = np.arange(len(b.pitch)) / RATE + begin
         pitch, force = b.pitch.copy(), np.zeros(len(t))
