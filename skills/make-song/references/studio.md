@@ -250,8 +250,10 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   picked part made that way had 5 where a written page had 4 to 8: write the page and let this one play it. In the whole mix, under a stand-in voice, a listener chose it three times and couldn't tell twice. What lost: leaving out every note that meets one of her words (the two
   guitars stopped talking to each other), one bass string alone, plucked or picked ("rubbery", "hollow"), accents harder than the page ("splintery").
 - **`play` takes beats** in `ensemble.mutes` and `driven.eighths`, and sixteenths in `ensemble.pick` and `strum`. The wrong one doesn't fail, it stacks bars on each other.
-- **The steel's high notes** go still: "an almost electrically pure tone". The same hand on the strings of `guitar/solid.py` (`played(..., bar=)` from `electric.travel`, hardly any loss) was liked more twice, but by a
-  point at most, 5 to 6 and 5 to 4 for a person playing, so it is not in. `pedalsteel` on the same high phrase had 3 to 4: piercing. What is missing is the string changing while it slides.
+- **What makes a pedal steel** (three free recordings of real ones, the steel in Something You Keep Around, and ours). The guess was that the overtones should move more while a string slides; ours moved as much as theirs
+  already. What differed: ours was bright to 6000 Hz (the sixth tone 9 dB under the first; theirs 17 to 24), was held level by the foot (theirs is 4 dB down in half a second), and never had a hand on a string between two
+  notes (theirs: a hush of 50 to 110 ms with a touch in it). That is the "reed", the "brass", the "squeezed" sound. Put right, it was chosen over the old one in all four listens inside Glitter in the Milk, 6 against 4 for a person
+  playing; a real one alone had 8 where it had 5. A bend made with a pedal is quick and keeps its colour; one made with the bar is slower, goes a little too far, and changes it.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
