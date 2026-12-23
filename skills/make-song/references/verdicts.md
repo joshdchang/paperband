@@ -172,6 +172,8 @@ notes came out "hollow, flute-like". One old line he didn't like, so it says not
   Tried on Before the Lights Come On, and the first thing that worked: his own humming, measured note by note and borrowed for a tune he never hummed (`voice/gesture.py`). Two listeners of two preferred it and called it
   the most like a person. What was left was the mouth: an L made with the lips turns "lights" into "waah", a trombone. The next listener, hearing the whole song, called the climb into the
   hook comic: his glides suit a hum alone in a room and are too slow over a band. He was given v3, with that fixed, on 22 Dec 2026.
+  Stopping the band under the last chorus to give it room was worse, blind: the momentum went, and with nothing round them the stand-in voices sound most like machines. Two
+  listeners disagreed about the same eight bars ("the worst", "a lovely sweep"), so one complaint is not a fault until a comparison says so.
   Tried on Look, No Hands: notes hit, slid into or set apart at random, and lines that stop, fall or fade, by pitch and strength
   alone. Over a band nobody could hear it (tied in a blind test). What did help was fewer words: a line left empty for the birds
   beat a full verse. A hook dropped an octave and left exposed was "a comic imitation of singing"; a crowd singing it that low, "growling".
