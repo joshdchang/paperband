@@ -54,6 +54,11 @@ def runs():
     put(out, 1.4 * big(a), s.at(1, 0) - peak, 0)
     b = _run(seed=8, seconds=.8, width=900, near=6, note=31, ring=1.2, echo=-1, shore=900)
     put(out, big(b), s.at(S("pre1"), 0) - np.abs(b).max(1).argmax() / SR, 1)
+    # "when it's holding", and this is what holding sounds like: close, half across the lake, in the hole the band left
+    c = _run(seed=31, seconds=.42, width=650, near=45, note=26, ring=1., echo=-4, shore=1150, bits=70, keep=3.)
+    c = c / np.abs(c).max()
+    for i, bar in enumerate((S("h1", 7), S("h2", 7), S("h3", 7))):
+        put(out, 1.1 * big(c[:, ::-1] if i % 2 else c), s.at(bar, 0) - .03, 0)
     # the two after it are further out. One clean fall is a laser in a film; a real crack is a few dozen of them, a hundred metres apart, in a heap
     for i, (b, q, n, _, v) in enumerate(r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")):
         c = _run(seed=21 + i, seconds=(.2, .14, .09)[i], width=520, near=300, note=n - 12, ring=1.3, echo=-40, shore=1500, bits=30, keep=3.)

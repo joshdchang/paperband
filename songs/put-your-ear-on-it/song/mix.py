@@ -9,11 +9,11 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=dict(kick=0, snare=-2, tick=-9, split=-6, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
+BUS = dict(drums=dict(kick=0, snare=-3.5, tick=-9, split=-6, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, after2=6, bridge=(-6, 6), h3=8, end=(-3, -8)),
-    far=dict(ice=2, cabin=-2, v1=-4, h1=5, v2=-2, h2=5, h3=5, end=(-3, -10)),
+    far=dict(ice=2, cabin=-2, v1=-4, v2=-2, end=(-3, -10)),
     bass=dict(h1=5.5, after1=6, v2=2, h2=6, after2=5, h3=6.5),
     steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-8, after1=-8, v2=-4, h2=-9, after2=-9, bridge=-3, h3=-8, end=(-1, -2)),
     glass=dict(h1=-5, after1=1, h2=-5, after2=1, h3=-4),

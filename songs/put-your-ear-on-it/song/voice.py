@@ -3,14 +3,13 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.sound import SR, band, put
 from soundings.voice import close
 from soundings.voice.gesture import Gestures
 from soundings.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.22, .9, 2.4, .18, .004), pre1=(.26, .92, 2.2, .18, .002), h1=(.42, .95, 1.8, .22, 0), v2=(.28, .92, 2.2, .18, .002), h2=(.46, .96, 1.6, .24, 0), bridge=(.2, .88, 2.6, .18, .01), h3=(.5, .97, 1.5, .26, 0), end=(.18, .88, 2.7, .18, .008))
+HOW = dict(v1=(.36, 1.0, 1.35, .2, .004), pre1=(.4, 1.0, 1.25, .2, .002), h1=(.56, 1.0, 1.0, .24, 0), v2=(.42, 1.0, 1.25, .2, .002), h2=(.6, 1.0, .9, .26, 0), bridge=(.32, 1.0, 1.5, .2, .01), h3=(.64, 1.0, .85, .28, 0), end=(.3, 1.0, 1.6, .2, .008))
 HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(1, .8, 1, .85, .9, .7), v2=(.85, .75, .8, .8), h2=(1, .85, 1.02, .9, .95, .75), bridge=(.62, .56, .6, .58, .68), h3=(1.05, .9, 1.06, .95, 1, .85), end=(.55, .42))
 
 
@@ -68,26 +67,8 @@ class Person(Gestures):
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 
 
-def _breaths():
-    """What air there is before a line, if there is room for any: in through an open mouth, quicker the harder the line, stopping just before the voice. Never the same twice, and not before every line."""
-    rng, out, last = np.random.default_rng(40), np.zeros((s.N, 2), "f"), 0
-    for name, r in TUNE:
-        a, gap = r[0][0], r[0][0] - last
-        last = r[-1][0] + r[-1][2]
-        if gap < .38 or rng.random() < .3:
-            continue
-        long = min(rng.uniform(.24, .46), gap * .7)
-        n = round(long * SR)
-        k, w = np.linspace(0, 1, n), rng.standard_normal(n).astype("f")
-        w = np.stack([w, w], 1)
-        y = sum(g * band(w, lo * m, hi * m) for lo, hi, g in ((480, 900, .6), (1400, 2200, 1.), (2700, 3800, .8), (4500, 8000, .35)) for m in [rng.uniform(.92, 1.08)])
-        y = y / y.std() * (np.sin(np.pi / 2 * np.clip(k / .75, 0, 1)) ** 1.8 * np.clip((1 - k) / .12, 0, 1))[:, None]
-        put(out, (y * .0085 * (1.3 if name.startswith("h") else 1) * rng.uniform(.7, 1.2)).astype("f"), a - long - rng.uniform(.03, .07))
-    return out
-
-
 def lead():
-    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Person()) + _breaths()
+    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Person())
 
 
 def two():
