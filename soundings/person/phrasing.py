@@ -26,25 +26,32 @@ class Way:
     manner: str = ""  # one of the singer's manners, if he has more than one
 
 
-def perform(lines, meant=None, seed=1, moves=None):
+def perform(lines, meant=None, seed=1, moves=None, who=None, steps=16, **how):
     """meant: {("h1", 0): Way(...), "v1": Way(...)}: one line, or a whole section. Lines that a singer would join come back as one.
+    who: the Singer. With him here, a line that is told is sung once by the model left alone, and then follows its own pitch: two listeners, one verse, 8 of 10 against 7 without. how: spelt=, sounds=.
     moves: Gestures() lets every note move the way Josh moved on one like it when he hummed (soundings/voice/gesture.py), in place of _bends."""
     meant, out, sung_before = meant or {}, [], {}
     way = lambda q: meant.get((q.section, q.index)) or meant.get(q.section) or Way()
     open_ = {q.section: _open(lines, q.section) for q in lines}
     lines = [(q, w if w.sung is not None else replace(w, sung=open_[q.section])) for q in lines for w in [way(q)]]
-    lines = [(change(q, manner=w.manner or q.manner), w) for q, w in _breaths(lines)]
+    joined = _breaths(lines)
+    lines = [(change(q, manner=w.manner or q.manner), w) for q, w in joined]
     for i, (line, w) in enumerate(lines):
         words = tuple(n.word.lower() for n in line.notes)
         again = sung_before[words] = sung_before.get(words, -1) + 1
         room = lines[i + 1][0].start - line.end if i + 1 < len(lines) else 4.0
         rng = np.random.default_rng([seed, i])
-        w = _choose(line, w, again)
-        line = _when(line, w, rng)
+        w = _choose(line, w, again, last=i + 1 == len(lines) or lines[i + 1][0].section != line.section)
+        line = _when(line, w, again, rng)
         line = _how_long(line, w, room, again)
         if w.sung > .6:  # a line that is told is better left to the model, which talks well; one that is sung out it lets sag, and it loses the first word
             line = _his(line, w, moves, rng) if moves else _bends(line, w, again, rng)
-        out.append(_how_hard(line, w))
+        out.append(_how_hard(line, w, again))
+    told = [q for q, (_, w) in zip(out, lines) if w.sung <= .6]
+    if who and told:
+        from . import engine
+        alone = iter(followed(told, [row[0] for row in engine.takes(told, who, (seed,), steps, **how)]))
+        out = [next(alone) if w.sung <= .6 else q for q, (_, w) in zip(out, lines)]
     return out
 
 
@@ -76,14 +83,15 @@ def _small(n):
     return not n.lean and n.end - n.start < .3 and n.word.lower() in WEAK | {"i", "i'm", "you", "we", "we're", "don't", "come"}
 
 
-def _choose(line, w, again):
-    """Which word hangs and which is thrown away. A word hangs because there is something after it to hang over; the last word of a line that has already hung one is where he has stopped caring.
+def _choose(line, w, again, last):
+    """Which word hangs and which is thrown away. In a verse only its last line may hang one: "an awful lot of feeling on socks, almost as much as on love". A word hangs because there is something after it to hang over; the last word of a line that has already hung one is where he has stopped caring.
     When the line comes back it is the other way round: on the records it is lengths that change the second time (the same word 1.4 s, then .8), and hardly ever the moment a word lands."""
     long = sorted((n for n in line.notes if n.lean and n.end - n.start > .55), key=lambda n: n.start)
-    last = line.notes[-1]
-    names = [n.word for n in long]
-    hangs = w.hangs if w.hangs is not None else (names[(again + 0) % len(names)] if names else "")
-    drops = w.drops if w.drops is not None else (last.word if last.word != hangs else "")
+    end, names = line.notes[-1].word, [n.word for n in long]
+    if w.sung <= .6:
+        names = names[-1:] if last else []
+    hangs = w.hangs if w.hangs is not None else (names[again % len(names)] if names else "")
+    drops = w.drops if w.drops is not None else (end if end != hangs and not again % 2 else "")
     return replace(w, hangs=hangs, drops=drops)
 
 
@@ -92,8 +100,11 @@ def _is(line, i, name):
     return bool(name) and line.notes[i].word == name and all(n.word != name for n in line.notes[i + 1:])
 
 
-def _asked_again(line):
-    """{note: 0 or 1} where the same words come twice in one breath, "come ON, come ON". Nobody says a thing twice the same way: the first is tossed off, the second wants an answer."""
+def _asked_again(line, again):
+    """{note: 0 or 1} where the same words come twice in one breath, "come ON, come ON". Nobody says a thing twice the same way: the first is tossed off, the second wants an answer. When the
+    whole line comes back he has stopped waiting for one, and goes straight through."""
+    if again % 2:
+        return {}
     words, out = [n.word.lower() for n in line.notes], {}
     for size in range(1, len(words) // 2 + 1):
         for i in range(len(words) - 2 * size + 1):
@@ -102,10 +113,10 @@ def _asked_again(line):
     return out
 
 
-def _when(line, w, rng):
+def _when(line, w, again, rng):
     """Words that matter land a little behind the beat, 10 to 50 ms on the records and no more: later than that is a mistake. Higher is later, because he has to get up there.
     Little words don't lag: they are what is left over in front of the word that does, so the lag is heard as his and not as the band's."""
-    out, twice = [], _asked_again(line)
+    out, twice = [], _asked_again(line, again)
     for i, n in enumerate(line.notes):
         up = max(0, n.pitch - line.notes[i - 1].pitch) if i else 0
         late = .012 + .022 * (1 - w.sung) + .003 * min(up, 7) + .02 * twice.get(i, 0) if n.lean else -.004
@@ -116,7 +127,7 @@ def _when(line, w, rng):
 def _how_long(line, w, room, again):
     """Where he lets each word go. Never inside one: a hole in the middle of "talking" was the first thing a listener heard as broken."""
     inside = {i for a, z in group([n.word for n in line.notes]) for i in range(a, z - 1)}
-    out, twice = [], _asked_again(line)
+    out, twice = [], _asked_again(line, again)
     for i, n in enumerate(line.notes):
         nxt = line.notes[i + 1] if i + 1 < len(line.notes) else None
         long = n.end - n.start
@@ -124,9 +135,11 @@ def _how_long(line, w, room, again):
             if _is(line, i, w.hangs):
                 end = n.end + min(.5, .2 * room) * (.3 if n.word[-1:].lower() in "sktpfx" else 1)  # a word that shuts can't be left open: "socks" held on for a second had no k and no s
             elif _is(line, i, w.drops):
-                end = n.start + max(.24, long * (.5 + .2 * w.sung))
+                end = n.start + max(.24, long * (.5 + .35 * w.sung))
+            elif again % 2 and w.sung > .6:
+                end = n.end + min(.4, .15 * room)  # the last time he let go of it; this time he doesn't
             else:
-                end = n.end
+                end = n.end if w.sung > .6 else n.start + min(long, .45 + .35 * long)
         elif twice.get(i) == 0 and twice.get(i + 1) == 1:  # tossed off, and a moment to see if it worked
             end = n.start + .62 * (nxt.start - n.start)
         elif i in inside or w.sung > .6 or _is(line, i, w.hangs) or not nxt.start - n.start > .16:
@@ -148,7 +161,7 @@ def _bends(line, w, again, rng):
         long, step = n.end - n.start, n.pitch - before.pitch if before else 0
         if step >= 1.5:
             wide = .05 + .009 * step
-            b = [(-wide - .02, -step), (wide * .35 - .02, .12), (wide + .08, .3 if step > 3 else .1), (wide + .2, 0)]
+            b = [(-.07, -step), (wide * .35 - .02, .12), (wide + .08, .3 if step > 3 else .1), (wide + .2, 0)]
         elif step <= -1.5 and n.lean and long > .4 and (again + i) % 2 == 0:
             late = .1 + .04 * rng.random()
             b = [(-.03, -step), (late, -step + .1), (late + .11, -.15), (late + .22, 0)]
@@ -207,13 +220,13 @@ def _his(line, w, moves, rng):
     return change(line, out)
 
 
-def _how_hard(line, w):
+def _how_hard(line, w, again):
     """A breath is fullest where it starts. By the end of a line the records are 5 to 10 dB down, more in a verse. Little words are 4 to 8 dB under the word they lead to."""
-    a, z, out, twice = line.start, line.end, [], _asked_again(line)
+    a, z, out, twice = line.start, line.end, [], _asked_again(line, again)
     for i, n in enumerate(line.notes):
         gone = (n.start - a) / max(z - a, .5)
         h = (.72 + .38 * w.sung) * w.hard * (1 - (.28 - .16 * w.sung) * gone)
-        h *= 1.08 if n.lean else .84 + .1 * w.sung
+        h *= 1.08 if n.lean else .84 + .18 * w.sung
         h *= .8 if _is(line, i, w.drops) else 1.12 if _is(line, i, w.hangs) else 1
         h *= {0: .8, 1: 1.08}.get(twice.get(i), 1)
         out.append(replace(n, hard=round(float(h), 3)))

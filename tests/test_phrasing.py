@@ -40,3 +40,9 @@ def test_the_same_words_again_are_sung_differently():
     a, b = [q for q in sing(h1=Way(1)) if q.section == "h1"]
     lengths = lambda q: np.array([n.end - n.start for n in q.notes])
     assert np.abs(lengths(a) - lengths(b)).max() > .1
+
+
+def test_a_verse_hangs_one_word_and_keeps_its_words_whole():
+    lines = perform(as_written([("v1", [(0, 59, .12, "the", 0), (.12, 59, .37, "TALK", 2), (.49, 59, .3, "ing", 0), (1, 59, 1, "TOWN", 2)]), ("v1", [(4, 59, .3, "my", 0), (4.3, 59, 1, "LOVE", 2)])]), {"v1": Way(0)})
+    assert lines[0].notes[1].end == lines[0].notes[2].start
+    assert lines[0].end - lines[0].notes[-1].start < 1 < lines[1].end - lines[1].notes[-1].start
