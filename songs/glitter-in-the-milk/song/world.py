@@ -36,7 +36,7 @@ def door():
 
 
 LATCHES = (.62, 4.06, 4.885, 6.295, 6.8, 7.145, 9.06, 12.635, 14.295, 17.16, 22.775, 24.22, 24.595, 27.43, 27.725, 28.515)  # iron latches on a wooden case, thrown one after the other
-HOW = dict(air=.7, bar=0, iron=1.0, tone=.6, body=.3, dry=1.3, sung=.55)
+HOW = dict(air=.6, bar=0, iron=1.0, tone=.6, body=.4, dry=1.0, sung=.7)
 
 
 def stalls():
@@ -48,7 +48,7 @@ def stalls():
     if "ask" not in s.form:
         return play(on, last, 3)
     quiet, again = BEAT(S("ask"), 0), BEAT(S("rise"))
-    return play(on, [quiet + 2 * (7 - j) + 2 for j in range(8)], 3) + play([again + 2 * j for j in range(8)], last, 4)
+    return play(on, [quiet + (7 - j) + 1 for j in range(8)], 3) + play([again + 2 * j for j in range(8)], last, 4)
 
 
 def hurry():
