@@ -10,8 +10,8 @@ from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-_ALL = dict(v1=(.16, .86, 2.9, .13, .012), pre=(.2, .88, 2.6, .14, .006), c1=(.24, .9, 2.4, .15, .002),
-            v2=(.17, .87, 2.8, .13, .01), c2=(.26, .9, 2.3, .15, .002), dawn=(.18, .88, 2.7, .14, .008), c3=(.3, .92, 2.1, .18, 0), out=(.16, .86, 2.9, .14, .012))
+_ALL = dict(v1=(.16, .86, 2.9, .13, .012), pre=(.2, .88, 2.6, .14, .006), c1=(.2, .88, 2.7, .15, .002),
+            v2=(.17, .87, 2.8, .13, .01), c2=(.22, .88, 2.6, .15, .002), dawn=(.18, .88, 2.7, .14, .008), c3=(.26, .9, 2.4, .18, 0), out=(.16, .86, 2.9, .14, .012))
 HOW = {k: v for k, v in _ALL.items() if any(q == k for q, _ in TUNE)}
 # What the first hum does with a long note, three ways so no two in a row go alike: (where in the note, how loud)
 SWELLS = [((0, .6), (.36, 1), (.76, .84), (1, .5)), ((0, .72), (.2, 1), (.6, .78), (1, .42)), ((0, .5), (.55, 1), (.82, .9), (1, .62))]
@@ -53,6 +53,22 @@ def spoken(rows, a, n):
     return blur(g, .008)
 
 
+def mouth(b, rows, a, seed=11):
+    """Lips meeting between the words, sometimes a touch and sometimes a whole m, and the big high ones pushed: they start a shade under, hard, and settle. A pipe does none of that."""
+    t, rng = np.arange(len(b.lips)) / RATE + a, np.random.default_rng(seed)
+    lips, pitch, force = b.lips.copy(), b.pitch.copy(), b.force.copy()
+    for r in rows:
+        for j, (at, p, d, w, k) in enumerate(r):
+            if j and w.strip("^!<_") != "~":
+                wide = rng.uniform(.018, .034) * (1.5 if k else 1)
+                lips = np.maximum(lips, rng.uniform(.55, 1) * np.exp(-((t - at + .015) / wide) ** 2))
+            if k and p >= 64 and d > .3:
+                cost = rng.uniform(.3, 1)
+                pitch -= .55 * cost * np.exp(-np.maximum(t - at, 0) / .045) * (t > at - .02) * (t < at + d)
+                force *= 1 + .22 * cost * np.exp(-((t - at - .07) / .06) ** 2)
+    return replace(b, lips=np.clip(blur(lips, .006), 0, 1), pitch=blur(pitch, .004), force=force)
+
+
 def rounder(b, high, by):
     """The same breath with the throat open wide enough, high up, that the octave above the note is in it."""
     shape = b.shape.copy()
@@ -71,6 +87,7 @@ def lead():
         b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.2, reach=.02)
         b = replace(b, airy=b.airy * .3, force=b.force * spoken(rows, a, len(b.force)))
         b, swell, high = alive(b, rows, a)
+        b = mouth(b, rows, a)
         y = singer.sing(rounder(b, high, 1.4), 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
         c = rounder(b, high, 2.1)
         h = hum.close(c, low=chest, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)]

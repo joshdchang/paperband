@@ -42,11 +42,11 @@ def flame(midi, long, far, seed, hard=.6):
 
 
 def match():
-    """Struck, and it takes, and burns between two hands. The flare lands on the first beat."""
+    """Struck in the dark by itself, a good second before anybody plays; it takes, and burns between two hands. What a hand held close round it would hear: the burning is nearer than the clip has it."""
     out = silence(s.N)
-    x = cut("164672", .5, 3.4, 0, (.03, 1.2))
-    x = fx(band(x[:, None].repeat(2, 1), 140, 11000), bell(3000, -2, .7), shelf(5000, -4), comp(-22, 3, 2, 120))
-    put(out, x / np.abs(x).max() * .5, s.at(0) - .54, 4, .06)
+    x = cut("326463", .17, 2.2, 0, (.012, .9))
+    x = fx(band(x[:, None].repeat(2, 1), 110, 14000), comp(-30, 3, 3, 150))
+    put(out, x / np.abs(x).max() * .5, s.at(0) - 1.15, 3, .06)
     return out
 
 
@@ -58,8 +58,8 @@ def fires():
         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
         midi = page.pitch(e, 52)
-        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -9 if e.bar or e.beat else -16, pan)
-    put(out, flame(52, 4, 0, 7, .9), s.at(0) + .25, -11, 0)  # the one in your hand
+        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -10, pan)
+    put(out, flame(52, 4, 0, 7, .9), s.at(0) - .3, -19, 0)  # the one in your hand
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
     return out + .55 * far
 
@@ -70,7 +70,7 @@ def bird():
     for j, e in enumerate(page.events("bird")):
         a, z = ((.03, .98), (1.05, 2.0), (.03, .55))[j % 3]
         x = band(cut("189540", a, z, -3, (.03, .2))[:, None].repeat(2, 1), 900, 7000)
-        put(out, x * .25, s.at(e.bar, e.beat), 0, .5)
+        put(out, x * .25, s.at(e.bar, e.beat), -4, .5)
     return .4 * out + 1.0 * room(out, 2.6, 1.4, 5000)
 
 
