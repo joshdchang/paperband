@@ -31,6 +31,8 @@ class Tube:
     much: float = 1.3  # how much of the real trembling
     rises: float = 30.  # dB for ten times as hard
     heard: float = 0.  # 0-1: how far notes are matched by how loud an ear finds them and not by their power. A low note of the same power is hardly there, a high one pierces
+    still: float = 0.  # 0-1: how much of the recorded player's own vibrato is taken out of the trembling, where they had one, so that the only one is this player's
+    stirs: float = 0.  # dB an octave its colour leans about, a few times a second: lips are never still, and brass recorded for a sample library is
     wide: int = 0  # semitones either side whose colours are mixed into a note's: a good player hides the seams a reed has between its registers
 
 
@@ -45,8 +47,16 @@ class Breath:
     turns: list = field(default_factory=list)  # [moment]: where the fingers move and the air doesn't stop
 
 
+def shaking(x):
+    """The part of it that goes up and down 3.5 to 7.5 times a second: somebody's vibrato. x [moments, ..]."""
+    n = len(x)
+    f = np.fft.rfftfreq(3 * n - 2, 1 / RATE)
+    keep = np.clip((f - 2.8) / .8, 0, 1) * np.clip((8.5 - f) / 1.2, 0, 1)
+    return np.fft.irfft(np.fft.rfft(np.pad(x, ((n - 1, n - 1), (0, 0)), "reflect"), axis=0) * keep[:, None], 3 * n - 2, axis=0)[n - 1: 2 * n - 1].astype("f4")
+
+
 @lru_cache(None)
-def notes(name):
+def notes(name, still=0.):
     """The rows of one set: what each note is like in the middle, and everything it did."""
     z = np.load(BANKS / "tubes" / f"{name}.npz")
     at, c = z["at"], z["c"].astype("f4")
@@ -62,8 +72,13 @@ def notes(name):
         k = np.hanning(63) / np.hanning(63).sum()
         slow = np.convolve(np.pad(np.where(np.arange(b - a) < full, np.maximum(loud, loud[full]), loud), 31, "edge"), k, "valid")
         c[a:b] /= np.maximum(slow, .1)[:, None]  # how loud it is is the player's business; how it flickers is the note's
+        cents = z["cents"][a:b].astype("f4")
+        if still:
+            size = np.abs(c[a:b]) + 1e-4
+            c[a:b] *= np.exp(-still * shaking(np.log(size)))
+            cents = cents - still * shaking(np.clip(cents, -90, 60)[:, None])[:, 0]
         rows.append(dict(woken=int(np.argmax(loud > .6)), midi=int(z["midi"][i]), loud=int(z["loud"][i]), level=float(z["level"][i]), begins=int(z["begins"][i]), steady=(s0, s1), c=c[a:b], mean=mean, colour=20 * np.log10(mean / whole),
-                         cents=z["cents"][a:b].astype("f4"), air=z["air"][a:b].astype("f4")))
+                         cents=cents, air=z["air"][a:b].astype("f4")))
     return rows
 
 
@@ -139,8 +154,8 @@ def wander(rng, shape, moments):
 class Grain:
     """The trembling of real notes near this one, moved about in so that it never comes round, and the start of one where a tongue asks for it."""
 
-    def __init__(self, name, parts, rng):
-        self.rows, self.parts, self.rng, self.last = notes(name), parts, rng, None
+    def __init__(self, name, parts, rng, still=0.):
+        self.rows, self.parts, self.rng, self.last = notes(name, still), parts, rng, None
 
     def pick(self, midi, loud, begin=False):
         far = [abs(r["midi"] - midi) + 2.5 * abs(r["loud"] - loud) + self.rng.uniform(0, 2.5) + 6 * (r is self.last) for r in self.rows]
@@ -206,7 +221,7 @@ def blow(tube, b, seed=0, parts=44):
     rng, n = np.random.default_rng(seed), len(b.pitch)
     low = 440 * 2 ** ((b.pitch.min() - 69) / 12)
     parts = min(parts, int(15000 / low) + 1)
-    grain, loud = Grain(tube.grain, parts, rng), np.interp(b.wind, *np.array(tube.colours).T)
+    grain, loud = Grain(tube.grain, parts, rng, tube.still), np.interp(b.wind, *np.array(tube.colours).T)
     C, cents, hiss = np.ones((n, parts), "complex64"), np.zeros(n), np.full((n, 24), -60.)
     marks = sorted([(max(0, int(a)), how) for a, how in b.starts] + [(int(a), None) for a in b.turns] + [(0, 0)] * (not b.starts), key=lambda r: r[0])
     for j, (a, how) in enumerate(marks):
@@ -230,6 +245,8 @@ def blow(tube, b, seed=0, parts=44):
     level = tube.rises * np.log10(np.maximum(b.wind, 1e-3)) - b.shut
     C = C + db(tube.halo + .35 * high) * b.air[:, None] * (wander(rng, (n, parts), 3) + 1j * wander(rng, (n, parts), 3)) / np.sqrt(2)
     amp = (C * db(colour(tube, b.pitch, b.wind * db(-.45 * b.shut), parts) + level[:, None] - 20)).astype("complex64")
+    if tube.stirs:
+        amp *= db(tube.stirs * wander(rng, (n, 1), .22 * RATE) * np.minimum(np.log2(np.arange(1, parts + 1)), 3.5) + .5 * tube.stirs * wander(rng, (n, parts), .15 * RATE) * (np.arange(parts) > 0)).astype("f4")
     f = 440 * 2 ** ((pitch - 69) / 12)
     m = n * HOP
     t, grid = np.arange(m), np.arange(n) * HOP

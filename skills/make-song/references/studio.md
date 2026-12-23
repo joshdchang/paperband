@@ -326,7 +326,7 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
 
 ### Blown instruments that carry the tune
 
-The same tune, seven blind listens on 23 Dec 2026. `sung_by("flute", s, TUNE)`; `instruments.play("flute", notes, seconds)` for notes without words. The sound is `instruments/tube.py`, the player `instruments/blown.py`.
+The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", s, TUNE)`; `instruments.play("flute", notes, seconds)` for notes without words. The sound is `instruments/tube.py`, the player `instruments/blown.py`.
 
 - **Don't join recorded notes; blow one.** Every join of two recordings is a restart, and that is what says "keyboard". Each note is taken apart once into how its overtones and its air moved (`banks/tools/blown.py`);
   one breath is then built along the whole line. A slur has no beginning in it at all: the pitch goes over in 8 to 28 ms and the breath dips 1 to 7 dB. A soft tongue dips 8 to 20 dB, a hard one 15 to 33 (measured on real players' phrases).
@@ -344,7 +344,15 @@ Three blind listens on 23 Dec 2026, in `songs/the-same-tune` with nothing else c
 - **Easing off above, leaning in below.** Played evenly, high notes are whistles and low ones vanish. He blows softer above the middle of the tune's range and harder under it.
 - **A trumpet wants a felt over it and must never be blown to where it rings.** Take 4 dB off at 1200 Hz and 9 at 3000 and let loud be only a little brighter: 8.5 / 7 / 8.5, where the open one had 7 / 6 / 6.5 ("a hotel lounge", "announcing").
   An octave lower it is "a slightly comic trombone"; all horn, "a keyboard". Air before and round the note helped a little more.
-- **A saxophone at a whisper isn't jazz**: at the pitch on the page, soft, with a twentieth of a semitone of vibrato and no scoops, most listeners hear a cello and think of a man singing (8.5 / 7.5 / 8.5). It is also the best holder of the words inside `told` (`how="blown"`).
+- **A saxophone at a whisper isn't jazz**: at the pitch on the page, soft, most listeners hear a cello and think of a man singing (8.5 / 7.5 / 8 beside the other three). More reed on it was "too declamatory".
+- **A clarinet down where a man sings is a bass clarinet.** The ordinary one was "a honk" there, half and half "a ghost", an octave up "a whistle". Take 8 dB off its boom, let 900 Hz through, and it was put first of the four (8 / 7 / 8.5).
+- **What a real player does at the start of a note** (measured on eighteen recordings of flutes, saxophones and trumpets): into a line from about 70 cents under, there in a tenth of a second; into a leaned word from 25 to 42 under, in 45 to 70 ms; a held
+  note more often drifts 5 to 20 cents up than down. The air is there 100 ms before the tone at nearly its full strength, is most as the tone wakes, and goes last. With these every one of them was liked better alone (the saxophone 8 / 7 / 8 to 7 / 6 / 7), at the same amount of air.
+- **A sample library's brass stands still, and that is what says "keyboard".** Let the whole tone lean 1 or 2 dB an octave brighter and darker a few times a second (`Tube.stirs`): 7.5 / 6.5 / 7.5 to 6.5 / 5.5 / 7. Its alto flute is the other way: the player shook every note, all the
+  way through, 16 cents wide, under whatever we wrote. Measure 3.5 to 7 Hz in a recording before you blame the vibrato you added (`Tube.still` takes it out).
+- **Match notes by ear and not by power** (`Tube.heard`): at equal power the low words of a line are hardly there and the high ones pierce.
+- **A word carried on to a long note lives on that note.** Weighed as a little syllable it was "blank" for every instrument.
+- **Not heard by anybody:** leaned words made heavier against the little ones, a phrase begun more quietly the second time.
 - **A held note may swell and sink further on a reed than seems polite; on a flute the same is "a wobble somebody applied".** `Player.moves`.
 - **Four ways to leave a line, and never the same one twice running.** The same puff of air after each line was the first thing every listener named. Vibrato is a tenth of a semitone at most, late, and not on every long note.
 
