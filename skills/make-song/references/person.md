@@ -109,7 +109,7 @@ he sings through his nose, and hide `m4p` among the clips: a listener who doesn'
 
 ## Takes and finish
 
-`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy hidden in seven of them; it came last in all seven.
+`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy (or that singer's verse) hidden in seven of them; it came last in all seven.
 
 ```python
 heard = takes.hear_all([wavs], start, lines)          # or takes.hear(sung, sung.piece.lines) for what engine.takes gives
@@ -124,13 +124,14 @@ v.save("build/parts")                                 # lead.wav is the WHOLE vo
 - **Faults can be measured.** A reader that writes down only the letters it hears (wav2vec2, Apache 2.0) finds a swallowed "the" that Whisper fills in by itself; a word is called wrong when both miss it. It found the loose "ts" both first listeners heard (105 ms of nothing before it;
   `mend` pulls it in). It also called one word wrong in a take two listeners put first and second, so a listener's first choice is believed over it. A word wrong in every take is the line's fault: change the line, don't sing more.
 - **Joins in the gaps can't be found.** Seven in one verse, and nobody could point to one. Joined and finished came first, finished second, joined third (tied with its hidden copy), one raw take last.
-- **His takes are 20 to 30 cents sharp on average** (three men, one chorus). Tuning leaves 5 to 9, and his bends and shake stay.
+- **Raw takes are 20 to 30 cents off their notes on average** (three men, one chorus), mostly sharp in the takes looked at note by note. Tuning leaves 5 to 9, and his bends and shake stay.
 - **The finish turned "demo" into "closest to a finished record"** on the same take. What does it: words evened by hand first (a line that steps back is brought up as a line), three gentle compressions, a little warmth, s's softened twice.
 - **Air over 12 kHz doesn't matter.** None, some and 8 dB more were the same clip to a listener.
 - **Copies of him are not people.** Harmonies borrowed from his own doubles: "several copies of the same mouth", "hollow". Two other men singing the harmony softly, and no doubles, came first; with two doubles and an octave added, second; the copies came behind him alone. So `up` and `up2`
   should be sung by two different men on `desk.harmony(...)`. The preference is slight ("I could easily be responding to a very small difference").
 - **On the records** (split, so roughly): a chorus voice is 3 to 6 dB over the band from 500 Hz to 4 kHz and at or under it in all; quiet verses 8 to 12. Verses are nearly mono, big choruses very wide. `desk.over` lays a voice at that level.
-- **Not settled:** folk and pop kinds could not be told apart with borrowed layers. LAST
+- **Not settled:** folk and pop kinds could not be told apart with borrowed layers. Against one raw take of the same man, the finished chorus with two friends came first with moderate confidence, though the listener said of the raw one "the man I want to hear": the friends still move with him "too perfectly", and
+  cloud his words a little. Looser timing (`loose`) and less low end were not heard as a change. Next to try: friends sung with their own phrasing, breaths and endings, before anything more is done here.
 
 **What he said of that one, 22 Dec 2026:** "he sounds bored and like he is trying too hard", "he still sounds too singery, like music theatery instead of raw folksy". VocalSet is all trained singers, so none of them is ever raw: the example has to come from people who are not singers, talking. Both at once is what an exercise sounds like, and every example we have is one: a trained singer going up and down a chord. The nearest he has come to liking a man is the breathy `m6b` ("much better"), whose faults were the holes and the thinness, not the manner.
 So: the quiet manner with the words held; strength that comes and goes inside a line, never evened out; less tuning; and the way Josh himself moves when he hums, which is the only singing we have by somebody who means it. Ask a listener "does he mean it, is he bored, is he trying?" and hide `h1N-Z76` among the clips.

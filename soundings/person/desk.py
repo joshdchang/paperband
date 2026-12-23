@@ -32,15 +32,15 @@ import pedalboard as pb
 GRID = 200  # every curve here has a point each 5 ms
 PLACES = dict(left=(-.9, -7.5, .25), right=(.9, -7.5, .25), up=(-.62, -8, .5), up2=(.62, -8, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
 
+LOOSE = .3  # how much of his own timing a layer keeps
 FOLK = dict(left=(-.3, -7.5, .25), right=(.3, -7.5, .25), up=(-.5, -7, .5), up2=(.5, -7, .5), top=(-.6, -11, .85), top2=(.6, -11, .85), high=(.14, -13.5, .5), low=(0, -14, .5), whisper=(-.1, -18, .4))
 PLACES["high"] = (.1, -15, .7)
 # how each kind is finished, first for a verse and then for a chorus; dB unless it says otherwise
 KINDS = dict(
-    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5),
-    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, 0), box=(-.5, -1), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-20, -17), plate=(-40, -33), slap=None, breath=-15., lips=-9, gap=.3, air=None, lift=3.))
+    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5, loose=LOOSE),
+    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, -1.5), box=(-.5, -1.5), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-20, -17), plate=(-40, -33), slap=None, breath=-15., lips=-9, gap=.3, air=None, lift=4., loose=.6))
 LATE = dict(high=.012, left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
 SIZE = dict(high=.97, left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
-LOOSE = .3  # how much of his own timing a layer keeps
 
 
 # moving a voice without changing whose it is
@@ -334,7 +334,7 @@ class Vocal:
         if np.isfinite(p).any():
             when = lined_up(y, lead)
             own = np.arange(len(when)) / GRID
-            y = move(y, p, when=when + LOOSE * np.clip(own - when, -.06, .06) - LATE.get(name, 0))
+            y = move(y, p, when=when + self.how["loose"] * np.clip(own - when, -.09, .09) - LATE.get(name, 0))
             p = pitch(y)
             y = move(y, p, tune(y, at, lines, .9, p), size=SIZE.get(name, 1))
         y = np.pad(y, (0, max(0, len(lead) - len(y))))[: len(lead)]
