@@ -23,7 +23,7 @@ PLAN = dict(
     runner=dict(floor=-2, v1=-3, pre1=-3, go=-4, v2=-3, pre2=-3, open=-.5, rise=(-3, -14)),
     across=dict(open=-3, rise=(-6, -24)),
     strums=dict(c1=-2.5, c2=-2.5, c3=-3, sky=-3, c4=-3),
-    crying=dict(lean=(0, 1.5), floor=1.5, v1=-5, pre1=-2, c1=1, go=3, v2=-3, pre2=-2, c2=1, ask=-6, open=1, rise=(-3, 1), c3=2, sky=5, off=-1),
+    crying=dict(lean=(0, 1.5), floor=1.5, v1=-5, pre1=-2, c1=1, go=3, v2=-3, pre2=-2, c2=1, ask=-6, open=-.5, rise=(-3, 1), c3=2, sky=5, off=-1),
     after=dict(c1=-6, c2=-6, c3=-3, c4=-2),
     other=dict(c2=1, hum=1, rise=-2),
     glass=dict(off=-8),

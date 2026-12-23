@@ -124,10 +124,7 @@ def steel():
         r += grip(b + 1, 2.0, [[(0, 55)], [(0, 60)], [(0, 76), (.7, 74)]], 1.9, .5) + grip(b + 2, 0, [[(0, 57)], [(0, 64)], [(0, 74), (.7, 72)]], 2.4, .5) + grip(b + 2, 2.5, [[(0, 55)], [(0, 60)], [(0, 69), (.7, 67)]], 4.0, .45)
         r += grip(b + 3, 3.0, [[(0, 67)]], .48, .35) + grip(b + 3, 3.5, [[(0, 69)]], .48, .38) + grip(b + 4, 0, [[(0, 57)], [(0, 65)], [(0, 71), (.5, 72)]], 5.0, .5)
     strings = [[(s.at(b, q), [(s.long(b, q, u) if u else 0, m) for u, m in path], s.long(b, q, d), min(1, v)) for k, b, q, path, d, v in r if k == n] for n in range(3)]
-    return p.side(pedalsteel.play(s.N, strings, 5, **HANDS), .1)
-
-
-HANDS = dict(slow=.23, bright=1.25, grow=.12, hide=.5, hold=8, click=2.2, rock=.16, wet=.6)  # the pick is what says steel once a band is round it; held level it is a reed
+    return p.side(pedalsteel.play(s.N, strings, 5), .1)
 
 
 def between():

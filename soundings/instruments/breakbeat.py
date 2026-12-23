@@ -27,9 +27,9 @@ class Source:
     hits: tuple  # what was asked for: (place, drum, how hard)
 
 
-def source(pattern, bpm=138, to=170, seed=11, loose=.5, ghosts=.6, note=58, tone=196, room=.62, dirt=1.0, low=70, ring=()):
+def source(pattern, bpm=138, to=170, seed=11, loose=.5, ghosts=.6, note=58, tone=196, room=.62, dirt=1.0, low=70, ring=(), **drum):
     """pattern: {drum: "9.....7.|...": 1 to 9, two bars of sixteenths}. bpm: how fast it was played; to: how fast it is wanted, and everything goes up in pitch by that much. ring: Hz, as heard, of anything
-    that whistles on every stroke (a half-open hat has one note, and round a loop it becomes a squeak)."""
+    that whistles on every stroke (a half-open hat has one note, and round a loop it becomes a squeak). drum: anything else drummer.play takes, such as cloth=0 for a snare that rings."""
     step = 60 / bpm / 4
     lead = .1
     hits = [(lead + i * step, k, int(c) / 9) for k, row in pattern.items() for i, c in enumerate(row.replace("|", "")) if c not in ". "]
@@ -39,7 +39,7 @@ def source(pattern, bpm=138, to=170, seed=11, loose=.5, ghosts=.6, note=58, tone
     twice = hits + [(t + long, k, v) for t, k, v in hits]
     clock = drummer.steady(60 / bpm, 5, lead)
     got = drummer.played(twice, clock, seed, loose, ghosts)
-    parts = drummer.play(got, lead + 2 * long + 1, seed, note=note, tone=tone, room=room, long=.13)
+    parts = drummer.play(got, lead + 2 * long + 1, seed, note=note, tone=tone, room=room, long=.13, **drum)
     y = sum(parts[k] * np.float32(db(g)) for k, g in HOW.items())
     y = y.mean(1, keepdims=True) * .72 + y * .28  # one pair of microphones, not far apart
     y = fx(y, comp(-26, 3, 6, 90))

@@ -3,10 +3,9 @@
 import numpy as np
 
 from soundings.instruments import marching as m
-from soundings.world.field import found
 from soundings.world.foley import cut
 from soundings import instruments
-from soundings.sound import band, bell, comp, fx, put, room, silence, trim
+from soundings.sound import band, bell, comp, fx, put, room, silence
 from soundings.voice import hum as hums, singer, whisper as w
 from . import voice
 from .score import SCORE as s, SHEET as page
@@ -79,7 +78,9 @@ def doors():
         pan, late, size, far, k = rng.uniform(-1, 1), rng.normal(.006, .016), float(rng.normal(-3, 3)), rng.uniform(-7, 0), rng.integers(3)
         hit = cut(("sp1", "sp2", "sp3")[k], *((.02, .2), (.015, .2), (.0, .2))[k], size, (.001, .08))
         for e in page.events("doors"):
-            put(out, hit * int(e.what) / 9 * rng.uniform(.6, 1), s.at(e.bar, e.beat) + late + rng.normal(0, .006), far, pan)
+            v = int(e.what) / 9
+            if j < 34 * v ** 2:  # 9 is everybody, 2 is one or two of them
+                put(out, hit * v ** -.6 * rng.uniform(.6, 1), s.at(e.bar, e.beat) + late * (1 if v > .5 else 2) + rng.normal(0, .006), far, pan)
     out = fx(band(out, 70, 9000), bell(160, 5, .9), bell(2200, 2, .8), comp(-20, 2.5, 6, 90)) / np.sqrt(34) * 2
     return out + .3 * room(band(out, 150, 6000), .5, .6, 5000)
 
@@ -185,25 +186,16 @@ def crowd():
     return voice.town(page.sings("crowd"))
 
 
-def other():
-    """The other one's breath, the length of a sleeper's and a little too even. It stops where the singer says so."""
-    out, rng = silence(s.N), np.random.default_rng(12)
-    for e in page.events("other"):
-        x = found("sleepbr", *((9.6, .9) if e.what == "i" else (8.0, 1.1)), semis=-2 + rng.normal(0, .3), rms=.04)
-        put(out, trim(x, .35, .45), s.at(e.bar, e.beat) + rng.uniform(.1, .7), rng.uniform(-4, 0), .5)
-    return fx(band(out, 180, 7000), bell(900, 2, .7))
-
-
 def air(at, long, into, together, seed, people=60):
     """Sixty people taking one breath, or letting it go. Only air: no throats in it, nothing below 400, or it is an animal. together: how many seconds apart they are."""
     out, rng = silence(s.N), np.random.default_rng(seed)
     for j in range(people):
-        pan, size, far, d = rng.uniform(-1, 1), rng.uniform(.88, 1.15), rng.uniform(-9, 0), long * rng.uniform(.8, 1.15)
+        pan, size, far, d = rng.uniform(-1, 1), rng.uniform(.88, 1.15), rng.uniform(-10, -3) + 7 * (j < 7), long * rng.uniform(.8, 1.15) * (.8 if j < 7 else 1)
         n = round(d * 48000)
         u, x = np.linspace(0, 1, n), rng.standard_normal((n, 1)).astype("f").repeat(2, 1)
         y = sum(g * band(x, f / size * .8, f / size * 1.25) for f, g in (((900, .8), (1900, 1.), (3600, .5)) if into else ((620, .9), (1350, 1.), (2700, .3))))
         shape = np.sin(np.pi * u ** (1.5 if into else .55)) ** 1.6
-        put(out, y / y.std() * .05 * shape[:, None].astype("f"), at + rng.normal(0, together) - (d - long) / 2, far, pan)
+        put(out, y / y.std() * .05 * shape[:, None].astype("f"), at + rng.normal(0, together * (1.6 if j < 7 else 1)) - (d - long) / 2, far, pan)
     return band(out, 400, 6500) / np.sqrt(people) * 2
 
 
@@ -211,7 +203,7 @@ def breath():
     """They have come nine miles. At first each breathes for himself; then it is one breath, as when many people sleep in a room; then they take one in and hold it. The knock has said it: nobody hears them let go."""
     a, d = s.at(s.S("stay")), 4 * s.U
     out = air(a + .5, 1.4, True, .5, 1) + air(a + 2.0, 2.3, False, .6, 2) + .6 * air(a + 4.1, 1.2, True, .3, 3) + .7 * air(a + 4.9, 2.6, False, .4, 4) + .8 * air(a + 3 * d + 2.6 * s.U, 1.2, True, .14, 5)
-    return band(out + .6 * air(s.at(s.S("wall"), 3.2), 1.1, True, .2, 7), 400, 4200)
+    return band(out, 400, 4200)
 
 
-PLAYERS = dict(doors=doors, tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)
+PLAYERS = dict(doors=doors, tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, breath=breath)

@@ -14,11 +14,11 @@ Street-corner doo-wop and the German motorway beat. 23 December 2026, one of eig
 ## Where the two worlds touch
 
 **The arithmetic is true.** A car's wheels are about 2.75 m apart. At 62 mph that is a tenth of a second: a sixteenth note at 150 beats a minute. Slabs of 22 m then come every two beats, 75 times a minute, which is a resting heart and the tempo of a slow doo-wop
-ballad. So one road is both songs at once: the motorway beat at 150 and the stairwell ballad at 75. Slow the car and both gaps shrink together, so it says da-DUM at any speed. The song's clock is the car's speed, even acceleration in, even braking out (`song/score.py`).
+ballad. So one road is both songs at once: the motorway beat at 150 and the stairwell ballad at 75. Slow the car and both gaps shrink together, so it says da-DUM at any speed. The song's clock is the car's speed, steady all night and then even braking out (`song/score.py`).
 
-**The harmony touches too.** Doo-wop's four chords (I vi IV V) go by over a bass that never leaves one note, which is what the German bands did with a bass. The street groups' chords become weather over a road.
+**The harmony touches too.** Doo-wop's four chords (I vi IV V) go by over a bass that hardly leaves one note, which is what the German bands did with a bass. The street groups' chords become weather over a road.
 
-**And the tyres.** The one steady recording of driving we have rings, bent up three and a third semitones, on F, F and A (measured). At full speed the road is in the key; until then it is on its way there.
+**And the tyres.** The one steady recording of driving we have rings, bent up three and a third semitones, on F, F and A (measured). So the road is in the key.
 
 ## The two worlds
 
@@ -110,7 +110,7 @@ chorus (a ride and a tambourine, since turned down or gone), and a voice that be
 - The first steady opening lost to the old accelerating one: "dum, bum, ah… a little rhythmic vocal routine. It's quite catchy, but it lets some of the mystery escape." The acceleration stays out all the same: another song of tonight has it.
 - Then a version that lost badly, and why: his notes joined up (nobody could say he was a man), an open "ah" at the drop ("comically grand… an old keyboard choir"), and breath at half the level of the lead ("rough, sweeping, scraping"). All three undone. Air in the lead is .07 to .14 now.
 - Then: "I was hooked around 7–8 s, when something apparently human appeared in that rather inhospitable sound." The answers became one long hum to a bar: "more haunting… the arrival feels more earned". "I want to hear where that new instrument goes."
-- Last asked for and done, **not heard by anybody**: at the drop the bass man breaks his pattern once and holds a note over the next joint.
+- `reed-145`, on that version: "leave the opening alone… the strongest invitation into the song. I'd keep listening." At the drop the bass man breaks his pattern once and holds a note over the next joint.
 
 **Nine (`maple-203`, the return; `pine-666`, the second verse).** The return "the most affecting thing in the excerpt… from someone apparently alone to a room full of sound". The second verse "a man about 35–45, fairly reserved".
 
@@ -119,6 +119,14 @@ mouth shuts as the car slows, the opening backwards, and the next listener put t
 
 **Eleven (`grove-527`, the whole song).** Would play it again, "for the guitar, the winding vocal melody and the last return of the band. Fairly confident." Best: 2:06 to 2:13. Weakest: the regular grunts at 0:07 (now hums), the ticks (left, on the parent's order), and the second chorus not going anywhere (now the bright guitar and the lamps stop for "I could
 read the map by you", which he nearly says). Its first wish, and everybody's: a lead with "more individual phrasing… I wouldn't confidently identify the lead as a person singing". That is the stand-in.
+
+**Twelve (`juniper-771`, the whole song, a second person).** "I'd play it again… I'm fairly confident about wanting another listen." Best: 2:07 to 2:15, "the full return felt earned". Weakest again 0:07 to 0:14: "like somebody repeatedly pressing a button that makes a funny voice". So his notes before the drop have different lengths and
+strengths, one is left out, and his mouth stays half shut until the floor goes. Three listeners asked for one vulnerable moment at 0:22: his voice gave out for a tenth of a second on the way up to "hungry", with breath in the gap. `maple-542` heard "a conspicuous rushing, swiping sound across the high note… distracts me from the best part of the melody", so it is out again. That moment needs a real mouth, not an envelope. On the opening the same listener: "leave the opening alone. That's the most distinctive idea in the whole excerpt." The bass man's repeats before the drop are still "slightly funny, like a solemn cartoon procession".
+
+**Last (`grove-537`, `fjord-168`, the opening).** With the bass man's mouth kept shut until the drop, `grove-537` could not tell it from the one before and still heard "bah, bah… a separate short ah answers him". That was the second man, doubling every joint. He hums one long line now. `fjord-168`, pair identical, put it first, "quite confident":
+"Much more serious and mysterious. Nothing particularly cute or jolly… The entrance feels bigger here because the preceding sound leaves more room for it… In B and C I keep wondering what's making that sound and where I am." Against: the lead "somewhere between a singer and a soft horn", and once more the wish for one human catch at 0:22.
+
+**Weakest thing left:** the lead. Everybody hears the feeling in the tune and nobody is sure there is a man. A real take, or a better person on the high notes, would change this song more than anything in the arrangement. After it: the second verse, 0:48 to 1:04, where both listeners to the whole song drifted a little.
 
 From other lanes tonight: the verse and first-chorus guitars listen to the singer (`accompany.Part`), and the snare has its body back (`weight=8`).
 

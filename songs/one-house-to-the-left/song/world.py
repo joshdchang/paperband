@@ -26,33 +26,33 @@ STRIKES = (("219051", (.04, 2.62), 574.), ("219048", (.18, 2.75, 5.32), 574.), (
 
 
 def fired():
-    """All six at once, fourteen times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
+    """All six at once, sixteen times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
     return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k, b in SQUARE for n in ROUNDS]
 
 
 def belfry():
     """Among them: the first six, every chorus, and the end. After "Stand" each one is caught at the top of its swing and the tenor is the last thing there is."""
     a = s.S("rounds")
-    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1)  + fired() + blows("part", .7) + blows("c3", .75)
-    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(blows("home", .85), s.N, STRIKES, 5, seconds=9.))
+    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + fired() + blows("part", .7)
+    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(blows("c3", .75), s.N, STRIKES, 6, seconds=1.3) + bells.ring(blows("home", .85), s.N, STRIKES, 5, seconds=9.))
 
 
 def ropes():
     """Under them: through two floors, while she counts the walls. And the two that matter, coming down the stairs to you, when everything else stops."""
-    far = bells.through_the_floor(bells.ring(blows("days", .8) + blows("dodge", .6), s.N, STRIKES, 2))
-    both = [q for q in blows("dodge", .8, only=(ME, YOU)) if q[0] > rung("dodge")[1][1][0] - .1]  # from row 46
+    far = bells.through_the_floor(bells.ring(blows("dodge", .6), s.N, STRIKES, 2))
+    both = [q for q in blows("dodge", .8, only=(ME, YOU)) if q[0] > rung("dodge")[3][1][0] - .1]  # from row 46
     return .22 * far + 1.3 * bells.above(bells.ring(both, s.N, STRIKES, 3, spread=.8), .3)
 
 
 def street():
-    return bells.street(bells.ring(blows("v1", first=1) + blows("v2") + blows("cross", last=1), s.N, STRIKES, 4))
+    return bells.street(bells.ring(blows("v1", first=1) + blows("v2"), s.N, STRIKES, 4) + 1.8 * bells.ring(blows("cross"), s.N, STRIKES, 7, seconds=1.1))
 
 
 def walls():
     """She counts them, and somebody knocks on each: three through three, two through two, and the last one right beside you. A fist on a plank, from a film library."""
     out, y = silence(s.N), trim(whole("wood")[round(91.532 * SR):][: round(.35 * SR)].copy(), .001, .15)
     y /= np.abs(y).max()
-    for (k, bar), beats, top, g in ((("days", 6), (2.5, 3, 3.5), 420, -3), (("days", 8), (2.5, 3), 700, -3), (("dodge", 2), (3,), 1500, -4)):
+    for (k, bar), beats, top, g in ((("dodge", 0), (2.5, 3, 3.5), 420, -3), (("dodge", 1), (2.5, 3), 700, -3), (("dodge", 2), (4,), 1500, -4)):
         for q in beats:
             z = band(y, 60, top)
             put(out, z / np.abs(z).max() * .35, s.at(s.S(k, bar), q), g, .3)

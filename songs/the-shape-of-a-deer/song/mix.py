@@ -10,7 +10,7 @@ from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import FOOT, SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=KIT | dict(clap=KIT["clap"] - 9, kick=7, snare=7.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, cry=3), lights=dict(night=0, lamps=-3), corner=dict(corner=0), four=dict(low=0, mid=0, top=0), crowd=dict(everybody=0), man=dict(man=0), seat=dict(seat=-3, driver=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
+BUS = dict(drums=KIT | dict(clap=KIT["clap"] - 11, kick=7, snare=7.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, cry=2), lights=dict(night=0, lamps=-3), corner=dict(corner=0), four=dict(low=0, mid=0, top=0), crowd=dict(everybody=0), man=dict(man=0), seat=dict(seat=-3, driver=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
 PLAN = dict(drums=dict(lock=2, v1=3, pre1=4, c1=6, on1=4, v2=4, c2=6.5, clouds=(5.5, 8), c3=8), bass=dict(lock=2, v1=1, pre1=2, c1=4, on1=2, v2=2, c2=4, clouds=4, c3=5),
             guitars=dict(pre1=-4, c1=1, on1=-4, v2=-5, c2=1, clouds=(0, 5), c3=1), lights=dict(c1=-2, c2=-1.5, clouds=(-6, 2), c3=3), crowd=dict(clouds=(-7, 0), c3=5), corner=dict(away=0, lock=1, v1=-3, pre1=-4, on1=-3, v2=-5), four=dict(v1=-3, pre1=-4, c1=.5, v2=-5, c2=1, clouds=(3, 5), c3=5, brake=-2))
 SING = dict(on1=2.2, v1=3.2, pre1=4, c1=5.2, v2=3.8, c2=5.4, dark=2.5, c3=6.8)
