@@ -39,6 +39,6 @@ Codex, blind, his card in front, a new one each time. Nobody human has heard it,
 | dock, bare feet, the jump, water running off, drips | `found/SOURCES.json` | CC0 1.0 |
 | the pool from the bottom (209459) | the program's `water` bank, `banks/README.md` | CC0 1.0 |
 | every instrument | the program's banks, `banks/README.md` | as listed there, free for commercial use |
-| the hum | made by the program (`song/voice.py`), nobody's recording | |
+| the tune (pedal steel) | made by the program from measured strings (`soundings/instruments/guitar/pedalsteel.py`), nobody's recording | |
 
 `splash` is a real jump into a real pool; its deep note and the tuned bubbles after it are made. No reference recording is in it.

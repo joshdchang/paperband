@@ -24,7 +24,7 @@ def bars(*names):
 
 def thumb():
     """Close, low, thumb and the flesh of the fingers. It eases off under her and speaks in the holes."""
-    hears = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .5) for _, r in page.tune]
+    hears = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .34) for _, r in page.tune]
     return p.pick(s, SHAPE, page.pick("thumb", LOW, .6), CAPO, 4, "thumb", body="measured", hears=hears, sway=.02)
 
 
@@ -123,7 +123,6 @@ def steel():
         rows.append((s.at(b, path[0][0]), [(s.long(b, path[0][0], q - path[0][0]), m) for q, m in path], s.long(b, path[0][0], long), hard))
     u, v = S("up"), S("v1")
     says(u, [(0, 67), (.8, 70)], 3.6)
-    says(u + 1, [(0, 72), (1.4, 70), (2.4, 67)], 3.8, .5)
     says(S("c1", 8), [(0, 65), (.7, 67), (2.2, 70)], 4, .5)
     return p.side(pedalsteel.play(s.N, [rows], 5, bright=.7, rock=.12), .25)
 

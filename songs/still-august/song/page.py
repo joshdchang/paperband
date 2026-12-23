@@ -11,7 +11,7 @@ TEXT = dict(
     c1=LAKE,
     v2=["The trees took ev-ery-thing off", "and they still won't come in.", "There's steam off my arms,", "I'm warm as bread."],
     c2=[*LAKE[:2], "Come in,", LAKE[3]],
-    down=["Down here the moon's in pie-ces", "and ev-ery piece is warm.", "No-bo-dy's cold,", "no-bo-dy's late.", "Don't count to three."],
+    down=["Down here the moon's in pie-ces", "and ev-ery piece is warm.", "Don't count to three."],
     c3=["You're in, you're in,", "it's still Au-gust in the wa-ter.", "Stay in, stay in,", "no-bo-dy's told the lake.", "Still Au-gust in the wa-ter.", "Stay in, stay in,", "no-bo-dy tell the lake."])
 MOMENTS = [("under", 0, 0, "Under. The first thing down there is the hook, before anybody has sung it."), ("c1", 0, 0, "The boards of the dock are the drum."), ("c3", 0, 0, "The other one jumps.")]
 LOOK = dict(ground="#0f1a20", line="#2c4048", dim="#93a9ad", text="#dfe9e6", bright="#ffffff", light="#f0b765", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")

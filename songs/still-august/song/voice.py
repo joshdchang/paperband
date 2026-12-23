@@ -95,12 +95,12 @@ def keys(rows, down=0, seed=6, ring=.0, hard=.62):
 
 
 def steel(rows, up=0, seed=12):
-    """Every word is picked where it is. Only "August" is reached for: the pedal pulls it up out of "still"."""
+    """Every word is picked where it is. Only the last "August" is reached for: the pedal pulls it up out of "still". A listener called the same bend in every chorus a mannerism."""
     notes, rng = [], np.random.default_rng(seed)
     for r in rows:
         for j, (t, p, d, w, lean) in enumerate(r):
-            pulled = w == "au" or w.startswith("~")
-            notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (.8 if lean else rng.uniform(.5, .6)), *(("pull",) if pulled else ())))
+            pulled = w == "au" and t > s.at(s.S("c3")) or w.startswith("~") and j and abs(p - r[j - 1][1]) <= 3
+            notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (rng.uniform(.78, .92) if lean and d > .5 else rng.uniform(.55, .7) if lean else rng.uniform(.28, .42)), *(("pull",) if pulled else ())))
     return instruments.play("pedal_steel", notes, T, seed, rock=.1, slow=.2, hide=.45, bright=.65, wet=.3, far=.12)
 
 
@@ -142,8 +142,8 @@ def told_close(rows, seed=15):
             end = at[j + 1] if j + 1 < len(r) else t + d
             over = w[-1] in "tkpd" and w != "and"
             hold = (end - t) * (.85 if over else 1.0) + (.35 if j + 1 == len(r) and not over else .03)
-            hard = .82 if j == big else rng.uniform(.5, .62) if lean else rng.uniform(.24, .4)
-            slid = j and not lean and w[0] in SOFT and abs(p - r[j - 1][1]) <= 2 and rng.random() < .4
+            hard = .9 if j == big else rng.uniform(.46, .6) if lean else rng.uniform(.14, .3)
+            slid = j == 2 and not lean and r is rows[2]  # once, early, where the breath is seen
             notes.append((t, p, hold, hard, slid))
     return instruments.play("pedal_steel", [(*n[:4], *(("pull",) if n[4] else ())) for n in notes], T, seed, rock=.07, slow=.2, hide=.6, bright=.5, wet=.18, far=.06)
 
