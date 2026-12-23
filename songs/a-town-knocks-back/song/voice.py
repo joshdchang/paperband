@@ -31,14 +31,19 @@ def words(row):
 
 
 # Lines that are only said, all in one breath, the way people talk when they have stopped performing. No voice under them.
-SAID = {"that wasnt me": "ðæt wˈʌznt mˌi.", "who told them where we sleep": "hˌu tˈOld ðɛm wˌɛɹ wi slˈip?", "dont turn over": "dˌOnt tɜɹn ˈOvəɹ.", "theyll take it for a yes": "ðAl tˌAk ɪt fɔɹ ə jˈɛs.", "say something": "sˌA sˈʌmθɪŋ.", "or say nothing": "ɔɹ sˌA nˈʌθɪŋ.", "you come an inch": "jˈu kˌʌm ɐn ˈɪnʧ."}
+SAID = ("that wasnt me", "i only touched the pillow", "youre breathing like somebody counting", "i can hear your eyes are open", "you said good night like shutting a drawer", "thats ruth in her nightgown", "with no shoes on", "theyve put out evry light", "who told them where we sleep", "nobody knock",
+        "mind the third stair", "it tells on you", "sixty people", "holding their breath", "dont turn over", "theyll take it for a yes", "say something", "or say nothing", "you come an inch")
+QUIET = set("the a an are your youre in her with them we on for it their like theyll theyve can theres".split())  # words nobody leans on when they talk
+talk = lambda row: " ".join(SAYS[w].replace("ˈ", "ˌ" if w in QUIET else "ˈ") for *_, w in words(row)) + "."
+
+
 line = lambda row: " ".join(w for *_, w in words(row))
 
 
-def told(row, who="af_nicole"):
+def told(row, who="af_nicole", speed=.8):
     """A line, said whole by somebody, ready to be laid on its notes."""
     W = words(row)
-    return Line([SAYS[w] for *_, w in W], who), [(row[a][0], row[z][0] + row[z][2] * .92 - row[a][0]) for a, z, _ in W]
+    return Line([SAYS[w] for *_, w in W], who, speed), [(row[a][0], row[z][0] + row[z][2] * .92 - row[a][0]) for a, z, _ in W]
 
 
 power = lambda y: np.sqrt((y ** 2).mean()) + 1e-9
@@ -49,7 +54,7 @@ def hers():
     """(section, when it begins, breath, voice) for each line she sings."""
     for j, (section, row) in enumerate(TUNE):
         if line(row) not in SAID:
-            who, when = told(row)
+            who, when = told(row, speed=.62)  # slowly, so that there is less to stretch
             yield (section, row[0][0], *who.on(when, [(t, p + DOWN) for t, p, *_ in row], seed=j))
 
 
@@ -57,8 +62,8 @@ def breathed():
     """The whisper."""
     out = silence(s.N)
     for section, row in TUNE:
-        if letters := SAID.get(line(row)):
-            y = whisper.say(letters, .9)
+        if line(row) in SAID:
+            y = whisper.say(talk(row), .82)
             put(out, y / power(y) * .06, row[0][0] - .06, 0)
     for section, t, begin, y, _ in hers():
         if t < FULL or section != "c3":
@@ -80,24 +85,29 @@ TOWN = "am_michael bf_emma am_onyx af_bella bm_george am_fenrir af_sarah bm_lewi
 
 def town(rows, people=28, seed=3):
     """The same words from people who don't sing for a living: every one another mouth, another size, late or early, off by his own amount, and not all of them in the same place."""
-    out, away, rng = silence(s.N), silence(s.N), np.random.default_rng(seed)
+    close, out, away, rng = silence(s.N), silence(s.N), silence(s.N), np.random.default_rng(seed)
     pans = rng.permutation(np.linspace(-1, 1, people))
     for j in range(people):
         name = TOWN[j % len(TOWN)]
         man, size = name[1] == "m", rng.normal(1, .045)
         down = -12 if man and j % 4 else -24 if man else (-12 if j % 2 else 0)
-        late, off, far, loud = rng.normal(.01, .03), rng.normal(-5, 16), rng.random() < .4, rng.normal(0, 2.2) - (5 if down == 0 else 0)
+        late, off, far, loud = rng.normal(.02, .045), rng.normal(-5, 18), rng.random() < .45, rng.normal(0, 2.2) - (5 if down == 0 else 0)
         for k, row in enumerate(rows):
             who, when = told(row, name)
-            slip = late + rng.normal(0, .015)
-            begin, air, y = who.on([(t + rng.normal(0, .012), d) for t, d in when], [(t, p + down) for t, p, *_ in row], seed=100 * j + k, size=size, off=off, loose=2.2)
-            y = y / power(y) * .07 + air.mean(1) / power(air) * .02
+            slip = late + rng.normal(0, .025)
+            begin, air, y = who.on([(t + rng.normal(0, .02), d * rng.uniform(.7, 1.1)) for t, d in when], [(t, p + down) for t, p, *_ in row], seed=100 * j + k, size=size, off=off, loose=2.2)
+            y = y / power(y) * .07 + air.mean(1) / power(air) * .009
             y = np.stack([y, y], 1)
-            if far:
-                put(away, fx(y, shelf(3500, -7)), begin + slip + .02, loud - 5, pans[j])
+            if j < 5:  # at the bed's end, bending down to you
+                near = pans[j] * .5 + (.5 if pans[j] > 0 else -.5)
+                put(close, y, begin + slip * .5, loud + 3, near)
+            elif far:  # still in the garden: later, darker, and off the wall across the road
+                wait = rng.uniform(.03, .14)
+                put(away, fx(y, shelf(3200, -8)), begin + slip + wait, loud - 3, pans[j])
+                put(away, band(y, 300, 2400), begin + slip + wait + .19, loud - 12, -pans[j])
             else:
                 put(out, y, begin + slip, loud, pans[j])
-    out = out + away + .35 * room(band(out * .5 + away, 200, 6000), .9, .8, 4500)
+    out = close + out + away + .35 * room(band(out * .5 + away, 200, 6000), .9, .8, 4500)
     return fx(out, bell(300, -2, .7), bell(2600, 3, .8), comp(-20, 2.5, 8, 120)) / np.sqrt(people) * 2
 
 

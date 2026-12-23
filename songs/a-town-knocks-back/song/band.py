@@ -190,7 +190,7 @@ def other():
     out, rng = silence(s.N), np.random.default_rng(12)
     for e in page.events("other"):
         x = found("sleepbr", *((9.6, .9) if e.what == "i" else (8.0, 1.1)), semis=-2 + rng.normal(0, .3), rms=.04)
-        put(out, trim(x, .35, .45), s.at(e.bar, e.beat), 0, .5)
+        put(out, trim(x, .35, .45), s.at(e.bar, e.beat) + rng.uniform(.1, .7), rng.uniform(-4, 0), .5)
     return fx(band(out, 180, 7000), bell(900, 2, .7))
 
 
@@ -210,8 +210,8 @@ def air(at, long, into, together, seed, people=60):
 def breath():
     """They have come nine miles. At first each breathes for himself; then it is one breath, as when many people sleep in a room; then they take one in and hold it. The knock has said it: nobody hears them let go."""
     a, d = s.at(s.S("stay")), 4 * s.U
-    out = air(a + .4, 1.5, True, .35, 1) + air(a + 2.0, 1.9, False, .35, 2) + air(a + 3.9, 1.3, True, .16, 3) + air(a + 5.2, 2.2, False, .14, 4) + air(a + 3 * d + 2.6 * s.U, 1.3, True, .08, 5)
-    return out + air(s.at(s.S("c3", 1), 2.5), .9, True, .08, 6) + air(s.at(s.S("wall"), 3.2), 1.2, True, .08, 7)
+    out = air(a + .5, 1.4, True, .5, 1) + air(a + 2.0, 2.3, False, .6, 2) + .6 * air(a + 4.1, 1.2, True, .3, 3) + .7 * air(a + 4.9, 2.6, False, .4, 4) + .8 * air(a + 3 * d + 2.6 * s.U, 1.2, True, .14, 5)
+    return band(out + .6 * air(s.at(s.S("wall"), 3.2), 1.1, True, .2, 7), 400, 4200)
 
 
 PLAYERS = dict(doors=doors, tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)
