@@ -213,6 +213,18 @@ Tried on 23 Dec 2026 for a stand-in lead with no real words, on fifteen seconds 
 
 Every listener liked how it is phrased, and none believed the sound. Choirs of single syllables did win (`voice/people.py`): 5 against 2 and 1.
 
+## Real words on the hum's line (`voice/worded.py`)
+
+What worked, the same night, on Put Your Ear On It: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Three blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
+
+| Passage | The man (tenor, an octave under the page) | Others | The hum |
+| --- | --- | --- | --- |
+| Verse into chorus | **6.5 / 8** | a woman (treble) 4 / 6; the same, bending the notes herself 5 / 7 | 0 / 5 |
+| The same, sung in one go | **7 / 8**; in two goes 6 / 7 | a line said whole and bent (`voice/line.py`) 7 / 5: "I wanted the voice to start singing" | 1 / 6.5 |
+| Bridge into the last chorus | **7 / 7** | the same with a woman singing beside him 6 / 6 | 1 / 5 |
+
+Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
