@@ -32,12 +32,12 @@ def hands(shapes):
 def pick(s, shapes, play, capo, seed=4, who="picked", tune=(), body="model", **air):
     """A close acoustic, one string at a time. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)]
     tune: [(bar, beat, midi, beats, 0-1)], a melody on the top strings by the same hand
-    body="flattop": the recorded guitar, for every new song. Alone it stands in one place; for a wide one play it twice with two seeds and put side() round each."""
+    body="wood": the guitar for every new song. Alone it stands in one place; for a wide one play it twice with two seeds and put side() round each."""
     return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune], body=body, **air)
 
 
 def strum(s, shapes, play, capo, seed=21, body="cut", **air):
-    """An acoustic strummed twice by the same hands, one take each side. play(bar) as in acoustic.strum. body="flattop": the recorded guitar, for every new song."""
+    """An acoustic strummed twice by the same hands, one take each side. play(bar) as in acoustic.strum. body="wood": for every new song."""
     a, b = (acoustic.strum(s, hands(shapes), play, seed=seed + q, capo=capo, body=body, **air) for q in (0, 37))
     return side(a, -.8) + side(b, .8)
 

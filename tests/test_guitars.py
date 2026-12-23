@@ -1,52 +1,37 @@
-"""The recorded guitar and the steel: what listeners caught once must not come back."""
-import json
-
+"""The acoustic with body="wood", and the steel: what listeners caught once must not come back."""
 import numpy as np
-import pytest
 from scipy.signal import welch
 
-from soundings import BANKS, SR
-from soundings.guitar import STANDARD, Pluck, flattop
+from soundings import SR
+from soundings.guitar import STANDARD
 from soundings.players import acoustic, electric
 
-pytestmark = pytest.mark.skipif(not (BANKS / "flattop" / "index.json").exists(), reason="soundings banks get flattop")
 GRIP = (None, 48, 52, 55, 60, 64)
 
 
-def tone(y):
+def test_the_acoustic_has_no_hole_in_its_middle():
+    """It had up to 13 dB less from 500 Hz than from 250. Four records he loves have 0 to 4."""
+    y = acoustic.plucked([(.1 + .2 * i, s, GRIP[s], True, .3) for i, s in enumerate((1, 3, 4, 2, 5, 3, 1, 4, 3, 5))], [(0, GRIP)], STANDARD, 3, 1, life=0).mean(1)
     f, p = welch(y, SR, nperseg=8192)
-    return [10 * np.log10(p[(f >= a) & (f < 2 * a)].sum()) for a in (125, 250, 500, 1000, 2000, 4000, 8000)]
-
-
-def test_every_note_is_in_tune():
-    rows = json.loads((BANKS / "flattop" / "index.json").read_text())
-    assert len(rows) == 375 and max(abs(r["cents"]) for r in rows.values()) < 30
-
-
-def test_never_the_same_take_twice(monkeypatch):
-    used, real = [], flattop.note
-    monkeypatch.setattr(flattop, "note", lambda *a: used.append(a[:3]) or real(*a))
-    monkeypatch.setattr(flattop, "shine", lambda *a: (-10, -20))  # it reads the same recording again, to measure it
-    flattop.render([Pluck(3, 57, True, .3, .1 + .25 * i, .33 + .25 * i, .02, 0) for i in range(8)], [(0, GRIP)], STANDARD, 2 * SR + 9600, 1, ring=0)
-    assert len(used) == 8 and all(a != b for a, b in zip(used, used[1:]))
-
-
-def test_soft_and_hard_are_one_guitar_and_not_hollow():
-    """A run of strengths either side of a layer's edge must not jump in brightness, and the middle must be there: ours had 13 dB less from 500 Hz than from 250, records about none."""
-    def one(force):
-        return flattop.render([Pluck(s, m, True, force, .1 + .01 * s, 2, .05, 0) for s, m in enumerate(GRIP) if m], [(0, GRIP)], STANDARD, 2 * SR, 3)
-    rows = np.array([tone(one(f)) for f in (.14, .17, .2, .3, .5, .64, .68)])
-    bright = rows[:, 4] - rows[:, 1:3].max(1)
-    assert np.abs(np.diff(bright)).max() < 6 and bright[-1] > bright[0]
-    assert np.all(rows[:, 2] - rows[:, 1] > -8)
+    low, mid = (p[(f >= a) & (f < 2 * a)].sum() for a in (250, 500))
+    assert 10 * np.log10(mid / low) > -6
 
 
 def test_a_finger_put_down_on_a_ringing_string_is_heard_as_a_hammer(monkeypatch):
     got = []
-    monkeypatch.setattr(flattop, "render", lambda plucks, *a, **k: got.extend(plucks) or np.random.default_rng(1).normal(0, .01, a[2]).astype("f"))
+    monkeypatch.setattr(acoustic, "wood", lambda plucks, grips, tuning, n, seed: got.extend(plucks) or np.random.default_rng(1).normal(0, .01, n).astype("f"))
     up = tuple(m + 2 if s == 4 else m for s, m in enumerate(GRIP))
     acoustic.plucked([(.1, 4, 60, True, .3), (.1, 1, 48, True, .3)], [(0, GRIP), (.5, up)], STANDARD, 2, 1, life=0)
     assert [(p.string, p.note) for p in got if p.legato] == [(4, 62)]
+
+
+def test_the_hand_steps_back_under_a_singer_and_stays_near_the_beat():
+    strokes = [(.25 * i, 3, 55, True, .3) for i in range(40)]
+    alone, under = (acoustic.phrased(strokes, np.random.default_rng(3), hears=h) for h in ((), [(4, 3, .9)]))
+    force = lambda rows, a, b: np.mean([r[4] for r in rows if a < r[0] < b])
+    assert force(under, 4.5, 6.5) < .85 * force(alone, 4.5, 6.5)
+    assert force(under, 1, 3) > force(alone, 1, 3)
+    assert max(abs(a[0] - b[0]) for a, b in zip(strokes, alone)) <= .027
 
 
 def test_the_steel_arrives_in_tune():

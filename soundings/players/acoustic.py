@@ -1,7 +1,8 @@
 """Acoustic guitar, and one electric that glides.
 
-body="flattop" on strum and picked is the guitar to use in a new song: recorded strings that ring through each other (guitar/flattop.py). The defaults are the older
-instruments, kept because finished songs are played on them.
+For a new song say body="wood" to picked and strum: the string model under a hand that phrases, with the tone the records he loves share. The defaults are the older instruments, kept
+because finished songs are played on them. Recorded strings, every fret at three strengths from 24-bit originals, were built and heard against it four times and lost every time: "different
+recorded sound triggered", "an electric, amplified twang". One string at a time is not a guitar.
 
 strum    a steel-string guitar recorded one string at a time, and a wrist
 picked   the string model, for fingerpicking that has to ring through itself
@@ -12,6 +13,7 @@ glide    a clean electric sliding between long notes, far away
 Hands are written as {chord name: [(sixteenth, shape), ...]}, shapes low string to high: "x32010". A second shape inside the bar
 moves one finger, which is most of what makes a repeated pattern bearable."""
 import json
+from dataclasses import replace
 from functools import lru_cache
 
 import numpy as np
@@ -19,7 +21,7 @@ import soundfile as sf
 from scipy.interpolate import PchipInterpolator
 
 from .. import BANKS, ledger
-from ..guitar import STANDARD, Pluck, flattop, resonance
+from ..guitar import STANDARD, Pluck, resonance
 from ..guitar.hand import Hand, Planned, force
 from ..sound import SR, band, bell, both, comp, db, fx, level, put, render_voice, room, shelf, trim
 
@@ -45,8 +47,8 @@ def strum(score, hands, play, seed=0, capo=0, who="strum", loud=None, body="cut"
     """play(bar) -> [(sixteenth, how hard 0-1, "D" full down / "d" short down / "u" up, rings?)] or None for a bar of nothing.
     "u3" and "u4" say how many strings an upstroke catches; plain "u" decides by how hard it is. "x" is the hand coming down on all of them.
     Strings ring until they are struck again or the hand comes down. loud: (from, to) in seconds, where the level is set; the whole song if left out.
-    body: "cut" stops and starts each string by itself; "flattop" is one whole guitar under a hand learned from other guitarists, and takes what near() takes."""
-    if body == "flattop":
+    body: "cut" stops and starts each string by itself; "wood" is one whole guitar under a hand learned from other guitarists, and takes what swept() takes."""
+    if body != "cut":
         return swept(score, hands, play, seed, capo, who, loud, **air)
     rng, out, ring = np.random.default_rng(seed), np.zeros(score.N, "f"), {}
     tuning = [p + capo for p in STANDARD]
@@ -94,7 +96,7 @@ def strum(score, hands, play, seed=0, capo=0, who="strum", loud=None, body="cut"
     return fx(y * db(-20 - level(y[a:z])), comp(-20, 2.5, 10, 100))
 
 
-def near(y, mic="warm", loud=None, air=.16, squeeze=1.7):
+def near(y, loud=None, air=.16, squeeze=1.7):
     """A guitar in front of one microphone in a small room, (samples, 2). air: how much of the room. squeeze: the ratio of a slow compressor, which is what lets the ringing come up between strokes."""
     a, z = (round(t * SR) for t in loud or (0, len(y) / SR))
     y = both(band(y, 72, 15000))
@@ -103,36 +105,18 @@ def near(y, mic="warm", loud=None, air=.16, squeeze=1.7):
     return y * db(-20 - level(y[a:z]))
 
 
-def noises(grips, tuning, n, seed, how=1.0):
-    """What the left hand does on its way: skin along the three wound strings when a finger moves, a string let go. Now and then, and quiet."""
-    rng, out = np.random.default_rng(seed + 900), np.zeros(n, "f")
-    last = -1.
-    for (_, old), (t, new) in zip(grips, grips[1:]):
-        moved = [s for s in range(3) if old[s] and new[s] and old[s] != new[s] and old[s] > tuning[s] and new[s] > tuning[s]]
-        if moved and t - last > .8 and rng.random() < .4:
-            y = _noise("acoustic", f"glide{rng.integers(2)}")
-            _add(out, y, t - .07, .011 * how * rng.uniform(.4, 1))
-            last = t
-        gone = [s for s in range(6) if old[s] and old[s] != new[s]]
-        if gone and rng.random() < .6:
-            _add(out, _noise("flattop", f"finger{min(3, gone[0])}_{rng.integers(1, 6)}"), t - .035, .012 * how * rng.uniform(.4, 1))
-    return out
+def wood(plucks, grips, tuning, n, seed):
+    """The string model as one channel. Its own tone has a hole, up to 13 dB less from 500 Hz than from 250 where records have next to none: "less resonant". This fills it."""
+    end = n / SR
+    plucks = sorted((replace(e, stop=min(max(e.stop, e.start + .15), end - .05)) for e in plucks if e.start < end - .4), key=lambda e: e.start)
+    if not plucks:
+        return np.zeros(n, "f")
+    moves = [(t - .08, .35, old, new) for (_, old), (t, new) in zip(grips, grips[1:]) if old != new and t > .1]
+    y = resonance.render(plucks, grips, moves, tuning, n, seed, round_pick=True)
+    return fx(y, bell(105, -4, 1.2), bell(330, -2, 1), bell(800, 9.5, .6), bell(2300, 6, .8)).mean(1)
 
 
-@lru_cache(None)
-def _noise(bank, name):
-    x, _ = sf.read(BANKS / bank / f"{name}.flac", dtype="float32")
-    x = band(x if x.ndim == 1 else x.mean(1), 150, 6500)
-    return trim(x[: SR // 2] / (np.abs(x).max() + 1e-9), .004, .05)
-
-
-def _add(out, y, t, g):
-    a = round(t * SR)
-    if 0 <= a < len(out):
-        out[a: a + len(y)] += g * y[: len(out) - a]
-
-
-def swept(score, hands, play, seed, capo, who, loud, mic="warm", pick=.8, loose=.65, ring=1.0, air=.16, squeeze=1.7):
+def swept(score, hands, play, seed, capo, who, loud, loose=.65, air=.16, squeeze=1.7):
     """strum() on the whole guitar. loose: how far this hand wanders off the beat, 1 being the six people it was learned from."""
     rng, tuning = np.random.default_rng(seed), tuple(p + capo for p in STANDARD)
     plan, how, stops, grips = [], [], [], []
@@ -174,8 +158,7 @@ def swept(score, hands, play, seed, capo, who, loud, mic="warm", pick=.8, loose=
             ledger.note(who, t, m, beat)
             plucks.append(Pluck(s, m, down, hit, t, max(stop, t + .02), letting, 0))
     n = score.N
-    y = flattop.render(plucks, grips, tuning, n, seed, mic, pick, ring) + noises(grips, tuning, n, seed)
-    return near(y, mic, loud, air, squeeze)
+    return near(wood(plucks, grips, tuning, n, seed), loud, air, squeeze)
 
 
 def ringing(strokes, grips, tuning, end, seed):
@@ -188,9 +171,11 @@ def ringing(strokes, grips, tuning, end, seed):
     return resonance.render(plucks, grips, [], tuning, round(end * SR), seed, round_pick=True)
 
 
-def phrased(strokes, rng, life=1.0):
+def phrased(strokes, rng, life=1.0, sway=0.0, hears=()):
     """Somebody means it. The top note of what is ringing is the tune: it is leaned on, and what is under it steps back. Strength swells and falls over some four seconds, never twice
-    alike, the time leans with it (forward as it grows, a little late as it falls), and now and then a note is nearly missed. Never more than about 25 ms from the beat."""
+    alike, the time leans with it (forward as it grows, a little late as it falls), and now and then a note is nearly missed. Never more than about 25 ms from the beat.
+    sway: for a guitar with nobody to keep up with, the most seconds it may run ahead or hold back on top of that. .08 is a lot.
+    hears: whoever this guitar is playing under, [(seconds, seconds long, how hard 0-1)]: it eases off while they sing out and steps up into the holes they leave."""
     if not strokes or not life:
         return strokes
     strokes = sorted(strokes, key=lambda r: r[0])
@@ -202,18 +187,20 @@ def phrased(strokes, rng, life=1.0):
     out = []
     for i, (t, s, m, down, v) in enumerate(strokes):
         around = [r[2] for r in strokes[max(0, i - 5): i + 6] if abs(r[0] - t) < .5]
-        role = 1.2 if m >= max(around) else 1.05 if m <= min(around) else .84
+        role = 1.2 if m >= max(around) else 1.05 if m <= min(around) else .76
         g = role * (1 + .13 * np.interp(t, clock, swell)) * np.exp(rng.normal(0, .09)) * (.6 if rng.random() < .04 else 1)
+        if hears:
+            g *= 1.12 - .42 * max((v2 * min(1, (t - a + .15) / .3, (a + b - t + .1) / .4) for a, b, v2 in hears if a - .15 < t < a + b + .1), default=0)
         late = .0055 * np.interp(t, clock, drift) - .007 * np.interp(t, clock, push) + (.006 if role > 1.1 else 0) + rng.normal(0, .0025)
-        out.append((max(0, t + life * float(np.clip(late, -.022, .026))), s, m, down, v * (1 + life * (g - 1))))
+        out.append((max(0, t + life * float(np.clip(late, -.022, .026)) - sway * float(np.interp(t, clock, np.clip(push / 2, -1, 1)))), s, m, down, v * (1 + life * (g - 1))))
     return out
 
 
-def plucked(strokes, grips, tuning, end, seed, mic="warm", pick=.5, ring=1.0, air=.16, squeeze=1.7, life=1.0):
-    """The same strokes on recorded strings. A string rings until it is struck again or its finger moves. When a finger comes down on a string that is still ringing, or leaves it, and
-    nobody plucks it there, that is a hammer-on or a pull-off: write it as a second shape inside the bar. mic, ring, pick: guitar/flattop.py. air, squeeze: near(). life: phrased()."""
+def plucked(strokes, grips, tuning, end, seed, begin=0.0, air=.16, squeeze=1.7, life=1.0, sway=0.0, hears=()):
+    """The same strokes, phrased. A string rings until it is struck again or its finger moves. When a finger comes down on a string that is still ringing, or leaves it, and
+    nobody plucks it there, that is a hammer-on or a pull-off: write it as a second shape inside the bar. air, squeeze: near(). life, sway, hears: phrased()."""
     plucks, rng = [], np.random.default_rng(seed + 5)
-    strokes = phrased(strokes, rng, life)
+    strokes = phrased(strokes, rng, life, sway, [(a - begin, b, v) for a, b, v in hears])
     for s in range(6):
         lane = sorted((t, m, down, v, False) for t, k, m, down, v in strokes if k == s)
         own = [(t, g[s]) for t, g in grips]
@@ -229,8 +216,7 @@ def plucked(strokes, grips, tuning, end, seed, mic="warm", pick=.5, ring=1.0, ai
                 stop = again
             plucks.append(Pluck(s, m, down, v, t, max(stop, t + .03), .006 if after and after[4] and stop == again else .014 if stop == again else .07, 0, soft))
     n = round(end * SR)
-    y = flattop.render(plucks, grips, tuning, n, seed, mic, pick, ring) + noises(grips, tuning, n, seed)
-    return near(y, mic, None, air, squeeze)
+    return near(wood(plucks, grips, tuning, n, seed), None, air, squeeze)
 
 
 def fretted(grips, tune, tuning):
@@ -252,7 +238,7 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
     """One continuous performance. tune: [(bar, beat, midi, beats, strength 14-46)], a melody the same hand plays on the top strings while the rest goes on. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
     misses: a stroke that finds only damped strings still moves the hand, which changes every small unevenness after it. Honey in the Wires and
     Gold in the Throat were played that way.
-    body: "model" is the string model; "flattop" the recorded strings, which ring until something stops them, and take what plucked() takes."""
+    body: "model" is the string model as Static has it. "wood" is the same strings phrased, with the hole in their tone filled, and takes what plucked() takes."""
     last = last or score.total
     tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
     begin = max(0, score.at(first) - .4)
@@ -281,8 +267,8 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
     if not strokes:
         return out
     strokes.sort(key=lambda r: r[0])
-    if body == "flattop":
-        y = plucked(strokes, grips, tuning, score.at(last) - begin + 4, seed, **air)
+    if body != "model":
+        y = plucked(strokes, grips, tuning, score.at(last) - begin + 4, seed, begin=begin, **air)
         put(out, trim(y, .01, 1.2), begin)
         return out
     y = ringing(strokes, grips, tuning, score.at(last) - begin + 2.5, seed)

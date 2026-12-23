@@ -1,4 +1,4 @@
-"""Three short passages that ask a lot of the guitars, to hear a change to one of them on: soundings guitars [FOLDER] [picked|strummed|slid ...]
+"""Three short passages that ask a lot of the guitars, to hear a change to one of them on: soundings guitars [FOLDER] [picked|strummed|slid ...] [old]
 
 picked      one guitar alone, fingers, with hammered notes inside the chords
 strummed    a verse of plain strumming, two takes, one each side
@@ -23,51 +23,57 @@ CHORDS = {k: (40, [52, 56, 59]) for k in SHAPE}
 ROOT = {"E": 28, "C#m": 37, "A": 33, "Am": 33, "E/G#": 32, "Bsus": 35, "B": 35, "F#m": 30}
 
 
-def fingers(s, seed=4, light=1.0, **k):
-    rng = np.random.default_rng(seed + 50)
-    walk = np.convolve(rng.normal(0, 1, s.total * 16 + 40), np.hanning(24) / 3.4, "valid")
+# What the thumb and fingers do, a bar at a time and no two bars the same: it thins out where a phrase ends, so that there is somewhere for it to go.
+HAND = ["l.3.2.3.4.2.3.2.|l.3.2.3.l.3.2.4.|l.32..3.4.2.3.2.|l.3.2...4.3.2...|l.3.2.3.4.3.2.3.|l.3.2.3.l.2.3.2.|l.4.3.2.l.3...3.|l...4.3.2.......",
+        "l.2.3.4.l...3.2.|l...3.2.4.3.2.3.|l.3.4.2.3.2.3.2.|l.2.3.4.l.3.....|l.3...2.l.3.2.3.|l.2.3.2.4...3.2.|l.3.2.3.l...2.3.|l.3.2.4.3......."]
+# and the tune it plays on top while it does: (bar, beat, midi, beats, how hard)
+TOP = [(0, 1, 68, 1.5, .62), (0, 3, 71, 1, .7), (1, 0, 73, 2.5, .8), (1, 3, 71, .5, .5), (1, 3.5, 68, .5, .46), (2, 0, 69, 1.5, .7), (2, 2, 73, 1.5, .84), (3, 0, 72, 3, .66),
+       (4, .5, 71, 1, .6), (4, 2, 76, 2, .98), (5, 0, 73, 1.5, .74), (5, 2, 69, 1, .56), (5, 3, 66, 1, .5), (6, 0, 66, 1.5, .62), (6, 2, 64, .5, .48), (6, 2.75, 63, 1.25, .56), (7, .06, 64, 4, .6)]
+
+
+def fingers(s, seed=4, light=1.0, which=0, tune=(), **k):
+    bars = HAND[which].split("|")
+    arc = [.86, .98, 1.08, .8, 1.02, 1.12, .92, .74]
 
     def hand(bar):
         low = LOW[s.bars[bar]]
-        up = {"6": "4", "5": "4", "4": "3"}[low]
-        row = [(0, 36, low), (2, 23, "3"), (3, 25, "2"), (4, 28, up), (6, 30, "1"), (7, 21, "3"), (8, 33, low), (10, 27, "2"), (11, 21, "3"), (12, 28, up), (14, 26, "1"), (15, 20, "2")]
-        if bar % 2:
-            row = [(0, 36, low + "1"), (2, 22, "3"), (4, 28, up), (5, 23, "2"), (6, 27, "1"), (8, 32, low), (9, 20, "3"), (10, 26, "2"), (12, 28, up), (13, 21, "3"), (14, 25, "21")]
-        return [(q, light * v * (1 + .1 * walk[bar * 16 + q]), path, 2.5 * walk[bar * 16 + q]) for q, v, path in row]
-    return p.pick(s, SHAPE, hand, CAPO, seed, "fingers", **k)
+        return [(q, light * arc[bar] * (34 if c == "l" else 21) * (1.1 if q == 0 else 1), low if c == "l" else c, 0) for q, c in enumerate(bars[bar]) if c != "."]
+    return p.pick(s, SHAPE, hand, CAPO, seed, "fingers", tune, **k)
 
 
 def picked(**k):
-    s = Score(76, [("verse", 8)], ["E", "C#m", "A", "Am", "E/G#", "F#m", "Bsus", "E"], CHORDS, lead=.3, tail=2.5)
-    return fingers(s, **k)
+    s = Score(76, [("verse", 8)], ["E", "C#m", "A", "Am", "E/G#", "F#m", "Bsus", "E"], CHORDS, lead=.3, tail=2.5, pace=dict(verse=[.96, 1.0, 1.03, .88, 1.02, 1.05, .92, .8]))
+    return fingers(s, tune=TOP, **(dict(sway=.06) | k if k.get("body", "model") != "model" else k))
 
 
 def strummed(**k):
     s = Score(98, [("verse", 8)], ["E", "E", "C#m", "A", "E", "F#m", "A", "Bsus"], CHORDS, lead=.3, tail=2.5)
+    rows = ["D...d.u...u.d.u.|D.....u.d.u.d...|D...d.u...u.d.uu|D.......d.u.d.u.|D...d.u.d.u.d.u.|D..ud.u...u.d.u.|D...d.u.D.u.d.uu|D...............",
+            "5   3 2   2 3 2 |5     3 4 2 3   |6   4 3   3 4 23|6       3 2 3 3 |7   4 3 5 3 4 3 |7  24 3   4 5 3 |8   5 4 7 4 6 35|5               "]
+    way, hard = (r.split("|") for r in rows)
 
     def hand(bar):
-        a = [(0, .74, "D", 1), (4, .5, "d", 1), (6, .36, "u", 1), (8, .62, "d", 1), (10, .3, "u3", 1), (12, .56, "d", 1), (14, .4, "u", 1)]
-        b = [(0, .7, "D", 1), (4, .48, "d", 1), (6, .4, "u", 1), (7, .24, "d", 0), (10, .52, "u", 1), (12, .6, "d", 1), (14, .42, "u", 1), (15, .3, "d", 1)]
-        return b if bar % 2 else a
+        return [(q, int(h) / 10, "u3" if c == "u" and int(h) < 3 else c, 1) for q, (c, h) in enumerate(zip(way[bar], hard[bar])) if c != "."]
     return p.strum(s, SHAPE, hand, CAPO, **k)
 
 
 # (bar, beat, [(beats in, midi) ..], where it is let go, how hard) for the steel, and the second voice under some of it
-TUNE = [(0, 1.4, [(0, 68), (.15, 68), (1.3, 71)], 2.6, .75), (1, 0, [(0, 71), (.5, 71), (1.7, 68)], 1.9, .8), (1, 1.9, [(0, 68), (1.2, 64)], 2.1, .6),
-        (2, 0.1, [(0, 64), (.2, 64), (1.4, 69)], 1.7, .85), (2, 1.8, [(0, 69), (.3, 69), (1.5, 73)], 2.2, .95), (3, 0, [(0, 73), (.9, 72)], 1.7, .8), (3, 1.7, [(0, 72), (.6, 72), (1.9, 69)], 2.2, .7),
-        (4, 0, [(0, 69), (.1, 69), (1.1, 71)], 1.4, .7), (4, 1.4, [(0, 71), (.7, 71), (2.0, 76)], 2.6, 1.), (5, 0, [(0, 76), (1.1, 76), (2.2, 73)], 2.4, .9), (5, 2.4, [(0, 73), (.1, 73), (1.4, 69)], 1.6, .7),
-        (6, 0.1, [(0, 69), (1.0, 71)], 1.8, .8), (6, 1.9, [(0, 71), (.2, 71), (1.3, 66), (2.3, 68)], 2.6, .85), (7, .6, [(0, 68), (.7, 68), (2.0, 64)], 4.0, .7)]
-UNDER = [(4, 1.4, [(0, 68), (2.0, 68)], 2.6, .6), (5, 0, [(0, 73), (1.1, 73), (2.2, 69)], 2.4, .6), (6, 1.9, [(0, 66), (1.3, 66), (2.3, 63)], 2.6, .5), (7, .6, [(0, 64), (.7, 64), (2.0, 59)], 4.0, .5)]
+TUNE = [(0, 1.7, [(0, 68), (1.0, 71)], 2.9, .6), (1, .75, [(0, 71), (.3, 71), (1.5, 68)], 2.2, .75), (1, 3.1, [(0, 68), (.9, 64)], 1.0, .42),
+        (2, .35, [(0, 64), (1.3, 69)], 1.9, .8), (2, 2.4, [(0, 69), (.7, 73), (2.2, 73), (2.7, 72)], 4.1, .95), (3, 2.6, [(0, 72), (.8, 69)], 1.3, .4),
+        (4, .3, [(0, 69), (.7, 71)], 1.1, .6), (4, 1.45, [(0, 71), (.25, 71), (1.5, 76)], 3.4, 1.), (5, .95, [(0, 76), (.5, 76), (1.6, 73)], 1.9, .8), (5, 3.0, [(0, 73), (.7, 69)], 1.3, .5),
+        (6, .5, [(0, 69), (.6, 71)], 1.3, .7), (6, 1.9, [(0, 71), (1.2, 66), (2.0, 66), (2.6, 68)], 2.9, .8), (7, 1.0, [(0, 68), (.5, 68), (2.1, 64)], 4.0, .6)]
+UNDER = [(4, 1.45, [(0, 68), (1.5, 68)], 3.4, .6), (5, .95, [(0, 73), (.5, 73), (1.6, 69)], 1.9, .55), (6, 1.9, [(0, 66), (1.2, 66), (2.6, 63)], 2.9, .5), (7, 1.0, [(0, 64), (.5, 64), (2.1, 59)], 4.0, .45)]
 
 
 def slid(old=False, **k):
-    s = Score(76, [("solo", 8)], ["E", "C#m", "A", "Am", "E/G#", "C#m", "Bsus", "E"], CHORDS, lead=.3, tail=3.5)
+    s = Score(76, [("solo", 8)], ["E", "C#m", "A", "Am", "E/G#", "C#m", "Bsus", "E"], CHORDS, lead=.3, tail=3.5, pace=dict(solo=[.99, 1, 1.01, .95, 1.01, 1.02, .95, .9]))
+    sung = [(s.at(b, q), s.long(b, q, d), v) for b, q, _, d, v in TUNE]
     if old:
         lead = p.glide(s, [(b, q, line, .15, 0) for b, q, line, _, _ in TUNE + UNDER])
-        a, b = fingers(s, 4), fingers(s, 41)
+        a, b = fingers(s, 4), fingers(s, 41, which=1)
     else:
         lead = p.steel(s, TUNE, UNDER)
-        a, b = fingers(s, 4, body="flattop", **k), fingers(s, 41, body="flattop", **k)
+        a, b = (fingers(s, seed, which=w, body="wood", hears=sung, **k) for w, seed in enumerate((4, 41)))
     band_ = p.side(a, -.75) + p.side(b, .75)
     low = p.bass(s, lambda bar: [(0, ROOT[s.bars[bar]], 2.4, .7), (2.5, ROOT[s.bars[bar]], 1.4, .55)], sub=.5, smooth=True)
 
@@ -92,7 +98,7 @@ def main(argv):
         if "old" in argv:
             y = made[k](**(dict(old=True) if k == "slid" else {}))
         else:
-            y = made[k](**({} if k == "slid" else dict(body="flattop")))
+            y = made[k](**({} if k == "slid" else dict(body="wood")))
         y = y * db(-17 - level(y))
         y = y * min(1, .95 / np.abs(y).max())
         sf.write(out / f"{k}.wav", y, SR, subtype="PCM_16")
