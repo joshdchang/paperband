@@ -1,7 +1,7 @@
 """Somebody with a trumpet, a flute, a clarinet or a saxophone, playing a line that has words. tube.py is the sound; this is the breath.
 
-One breath a line. A word that begins on a t or a k is tongued: the air stops and is let go. One on a d or an m is only touched. One on a vowel, an l or a w has no tongue at all: the lips or the fingers move and the
-air goes on, and if it is the same note again the breath dips. A word that ends on a t is let go of short, as it would be said; one that ends on an open vowel or an m fades. The words the page leans on
+One breath goes through a line. A note says how hard it wants to be and the breath is on its way there from the last one; it never starts again, or every note is a puff and it sounds like a machine. The fingers move and the air goes on: it gives by a
+few dB, no two alike. Only a t or a k on a word that matters is tongued, softly, and so is the same note again. A line's last word is let go of short if it ends on a t, and fades if it ends on an open vowel or an m. The words the page leans on
 come a hair late, bloom after they have begun, and are the brightest; the little ones are quick, early and dull. The air comes a tenth of a second before a line's first note, thins as the tone settles and is the last to go, and no two lines running are left the same way."""
 from dataclasses import dataclass
 from functools import partial
@@ -47,10 +47,6 @@ def ramp(x):
     return x * x * (3 - 2 * x)
 
 
-SHAPES = (  # what somebody does with a held note: (how far through it, how hard)
-    ((0, .72), (.2, 1.04), (.5, .95), (1, .58)), ((0, .92), (.1, 1), (.45, .78), (1, .5)), ((0, .58), (.45, 1.06), (.7, 1), (1, .6)), ((0, .8), (.3, .84), (.7, 1.04), (1, .72)))
-
-
 ENDS = (  # how much sooner than it is written, how long it takes, how much air is left over, how far it drops
     ((.0, .05), (.1, .15), (.02, .07), (.0, .06)), ((.0, .1), (.2, .34), (.03, .12), (.05, .2)), ((.08, .16), (.14, .24), (.17, .28), (.0, .1)), ((.02, .1), (.14, .2), (.03, .1), (.3, .8)))
 
@@ -62,12 +58,11 @@ def breathed(line, who, rng, soft=1., leaves=0):
     n = int((end - begin) * RATE)
     t = begin + np.arange(n) / RATE
     pitch, wind, shut, air = np.full(n, float(line[0].key)), np.zeros(n), np.zeros(n), np.zeros(n)
-    starts, turns = [], []
+    starts, turns, knots, live = [], [], [], np.ones(n)
     top = max(range(len(line)), key=lambda i: (line[i].lean, line[i].key + 4 * line[i].long))  # what the line is going to
     reach = [i for i in range(1, len(line)) if line[i].lean and 0 < abs(line[i].key - line[i - 1].key) <= 5 and line[i].long > .4 and line[i].shut < .7]
     reach = max(reach, key=lambda i: line[i].long + .3 * (i == top)) if reach else -1  # one word in a line is slid to
     slid = {i for i, w in enumerate(line) if i and w.climbs} or {reach}  # unless the page says which
-    kind = -1
     mood, wait, eager = rng.uniform(.92, 1.08), rng.normal(.006, .012), rng.uniform(.55, 1.6)  # the same words a second time are not said the same way
     line = [w._replace(at=w.at + wait) for w in line]
     for i, w in enumerate(line[1:], 1):  # a word carried on to a long note lives there: it isn't one of the little ones
@@ -77,7 +72,8 @@ def breathed(line, who, rng, soft=1., leaves=0):
         first, last = i == 0, i == len(line) - 1
         nxt = None if last else line[i + 1]
         lean, quick = w.lean, w.long < .36
-        tongued = not w.more and w.shut > .42 and not (quick and not lean and w.shut < .7)
+        parted = not first and w.at - line[i - 1].at - line[i - 1].long > .1  # the page has a rest there
+        tongued = not first and not w.more and w.shut > .85 and (lean or rng.uniform() < .35)  # a t or a k, where the line leans; the rest are said by the fingers
         same = not first and abs(w.key - line[i - 1].key) < .5
         on = w.at + (rng.normal(.013, .01) if lean and not first else rng.normal(-.009, .01) if not first else 0)
         off = w.at + w.long
@@ -87,17 +83,12 @@ def breathed(line, who, rng, soft=1., leaves=0):
         z = (nxt.at if nxt else off) if not (nxt and nxt.at - off > .06) else off
         u = (t - on) / max(.05, z - on)
         here = (t >= on - .012) & (t < z)
-        if w.long > .5:
-            kind = int(rng.choice([k for k in range(len(SHAPES)) if k != kind]))
-            x, y = np.array(SHAPES[kind]).T
-            if nxt and w.long > .9 and nxt.key > w.key:  # it settles, and gathers itself for what comes next
-                x, y = np.array([(0, .84), (.2, 1.), (.62, .62), (1, .98)]).T
-            y = (1 + (y - 1) * (1.15 + .3 * who.moves if lean else .7 + .4 * who.moves)) * (1 + who.moves * rng.uniform(-.07, .07, len(y)) if who.moves else 1)  # further than seems polite: held evenly it is a keyboard
-            if last and w.long > .9:
-                y = y * np.interp(x, [0, .5 - .1 * who.moves, 1], [1, .95 - .05 * who.moves, .55 - .1 * who.moves])
-        else:
-            x, y = np.array([*(((0, rng.uniform(.6, .95)), (rng.uniform(.15, .45), 1.)) if who.moves else ((0, .74), (.3, 1.))), (1, .6 if quick and not lean else .7)]).T
-        wind[here] = much * np.interp(u[here], x, y)
+        # one breath over the whole line: a note says how hard it wants to be, and the breath is on its way there from the last one and away to the next. It never starts again
+        knots.append((on + min(.35 * w.long, .22), much))
+        if w.long > .6:
+            on_way = nxt and nxt.key > w.key and w.long > .9  # it settles, and gathers itself for what comes next
+            knots.append((z - min(.3 * w.long, .3), much * (rng.uniform(.62, .8) if last else rng.uniform(.95, 1.05) if on_way else rng.uniform(.8, .95))))
+            live[here] = (1 + rng.uniform(-.14, .05) * np.sin(np.pi * np.clip(u, 0, 1)) if on_way else 1 + rng.uniform(.0, .12 + .06 * who.moves) * np.sin(np.pi * np.clip(u, 0, 1) ** rng.uniform(.5, 1.3)))[here]
         # the pitch: where it comes from, how it gets there
         if first:  # real ones: from 70 cents under, and there in about a tenth of a second
             pitch[:] = w.key - rng.uniform(*(who.under if lean else np.multiply(who.under, .4))) * (1 + 1.5 * w.climbs) * np.exp(-np.maximum(t - on + .02, 0) / rng.uniform(.035, .055))
@@ -115,25 +106,25 @@ def breathed(line, who, rng, soft=1., leaves=0):
         if first:
             shut += 70 * (1 - ramp((t - (on - who.speaks)) / ((.024 + .045 * (1 - w.shut)) * (.6 + .5 * eager))))
             starts.append((k - who.speaks * RATE, w.shut))
-        elif tongued:
-            deep, gap = (9 + 20 * (w.shut - .4) / .6) * who.tongue * rng.uniform(.8, 1.2), .02 + .03 * w.shut
-            shut += deep * ramp((t - (on - gap - .024)) / .024) * (1 - ramp((t - (on - .012)) / (.014 + .012 * (1 - w.shut))))
-            starts.append((k - 3, w.shut)) if w.shut > .55 else turns.append(k)
-        else:
-            dip = rng.uniform(6, 10) if same else rng.uniform(1, 3.5) + 6 * w.shut
-            shut += (0 if w.more and not same else dip) * np.exp(-((t - on + .012) / .024) ** 2)
+        elif parted:
+            shut += (12 + 12 * (1 - w.shut)) * np.exp(-(np.maximum(on - t, 0) / .03) ** 2) * np.exp(-np.maximum(t - on, 0) / .014) * (t > on - .1)
+            starts.append((k - 3, w.shut))
+        else:  # real ones, in a slow tune: 2 to 7 dB with no tongue, over in a twentieth of a second; a soft tongue 8 to 14
+            dip = rng.uniform(8, 15) * (.4 + .6 * who.tongue) if same or tongued else rng.gamma(2., .9) + .2 * abs(w.key - line[i - 1].key) + 2.5 * (w.shut if not w.more else 0)
+            shut += dip * np.exp(-((t - on + .01) / (.022 if tongued or same else .017)) ** 2)
             turns.append(k)
         if w.long > .5:  # nobody holds a note still
-            wind[here] *= 1 + ((.07 + .03 * who.moves) * slow(rng, n, .3) * ramp((t - on) / .15))[here]
-            pitch += who.drift * 1.3 * slow(rng, n, .28) * ramp((t - on) / .2) * ramp((z - t) / .1)
+            live[here] *= 1 + ((.07 + .03 * who.moves) * slow(rng, n, .3) * ramp((t - on) / .15))[here]
+            pitch += who.drift * 1.3 * slow(rng, n, rng.uniform(.2, .45)) * ramp((t - on) / .2) * ramp((z - t) / .1)
             # and it gives a little in the middle, and comes back, or doesn't
             pitch -= rng.uniform(.04, .14) * np.interp(u, [0, .25, .65, 1], [0, 0, 1, rng.choice([.2, .6, 1.3])]) * (t >= on) * (t < z + .3)
         # held: it starts to live late, and only a little
         if w.long > .62:
             rate, a = rng.uniform(*who.shake[:2]), w.at + w.long * rng.uniform(*who.late)
-            s = ramp((t - a) / .35) * ramp((z - t) / .12) * np.sin(2 * np.pi * (rate * (t - a) + .1 * (t - a) ** 2)) * rng.choice([.35, .7, 1.], p=[.35, .4, .25])
+            turning = np.cumsum(rate * (1 + .13 * slow(rng, n, .35))) / RATE  # never the same speed, or the same width, twice
+            s = ramp((t - a) / .35) * ramp((z - t) / .12) * np.sin(2 * np.pi * (turning - np.interp(a, t, turning))) * (1 + .4 * slow(rng, n, .3)) * rng.choice([.35, .7, 1.], p=[.35, .4, .25])
             pitch += who.shake[2] * s
-            wind *= 1 + who.shake[3] * s
+            live *= 1 + who.shake[3] * s
         # how it is let go
         if last:
             # four ways to leave a line, and no two lines running left the same way: he closes it, lets it go, lets the air outlast it, or drops off the end
@@ -143,22 +134,19 @@ def breathed(line, who, rng, soft=1., leaves=0):
             shut += 60 * ramp((t - (off - fall * .7)) / fall) ** 1.6
             drop = drop if w.stops else max(drop, rng.uniform(.15, .5))
             pitch -= drop * ramp((t - (off - fall)) / (1.3 * fall))
-            wind[t >= z] = wind[here][-1]
             air += breath * np.exp(-((t - off - .02) / (.035 + .05 * breath)) ** 2) * w.hard * (t < off + .3)
-        elif nxt.at - off > .06 or w.stops and not nxt.more and w.long > .25:
-            cut = min(off, nxt.at) - (.05 if w.stops else 0)
-            until = nxt.at - .02
-            shut += (30 if w.stops else 22) * ramp((t - cut) / .035) * (1 - ramp((t - until) / .02)) * (nxt.at - off > .06 or nxt.shut < .75)
+        elif nxt.at - off > .1:  # a rest on the page: he lets go, and it isn't cut
+            shut += 26 * ramp((t - off + (.06 if w.stops else .1)) / (.07 if w.stops else .13)) * (1 - ramp((t - nxt.at + .03) / .03))
         # the breath round it: it comes before the tone, is most as the tone wakes, thins as it settles and is the last to go
-        fresh, over = first or on - line[i - 1].at - line[i - 1].long > .06, last or nxt.at - off > .06
+        fresh, over = first or parted, last or nxt.at - off > .1
         lead = who.ahead if fresh else .03
         a = ramp((t - on + lead) / lead) ** (1.5 if fresh else 1) * (.8 + .5 * np.exp(-np.maximum(t - on - .03, 0) / .09))
         air = np.maximum(air, much * (.8 if quick else 1.) * a * np.exp(-np.maximum(t - (off if last else z), 0) / (rng.uniform(.07, .13) if over else .012)))
-        if tongued or first:
-            air += (.5 + 1.3 * w.shut) * much * np.exp(-(np.maximum(t - (on - .012), 0) / .02)) * (t >= on - .016)
-    k = np.hanning(7); k /= k.sum()
-    wind = np.convolve(np.maximum(wind, .02), k, "same") * soft * (1 + .035 * slow(rng, n, .4) + .012 * slow(rng, n, .05))
-    pitch = np.convolve(np.pad(pitch, 1, "edge"), [.25, .5, .25], "valid") + who.drift * slow(rng, n, .5) + .3 * who.drift * slow(rng, n, .06)
+        if tongued or parted or first:
+            air += (.3 if tongued else 1) * (.5 + 1.3 * w.shut) * much * np.exp(-(np.maximum(t - (on - .012), 0) / .02)) * (t >= on - .016)
+    k = np.hanning(int(.14 * RATE)); k /= k.sum()
+    wind = np.convolve(np.pad(np.interp(t, *np.array(knots).T), len(k), "edge"), k, "same")[len(k):-len(k)] * live * soft * (1 + .035 * slow(rng, n, .4) + .012 * slow(rng, n, .05))
+    pitch = np.convolve(np.pad(pitch, 1, "edge"), [.25, .5, .25], "valid") + who.drift * slow(rng, n, .5) + .15 * who.drift * slow(rng, n, .06)
     return begin, Breath(pitch, np.clip(wind, .01, 1.15), np.clip(shut, 0, 90), air, starts, turns)
 
 
@@ -186,7 +174,7 @@ def trumpet(lines, seconds, seed=0, soft=1.):
 
 
 FLUTE = Player(Tube((("altoflute", .6), ("flute", .25), ("bassflute", .15)), "altoflute", colours=((.08, -.3), (.26, .1), (.7, 1), (1.05, 1.7)), front=((200, 0), (1500, 0), (3000, -3), (6000, -9), (12000, -18)), halo=-26, air=-31,
-                    whisper=((90, -40), (250, -12), (600, -3), (1100, 0), (2000, -5), (3500, -15), (6000, -28), (16000, -60)), rises=24, still=.6), 55, 91,
+                    whisper=((90, -40), (250, -12), (600, -3), (1100, 0), (2000, -5), (3500, -15), (6000, -28), (16000, -60)), rises=24, still=.8), 55, 91,
                slur=(.008, .018), glide=(.08, .13), speaks=.04, shake=(4.6, 5.4, .03, .04), late=(.6, .8), ahead=.14, drift=.04, tongue=.75, cuts=.4, easy=72, deep=67, moves=0)
 # mostly the bass one, its boom taken down and its reed let through: the ordinary one down there was "a honk", the two evenly mixed "a ghost", an octave up "a whistle"
 CLARINET = Player(Tube((("bassclarinet", .7), ("clarinet", .3)), "bassclarinet", colours=((.08, -.45), (.5, .1), (1.05, .6)), rises=12, much=.85, heard=.8, wide=5, halo=-29, air=-31, front=((120, -8), (250, -2), (500, 2), (900, 5), (1500, 3), (3000, -5), (6000, -15), (12000, -26))),

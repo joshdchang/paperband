@@ -10,6 +10,7 @@ soundings audition bigger FROM LONG a.wav ...     the same, for where a chorus a
 soundings audition moves FROM LONG a.wav ...      the same, for what keeps the time: which makes you move, and which sounds like people playing in a room?
 soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
 soundings players a.wav b.wav ...                  different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
+soundings machine LONG a.wav@FROM real.wav@FROM ...  one instrument bare, beside a real player of it: which is the machine, and at what second did you know? The one question that has found what Josh hears
 soundings flaws FROM TO a.wav                      one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
 soundings point "WORD" FROM LONG FOLDER            he said a word about the sound: which player is it? the passage whole, and every stem in FOLDER alone
 
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import wave
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -64,6 +66,16 @@ PICK = LISTEN + """They are versions of the same passage. Some may be identical.
 
 """ + VOICE + """
 For each: one or two sentences on what stands out, good and bad. Then rank them from the one you would most want to hear in a song to the least, saying how sure you are of each step, and name any that sound the same to you. Last: what the best one still gets wrong.
+"""
+MACHINE = LISTEN + """Each is one instrument by itself, playing a slow tune: Several different performances, each there twice, in no order, and not all the same tune. At least one is a real person playing a real instrument, recorded with a microphone. At least one was made by a computer. They were recorded in different rooms on different equipment, so how clean, how noisy or how near a recording is tells you nothing: judge the playing.
+
+Listen once through each before you compare. Then for each:
+1. Person or machine? From 0 (certainly a machine) to 10 (certainly a person), and AT WHAT SECOND you knew, and what it was.
+2. The joins between notes. Does one breath, or one bow, go through the line, or is every note a new push? Is there anything pulsing, robotic or stepped in the small details? Point at the seconds. Or is it the other way, too smooth, like a slider?
+3. Inside the held notes: alive, dead, or wobbling regularly?
+4. Is it a sound you would want close to your ear for a whole song, 0 to 10?
+
+Last: put them in order from most to least like a person, say which two are the same performance where you can tell, and for the likeliest machine the three things that would fool you if they were put right, largest first.
 """
 PLAYING = LISTEN + """They are takes of the same short piece for guitar. Nobody sings. Some may be identical. Listen on your own terms, once through each before you compare.
 
@@ -314,6 +326,16 @@ def flaws(a, b, path):
     finish(d, [f"{path} from {a} to {b}"], FLAWS.format(files=listed(d)))
 
 
+def machine(long, files):
+    """Each from its own second on. One of them has to be a real person, or there is nothing to be a machine beside."""
+    cut = []
+    with TemporaryDirectory() as d:
+        for i, (path, a) in enumerate(f.rsplit("@", 1) for f in files):
+            cut.append(Path(d) / f"{i} {Path(path).parent.name} {Path(path).name}")
+            write(cut[-1], hear(path)[int(float(a) * SR): int((float(a) + float(long)) * SR)])
+        audition(0, long, cut, MACHINE)
+
+
 def players(paths):
     """Different pieces, each heard once: nothing to rank, only whether each instrument is believed."""
     d, key = place(), []
@@ -378,4 +400,4 @@ if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     asks = dict(playing=PLAYING, singing=SINGING, telling=TELLING.replace("{card}", (ROOT / "taste/card.md").read_text()), bigger=BIGGER.replace("{card}", (ROOT / "taste/card.md").read_text()), moves=MOVES.replace("{card}", (ROOT / "taste/card.md").read_text()), finished=FINISHED, let_out=LET_OUT)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), ends=lambda: ends(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
-         flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()
+         flaws=lambda: flaws(*rest), machine=lambda: machine(rest[0], rest[1:]), point=lambda: point(*rest))[what]()

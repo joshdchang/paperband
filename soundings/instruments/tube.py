@@ -235,7 +235,8 @@ def blow(tube, b, seed=0, parts=44):
         if lap:
             w = np.linspace(0, 1, 2 * lap)[: z - a, None]
             m = len(w)
-            c[:m] = C[a - 1] * (1 - w) + c[:m] * w
+            was, turned = C[a - 1], C[a - 1] * (1 - w) + c[:m] * w
+            c[:m] = turned / (np.abs(turned) + 1e-6) * (np.abs(was) * (1 - w) + np.abs(c[:m]) * w)  # how strong and which way, each by itself: mixed as they are, two notes cancel half way over and every slur has a hole in it
             p[:m] = cents[a - 1] * (1 - w[:, 0]) + p[:m] * w[:, 0]
             h[:m] = hiss[a - 1] * (1 - w) + h[:m] * w
         C[a:z], cents[a:z], hiss[a:z] = c, p, h
