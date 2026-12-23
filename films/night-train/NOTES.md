@@ -40,8 +40,7 @@ Wheels cross a rail joint every 1.5 seconds, and every cut lands on one.
    `wax` rubs four lamp colours on top through real crayon strokes and paper, and only where the print is dark. Redrawn eight times a second.
 4. `glass.py` puts people in; people outside are cut in wood like everything else. `film.py` is the shots, `sound.py` the sound, `film.py join` the film.
 
-This version was all made on Kraken: about 35 minutes for the places and 30 for the printing, on a busy machine. Josh opened the Mac to Kraken on 23 Dec 2026, after it was printed: `ssh joshs-macbook-pro 'blender --version'` answers
-with Blender 5.2.3 on an M4 Pro. It has to be awake, was on battery, and had 14 GB free, so draw there in batches and bring the frames back (`out/raw` is 40 MB a frame).
+Made on one busy machine without a graphics card: about 35 minutes for the places and 30 for the printing.
 
 `check.py` looks for missing frames, jumps and flashing. `out/raw` and `out/frames` are kept until Josh has said what he thinks, so one shot can be redone without the rest; then delete them.
 
