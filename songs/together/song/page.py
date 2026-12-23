@@ -20,7 +20,7 @@ MOMENTS = [
     ("hum", 0, 0, "Only the fan."),
     ("hum", 2, 0, "One player has never been heard, because he only plays along with it."),
     ("c3", 0, 0, "Both tunes. They always fitted."),
-    ("c3", 8, 0, "Every other time, this went down."),
+    ("c3", 8, 0, "The smallest voice in the building. Every other time, this went down."),
     ("c3", 12, 0, "His, by the whole building."),
     ("home", 0, 0, "Doors."),
     ("home", 4, 2, "Off, on the same note as before."),
@@ -40,6 +40,6 @@ def lit(*rows, floor=.35):
 
 
 _t = lambda name, bar=0, q=0: round(s.at(s.S(name, bar), q), 2)
-CUE = dict(beat=round(s.U, 4), zero=s.lead, fan=[[round(max(0, float(x)), 2) for x in r] for r in FAN], glad=[_t("shaft", 3), _t("alone", 7)], voices=[_t("c3", 8), _t("home")], together=[_t("c3"), _t("home")], end=round(s.at(s.total), 2),
+CUE = dict(beat=round(s.U, 4), zero=s.lead, fan=[[round(max(0, float(x)), 2) for x in r] for r in FAN], glad=[_t("shaft", 3), _t("alone", 7)], voices=[_t("c3", 12), _t("home")], together=[_t("c3"), _t("home")], end=round(s.at(s.total), 2),
            drums=[[round(s.at(a), 2), round(s.at(z), 2)] for _, a, z in SECTIONS],
            rooms=[lit("piano", "left"), lit("harp"), lit("squeeze"), lit("horns"), lit("fingers", "strum"), lit("stomps", "claps", floor=.9), lit("upright", "bass"), lit("lead", floor=.9)])

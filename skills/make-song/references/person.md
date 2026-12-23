@@ -215,15 +215,18 @@ Every listener liked how it is phrased, and none believed the sound. Choirs of s
 
 ## Real words on the hum's line (`voice/worded.py`)
 
-What worked, the same night, on Put Your Ear On It: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Three blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
+What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Six blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
 
 | Passage | The man (tenor, an octave under the page) | Others | The hum |
 | --- | --- | --- | --- |
 | Verse into chorus | **6.5 / 8** | a woman (treble) 4 / 6; the same, bending the notes herself 5 / 7 | 0 / 5 |
 | The same, sung in one go | **7 / 8**; in two goes 6 / 7 | a line said whole and bent (`voice/line.py`) 7 / 5: "I wanted the voice to start singing" | 1 / 6.5 |
 | Bridge into the last chorus | **7 / 7** | the same with a woman singing beside him 6 / 6 | 1 / 5 |
+| The same again, sung in one go | **7 / 8**; in two goes 6 / 6 | | 1 / 6 |
+| The Shape of a Deer, verse into chorus | **6 / 7** | a deeper man (deep) 6 / 7, no telling them apart for sure | 1 / 5 |
+| The Shape of a Deer, last verse into last chorus | **6 / 7** | | 2 / 5 |
 
-Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests.
+On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests.
 
 ## Who makes what
 

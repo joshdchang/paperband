@@ -31,6 +31,9 @@ FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)
 def treat(x, d):
     """Nothing rings through the miss. Everything stops, everywhere, in the same hundredth of a second."""
     x["choir"] = x["choir"] * d.curve(np.interp(d.clock, [MISSED - .01, MISSED + .006, s.at(s.S("fall")), s.at(s.S("fall")) + .1], [1, 0, 0, 1]))
+    if "v3" in d.score.form:  # "your hand goes through" is the line it all turns on: her sister is under it, not over it, until the "don't you" she has alone
+        a, z = (d.score.at(s.S("v3") + 6, 3.4), d.score.at(s.S("v3") + 7, 2.9))
+        x["other"] = x["other"] * d.curve(np.interp(d.clock, [a - .05, a, z - .05, z], [1, .4, .4, 1]))
     if "miss" in d.score.form:
         t = d.score.at(s.S("miss"), 0)
         for k in x:
