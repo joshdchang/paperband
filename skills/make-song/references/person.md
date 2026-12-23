@@ -241,6 +241,8 @@ Measured, it is not air: his noise under the notes is the same high and low. He 
 
 Seven ways tried on that passage (two examples, the equaliser, two guidances, two tapes), one listener each: the three that joined his registers were believed less, the rest changed nothing or were worse. What is left is the writing, and that is a guess nobody has tested: on One House his low lines average 49 and his high ones 55 as he sings them, and he changes in between. For the next song he sings, try verse and chorus lines that average within three or four semitones of each other, or let him climb inside a line instead of between two. The other thing listeners name now is sameness: "remarkably even, slightly mechanical articulation" in the verse, four LEFTs with "a very similar attack each time".
 
+**The room (`voice/people.py`), with four more people in it.** The bank went from 101 syllables by five people to 277 by nine: a high light man, a rough one, a girl, an old woman. Nobody in it is like their own talker (.22 at most). One blind listener each, today's there twice and tied with itself. The choir, recorded people / different people / play again: before 3 / 5 / 6, more syllables in the old seats 4 / 6 / 6, **the new people in seats of their own 4 / 6 / 7**, not surely apart from the last; `people.SQUARE` is that. The quartet: 2 / 5 / 4 before and after, the new bank liked a little better, so `people.CORNER` sits as it did. Neither would be taken for a recording: held chords stand still ("like an organ being switched off"), and the bass starts every syllable alike. Keep them under a band, and don't leave the quartet bare.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
