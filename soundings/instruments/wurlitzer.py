@@ -75,12 +75,12 @@ def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, ne
 
 
 @sings("wurlitzer")
-def singing(lines, seconds, seed=0, graces=2, weight=.85, hang=.42, ease=0.0, **how):
+def singing(lines, seconds, seed=0, graces=2, weight=.85, hang=.42, ease=.3, **how):
     """The hand is the piano's (piano.py). The reed answers it with colour: a leaned word barks a little, a thrown-away one is nearly a sine. hang: seconds a reed is let sound after its key. ease: how much lighter the high notes are struck, as the tune has already lifted them."""
     from .piano import sung
     rows, feet = sung(lines, np.random.default_rng([seed, 3]), False, False, graces, weight)
     # Two reeds are left sounding together for a moment where the tune moves on: that catch is the hand in it. Cut clean apart, or handed over smoothly, it was "a keyboard" (5 for a person against 3 and 2.5)
-    how = dict(tremble=.24, drive=.4, lid=0) | how
+    how = dict(tremble=.45, drive=.4, lid=0) | how
     rows = [(a, m, b, v * (1 - ease * np.clip((m - 57) / 12, 0, 1)), fall) for a, m, b, v, fall in rows]
     if len(last := lines[-1]) > 2 and last[-1].hard < .5:  # somebody finishing: each word a little later and lighter than the one before it, and the last left to ring until it is gone
         rng, tail = np.random.default_rng([seed, 5]), [i for i, x in enumerate(rows) if x[0] > last[0].at - .1]

@@ -301,7 +301,8 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
   Close chords any lower, on the sixteen-foot bar and through a hot valve, were "a distorted guitar". As a lead it wants the octave up.
 - **No two held notes in one shape.** One comes in small and gathers, the next is given at once and gives way, the last is let go at half its length. Of all the changes to its hand, this is the one a listener put first both times it was played.
 - **Edge comes from the valve and an open filter, not from noise or width.** Darker was "a keyboard", brighter still "a film theme". Keep the tune in the middle and the room wide.
-- **Two notes that touch are the hand.** On the Wurlitzer, notes that overlap for a moment got 5 for a person; cut clean apart 4 and 3, handed over smoothly 2.5. Its bright loudspeakers lost too, twice: "blunt".
+- **Two notes that touch are the hand.** On the Wurlitzer, notes that overlap for a moment got 5 for a person; cut clean apart 4 and 3, handed over smoothly 2.5. Its bright loudspeakers lost too, twice: "blunt". Let a reed sound .4 s after its key,
+  strike the high notes a third lighter, since the tune has already lifted them, and turn the tremolo half up so that a held note moves: each step was put first by a new listener, alone. In a band nobody could hear the last one.
 - **A soft low piano is dark, and that is right.** Between 1 and 2 kHz real soft notes at that pitch lie 26 to 43 dB under the whole, ours 28. Don't chase the brightness of a voice with it.
 - **Brightness doesn't rescue a piano.** 3 dB more over 1.5 kHz changed nothing a listener could hear; struck harder as well, it was "played out", "a demonstration of the tune".
 
