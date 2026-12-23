@@ -52,11 +52,32 @@ and the last line "feels like he's neatly finishing an exercise when it ought to
 
 ## The man
 
-Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. Two young men who are not singers read sentences for VCTK (CC BY 4.0): speaker 363, 22, from Toronto, and speaker 245, 25, from Dublin.
-He is 363, then 245, then 363 again, seven seconds in all: "Everyone is taking a breath and waiting." "We felt at the moment, it was not possible." "It was the turning point of the afternoon." The model is told that is one man. He has one manner.
+Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. One young man who is not a singer, speaker 363 of VCTK (CC BY 4.0), 22, from Toronto, talking in the four sentences where he sounds awake
+(310, 195, 398, 325), played at .94 of his speed so that his whole throat is that much bigger. He has one manner. His talking is left as dull as the booth: the record's balance goes on afterwards (`desk.forward`).
 
-**Then the talking is given a record's balance** (`who.record`), because the model sings as brightly as it is spoken to, and a booth is dark: 2 to 4 kHz was at -29 dB of the whole and is now at -17.5, where the middle of the four records Josh sent is. 4 to 8 kHz only gets
-from -40 to -32 (the records: -25). Five broad bands, the same for both men, nobody's own sound in them. `make(much=0)` leaves it out. Whether the singing is better for it had not been heard when this was written.
+**What each stage does to a man, 23 Dec 2026.** How sure one blind listener was of a living man, 0 to 10. A licensed singer (VocalSet) is the untouched one; the listener's hidden pair tied every time. One listener a round, so a point either way is nothing.
+
+| | human | full | listen |
+| --- | --- | --- | --- |
+| the real singer, untouched | 9, 9, 8, 9, 9 | 8 | all five |
+| the real singer through the model's sound-maker alone | 9 | | `vale-102` |
+| his pitch and timing, his own talking as the example, one go | 7, then 5 | | `vale-102`, `slate-901` |
+| his pitch and timing, **the new man** | 6 | | `slate-901` |
+| the new man, from the page, one go | 4, 4, 3 | 7 | `ember-735`, `vale-303`, `heath-979` |
+| bends drawn from the way Josh hums | 2, 3, 3 | 6 | `vale-102`, `vale-303`, `slate-901` |
+| every line its own go and seed | 3 | | `vale-102` |
+| sung three high, lowered with a throat 6% longer | 3 | | `vale-102` |
+| two men in turn as the example | 2 | | `vale-102` |
+| the old man, all of that together | 2, 2 | 4 | `ember-735`, `heath-979` |
+
+So the voice was put right, and **what is left is the performance**: the same man is 6 when he follows somebody who really sang it and 3 or 4 when he has only the page. "Stay till the static should feel like one continuous expenditure of breath… I can hear the individual syllables being placed."
+Nothing written down has moved that: words joined, a softer t in "static", other seeds, more weight on the words that matter (`desk.weigh`, 1 dB between big and little words before, over 2 after) and two soft layers were not heard as more human. What would: somebody sings it once, and he follows that. Don't write more rules.
+
+Still wrong with him: he is taken for 40 to 50, "low, restrained, plainspoken", and he is meant to be in his twenties. The same sentences played at 1.06 are "30 to 40", "slightly nasal", full 5 to 6 and too like the man who talked.
+
+**He is nobody.** What he sings, against 363 talking: .21 to .28 (two strangers are usually .21, one pair in twenty over .41). At .98 of his speed it is .44 and at 1.06 .45, which is too like him. Against the isolated artists the most is .28.
+
+### Before him: two men in turn
 
 **What two blind listeners said, 22 Dec 2026, before the balance was added** (the hidden pair tied both times).
 
@@ -64,22 +85,21 @@ from -40 to -32 (the records: -25). Five broad bands, the same for both men, nob
   345 changes voice on the way. The trained man Josh turned down (`Z76`): "pushing", 30 to 40.
 - `pine-862`, the whole first chorus, finished as folk. 363 and 245 in turn, in either order, moving the way Josh hums (`perform(moves=Gestures())`), clearly first: "raw", 19 to 25, "convincingly one singer", "I would listen on". The same man on the page's own notes second. `Z76` last: "trying too hard", "over-singing", "performing a character".
 
-**He is nobody, in this order.** Two takes of that chorus against all 47 men of VCTK talking (two different men: usually .21, one pair in twenty over .41; one man twice: .94):
+**The two of them were nobody, in this order.** Two takes of that chorus against all 47 men of VCTK talking (two different men: usually .21, one pair in twenty over .41; one man twice: .94):
 
 | | like 245 | like 363 | nearest of the 47 |
 | --- | --- | --- | --- |
-| 363, 245, 363 (him) | .13 to .21 | .21 to .22 | a man he isn't made of, .30 to .32 |
+| 363, 245, 363 | .13 to .21 | .21 to .22 | a man he isn't made of, .30 to .32 |
 | 245, 363, 245 | .32 to .40 | .01 to .08 | **245** |
 
 (Two ways of reading the sound for the same model, hence the ranges.) A man sung from his own sentences alone comes out .40 to .61 like himself talking, and nearest to himself, for every one of the likeliest talkers but 334, so the test does see a copy. The order with two sentences of 245 leans to him: use the other. Against the isolated artists the most is .33.
-Not measured: takes sung with the record's balance, or six semitones up. Do it before he is used: `python -m soundings.person.who far A.wav`.
 
 **Where these two speak up.** 245 never does: of 279 sentences the highest sits at midi 46. 363 does, at 50 to 54: "The figures are bad, but not that bad" (310), "Why is he not fighting for the Union?" (195), "I didn't really expect to be called up" (150), "I'm really looking forward to seeing the fight" (398). VCTK is read aloud in a booth, so nobody calls out in it.
 
 **Tried and lost.**
 
 - *Trained singers* (VocalSet), whatever they were doing. Straight, breathy or belting, one or two in turn: "too nasaly and old", "astupid opera kind of way", "he sounds bored and like he is trying too hard", "too singery, like music theatery instead of raw folksy". An exercise sounds like an exercise.
-- *Averaging throats*, the shape of three to five mouths averaged moment by moment: "soft and almost blurry". It takes the grain away; two men in turn keep it.
+- *Averaging throats*, the shape of three to five mouths averaged moment by moment: "soft and almost blurry". It takes the grain away.
 - *Singing him into being* (a take of him becomes the example): "a slightly over-rounded, almost instructed way of making the vowels". Each time the model copies itself it gets smoother.
 - *Volunteers singing into their phones* (vocadito): "hollow and distant". The model copies the microphone as well.
 
@@ -116,18 +136,11 @@ were kept apart from choruses. Reasons, with what they were read from:
 - **A line comes back with other lengths, at the same times.** One word of Feels Like is 1.4 s the first time and .8 the next three; where it lands moves by 20 ms.
 - **The end of a line fades.** The last word is 15 dB down when it stops.
 
-**Who bends the notes.** A pitch curve that stops wherever the mouth shuts keeps the words as clear as `score` does (the smear is gone), so everything can be controlled. It should be in a chorus and shouldn't in a verse:
-listeners put the curve first in the chorus and the model left alone last (it lost the first "come"), and the other way round in the verse. `perform` does that by itself. Give it `who=` and a told line is sung once by the
-model alone and then follows its own pitch: 8 of 10 in the verse, against 7 and 6 without (one listener, one verse).
+**What `perform` does with all that, since 23 Dec 2026: very little.** Holes, dropped words, a hanging word and a bend for every note were written from this list, and were heard as "words stopped early", "assembled", "slippery" (2 and 3 out of 10 for a living man; the page's own notes 4). They are deleted.
+It joins lines sung on one breath, holds each word until the next one's mouth closes it, lands the words that matter 10 to 50 ms late, and says which words he leans on (`hard`), which `desk.weigh` puts back after the finish has evened them out. The list stays true of singers, and is for judging a take by.
 
-**A verse hangs one word**, in its last line: "He spends an awful lot of feeling on 'socks'… almost as much as on 'love.'"
-
-**An acoustic chorus**, an octave under the page. Words are held into each other, but one that ends on two shut sounds stops .12 s before the next consonant, so "lights" can have its ts. He goes straight to a high note, with no
-overshoot and no shake, and it is no louder than the line round it. A long word is let go of a little early. The first time a line comes he drops its last word; when it comes back he stays on it. This is written from what Josh said
-and from the take that lost its ts. **It has not been sung or heard yet**: every listener score above is from before it, and the chorus ones are of the page's own pitch.
-
-**Calling it.** `perform(as_written(TUNE), {"h1": Way(1, "LIGHTS"), "v1": Way(0)}, who=SINGER, spelt=SPELT)`. `Way(sung, hangs, drops, hard, manner)`: 0 is told to one person and 1 is sung; everything left out is read from the page.
-Pass the same `spelt=` as the engine gets. `seed=` gives another performance.
+**Calling it.** `perform(as_written(TUNE), {"h1": Way(1), "v1": Way(0)}, spelt=SPELT)`. `Way(sung, hard, manner)`: 0 is told to one person and 1 is sung; everything left out is read from the page. Pass the same `spelt=` as the engine gets. `seed=` gives another performance.
+He sings up to 40 seconds in one go (`engine.LONGEST`). Ask for several seeds and take one whole: joining them puts back what one go took away.
 
 **Still wrong.** "moths" is heard as "moss", and "before the lights" comes close to "before lights".
 
