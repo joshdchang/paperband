@@ -22,7 +22,10 @@ Two quick searches, 23 Dec 2026: X-ray luggage has (Lucy Davidson's *Baggage*, a
 - `pack.py` says what is in each case and where. When the child comes, her hat is gone and the bear has its place, on two bricks between them. When she has left, there is her hanger and one hairpin, and the clock stops at frame 640.
 - `develop.py` turns it into the picture: one detector per row, grain, sharpening, glow. Where a lot is piled up the pile is held down and the differences in it are not, so what is in it can be read.
 - `sound.py` is the room only: belt, knocks, cloth, the clock. No music, nothing recorded.
-- `./render.sh` draws it all, `finish.py` puts it together.
+- `./render.sh` draws it all here, `./mac.sh "FROM TO" ...` draws some of it on his Mac's GPU (3.5 s a frame, the same picture), `finish.py` puts it together.
 
 ## Not made here
 The shapes of the camera, cassette player, watch, glasses and some others in `fetch.py` are Poly Haven's (CC0, free for any use), geometry only; what is inside them was added here.
+
+## Versions
+- 1, 23 Dec 2026: 33 s, 1080p, room sound. https://kraken.tail922cf9.ts.net/soundings/carry-on.html and `~/Downloads/Carry-On/`. Looked at as stills and tested for jumps; nobody had watched it play or heard it when it was given to him.
