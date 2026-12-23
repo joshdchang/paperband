@@ -15,6 +15,7 @@ from .mix import DESK
 from .score import SCORE as s, TUNE
 
 HOW = dict(verse=.5, lift=.8, end=.35)
+TOLD = dict(verse=dict(body=.7, size=.12), lift="open", end=dict(body=.7, size=.12))  # its low way is an octave down, and this verse is low already
 
 
 def who(text):
@@ -26,7 +27,7 @@ def main(folder, names):
     out.mkdir(parents=True, exist_ok=True)
     band = {name: load(name, s) for name in DESK.names if name != "lead"}
     for name in names:
-        y = sung_by(who(name), s, TUNE, HOW, seed=1)
+        y = sung_by("told", s, TUNE, TOLD) if name == "told" else sung_by(who(name), s, TUNE, HOW, seed=1)
         short = name.replace(":", "-")
         DESK.parts = band | dict(lead=y)
         DESK.build()
