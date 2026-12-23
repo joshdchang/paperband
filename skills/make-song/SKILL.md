@@ -245,7 +245,8 @@ Who has the lead is one word in `voice.py`, `sung_by(WHO, ...)`: somebody who do
 singing the words, the words said near a whisper, or a hum with a mouth for the vowels. Blind,
 the sung words were taken for a person far more often than the hum on every song they were
 tried on (numbers in `references/person.md`); try a man and a woman on the passage that lies
-highest. Keep the hum beside them as `hummed`, for him to sing over: `soundings mix hum`.
+highest. Choose the key for whoever sings before the band is built: the same passage over plain
+chords, as written, three and five semitones lower ("Move the song, not the singer"). Keep the hum beside them as `hummed`, for him to sing over: `soundings mix hum`.
 For the hum, aim for pretty and clear. A brighter singer with clearer consonants lost to it in
 four blind comparisons out of four, and the older `choir` reads as a buzzy horn. A clear, high
 voice with no body under it is "grating": keep the soft hum and its low shadow leading, and let
