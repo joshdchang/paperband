@@ -43,7 +43,7 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 ## Decisions
 
 - F major, C4 to F5, 78 a minute, which the band feels at 156.
-- The voice is `voice.close`, dry. The whispers are made of shaped breath (`voice/whisper.py`): the one thing here with real words in it, because the joke of the first ten seconds is a sentence.
+- The voice is whole whispered lines (`soundings/voice/line.py`), dry.
 - The band is recordings, all free: see `banks/README.md`, marching, and `found/SOURCES.md`.
 
 ## Listeners, round by round
@@ -80,17 +80,22 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 13. **She talks, the street goes quiet.** "It had me within two seconds." "That wasn't me… completely changed my understanding of the first ten seconds." "Ruth having no shoes on is a terrific detail." "I held my breath after Nobody knock." The whole refrain sung back, words and rhythm. "Did the ending land? Yes. Very much… I was counting the seconds after it." "The distant singing coming back is the most haunting use of the sung material." Again tonight: "Yes." Against: "the impacts are big. The crowd isn't big enough": voices made of pulses are "that enormous metallic voice", one of them "a processed monster doing a musical number"; "I'd find ten imperfect people singing outside my window much more frightening"; the sleeper's breath is "perilously close to a comedy snore"; tuned bass-drum runs are "something waddling"; the big breath after the peak sounds like an effect.
    Done: the town's voices are no longer built. Each is a made-up person's own voice, throat and consonants, moved at most a few notes from where that person talks (`Line.sung`); only the leaned-on words are held to the beat and the rest fall where the speaker put them. Hers too, under the whisper. No sleeper's breath. In the lane they knock on every door they pass, one, then a few, then all, until she says "Nobody knock". A held low note under the peak. Seven people breathe near you and the rest behind them.
 
-## Turn two
+14. **A town with its own throats.** Again tonight: "Yes, tonight." "I can hear your eyes are open is a terrific line." "Nobody knock": "the passage where I felt most endangered." "Oh, there are a lot of them." "The dog has no idea anything terrible just happened." Against: the peak is "a horror musical", "smeared, metallic", "I can hear the idea of lots of people much more readily than I can hear individual people", "two competing sets of consonants", sharp cracks; "nine" and "vowels" stretched; the drum build before "Nobody knock" is "a trailer cue"; the first big breath is "a stock transition effect".
+   Done: twenty-six made-up people, no mouth used twice (the same mouth twice rings), nothing done to their size, no brightening. "They came nine miles in the dark" is told by Ruth, close, and five others in the room; then everything stops and *she* whispers "I came an inch"; then the whole street. She no longer sings over them. A third of the snare strokes at the peak, no drum build, twenty-six breathing instead of sixty, last words let go sooner.
 
-- **The lead was the comic thing** (three listeners: theremin, ghost, "a little creature"). Now a grown person who hardly sings: every word whispered on its note, and under it a low plain voice, an octave down from what it was, that goes straight to each note. One scoop in the whole hook, on NINE.
-- **The first answer is drums only**: snares with their wires rattling, bass drums a stroke to a person, rims, the slap off a house front 0.23 s later, and two blats of a sousaphone. Horns come in the chorus.
-- **The shape**: chorus three is everybody in the room, with every horn and every throat on "ah ee oh"; then the whole band plays the first whisper back from no distance and stops dead ("wall"); "Say something." Nothing. "Or say nothing." Then they lean in: rims, one boot, lips. "They came nine miles in the dark. *You* come an inch."
-- Feet from verse one to the last chorus.
-- A band's rolls and its attacks: a listener who was told nothing named the brass, tuba, snares, basses and cymbals, but gave the rolls "a motorized sound" and the brass "exactly the same attack and breath". So the left hand is weaker, bounces are softer and early, and the beat is leaned on; each horn player starts under the note by his own amount, tongues in his own time and leans on his own part of it.
+15. **Twenty-six different people, Ruth in front.** Again tonight: "Yes, once, in headphones." "Who told them where we sleep?… I felt genuinely cornered." "The whole thing has taught me to count to two, and then it leaves me at one." "The distant singing is much more unsettling here than when it's loud." Against: the peak is "a chorus of villagers in a spooky stage musical", "exaggerated enunciation", the last S again; crashes "splashy"; the first chorus "wears thin… let a pitched voice emerge earlier… I wanted to hear her actually sing"; the big breath still "a special effect".
+   Done: **the town has only the vowels, really.** No consonant is sung out there until the very end, nobody who sings ever comes indoors, and she has all the words. Faint over the hill in the first chorus, the whole line at the gate, the whole tune from the street at the peak. A little more of her own voice in the choruses. Cymbals, snares and the breathing down.
+
+## Turn two, as it ended up
+
+- **The lead was the comic thing** (three listeners: theremin, ghost, "a little creature"). Now a grown person who talks in a whisper, and only in the choruses and on the stairs lets a trace of her own low voice on to the tune.
+- **The first answer is drums only**: snares with their wires rattling, bass drums a stroke to a person, and the slap off a house front 0.23 s later. Horns are heard only over the hill, in the first chorus. Whoever heard them close heard a show.
+- **The shape**: in chorus three the boots, bass drums and doors are in the room and the voices fill the street; no horns. Two enormous knocks and nothing. "Say something." "Or say nothing." Then far off again, "ah ee oh", and "They came nine miles in the dark. *You* come an inch."
+- Feet from verse one to the last chorus, except where she has told them to stop.
 
 ## The crowd that has words
 
-The rule from the voices lane is that the made-up man who sings words is not good enough to lead. He doesn't here: she is a whisper with a little voice in it, and the words that are sung out loud belong to twenty-eight people at once. All fourteen mouths are Kokoro's (Apache 2.0), a speech model's, none of them a singer and none of them anybody.
+The rule from the voices lane is that the made-up man who sings words is not good enough to lead. She leads, and she is a whisper. The words that are sung out loud belong to twenty-six people with twenty-six mouths, all Kokoro's (Apache 2.0), a speech model's: none of them a singer and none of them anybody.
 
 ## The whisper
 
