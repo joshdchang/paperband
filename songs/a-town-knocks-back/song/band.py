@@ -157,8 +157,8 @@ def other():
     """The other one's breath, the length of a sleeper's and a little too even. It stops where the singer says so."""
     out, rng = silence(s.N), np.random.default_rng(12)
     for e in page.events("other"):
-        x = found("nose", *((.2, .5) if e.what == "i" else (.72, .62)), semis=-3 + rng.normal(0, .3), rms=.05 if e.what == "i" else .036)
-        put(out, trim(x, .12, .2), s.at(e.bar, e.beat), 0, .5)
+        x = found("sleepbr", *((9.6, .9) if e.what == "i" else (8.0, 1.1)), semis=-2 + rng.normal(0, .3), rms=.04)
+        put(out, trim(x, .35, .45), s.at(e.bar, e.beat), 0, .5)
     return fx(band(out, 180, 7000), bell(900, 2, .7))
 
 

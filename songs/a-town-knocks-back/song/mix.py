@@ -12,7 +12,7 @@ from .score import SCORE as s, STOPS
 
 TOWN = ("snares", "tenors", "basses", "cymbals", "tune", "low", "feet", "crowd")
 BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle=-2), nails=dict(nail=0), bass=dict(bass=0), hums=dict(hum=0), other=dict(other=0), harmony=dict(high=0), after=dict(joiners=0),
-           town=dict(snares=4, tenors=-1, basses=5, cymbals=-6, tune=-1.5, low=-3.5, feet=-6, crowd=0), breath=dict(breath=0), room=dict(bed=0, night=-10), air=dict(air=0), voice=dict(lead=0))
+           town=dict(snares=4, tenors=-1, basses=5, cymbals=-6, tune=-1.5, low=-3.5, feet=-6, crowd=0), breath=dict(breath=0), room=dict(bed=0, night=-10), voice=dict(lead=0))
 PLAN = dict(
     tap=dict(open=2, stay=1),
     whisper=dict(open=0, stay=0),
@@ -20,8 +20,7 @@ PLAN = dict(
     nails=dict(v1=-15, c1=-13, v2=-15, c2=-13, c3=-12, c4=-12),
     bass=dict(v1=1, c1=3, v2=1, c2=3.5, stairs=0, c3=4, c4=4),
     hums=dict(v1=-8, stairs=-7),
-    other=dict(v1=-9),
-    air=dict(open=-13, v1=-14, c1=-14, v2=-14, c2=-14, stairs=-12),
+    other=dict(v1=-13),
     harmony=dict(c1=-7, c2=-5, c3=-3, c4=-3),
     after=dict(v1=-10, v2=-10, stairs=-11),
     town=dict(open=(-1, -7), v1=(-13, -9), c1=(-7, -6), v2=(-5, -3), c2=(1, 3), stairs=(-8, -3), c3=8, c4=(8.5, 9.5)),
