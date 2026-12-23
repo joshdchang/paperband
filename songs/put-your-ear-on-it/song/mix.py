@@ -9,7 +9,7 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=dict(kick=0, snare=-4.5, tick=-5, split=-9, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
+BUS = dict(drums=dict(kick=0, snare=-5.5, tick=-5, split=-11.5, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, h3=8, end=(-3, -8)),
@@ -17,13 +17,13 @@ PLAN = dict(
     bass=dict(h1=5.5, after1=6, v2=2, h2=6, h3=6.5),
     steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-3.5, after1=2.5, v2=-4, h2=-4.5, bridge=-3, h3=-4.5, end=(-1, -2)),
     glass=dict(h1=-5, after1=-4, h2=-5, h3=-4),
-    arp=dict(pre1=(-16, -8), h1=-.5, after1=-1.5, v2=-9, h2=-1.5, h3=(-6, 1)),
+    arp=dict(pre1=(-16, -8), h1=-.5, after1=(-2.5, -4.5), v2=-9, h2=-1.5, h3=(-6, 2)),
     drip=dict(v2=-9, h2=-8, h3=-7),
     moan=dict(v1=-13, pre1=-10, h1=-5, after1=-5, v2=-9, h2=-4, bridge=(-8, -4), h3=-3, end=-10),
     other=dict(bridge=-5, h3=0))
 SING = dict(v1=1, pre1=1.5, h1=4, v2=2.5, h2=4.5, bridge=1.5, h3=5, end=.5)
 FADE = dict(v1=-.5, end=-1)
-TONE = USUAL["tone"] | dict(moan=lambda y: fx(y, bell(500, -3, .8)), arp=lambda y: fx(y, bell(450, -2, .8), shelf(3000, 4)), tick=lambda y: fx(y, shelf(5000, 4)), runs=lambda y: fx(y, shelf(2600, -6)), snare=lambda y: fx(y, shelf(3200, -2.5)), lead=lambda y: fx(y, bell(260, -2, .7), bell(560, -2, .8), bell(1250, -2.5, .8), bell(3000, .5, .8), shelf(6000, 3)), two=lambda y: fx(y, bell(300, -3, .7), bell(2400, 2, .7)), fingers=lambda y: fx(y, bell(98, -5, 1.4), bell(250, -2), shelf(4500, 3)))
+TONE = USUAL["tone"] | dict(moan=lambda y: fx(y, bell(500, -3, .8)), arp=lambda y: fx(y, bell(450, -2, .8), shelf(3000, 4)), tick=lambda y: fx(y, shelf(5000, 4)), runs=lambda y: fx(y, shelf(2600, -6)), snare=lambda y: fx(y, shelf(2800, -5.5)), lead=lambda y: fx(y, bell(260, -2, .7), bell(560, -2, .8), bell(1250, -2.5, .8), bell(3000, -1.5, .8), shelf(6000, 3)), two=lambda y: fx(y, bell(300, -3, .7), bell(1100, -3, .8), shelf(2200, -3)), fingers=lambda y: fx(y, bell(98, -5, 1.4), bell(250, -2), shelf(4500, 3)))
 
 
 def treat(x, d):

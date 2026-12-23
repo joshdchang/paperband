@@ -14,7 +14,7 @@ TEXT = dict(
     h3=HOOK[:4] + HOOK[:3] + ["I on-ly sing", "when I'm hold-ing."], end=["When did you last hear it?", "Say some-thing"])
 MOMENTS = [("ice", 0, 3, "A crack runs the whole width of the lake, from one ear to the other, and the far shore gives it back."), ("cabin", 0, 0, "The cracks turn out to be in time. The guitar was waiting for them."),
            ("pre1", 0, 0, "It cracks right under them, and he says what it was as if it were the weather."), ("h1", 6, 2, "He says it only sings when it's holding. Everything stops, and the lake answers."), ("h2", 6, 2, "He says it again, low, and it doesn't."),
-           ("bridge", 0, 0, "Lying flat is the only way two people can be near each other out there."), ("h3", 9, 0, "It isn't about the ice any more."), ("end", 5, 2, "The guitar leaves the same hole it left at the start. Nothing falls into it.")]
+           ("bridge", 0, 0, "Lying flat is the only way two people can be near each other out there."), ("h3", 9, 0, "It isn't about the ice any more."), ("h3", 12, 0, "He has stopped. The other one tells him what he told them."), ("end", 5, 2, "The guitar leaves the same hole it left at the start. Nothing falls into it.")]
 LOOK = dict(ground="#070b10", line="#22303b", dim="#8497a3", text="#d7e3ea", bright="#ffffff", light="#cfeaff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
 
 

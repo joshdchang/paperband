@@ -51,12 +51,12 @@ def runs():
         y = fx(y, shelf(4500, edge)) if edge else y
         y = y / np.abs(y).max()
         put(out, loud * y, s.at(bar, beat) - .46 * how["seconds"], 0)  # it is nearest, and heaviest, on the beat
-    crack(1, 0, .17, edge=-5, seed=5, seconds=1.1, width=420, deep=1.6)
+    crack(1, 0, .145, edge=-5, seed=5, seconds=1.1, width=420, deep=1.6)
     mine = [r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")]
     for i, (b, q, *_, v) in enumerate(mine):
-        crack(b, q, .15 * v ** 1.3, way=(-1, 1)[i % 2], top=3200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
+        crack(b, q, .1 * v ** 1.3, way=(-1, 1)[i % 2], top=2200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
     crack(S("pre1"), 0, .15, top=260, seed=3, seconds=.9, width=300, near=40, deep=3., after=2.2)  # the good noise: all weight
-    crack(S("h1"), 0, .24, way=-1, seed=5, seconds=1.9, width=700, near=12, deep=1.6)  # the one from the beginning, and this time it is the first beat of the machine
+    crack(S("h1"), 0, .18, edge=-3, way=-1, seed=5, seconds=1.9, width=700, near=12, deep=1.6)  # the one from the beginning, and this time it is the first beat of the machine
     # what comes back for "holding", the first time: low, and from the other side of the lake. The second time nothing does, and nobody says so
     crack(S("h1", 7), 0, .1, top=420, seed=31, seconds=.5, width=200, near=60, deep=2.2, after=1.8)
     return out
