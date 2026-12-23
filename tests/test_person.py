@@ -68,7 +68,7 @@ def test_every_word_has_room_and_nobody_overlaps():
     row = p.cells[0]
     assert all(c.end - c.start >= c.least - 1e-6 for c in row)
     assert all(a.end <= b.start + 1e-9 for a, b in zip(row, row[1:]))
-    assert row[1].start < 1.25 - .1 and row[5].start == pytest.approx(3.4 - .6)  # str comes before the beat; a held vowel moves on it
+    assert row[1].mouth < 1.25 - .1 and row[1].start == pytest.approx(1.25) and row[5].start == pytest.approx(3.4 - .6)  # str comes before the beat and the vowel is on it
 
 
 def test_the_model_is_told_the_whole_piece():

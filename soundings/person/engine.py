@@ -11,6 +11,7 @@ In a song's song/voice.py:
 
 soundings sing                          the whole song, kept in build/sung (it never touches the song's own stems)
 soundings sing h1 v1 steps=8 who=m6b    some sections, quickly, by the man in refs/m6b.wav
+soundings sing phrased=yes              every word when and how phrasing.py would have it, instead of as written
 soundings sing words                    how every word will be said, before anybody sings
 soundings sing check [h1 ..]            how far each note is from the written one, and which words can't be made out
 soundings sing setup                    fetch the model and build its engine
@@ -64,18 +65,20 @@ def singer(name):
 
 
 def before(sounds):
-    """How long before the beat he starts these consonants, so that the vowel lands on it. In a cluster each one is quicker."""
+    """How long these consonants last. In a cluster each one is quicker."""
     return sum(TAKES[p] for p in sounds) * (1 if len(sounds) < 2 else .8 if len(sounds) == 2 else .7)
 
 
 # lines to what the model reads
 @dataclass
 class Cell:
-    """One note as the model is given it: from the first consonant to the last."""
+    """One note as the model is given it. Its start is where the vowel starts: the model puts the consonants before that by itself, inside the note before or the silence (measured on 220 notes of
+    45 clips: the voice came in 0 to 15 ms after the start of the note it was given). Give it a head start for them, as we first did, and he sings a tenth of a second early."""
     start: float
     end: float
     note: object
     said: words.Said
+    mouth: float  # when the first consonant starts, about
 
     @property
     def least(self):
@@ -84,13 +87,13 @@ class Cell:
 
 
 def cells(line, said):
-    """The consonants go before the beat, out of the end of the note before, and nothing is too short to be said."""
+    """Notes that touch are joined, silences are kept, and nothing is too short to be said."""
     out = []
     for n, q in zip(line.notes, said):
-        out.append(Cell(n.start - (0 if q.held else before(q.onset)), max(n.end, n.start + .05), n, q))
+        out.append(Cell(n.start, max(n.end, n.start + .05), n, q, n.start - (0 if q.held else before(q.onset))))
     for a, b in zip(out, out[1:]):
-        b.start = max(b.start, a.note.start + .5 * (b.note.start - a.note.start))  # a consonant takes half of a short note, never more
-        if b.start - a.end < SPLICE:
+        b.mouth = max(b.mouth, a.start + .5 * (b.start - a.start))  # a consonant takes half of a short note, never more
+        if b.mouth - a.end < SPLICE:
             a.end = b.start
     for _ in range(40):  # push neighbours apart until everybody has room, a little at a time
         still = True
@@ -129,9 +132,6 @@ class Piece:
     start: float
     end: float
 
-    def edges(self, k):
-        return self.cells[k][0].start, self.cells[k][-1].end
-
 
 def pieces(lines, longest=LONGEST, **how):
     """Lines cut into what he sings in one go, always at a breath: as many lines together as fit, because lines sung together belong together."""
@@ -139,14 +139,14 @@ def pieces(lines, longest=LONGEST, **how):
     for line in sorted(lines, key=lambda r: r.start):
         row = cells(line, words.say([n.word for n in line.notes], [n.lean for n in line.notes], **how))
         last = out[-1] if out else None
-        together = last and row[-1].end - last.cells[0][0].start < longest and row[0].start - last.cells[-1][-1].end < 1.5 and last.lines[0].manner == line.manner and curved(last.lines[0]) == curved(line)
+        together = last and row[-1].end - last.cells[0][0].mouth < longest and row[0].mouth - last.cells[-1][-1].end < 1.5 and last.lines[0].manner == line.manner and curved(last.lines[0]) == curved(line)
         if together:
             last.lines.append(line)
             last.cells.append(row)
         else:
             out.append(Piece([line], [row], 0, 0))
     for p in out:
-        p.start, p.end = p.cells[0][0].start - BEFORE, p.cells[-1][-1].end + AFTER
+        p.start, p.end = min(p.cells[0][0].mouth, p.cells[0][0].start) - BEFORE, p.cells[-1][-1].end + AFTER
         for a, b in zip(p.cells, p.cells[1:]):
             if b[0].start < a[-1].end:  # he can't start a line while he is still in the last one
                 a[-1].end = max(a[-1].start + a[-1].least, b[0].start)
@@ -168,10 +168,11 @@ def curve(p):
             opening, closing = (() if c.said.held else c.said.onset), (() if nxt and nxt.said.held else c.said.coda)
             last = max((i for i, q in enumerate(opening) if words.shut(q)), default=-1)
             voiced = opening[last + 1:]
-            a = c.start if last < 0 else max(c.start, c.note.start - before(voiced))
+            a = max(c.mouth, c.start - before(voiced))
+            end = c.end if nxt is None else min(c.end, nxt.mouth)
             first = next((i for i, q in enumerate(closing) if words.shut(q)), len(closing))
-            z = c.end - min(.35 * (c.end - c.start), before(closing[first:]))
-            k = (t >= c.start) & (t < c.end)
+            z = end - min(.35 * (end - c.start), before(closing[first:]))
+            k = (t >= c.mouth) & (t < c.end)
             bend = np.interp(t[k] - c.note.start, *zip(*c.note.bend)) if c.note.bend else 0.
             midi[k] = c.note.pitch + bend
             on |= (t >= a) & (t < z)
@@ -288,6 +289,9 @@ def _ask(p, who, seed, steps):
 def _sing(asks):
     """Whatever isn't kept already, a few pieces each time the microphone is free, so that nobody waits for a whole song."""
     KEPT.mkdir(parents=True, exist_ok=True)
+    for d in KEPT.glob("now-*"):  # left by somebody who was stopped
+        if time.time() - d.stat().st_mtime > 86400:
+            shutil.rmtree(d, ignore_errors=True)
     have = lambda a: (KEPT / f"{a['key']}.wav").exists()
     new = list({a["key"]: a for a in asks if not have(a)}.values())
     if not new:
@@ -344,7 +348,7 @@ def apart(sung):
     h = SR // 200
     e = np.convolve(y ** 2, np.ones(2 * h) / (2 * h), "same")
     for a, b in zip(p.cells, p.cells[1:]):
-        i, j = (max(0, min(len(y) - 1, round((t - sung.start) * SR))) for t in (a[-1].end - .04, b[0].start + .01))
+        i, j = (max(0, min(len(y) - 1, round((t - sung.start) * SR))) for t in (a[-1].end - .04, b[0].mouth + .01))
         cuts.append(i + int(np.argmin(e[i: max(i + 1, j)])))
     cuts.append(len(y))
     return [(line, row, y[a:z], sung.start + a / SR) for line, row, a, z in zip(p.lines, p.cells, cuts, cuts[1:])]
@@ -363,7 +367,7 @@ def force(row, n, start):
     t = start + np.arange(0, n + 480, 480) / SR
     g = np.zeros(len(t))
     for c, nxt in zip(row, [*row[1:], None]):
-        g[t >= c.start] = 24 * np.log10(max(c.note.hard, .1))
+        g[t >= c.mouth] = 24 * np.log10(max(c.note.hard, .1))
     w = np.hanning(9)[1:-1]
     g = np.convolve(np.pad(g, 3, mode="edge"), w / w.sum(), "valid")
     return np.interp(np.arange(n) / 480, np.arange(len(g)), 10 ** (g / 20)).astype("f")
@@ -532,14 +536,17 @@ def main(args):
         return tell(tune, how)
     who, steps, seed = told.get("who", "m6b"), int(told.get("steps", 32)), int(told.get("seed", 1))
     down = int(told["down"]) if "down" in told else octave(TUNE)
+    phrase = None
+    if told.get("phrased"):
+        from .phrasing import perform as phrase
     if job == "check":
-        return check(takes(as_written(tune, down), singer(who), (seed,), steps, **how))
+        return check(takes(_lines(tune, phrase, down), singer(who), (seed,), steps, **how))
     out = BUILD / "sung"
     out.mkdir(parents=True, exist_ok=True)
-    made = dict(lead=lead(s, tune, who, seed=seed, steps=steps, down=down))
+    made = dict(lead=lead(s, tune, who, phrase, seed=seed, steps=steps, down=down))
     twice = told["doubles"].split(",") if "doubles" in told else [k for k in again(TUNE) if not what or k in what]
     if twice := [k for k in twice if k]:
-        made["doubles"] = doubles(s, tune, twice, who, seeds=(seed + 20, seed + 30), steps=steps, down=down)
+        made["doubles"] = doubles(s, tune, twice, who, phrase, seeds=(seed + 20, seed + 30), steps=steps, down=down)
     for name, y in made.items():
         sf.write(out / f"{name}.wav", y, SR, subtype="FLOAT")
         print(f"{out / name}.wav  peak {abs(y).max():.2f}" + (f"  in {' '.join(twice)}" if name == "doubles" else ""))
