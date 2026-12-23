@@ -17,12 +17,12 @@ from ..sound import band, bell, db, fx, put, room, shelf
 # metres, how wide (1 is as recorded), its echoes [(seconds, dB, side)], tail (seconds, size, dark Hz, dB), door: Hz it lets through
 PLACES = dict(
     valley=dict(m=1500, wide=.12, echo=[(1.31, -7, -.8), (2.18, -14, .7)], tail=(3.4, 1.6, 1500, -5)),
-    hill=dict(m=800, wide=.2, echo=[(.94, -9, -.8), (1.6, -16, .6)], tail=(2.8, 1.5, 2200, -7)),
+    hill=dict(m=600, wide=.25, echo=[(1.16, -8, -.8), (1.9, -15, .6)], tail=(2.8, 1.5, 2600, -8)),
     lane=dict(m=260, wide=.42, echo=[(.31, -11, -.7), (.52, -16, .8)], tail=(1.6, 1.2, 3600, -10)),
     street=dict(m=70, wide=.7, echo=[(.115, -10, -.9), (.19, -14, .9)], tail=(1.1, 1.0, 5200, -12)),
     garden=dict(m=15, wide=.9, echo=[(.062, -12, .8)], tail=(.7, .8, 6500, -15), door=2600),
     stairs=dict(m=5, wide=.45, echo=[(.021, -7, .4), (.043, -9, -.4)], tail=(1.0, .5, 3000, -5), door=700),
-    room=dict(m=2, wide=1.25, echo=[(.009, -12, .8), (.014, -13, -.8)], tail=(.32, .4, 7500, -13)))
+    room=dict(m=2, wide=1.9, echo=[(.009, -12, .8), (.014, -13, -.8)], tail=(.32, .4, 7500, -13)))
 
 
 def air(metres, door=None):

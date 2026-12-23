@@ -6,7 +6,7 @@ from pathlib import Path
 from soundings.sheet import Sheet
 from soundings.voice import mouth
 
-mouth.SAID.update({"nt": "uh", "was": "uh", "beans": "ee", "gown": "au", "hats": "ae", "o": "oh", "peo": "ee", "ple": "uh", "ruth": "oo", "stair": "eh", "such": "uh", "tells": "eh", "that's": "ae", "their": "eh", "they've": "ei", "touched": "uh", "ty": "ee", "wipe": "ai", "learned": "er", "vow": "au", "els": "uh", "only": "oh", "pil": "ih", "wasn": "uh", "pressed": "eh", "you're": "er", "twice": "ai", "knock": "ah", "a": "uh", "wake": "ei", "sleep": "ee", "nine": "ai", "miles": "ai", "inch": "ih", "an": "ae", "ah": "ah", "ee": "ee", "in": "ih", "told": "oh", "them": "eh"})
+mouth.SAID.update({"n't": "uh", "was": "uh", "beans": "ee", "gown": "au", "hats": "ae", "o": "oh", "peo": "ee", "ple": "uh", "ruth": "oo", "stair": "eh", "such": "uh", "tells": "eh", "that's": "ae", "their": "eh", "they've": "ei", "touched": "uh", "ty": "ee", "wipe": "ai", "learned": "er", "vow": "au", "els": "uh", "only": "oh", "pil": "ih", "wasn": "uh", "pressed": "eh", "you're": "er", "twice": "ai", "knock": "ah", "a": "uh", "wake": "ei", "sleep": "ee", "nine": "ai", "miles": "ai", "inch": "ih", "an": "ae", "ah": "ah", "ee": "ee", "in": "ih", "told": "oh", "them": "eh"})
 
 # name: (lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60
 CHORDS = {"Dm7": (38, [57, 60, 62, 65]), "Bb": (34, [58, 62, 65, 69]), "F": (29, [57, 60, 65, 69]), "F/A": (33, [57, 60, 65, 69]), "C": (36, [55, 60, 64, 67]), "Csus": (36, [55, 60, 62, 67]), "Gm7": (31, [58, 62, 65, 67]),

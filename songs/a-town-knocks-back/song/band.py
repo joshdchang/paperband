@@ -4,6 +4,7 @@ from functools import lru_cache
 import numpy as np
 
 from soundings.players import marching as m
+from soundings.players.field import found
 from soundings.players.foley import cut
 from soundings.sound import band, bell, comp, fx, keys, put, room, silence, trim
 from soundings.voice import close, whisper as w
@@ -26,7 +27,7 @@ def near(name, make, pan=0.0, seed=1):
 def tap():
     """Two fingers on a pillow, right by the microphone. The last one, at the very end, is on the other side of the bed."""
     def one(rng, v):
-        a = cut(("pat2", "pat1", "pat3")[rng.integers(3)], *((0, .16)), rng.normal(-5, .4), (.002, .06))
+        a = cut(("pat2", "pat1", "pat3")[rng.integers(3)], *((0, .16)), rng.normal(-9, .4), (.003, .07))
         b = cut("bedsheet", 7.09, 7.22, -3, (.002, .05))
         n = max(len(a), len(b))
         t = np.arange(round(.2 * 48000)) / 48000
@@ -34,13 +35,13 @@ def tap():
         y = np.zeros(max(n, len(push)))
         y[:len(a)] += a
         y[:len(b)] += .25 * b
-        y[:len(push)] += .8 * push
+        y[:len(push)] += .55 * push
         return y.astype("f") * .5
     x = near("tap", one, .0)
     mid, last = round(s.at(s.S("stay")) * 48000), silence(s.N)
     last[mid:] = x[mid:]
     x[mid:] = 0
-    return fx(band(x, 45, 9000), bell(180, 3, .8)) * np.array([.86, 1.12], "f") + fx(band(last, 60, 8000), bell(300, 2, .8)) * np.array([1.36, .38], "f")
+    return fx(band(x, 45, 4200), bell(180, 3, .8), bell(1200, -4, .8)) * np.array([.86, 1.12], "f") + fx(band(last, 60, 4600), bell(220, 2, .8), bell(1200, -3, .8)) * np.array([1.36, .38], "f")
 
 
 def heel():
@@ -90,18 +91,21 @@ def bass():
     return fx(band(out, 32, 2600), comp(-18, 2.5, 15, 120))
 
 
-KNOCK = [(0, .25, "n ah k"), (2, .3, "t w ai s"), (6, .14, "ih f"), (7, .14, "y er"), (8, .14, "uh"), (9, .6, "w ei k")]
-ONCE = [(0, .32, "w uh n s"), (2, .14, "ih f"), (3, .14, "y er"), (4, .14, "uh"), (5, .8, "s l ee p")]
-LEAN = dict(ah=.9, ai=1, ei=.95, ee=.9)
+KNOCK, ONCE = "nˈɑk twˈIs, ɪf jʊɹ əwˈAk.", "wˈʌns ɪf jʊɹ əslˈip."  # knock twice if you're awake; once if you're asleep
+CUTS = [(.2, .62, .36, 0), (.62, 1.45, .78, 2), (1.5, 3.1, 2.14, 9)]  # from, to, where the vowel is, and the sixteenth it belongs on: he says it in the rhythm the town will play
 
 
 def whispers():
-    """Whatever has to be understood tonight is whispered."""
+    """Whatever has to be understood tonight is whispered. The first time in time; at the end just said."""
     out = silence(s.N)
     for e in page.events("whisper"):
-        rows, d = (KNOCK, s.U / 4) if e.what == "1" else (ONCE, s.U / 4)
-        rows = [(at * d, long, text, LEAN.get(next((v for v in LEAN if v in text.split()), ""), .5)) for at, long, text in rows]
-        w.onto(out, s.at(e.bar, e.beat), rows, 0, .22, seed=5 + e.bar)
+        t = s.at(e.bar, e.beat)
+        if e.what == "1" and e.bar < 4:
+            y = w.say(KNOCK)
+            for (a, z, vowel, on), bit in zip(CUTS, w.pieces(y, [c[:2] for c in CUTS])):
+                put(out, bit, t + on * s.U / 4 - (vowel - a), 0, .22)
+        else:
+            put(out, w.say(KNOCK if e.what == "1" else ONCE), t - .38, 0, .22)
     return out
 
 
@@ -131,7 +135,7 @@ def cymbals():
 
 
 def tune():
-    return m.brass(s, page.notes("tune", 65, .72), dict(trumpet=6, trombone=4, horn=3), up=dict(trombone=-12, horn=-12), who="tune")
+    return m.brass(s, page.notes("tune", 65, .72), dict(trumpet=2, trombone=5, horn=5), up=dict(trombone=-12, horn=-12), who="tune", tight=.014)
 
 
 def low():
@@ -144,9 +148,18 @@ def feet():
 
 def crowd():
     """The town sings the only part of the name it caught."""
-    rows, rng = page.sings("crowd"), np.random.default_rng(8)
-    who = [(300 + i, float(np.clip(rng.uniform(-1, 1), -.95, .95)), float(rng.normal(.02, .02)), float(rng.uniform(.88, 1.14)), (0, -12, -12)[i % 3]) for i in range(12)]
-    return close.many(s, rows, who, bright=.55, low=.4)
+    rng = np.random.default_rng(8)  # to be sung by voice/people.py's crowd as soon as banks/people is there
+    who = [(300 + i, float(np.clip(rng.uniform(-1, 1), -.95, .95)), float(rng.normal(.02, .022)), float(rng.uniform(.86, 1.16)), (0, -12, -12)[i % 3]) for i in range(9)]
+    return close.many(s, page.sings("crowd"), who, bright=.5, low=.5)
+
+
+def other():
+    """The other one's breath, the length of a sleeper's and a little too even. It stops where the singer says so."""
+    out, rng = silence(s.N), np.random.default_rng(12)
+    for e in page.events("other"):
+        x = found("nose", *((.2, .5) if e.what == "i" else (.72, .62)), semis=-3 + rng.normal(0, .3), rms=.05 if e.what == "i" else .036)
+        put(out, trim(x, .12, .2), s.at(e.bar, e.beat), 0, .5)
+    return fx(band(out, 180, 7000), bell(900, 2, .7))
 
 
 def breath():
@@ -154,4 +167,4 @@ def breath():
     return m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .2))
 
 
-PLAYERS = dict(tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, breath=breath)
+PLAYERS = dict(tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)

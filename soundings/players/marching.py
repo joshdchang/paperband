@@ -316,5 +316,5 @@ def breathing(n, spans, people=60, hold=None, seed=29, wide=.95, every=(2.6, 4.6
                 t += pace * rng.uniform(.9, 1.12)
         if hold:
             put(out, bit(i, size), hold[0] + rng.normal(0, .09), far, pan)
-            put(out, bit(o, size), hold[1] + abs(rng.normal(0, .13)), far + 5, pan)
+            put(out, bit(o, size), hold[1] + abs(rng.normal(0, .22)), far + 1.5, pan)
     return out / np.sqrt(people) * 3
