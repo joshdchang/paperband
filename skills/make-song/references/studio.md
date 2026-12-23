@@ -295,7 +295,8 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
   has said either since: they guess a slide guitar, a cello, a horn. The filter opens at the word and closes behind it: one that opens as the note swells is a trombone.
 - **An organ under a chorus is played, not laid.** Held chords at one setting lost to no organ at all ("glassy", "a film score"). The same organ won on both questions, bigger (8 to 6.5) and rather stay (8.5 to 7.5), once it did
   what a player does: the flat of the hand slides up into the first bar (`tonewheel.smear`), the speaker is switched to fast a second before so that it is at speed when the chorus lands, the foot swells into it, and in the
-  second half the hand pulls out more drawbars and adds a key (`stops=[(0, "886000000"), (second_half, "888840000")]`). `apart=1.8` puts it wider than the guitars; the tune stays in the middle. Right hand 62 to 82, a note at
+  second half the hand pulls out more drawbars and adds a key (`stops=[(0, "886000000"), (second_half, "888840000")]`). `apart=1.8` puts it wider than the guitars; the tune stays in the middle. Right hand 62 to 82, over 67 in
+  the second half where the guitars are thick, and the foot comes up through the last bar so that the tune's last note rings alone: left under it, the turning speaker was "a little ominous". A note at
   the top held through the bar and those under it struck again; the bass note apart, on the two lowest drawbars. The organ's own chorus (`shiver`) and the top drawbars were "scratchy, shivering, almost ominous".
   Close chords any lower, on the sixteen-foot bar and through a hot valve, were "a distorted guitar". As a lead it wants the octave up.
 - **No two held notes in one shape.** One comes in small and gathers, the next is given at once and gives way, the last is let go at half its length. Of all the changes to its hand, this is the one a listener put first both times it was played.
