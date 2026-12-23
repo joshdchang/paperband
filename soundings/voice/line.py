@@ -1,7 +1,8 @@
 """A line said whole, and its timing bent on to a tune. One mouth: whisper, voice, or both at once, and any number of made-up people saying the same words.
 
     who = line.Line("ðˈA kˈAm nˈIn mˈIlz".split(), "af_nicole")           a small free speech model says it (whisper.py has the model)
-    begin, breath, voice = who.on([(t, how long), ..], [(t, midi), ..])    one (t, how long) for each word, and every note; begin is when the arrays start
+    begin, breath, voice = who.on([(t, how long), ..], [(t, midi), ..])    one (t, how long) for each word, and every note; begin is when the arrays start. A whisper, and a trace of voice made for it
+    begin, sound = who.sung(the same)                                       the person's own throat on the notes. For anything louder than a trace: twenty-eight made voices were heard as "one enormous metallic voice"
 
 Words made one at a time and laid on the beat were heard as "assembled from separate takes", "clipped, oddly joined", and a hum under a whisper as a second person talking. Here nothing is cut: what the mouth does in the whole line is
 stretched where its vowels are, its consonants keep their length, and new breath and new voice go through it. Where the vowels are is found by laying the line against the same words said one by one (or against somebody else's line)."""
@@ -9,9 +10,11 @@ from functools import lru_cache
 
 import numpy as np
 from numba import njit
+from scipy.ndimage import gaussian_filter1d
 from scipy.signal import butter, istft, sosfiltfilt, stft
 
 from .. import BUILD, SR
+from ..person import desk
 from .whisper import HOP, WIN, spoken
 
 RATE = SR // HOP
@@ -98,8 +101,37 @@ class Line:
     def _vowels(self, who, speed, model):
         return _vowels(self.words, who, speed, model)
 
-    def on(self, when, notes, seed=1, size=1.0, off=0.0, hushed=1.0, loose=1.0):
-        """size: 1.05 is a longer throat. off: cents he sits from the note."""
+    def easy(self, when, notes, firm):
+        """The same words and notes with only the firm ones held to the beat; the others fall between them where the speaker put them. Every word nailed to its place is a machine, and sounds it."""
+        v, hold = self.vowels, [i for i, f in enumerate(firm) if f] or [0]
+        t = [q[0] for q in when]
+        new = [t[i] if i in hold or i < hold[0] or i > hold[-1] else float(np.interp(v[i], [v[k] for k in hold], [t[k] for k in hold])) for i in range(len(t))]
+        for i in reversed(range(hold[0])):  # a run up to the first of them goes at the speed of talk, or of the notes if they are quicker
+            new[i] = max(t[i], new[i + 1] - (v[i + 1] - v[i]) * 1.15)
+        ends = [min(a + d, new[i + 1]) if i + 1 < len(new) and a + d > t[i + 1] - .16 else a + d for i, (a, d) in enumerate(when)]
+        moved = lambda x: x + new[k] - t[k] if (k := int(np.searchsorted(t, x + 1e-6)) - 1) >= 0 else x
+        return [(a, max(.08, z - a)) for a, z in zip(new, ends)], [(moved(x), p) for x, p in notes]
+
+    def sung(self, when, notes, seed=1, size=1.0, off=0.0, loose=1.0):
+        """(begin, sound): the voice that said it, its own throat and its own consonants, on these notes. Best within a fifth of where that person talks (af and bf about 56, am and bm about 45)."""
+        begin, u, at, gain = self._times(when)
+        letters, who, speed = self.key
+        y, p, m, usual, raw = _throat(letters, who, speed)
+        n = int(len(u) / RATE * desk.GRID)
+        t = begin + np.arange(n) / desk.GRID
+        src = np.interp(t, u, at / RATE)
+        there = np.interp(src * desk.GRID, np.arange(len(p)), p)
+        rng = np.random.default_rng(seed)
+        goal = self._pitch(t, notes, rng, off, loose) + .3 * np.clip(there - np.interp(src * desk.GRID, np.arange(len(p)), usual), -1, 1)
+        x = desk.move(y, raw, goal - there, src, size, m)
+        g = np.interp(np.arange(len(x)) / SR + begin, u, gain)
+        x = (x * g).astype("f")
+        k = min(len(x) // 3, round(.03 * SR))
+        x[:k] *= np.linspace(0, 1, k, dtype="f")
+        x[-k:] *= np.linspace(1, 0, k, dtype="f")
+        return begin, x
+
+    def _times(self, when):
         v, L = self.vowels, self.shape.shape[1] / RATE
         t, end = [q[0] for q in when], [q[0] + q[1] for q in when]
         src, tgt = [0.0], [t[0] - min(v[0], .22)]
@@ -125,15 +157,21 @@ class Line:
         begin, n = tgt[0], round((tgt[-1] - tgt[0]) * RATE)
         u = begin + np.arange(n) / RATE
         at = np.clip(np.interp(u, tgt, src) * RATE, 0, self.shape.shape[1] - 1.001)
+        gain = np.ones(n)
+        for a, z in quiet:
+            gain *= 1 - np.clip((u - a) / .05, 0, 1) * np.clip((z - u) / .03, 0, 1)
+        return begin, u, at, gain
+
+    def on(self, when, notes, seed=1, size=1.0, off=0.0, hushed=1.0, loose=1.0):
+        """(begin, breath, voice). size: 1.05 is a longer throat. off: cents he sits from the note."""
+        begin, u, at, gain = self._times(when)
+        n = len(u)
         i, w = at.astype(int), at % 1
         shape, open_ = self.shape[:, i] * (1 - w) + self.shape[:, i + 1] * w, self.open[i] * (1 - w) + self.open[i + 1] * w
         if size != 1:
             k = np.clip(np.arange(len(F)) * size, 0, len(F) - 1.001)
             j, w = k.astype(int), (k % 1)[:, None]
             shape = shape[j] * (1 - w) + shape[j + 1] * w
-        gain = np.ones(n)
-        for a, z in quiet:
-            gain *= 1 - np.clip((u - a) / .05, 0, 1) * np.clip((z - u) / .03, 0, 1)
         env = np.exp(shape) * gain * np.clip((u - begin) / .02, 0, 1) * np.clip((u[-1] - u) / .05, 0, 1)
         rng, N = np.random.default_rng(seed), n * HOP
         through = lambda x, e: istft(stft(x, SR, nperseg=WIN, noverlap=WIN - HOP)[2][:, :n] * e, SR, nperseg=WIN, noverlap=WIN - HOP)[1]
@@ -143,7 +181,7 @@ class Line:
         return begin, breath, through(self._pulse(begin + np.arange(N) / SR, notes, rng, off, loose), env * np.clip((open_ - .3) / .3, 0, 1)).astype("f")
 
     @staticmethod
-    def _pulse(t, notes, rng, off, loose):
+    def _pitch(t, notes, rng, off, loose):
         knots = np.arange(t[0], t[-1] + .2, .06)
         slow = np.convolve(rng.normal(0, 1, len(knots) + 8), np.ones(9) / 3, "valid")
         pitch = notes[0][1] + off / 100 + np.interp(t, knots, .05 * loose * slow + rng.normal(0, .05 * loose, len(knots)))
@@ -151,9 +189,22 @@ class Line:
             pitch = pitch + (b - a) * np.clip((t - when + .04) / .055, 0, 1)
         for when, _ in notes[:1]:
             pitch = pitch - .5 * loose * np.exp(-np.maximum(t - when + .05, 0) / .05)
-        hz = 440 * 2 ** ((pitch - 69) / 12)
+        return pitch
+
+    def _pulse(self, t, notes, rng, off, loose):
+        hz = 440 * 2 ** ((self._pitch(t, notes, rng, off, loose) - 69) / 12)
         turn = 2 * np.pi * np.cumsum(hz) / SR
         return sum(np.cos(h * turn) * np.clip((7000 - h * hz) / 2000, 0, 1) for h in range(1, int(7000 / hz.min()) + 1)) / np.sqrt(SR / 2 / hz.mean())
+
+
+@lru_cache(None)
+def _throat(letters, who, speed):
+    """(sound, pitch without holes, marks, the pitch he was wandering about, pitch as it is)"""
+    y = speech(letters, who, speed)
+    p = desk.pitch(y)
+    ok = np.isfinite(p)
+    whole = np.interp(np.arange(len(p)), np.flatnonzero(ok), p[ok])
+    return y, whole, desk.marks(y, p), gaussian_filter1d(whole, 30), p
 
 
 @lru_cache(None)
