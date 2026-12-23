@@ -1,43 +1,23 @@
-"""Who sings: the soft hum of Stay Till the Static, close, telling one other person something. Others arrive as a line lets go, and in the second half of the chorus the valley has her line with her."""
-from dataclasses import replace
+"""Who sings: nobody. Instruments have her line until Josh does, and they play the words and not only the notes (Josh, 23 Dec 2026: "use the real instruments to substitute for the voice, in a really refined
+great way such that it does not sound too orchestral and i can sub out later for my own voice recording").
 
+A bow, low and dry, tells the verses. A steel has what is said to everybody. A piano with a cloth on its strings has the morning. Where the valley has the tune, bows have it and the steel answers.
+What makes it speech: a word is started, not slid into, and how it starts is its first letter: a T is a stop and a new bow, an M hardly lifts. Big words are come to late, small ones hurry after. A word that ends on
+a T is over; one that ends open is let go of. A long note leans in and lets go, and only shakes when it is nearly done."""
 import numpy as np
+import soundfile as sf
 
-from soundings import ledger
-from soundings.sound import bell, fx, put, shelf
-from soundings.voice import close, hum, singer
-from soundings.voice.throat import RATE, blur, ramp
+from soundings import SR, instruments, ledger
+from soundings.instruments.bowed import bow_take
+from soundings.instruments.guitar import pedalsteel
+from soundings.sound import band, bell, comp, fx, put, render_voice, room, shelf, silence
+from soundings.voice.mouth import word
+from soundings.voice.throat import blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
-# section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-_ALL = dict(v1=(.16, .86, 2.9, .13, .012), pre=(.2, .88, 2.6, .14, .006), c1=(.2, .88, 2.7, .15, .002),
-            v2=(.17, .87, 2.8, .13, .01), c2=(.22, .88, 2.6, .15, .002), dawn=(.18, .88, 2.7, .14, .008), c3=(.26, .9, 2.4, .18, 0), out=(.16, .86, 2.9, .14, .012))
-HOW = {k: v for k, v in _ALL.items() if any(q == k for q, _ in TUNE)}
-# What the first hum does with a long note, three ways so no two in a row go alike: (where in the note, how loud)
-SWELLS = [((0, .6), (.36, 1), (.76, .84), (1, .5)), ((0, .72), (.2, 1), (.6, .78), (1, .42)), ((0, .5), (.55, 1), (.82, .9), (1, .62))]
-
-
-def alive(b, rows, a, seed=5):
-    """A long note opens and closes as it swells, shakes once it has settled, and gives out at the end of a line. High up, the vowel is an uh and not an oo: an oo there is one bare sine, which is a flute."""
-    rng, t = np.random.default_rng(seed), np.arange(len(b.pitch)) / RATE + a
-    pitch, force, lips, airy, i = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.airy.copy(), 0
-    swell = np.ones(len(t))
-    for r in rows:
-        for j, (at, p, d, *_) in enumerate(r):
-            if d < .6:
-                continue
-            u = (t - at) / d
-            on = ramp((t - at + .03) / .05) * ramp((at + d + .04 - t) / .05)
-            where, loud = zip(*SWELLS[i % 3])
-            i += 1
-            swell *= 1 + on * (np.interp(u, where, loud) - 1)
-            shut = np.interp(u, (0, .3, .7, 1), (.5, 0, .1, .6))
-            lips += on * np.maximum(0, shut - lips)
-            pitch += on * ramp((t - at - .2) / .35) * ramp((at + d - t) / .14) * .12 * np.sin(2 * np.pi * rng.uniform(4.7, 5.4) * (t - at) + rng.uniform(0, 6))
-            if j == len(r) - 1:
-                pitch -= on * .12 * ramp((u - .8) / .2)
-                airy = np.maximum(airy, on * ramp((u - .7) / .25) * (.8, .3, 1)[i % 3])
-    return replace(b, pitch=pitch, force=force * swell ** .4, lips=np.clip(blur(lips, .02), 0, 1), airy=blur(airy, .05)), blur(swell, .012), ramp((pitch - 65) / 5)
+CAST = dict(v1="bow", pre="bow", c1="steel", v2="bow", c2="steel", dawn="felt", c3="steel", out="bow")
+HARD, HISS = tuple("ptkbdgcq"), ("f", "s", "h", "th", "ch")
+ONE_WORD = {("weath", "er"), ("pri", "cots"), ("min", "ute"), ("buck", "et"), ("catch", "es"), ("match", "es"), ("ly", "ing"), ("to", "night")}
 
 
 def chosen(rows, seed=29):
@@ -46,83 +26,164 @@ def chosen(rows, seed=29):
     for r in rows:
         at = [q[0] for q in r]
         for j in range(1, len(r)):
-            room = min(r[j - 1][2], r[j][2])
-            at[j] += min(.05, .22 * room) * (rng.uniform(.35, 1) if r[j][4] else -rng.uniform(0, .7))
+            near = min(r[j - 1][2], r[j][2])
+            at[j] += min(.05, .22 * near) * (rng.uniform(.35, 1) if r[j][4] else -rng.uniform(0, .7))
         ends = at[1:] + [r[-1][0] + r[-1][2]]
         out.append([(t, p, max(.06, min(d + (q[0] - t), e - t)), *rest) for q, t, e in zip(r, at, ends) for _, p, d, *rest in [q]])
     return out
 
 
-def spoken(rows, a, n):
-    """The mouth closes for a moment before a word and the end of a line gives out, some sooner than others. Without it every note is as full as the last, and that is a pipe."""
-    t, g, rng = np.arange(n) / RATE + a, np.ones(n), np.random.default_rng(3)
+def front(w, before):
+    """How a word starts: (seconds to be there, how nearly silent just before it)."""
+    if (before, w) in ONE_WORD:
+        return .03, .3
+    return (.05, .75) if w.startswith(HISS) else (.016, .93) if w.startswith(HARD) else (.034, .5)
+
+
+def lets_go(w, d, last):
+    """How it ends: (how much of the note is sounding, seconds to be gone)."""
+    if w.endswith(("t", "ck", "ts", "p", "k", "d", "ch", "f")):
+        return (.9 if d > .4 else .82), .05
+    return (.8, .35) if last else (.97, .06)
+
+
+def bow(rows, low=36, dark=3300, name="vc", seed=5):
+    """One player, near, a phrase to a bow. rows: her lines, [(seconds, midi, long, syllable, leaned on)]."""
+    out, rng = silence(s.N), np.random.default_rng(seed)
+    have = (43, 47, 50, 53, 57, 60, 64, 67)
+    for j, r in enumerate(rows):
+        a, z = r[0][0] - .1, r[-1][0] + r[-1][2] + .25
+        n = round((z - a) * SR)
+        t = np.arange(0, n + 96, 48) / SR + a
+        base = min(have, key=lambda b: abs(np.mean([q[1] for q in r]) - b))
+        raw, sr = bow_take(base, name)
+        raw = raw if raw.ndim == 1 else raw.mean(1)
+        pitch, loud, was = np.full(len(t), float(r[0][1])), np.zeros(len(t)), ""
+        for i, (at, p, d, w, k) in enumerate(r):
+            w = word(w)
+            ledger.note("lead", at, p, d)
+            up, hush = front(w, was)
+            if i:
+                step = p - r[i - 1][1]
+                run = .075 if (was, w) in ONE_WORD else .022 if hush > .6 else .045
+                pitch += step * ramp((t - at + run * .7) / run)
+            part, gone = lets_go(w, d, i == len(r) - 1)
+            top = (1 if k else rng.uniform(.6, .74)) * (1.06 if d > 1 else 1)
+            u = np.clip((t - at) / d, 0, 1)
+            lean = np.interp(u, (0, min(.5, .16 / d), .55, 1), (.86, 1, .82, .55) if d > .5 else (1, .95, .85, .8))
+            mine = top * lean * ramp((t - at + up * .4) / up) * ramp((at + d * part + gone * .5 - t) / gone)
+            floor = (1 - hush) * .6 if i < len(r) - 1 else 0  # the bow stays on the string between the words of a line
+            loud = np.maximum(loud * (1 - (1 - (1 - hush)) * np.exp(-((t - at + .02) / .02) ** 2)), np.maximum(mine, floor * (t > at) * (t < at + d)))
+            if d > .7:  # late, small, and slowing
+                pitch += .13 * rng.uniform(.7, 1.2) * ramp((t - at - .45 * d) / .4) * ramp((at + d - t) / .15) * np.sin(2 * np.pi * (5.1 - .5 * u) * (t - at))
+            if k and i and d > .4 and p > r[i - 1][1]:  # she reaches for the high ones
+                pitch -= .35 * np.exp(-np.maximum(t - at, 0) / .04) * (t > at - .02) * (t < at + d)
+            was = w
+        pitch += .035 * blur(rng.normal(size=len(t)), .09) / .05
+        begin = round((.2 + .05 * (j % 6)) * sr)
+        rate = 2 ** ((pitch - base) / 12) * sr / SR
+        src, need, f = raw[begin:], int(rate.sum() * 48) + 4800, round(.35 * sr)
+        m = np.sin(np.linspace(0, np.pi / 2, f, dtype="f")) ** 2
+        while len(src) < need:
+            src = np.concatenate([src[:-f], src[-f:] * (1 - m) + raw[begin:begin + f] * m, raw[begin + f:]])
+        y = render_voice(src.astype("f"), np.stack([rate, blur(loud, .004)], 1).astype("f"), 48, n)[:, None].repeat(2, 1)
+        # pressed, a bow is brighter: the big words have an edge and the small ones none
+        edge = np.interp(np.arange(n) / SR, t - a, blur(loud, .02)).astype("f")[:, None]
+        y = band(y, 90, dark * .55) * (1 - .6 * edge) + band(y, 90, dark * 1.3) * .6 * edge
+        put(out, y / (y[np.abs(y[:, 0]) > .05 * np.abs(y).max()].std() + 1e-9) * .05, a)
+    return fx(out, bell(230, -2, .8), comp(-26, 2, 15, 160))
+
+
+def steel(rows, seed=6):
+    """Picked at the front of every word, right on its note, and pulled inside one. The high one of a line is reached for."""
+    lane = []
     for r in rows:
-        for j, (at, p, d, w, k) in enumerate(r):
-            if j and w.strip("^!<_") != "~":
-                g *= 1 - (.62 if k else .4) * np.exp(-((t - at + .022) / (.03 if k else .02)) ** 2)
-            g *= np.where((t >= at) & (t < at + d), 1.06 if k else rng.uniform(.68, .86), 1)
-        at, _, d, *_ = r[-1]
-        g *= 1 - (1 - rng.uniform(.25, .7)) * ramp((t - at - d * rng.uniform(.35, .6)) / (d * .5)) * (t < at + d + .3)
-    return blur(g, .008)
+        was, tops = "", max((q[1] for q in r))
+        reached = False
+        for i, (at, p, d, w, k) in enumerate(r):
+            w = word(w)
+            part, _ = lets_go(w, d, i == len(r) - 1)
+            hard = .85 if k else .55
+            if (was, w) in ONE_WORD and lane and lane[-1][0] + 1.6 > at and abs(p - lane[-1][1][-1][1]) <= 4:
+                lane[-1][1].append((at - lane[-1][0], p))
+                lane[-1][2] = at + d * part - lane[-1][0]
+            else:
+                path = [(0, p)]
+                if p == tops and d > .9 and i and not reached:
+                    path, reached = [(0, p - 2), (.09, p)], True
+                lane.append([at, path, d * part + (.25 if i == len(r) - 1 else 0), hard])
+            was = w
+    return pedalsteel.play(s.N, [[tuple(q) for q in lane]], seed, who="lead", rock=.13, slow=.2, hide=.45, bright=.95, drive=.25, scoop=1.0, treble=1, cone=3400, wet=.3, far=.15, loose=.6)
 
 
-def mouth(b, rows, a, seed=11):
-    """Lips meeting between the words, sometimes a touch and sometimes a whole m, and the big high ones pushed: they start a shade under, hard, and settle. A pipe does none of that."""
-    t, rng = np.arange(len(b.lips)) / RATE + a, np.random.default_rng(seed)
-    lips, pitch, force = b.lips.copy(), b.pitch.copy(), b.force.copy()
+def struck(rows, name="piano_felt", by=0, soft=1.0, seed=6, **how):
+    out = []
     for r in rows:
-        for j, (at, p, d, w, k) in enumerate(r):
-            if j and w.strip("^!<_") != "~":
-                wide = rng.uniform(.018, .034) * (1.5 if k else 1)
-                lips = np.maximum(lips, rng.uniform(.55, 1) * np.exp(-((t - at + .015) / wide) ** 2))
-            if k and p >= 64 and d > .3:
-                cost = rng.uniform(.3, 1)
-                pitch -= .55 * cost * np.exp(-np.maximum(t - at, 0) / .045) * (t > at - .02) * (t < at + d)
-                force *= 1 + .22 * cost * np.exp(-((t - at - .07) / .06) ** 2)
-    return replace(b, lips=np.clip(blur(lips, .006), 0, 1), pitch=blur(pitch, .004), force=force)
+        for i, (at, p, d, w, k) in enumerate(r):
+            part, _ = lets_go(word(w), d, i == len(r) - 1)
+            out.append((at, p + by, d * part + .1, (.68 if k else .42) * soft))
+    return instruments.play(name, out, s.N / SR, seed=seed, who="lead", **how)[: s.N]
 
 
-def rounder(b, high, by):
-    """The same breath with the throat open wide enough, high up, that the octave above the note is in it."""
-    shape = b.shape.copy()
-    shape[:, 0] = np.maximum(shape[:, 0], high * by * 440 * np.exp2((b.pitch - 69) / 12))
-    return replace(b, shape=shape)
+def even(y, rows, to=.05):
+    """As loud as whoever had it before, and silent where nobody has it."""
+    hold = np.zeros(s.N + SR, "f")
+    for r in rows:
+        hold[max(0, round((r[0][0] - .06) * SR)): round((r[-1][0] + r[-1][2] + .45) * SR)] = 1
+    k = np.hanning(2401)
+    hold = np.convolve(hold, k / k.sum(), "same")[: s.N, None]
+    on = y[(hold[:, 0] > .5) & (np.abs(y).max(1) > .04 * np.abs(y).max())]
+    return (y * hold * to / (np.sqrt((on ** 2).mean()) + 1e-9)).astype("f")
+
+
+def long(rows, least=.9):
+    """The held words only, each a line by itself."""
+    return [[q] for r in rows for q in r if q[2] >= least]
+
+
+def one(y):
+    """One person, in one place."""
+    return .8 * y.mean(1, keepdims=True) + .2 * y
+
+
+def has(who, rows):
+    if not rows:
+        return silence(s.N)
+    low = lambda rr, by: [[(at, p + by, d, w, k) for at, p, d, w, k in r] for r in rr]
+    if who == "bow":
+        return even(one(bow(rows)), rows)
+    if who == "bow+felt":  # something struck starts the word, the bow holds the vowel
+        return even(one(even(bow(rows), rows) + .5 * even(struck(rows, close=.3), rows)), rows)
+    if who == "felt":
+        return even(one(even(struck(rows, close=.35), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
+    if who == "felt+bow":
+        return even(one(even(struck(rows, close=.35), rows) + .4 * even(bow(long(rows, .7)), long(rows, .7))), rows)
+    if who == "steel":  # a bow comes up under the long ones only, and takes them further than a picked string can go
+        held = long(rows)
+        return even(one(even(steel(rows), rows) + (.4 * even(bow(low(held, -12), seed=9), held) if held else 0)), rows)
+    if who == "steel alone":
+        return even(one(steel(rows)), rows)
+    raise ValueError(who)
 
 
 def lead():
-    out = np.zeros((s.N, 2), "f")
-    for name, (bright, wide, low, chest, late) in HOW.items():
-        rows = chosen([r for k, r in TUNE if k == name])
-        a, z = close.span(rows)
-        for r in rows:
-            for t, p, d, *_ in r:
-                ledger.note("lead", t, p, d)
-        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.2, reach=.02)
-        b = replace(b, airy=b.airy * .3, force=b.force * spoken(rows, a, len(b.force)))
-        b, swell, high = alive(b, rows, a)
-        b = mouth(b, rows, a)
-        y = singer.sing(rounder(b, high, 1.4), 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
-        c = rounder(b, high, 2.1)
-        h = hum.close(c, low=chest, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)]
-        y = y[: len(h)]
-        slow = lambda q: np.interp(np.arange(len(y)) / 48000, np.arange(len(q)) / RATE, q).astype("f")[:, None]
-        # her octave underneath doesn't thin out as she goes up
-        h = h + slow(high) * (hum.close(c, low=chest * 1.7, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)] - h)
-        lips = slow(blur(b.lips, .03))
-        y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
-        y = close.even(y, -22) * slow(swell) ** .6
-        put(out, y, a)
-    return fx(out, bell(300, -1, .8), bell(820, -2, .7), shelf(2600, -3.5))
+    out = silence(s.N)
+    lines = chosen([r for _, r in TUNE])
+    for section, who in CAST.items():
+        out += has(who, [r for (k, _), r in zip(TUNE, lines) if k == section])
+    return out
 
 
-def joiners():
-    """Two people already holding her note and the one above as she lets go of it."""
-    return close.joiners(s, TUNE, lambda section, line: section[0] == "c", 2.0)
+def valley():
+    """Everybody in the rows has the tune, and she answers. Small, a piano; lit, the bows of two people."""
+    rows = chosen(page.sings("crowd"), 31)
+    small = [r for r in rows if s.edges("c2")[0] <= r[0][0] < s.edges("c2")[1]]
+    lit = [r for r in rows if r[0][0] >= s.edges("c3")[0]]
+    out = has("felt", small) if small else silence(s.N)
+    if lit:
+        a, b = bow(lit, seed=12), bow([[(at + .014, p, d, w, k) for at, p, d, w, k in r] for r in lit], seed=21, dark=4200)
+        out += even(a * np.sqrt([1.3, .7]).astype("f") + b * np.sqrt([.7, 1.3]).astype("f"), lit)
+    return out
 
 
-def crowd():
-    """Everybody in the rows: soft, wordless, wide."""
-    return close.many(s, page.sings("crowd"), close.CROWD, .3, 1.7)
-
-
-PLAYERS = dict(lead=lead, joiners=joiners, crowd=crowd)
+PLAYERS = dict(lead=lead, valley=valley)
