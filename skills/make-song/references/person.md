@@ -109,7 +109,7 @@ he sings through his nose, and hide `m4p` among the clips: a listener who doesn'
 
 ## Takes and finish
 
-`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy (or that singer's verse) hidden in seven of them; it came last in all seven.
+`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy (or that singer's verse) hidden in six of them; it came last in all six.
 
 ```python
 heard = takes.hear_all([wavs], start, lines)          # or takes.hear(sung, sung.piece.lines) for what engine.takes gives
