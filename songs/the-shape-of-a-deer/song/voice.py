@@ -1,4 +1,4 @@
-"""Who sings. The driver is a man who doesn't exist, low and half spoken, with the words (hum() is the same without them); the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
+"""Who sings. The driver is a man who doesn't exist, low and half spoken, with the words (hummed() is the same without them); the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
 
 The road is cut out of notes a made-up bass man really held (stairwell.doom); the three above him are the voices lane's people (soundings/voice/people.py). Who they are is WHERE."""
 
@@ -10,7 +10,8 @@ from soundings.world.field import found, whole
 from soundings import SR
 from soundings.sound import band, put, silence, trim
 from soundings import ledger
-from soundings.voice import airy, close, people, worded
+from soundings.voice import airy, people
+from soundings.voice.lead import sung_by
 from .band import WIDE
 from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, joints
 
@@ -30,18 +31,14 @@ def _said(rows, k):
 AIR = dict(away=.12, v1=.12, pre1=.11, c1=.08, v2=.12, c2=.08, dark=.14, c3=.07)  # how much of him is breath: most when he is nearest. At .5 it was heard as something being dragged
 
 
-def _asked():
-    return dict(tune=[(k, _said(r, k)) for k, r in TUNE], how=HOW, vary=.6, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
-
-
-def lead():
+def lead(who="tenor"):
     """The driver: a man of about thirty who doesn't exist, with the words, moving the way the hum moved."""
-    return worded.lead(s, who="tenor", **_asked())
+    return sung_by(who, s, [(k, _said(r, k)) for k, r in TUNE], HOW, vary=.6, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
 
 
-def hum():
-    """The same without words, for whoever is going to sing it: soundings render hum, and mix it in his place."""
-    y = close.lead(s, **_asked())
+def hummed():
+    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    y = lead("hum")
     at = [(s.at(s.S(k)) + o, v) for k, v in sorted(AIR.items(), key=lambda q: s.S(q[0])) for o, v in ((-.4, v), (s.at(s.S(k) + s.form[k][1]) - s.at(s.S(k)) - .5, v))]
     much = np.interp(np.arange(len(y)) / 48000, *zip(*at)).astype("f")[:, None]
     # and a throat is never even: a little grit where a note starts and where it is let go
@@ -189,4 +186,4 @@ def driver():
     return out
 
 
-PLAYERS = dict(hum=hum, corner=corner, everybody=everybody, driver=driver, lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)
+PLAYERS = dict(hummed=hummed, corner=corner, everybody=everybody, driver=driver, lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)

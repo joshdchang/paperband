@@ -1,13 +1,14 @@
 """Clips for a listener that can hear, prepared so it can't know what it is hearing. See references/listening.md in the skill.
 
-soundings blind [other.mp3 ...]                 all of this song in 29-second pieces, three pieces of each other song, neutral names
-soundings audition FROM LONG a.wav b.wav ...    the same passage of several versions, evened in loudness, each one hidden twice
-soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
-python -m soundings.listen.blind players a.wav ...   different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
-soundings audition singing FROM LONG a.wav ...  the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
-soundings audition finished FROM LONG a.wav ... the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
-python -m soundings.listen.blind ends a.mp3 ...      only how each song begins and how it ends: which stops you, which would you skip, and which two are the same trick?
-python -m soundings.listen.blind flaws FROM TO a.wav   one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
+soundings blind [other.mp3 ...]                    all of this song in 29-second pieces, three pieces of each other song, neutral names
+soundings ends a.mp3 b.mp3 ...                     only how each song begins and how it ends: which stops you, which would you skip, and which two are the same trick?
+soundings audition FROM LONG a.wav b.wav ...       the same passage of several versions, evened in loudness, each one hidden twice
+soundings audition playing FROM LONG a.wav ...     the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
+soundings audition singing FROM LONG a.wav ...     the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
+soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
+soundings players a.wav b.wav ...                  different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
+soundings flaws FROM TO a.wav                      one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
+soundings point "WORD" FROM LONG FOLDER            he said a word about the sound: which player is it? the passage whole, and every stem in FOLDER alone
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
 import os

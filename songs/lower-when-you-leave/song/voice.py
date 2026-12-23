@@ -4,7 +4,8 @@ import numpy as np
 
 from soundings import SR
 from soundings.sound import band, bell, fx, shelf
-from soundings.voice import airy, close, worded
+from soundings.voice import airy, close
+from soundings.voice.lead import sung_by
 from soundings.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -84,7 +85,7 @@ def every():
 def lead():
     """He has the words: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
     rows, how = every(), HOW | LAST
-    return worded.lead(s, rows, {k: how[k] for k in dict(rows)}, vary=.6, reach=.03, touch=TOUCH, gestures=All, who="tenor", down=12)
+    return sung_by("tenor", s, rows, {k: how[k] for k in dict(rows)}, vary=.6, reach=.03, touch=TOUCH, gestures=All)
 
 
 BAND = ("c1", "c2", "wheel")

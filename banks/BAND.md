@@ -47,7 +47,7 @@ Microphones keep their recorded time offsets.
 
 These came later: `harmonium` and `accordion` (`bellows`), `piano_felt` (`pedal`), `tape_flutes`,
 `tape_strings` (`wide`, `pedal`). `synth` is a synthesiser, in `synth.py`: ten patches (`patch`), a hand on the filter (`knob`), a `gate`, and any setting turned for once. `small_kit` also knows `stomps` and `claps_all`, a stem each. Their recordings are the bank `guests`.
-`python -m soundings.instruments.show FOLDER [NAME ..] [solo]` renders each of them in a small band; `python -m soundings.listen.blind players a.wav ..` prepares that for somebody who can hear.
+`python -m soundings.instruments.show FOLDER [NAME ..] [solo]` renders each of them in a small band; `soundings players a.wav ..` prepares that for somebody who can hear.
 What blind listeners said is at the end of this page.
 
 How a note is made:

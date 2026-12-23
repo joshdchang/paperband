@@ -19,7 +19,7 @@ def tone(hz, amp=.1):
 def mix(tmp_path):
     def made(plan=None, treat=None, **told):
         plan = plan or dict(low=dict(v1=-6, c1=0), top=dict(c1=-3, v2=(-12, -3)))
-        d = Desk(SONG, dict(low=dict(bass=0), top=dict(bells=0), voice=dict(lead=0)), plan, sing=dict(c1=3), loud="c1", throw=None, treat=treat, parts=dict(bass=tone(220), bells=tone(1500, .02), lead=tone(500)), **told)
+        d = Desk(SONG, dict(low=dict(bass=0), top=dict(bells=0), voice=dict(lead=0)), plan, sing=dict(c1=3), loud="c1", throw=None, treat=treat, parts=dict(bass=tone(220), bells=tone(1500, .02), lead=tone(500), hummed=tone(400)), **told)
         d.memory = tmp_path / "held.json"
         d.build()
         return d
@@ -92,3 +92,9 @@ def test_a_fader_keeps_the_songs_own_time_when_only_a_part_is_mixed(mix):
     whole = d.fader([a + 1, a + 1.5], [1, 0])
     d.skip = round(a * SR) // d.grid * d.grid
     assert np.allclose(d.fader([a + 1, a + 1.5], [1, 0])[: SR], whole[d.skip: d.skip + SR], atol=1e-4)
+
+
+def test_the_hum_stands_where_the_lead_stands(mix, monkeypatch):
+    monkeypatch.setattr("sys.argv", ["song.mix", "hum"])
+    d = mix(hall=dict(lead=.3), tone=dict(lead=lambda y: y * 0, hummed=lambda y: y))
+    assert "hummed" not in d.x and abs(loud(d, "lead", "c1") - (-24 + 3)) < .5 and np.abs(d.x["hall"]).max() > 1e-4

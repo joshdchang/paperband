@@ -2,9 +2,10 @@
 
 Write a song as code, play it with recorded instruments, mix it, check it, film it.
 
-Nothing here generates audio with a model. A song is a score, a few players and a table of levels; the instruments are
-recordings, the singer is a stand-in that hums the vowels so a person can sing over it, and every sound can be traced to
-a line of code.
+A song is a score, a few players and a table of levels. The instruments are recordings, played note by note from the page,
+and every sound can be traced to a line of code. The singer is a stand-in: a hum the program makes itself, for a person to
+sing over, or somebody who doesn't exist and has the words. Those words are the one thing here a model makes, and it is
+told every note: the pitch, the timing and how hard each one is sung come from the page.
 
 ```bash
 uv sync --extra listen --extra video     # Python 3.12, and the models' libraries
@@ -39,7 +40,7 @@ Inside `soundings/`, from the ground up:
 | --- | --- |
 | `sound`, `measure`, `engine` | One place for making and changing sound, one for measuring it, one that talks to the Rust |
 | `recordings`, `instruments/` | Everything that can be played, all in the same shape: notes and seconds in, sound out. `soundings instruments` lists them; its README says how to add one in a dozen lines. `instruments/guitar/` is every guitar |
-| `world/`, `voice/`, `person/` | Places and passing things; the stand-in singers that hum; the man who doesn't exist and sings words |
+| `world/`, `voice/`, `person/` | Places and passing things; the stand-in singers, `voice/lead.py` first: who has the lead is one word, `hum`, `said`, or the name of somebody who sings the words; and the engine that sings them |
 | `score`, `sheet`, `ensemble` | Bars to seconds; a song as one page; the players most songs start from |
 | `mixer/`, `moves` | Rooms with names, levels as tables (`Desk`) or as lines drawn by hand (`Hand`), and what happens once |
 | `parts`, `made` | Renders the players side by side, and leaves out whoever would play exactly what is already there |

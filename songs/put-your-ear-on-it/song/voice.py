@@ -6,8 +6,9 @@ import numpy as np
 from soundings import SR
 from soundings.person import vocal
 from soundings.person.takes import pitch
-from soundings.voice import close, worded
+from soundings.voice import worded
 from soundings.voice.gesture import Gestures
+from soundings.voice.lead import sung_by
 from soundings.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -82,7 +83,7 @@ HUSH = dict(v2={1: -5, 2: -10, 3: -40, 4: -40, 5: -8, 6: -12, 7: -40}, h2={4: -4
 
 def lead():
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    y = worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", seeds=dict(end=2), **SAME)
+    y = sung_by("tenor", s, TUNE, HOW, gestures=Person, seeds=dict(end=2), **SAME)
     t, db = np.arange(s.N) / SR, np.zeros(s.N)
     for name, rows in HUSH.items():
         lines = [r for k, r in TUNE if k == name]
@@ -97,9 +98,9 @@ def lead():
     return y * (10 ** (db / 20)).astype("f")[:, None]
 
 
-def hum():
-    """The same without words, for whoever is going to sing it: soundings render hum, and mix it in his place."""
-    return close.lead(s, TUNE, HOW, gestures=Person(), **SAME)
+def hummed():
+    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    return sung_by("hum", s, TUNE, HOW, gestures=Person, **SAME)
 
 
 def two(size=1.09):
@@ -113,4 +114,4 @@ def two(size=1.09):
     return y
 
 
-PLAYERS = dict(lead=lead, two=two)
+PLAYERS = dict(lead=lead, hummed=hummed, two=two)

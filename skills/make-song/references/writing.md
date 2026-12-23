@@ -122,7 +122,7 @@ This is most of what makes the voice feel human, more than its tone.
    | `GAIN^` | her voice breaks into the light one. Once or twice in a song |
    | `SALT/` | slides up to it. Rare |
 
-   And how hard, per line: `touch={("alone", 0): .5}` on `close.lead`. When a line comes
+   And how hard, per line: `touch={("alone", 0): .5}` on `sung_by`. When a line comes
    back, change at least two of: where it starts, where it is cut, how hard, the top note. When a whole chorus
    comes back, give it another attitude (asking, wanting an answer, past being polite), or it is "interchangeable".
 
