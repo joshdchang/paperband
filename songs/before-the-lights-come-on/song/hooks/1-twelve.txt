@@ -1,0 +1,77 @@
+# Twelve ways to say the same line. 1 is the G under middle C. A kitchen hums B, which is 3.
+scene The power has gone out on her whole street. Everybody is outside in the dark, and she is pulling somebody by the hand, before it comes back.
+bpm 122
+key G
+form tug 9, sigh 9, one 9, call 9, leap 9, talk 9, late 9, climb 9, hold 9, minor 9, long 9, turn 9
+
+# both pull up, the line comes down to the hum
+== tug 1-9
+chords   G|G|Bm|C|C|G|Bm|C|C
+sing     ..............5-|1'--..5-1'--..5-|1'6-5---5-3-----|................|..............5-|1'--..5-2'--..1'|2'1'6---5-3-----|................|................
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# leaning, each one a little closer
+== sigh 1-9
+chords   C|C|G|C|G|Em|D|C|C
+sing     ..............5-|7---..5-6---..5-|5-5-6---5-3-----|..............5-|7---..5-6---..5-|5-5-1'--7-6-----|..............5-|7---..5-6---..5-|5-5-6---5-3-----
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# one note, and only the last word moves
+== one 1-9
+chords   Em|Em|C|G|D|Em|C|G|D
+sing     ..............5-|5---..5-5---..5-|5-5-5---5-3-----|..............5-|5---..5-5---..5-|5-5-5---5-6-----|..............5-|5---..5-5---..5-|5-5-5---5-1'----
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# somebody across a street
+== call 1-9
+chords   C|C|G|Em|D|C|G|Em|D
+sing     ..............6-|1'-6----..6-1'6-|......6-1'6-5---|..3-5-----......|..............6-|2'-6----..6-1'6-|......6-1'6-5---|..3-3-----......|................
+words    come ON ~ come ON ~ be FORE the LIGHTS come ON come ON ~ come ON ~ be FORE the LIGHTS come ON
+
+# from the hum up to her, and back down to the hum
+== leap 1-9
+chords   G|G|Em|C|C|G|Em|C|D
+sing     ..............3-|1'----3-1'----5-|6-6-5---5-3-----|................|..............3-|1'----3-2'----1'|1'6-5---5-3-----|................|................
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# running, over and over
+== talk 1-9
+chords   Em|Em|C|Em|C|Em|C|G|D
+sing     ..............5-|6-5-6-5-6-5-3---|..............5-|6-5-6-5-6-5-3---|..............5-|6-5-6-5-1'6-5---|..............5-|6-5-6-5-6-5-3---|................
+words    come ON come ON be FORE the LIGHTS / come ON come ON be FORE the LIGHTS / come ON come ON be FORE the LIGHTS / come ON come ON be FORE the LIGHTS
+
+# she comes in late, out of breath
+== late 1-9
+chords   C|C|C|G|G|C|C|Em|D
+sing     ................|..5-6---..5-6---|..5-5-1'--6-5---|..3-5-----......|................|..5-6---..5-1'--|..5-5-2'--1'6---|..5-3-----......|................
+words    come ON come ON be FORE the LIGHTS ~ come ON come ON come ON be FORE the LIGHTS ~ come ON
+
+# every ON a step further
+== climb 1-9
+chords   G|G|Bm|Em|C|G|Bm|Em|C
+sing     ..............5-|5-----5-6-----5-|7-5-1'--6-5-----|................|..............5-|5-----5-7-----5-|1'5-2'--1'3'----|................|................
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# the word that is held is LIGHTS
+== hold 1-9
+chords   G|G|D|Em|C|G|D|Em|C
+sing     ..............5-|5---..5-5---..5-|5-5-1'------..5-|3-----..........|..............5-|5---..5-5---..5-|5-5-2'------..1'|6-----..........|................
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# low and dark, and it opens on the last word
+== minor 1-9
+chords   Em|Em|C|Em|C|Em|C|Am|G
+sing     ..............2-|3---..2-3---..3-|5-3-2---1-3-----|..............2-|3---..2-3---..3-|5-3-2---5-6-----|..............6-|6---..5-1'--..1'|1'6-5---2-3-----
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# all the time in the world, except there isn't
+== long 1-9
+chords   C|C|G|D|Em|C|G|D|D
+sing     ..............5-|1'--------....5-|6---------......|..5-5-6---5-5---|3-------......5-|2'--------....1'|6---------......|..5-5-6---5-3---|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# each time it lands somewhere else
+== turn 1-9
+chords   G|G|G|C|C|Em|D|C|C
+sing     ..............1-|5---..1-5---..5-|6-5-3---2-3-----|..............1-|6---..1-6---..6-|1'6-5---3-5-----|..............5-|1'--..5-2'--..1'|1'6-5---2-3-----
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON

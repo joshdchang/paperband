@@ -1,0 +1,51 @@
+# Before the Lights Come On
+
+**The idea:** the power goes out on a whole street and everybody comes outside in their socks. She has until it comes back to say something to one person. The hook is the title with a comma in it: "come on, come on, before the lights come on".
+
+**He asked for** (22 Dec 2026, his words): "Okay, make a completely new song."
+
+He had just said "I think we are micro-optimizing this… how can we get to a step change in quality here?… my goal is to make a song that is better than any song I've ever heard", and asked "What are truly the bottlenecks between this and feels like or watch?" My answer was that nobody
+performs the tune. A page for him to hum on was made the same evening; he had hummed nothing yet, so this one was written from nothing.
+
+**What the idea decides:**
+
+- *The opening.* She hums along with the fridge. The switch goes on the note where the word "lights" will be, the motor runs down from G to E, and a guitar is standing on E.
+- *The harmony.* The fridge is real and hums a G chord. Nobody else is ever home on G: the band goes round it (C, D, E minor) all song. Home is where the lights are on.
+- *The hook.* Two calls on one note, then LIGHTS flies up, then a hole.
+- *The second tune.* A quick line the guitar plays in the dark at 0:04. The street gets words for it at 0:51, it goes into the hole in the hook at 2:06, and she takes it from them at 2:16.
+- *The end.* She never sings the last word. The switch does.
+- *Why it is fast.* It has to be said before the power is back.
+
+**What is withheld, and when it arrives:** the bass until the first chorus. Anybody in the hole after "come on" until the second. The last "on" goes up each time: E, G, and B, the note she was humming with the fridge. The home chord until the last bar.
+
+**The singing.** 57 takes he hummed on another day were measured, 469 notes: how he gets onto a note, what he does on it, how he lets go, how late he is. For every note here the nearest of those moments is found and she does what he did (`soundings/voice/gesture.py`). No sound of his is in the song.
+
+**How the hook was chosen.** Twelve, then nine more made from the best two, blind (`song/hooks/`). Two listeners put "long" first in round one; in round two "hold", which was there twice, came first and level with itself. "skip" was "the most distinctive", so it became the street's tune.
+"long" is what she sings over the street at 1:32.
+
+## Versions
+
+| Heard | What it said | What changed |
+| --- | --- | --- |
+| The same tune sung by the rules and by his gestures, two listeners, five clips | Both sorted them correctly without being told, and both preferred his: "playful, impatient, already pulling me along. I believe her" | She moves his way. The climb onto a high note is twice as quick as he does it, because over a band it was heard as a slide |
+| First mix, whole, beside Honey and Static | "The most memorable hook, the most satisfying guitar playing, and an ending that makes the opening more interesting." Second of three, close behind Static. Against it: the crowd at 1:59 "startlingly loud", a rubbery run at 1:01, high notes like a muted horn, talk in the background it kept trying to make out, less surprise each time the last chorus came round | Crowd down 11 dB. The second verse has fewer, longer notes. High notes darker, "on" with a rounder mouth, an L made with the tongue ("lights" was "waah"). The street too dark to have words. In the last chorus the band drops out and she and the street change places |
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+
+## Sounds used
+
+| Sound | Source | Licence |
+| --- | --- | --- |
+| The fridge (`oldfridge`) | "Buzzing old fridge", draftcraft, FSD50K clip 434344 | CC0 1.0 |
+| The switch (`toggle`) | "pressing a light toggle switch", hintringer, FSD50K clip 249931 | CC0 1.0 |
+| The fan over the stove (`fan`) | "Running Fan", DCPoke, FSD50K clip 350288 | CC0 1.0 |
+| Everybody at once (`ooh`) | Crowd reactions, USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith | CC0 1.0 |
+| The street (`street`) | An outdoor market, same archive | CC0 1.0 |
+| Guitars, bass, piano, cello, violin, drums | The shared banks | [banks/README.md](../../banks/README.md): CC0, and the strummed guitar from Meta Open Sound |
+
+Gathered and not used: `fridge`, `retro`, `stove`.
+
+The title is close to "Leave Before the Lights Come On" (Arctic Monkeys, 2006). Nothing else is: no note or word of it was looked at.

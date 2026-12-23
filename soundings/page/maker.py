@@ -24,6 +24,7 @@ def words():
     said = s.tune(score.HOW | others) if hasattr(score, "HOW") else [*(r for r in score.TUNE if r[0] not in others), *s.tune(others)]  # a song on one page (sheet.py) has only a tune
     for name, line in said:
         sung.setdefault(name, []).extend(line)
+    spelt = getattr(score, "SPELT", {})  # a word the score writes the way it is sung: {"ohn": "on"}
     for name, notes in sung.items():
         syl = []
         for t, _, d, w, _ in notes:
@@ -37,7 +38,7 @@ def words():
             for w in text.split():
                 bits = w.split("-")
                 for j, x in enumerate(bits):
-                    assert i + j < len(syl) and word(x) == word(syl[i + j][2]), f"{name}: the page says \"{x}\" in \"{text}\", the score sings {[q[2] for q in syl[i:i + 4]]}"
+                    assert i + j < len(syl) and word(x) == spelt.get(word(syl[i + j][2]), word(syl[i + j][2])), f"{name}: the page says \"{x}\" in \"{text}\", the score sings {[q[2] for q in syl[i:i + 4]]}"
                 line.append([(round(syl[i + j][0], 2), round(syl[i + j][1], 2), x) for j, x in enumerate(bits)])
                 i += len(bits)
             out.append((name, line))

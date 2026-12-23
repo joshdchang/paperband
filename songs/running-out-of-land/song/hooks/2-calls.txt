@@ -1,4 +1,5 @@
 # The one both listeners put first ("long" in 1-twelve.txt), with what they said was slack put right ten ways. "long" is that one again, unchanged.
+scene She is on a pier, shouting to somebody on a boat that has already left.
 bpm 148
 key Bb
 form long 9, cut 9, answer 9, echo 9, what 9, runout 9, early 9, home 9, homeanswer 9, hurry 9

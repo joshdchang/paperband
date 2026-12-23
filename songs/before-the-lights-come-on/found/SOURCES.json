@@ -1,0 +1,58 @@
+{
+ "fan": {
+  "by": "DCPoke",
+  "file": "fan.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 350288",
+  "title": "Running Fan.wav"
+ },
+ "fridge": {
+  "by": "jodybruchon",
+  "file": "fridge.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 433860",
+  "title": "Appliance - refrigerator running.wav"
+ },
+ "oldfridge": {
+  "by": "draftcraft",
+  "file": "oldfridge.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 434344",
+  "title": "Buzzing old fridge"
+ },
+ "ooh": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "ooh.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_CROWDS",
+  "title": "CRWDReac_Crowd reactions; oohs; ahh; cheering; laughing;_CS_USC"
+ },
+ "retro": {
+  "by": "Snake16547",
+  "file": "retro.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 433998",
+  "title": "Retro Fridge"
+ },
+ "stove": {
+  "by": "FunWithSound",
+  "file": "stove.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 367754",
+  "title": "Gas Stove Fire Light.MP3"
+ },
+ "street": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "street.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_AMBIENCE",
+  "title": "AMBPubl_Crowd walla at outdoor farmers? market_CS_USC"
+ },
+ "toggle": {
+  "by": "hintringer",
+  "file": "toggle.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 249931",
+  "title": "pressing a light toggle switch"
+ }
+}

@@ -58,7 +58,7 @@ For each: one or two sentences on what stands out, good and bad. Then rank them 
 
 
 HOOK = LISTEN + """Each is a chorus for a pop song, eight bars long, sung by the same voice over the same small band. Only the tune and the words' rhythm differ. The voice is a stand-in that sings
-vowels, and the band is plain on purpose: judge neither. The words are given below so that you know what she would be singing. She is on a pier, shouting to somebody on a boat that has already left.
+vowels, and the band is plain on purpose: judge neither. The words are given below so that you know what she would be singing. {scene}
 
 {words}
 
@@ -153,7 +153,7 @@ def audition(a, long, paths):
 
 
 def hooks(paths):
-    """Which one is still in your head. One of them is there twice."""
+    """Which one is still in your head. One of them is there twice. The hooks file says who is singing to whom, in one line: scene She is on a pier, shouting to ..."""
     from song.score import CHORDS
 
     from ..hooks import page
@@ -161,6 +161,9 @@ def hooks(paths):
     order = random.sample(range(len(takes)), len(takes))
     said, key = {}, []
     text = next((a for a in sys.argv[1:] if a.endswith(".txt")), "song/hooks.txt")
+    scene = next((r[6:].strip() for r in Path(text).read_text().splitlines() if r.startswith("scene ")), "")
+    if not scene:
+        raise SystemExit(f"{text} needs a line that begins with 'scene': who is singing, to whom, and what is happening. A listener told the wrong thing listens for the wrong thing")
     for k, r in page(text, CHORDS).tune:
         said.setdefault(k, []).append(" ".join(w.strip("*^!<_\\/=") for *_, w, _ in r if w != "~").lower())
     lines = []
@@ -169,7 +172,7 @@ def hooks(paths):
         key.append(f"{letter} = {Path(takes[i]).stem}")
         lines.append(f"{letter}: {' / '.join(said[Path(takes[i]).stem])}")
     key.append("one is there twice: if the listener ranks those two far apart, its ranking is noise")
-    finish(d, key, HOOK.format(files=listed(d), words="\n".join(lines)))
+    finish(d, key, HOOK.format(files=listed(d), scene=scene, words="\n".join(lines)))
 
 
 def point(word, a, long, folder):

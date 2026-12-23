@@ -29,9 +29,10 @@ def hands(shapes):
 
 # guitars
 
-def pick(s, shapes, play, capo, seed=4, who="picked"):
-    """A close acoustic, one string at a time. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)]"""
-    return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who)
+def pick(s, shapes, play, capo, seed=4, who="picked", tune=()):
+    """A close acoustic, one string at a time. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)]
+    tune: [(bar, beat, midi, beats, 0-1)], a melody on the top strings by the same hand"""
+    return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune])
 
 
 def strum(s, shapes, play, capo, seed=21):

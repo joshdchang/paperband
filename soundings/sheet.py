@@ -125,7 +125,8 @@ class Sheet:
                         back = int(c[1:] or 1)
                         c = self.cells.get((name, bars[i] - back), "")
                     if name not in ("chords",) and not name.endswith("~"):
-                        width = next((w for w in (4, 8, 12, 16, 24, 32) if len(c) <= w), None)
+                        under = len(self.cells.get((name[:-1], bars[i]), "")) or 16  # how hard: always in the columns of the notes above it, however short the row was left
+                        width = under if name.endswith("!") and len(c) <= under else next((w for w in (4, 8, 12, 16, 24, 32) if len(c) <= w), None)
                         if c and len(c) not in (4, 8, 12, 16, 24, 32):
                             if name.endswith("!"):
                                 c = c.ljust(width)

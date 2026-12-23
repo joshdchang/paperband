@@ -1,0 +1,59 @@
+# The two that were remembered best ("long" and "hold" in 1-twelve.txt), and seven ways of making them one.
+scene The power has gone out on her whole street. Everybody is outside in the dark, and she is pulling somebody by the hand, before it comes back.
+bpm 122
+key G
+form long 9, hang 9, reply 9, both 9, top 9, skip 9, early 9, under 9, hold 9
+
+# the one from the first round, unchanged
+== long 1-9
+chords   C|C|G|D|Em|C|G|D|D
+sing     ..............5-|1'--------....5-|6---------......|..5-5-6---5-5---|3-------......5-|2'--------....1'|6---------......|..5-5-6---5-3---|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# the high one steals the next call and stays
+== hang 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............5-|1'--------....5-|6---------....5-|5--56---..5-5---|3-------......5-|2'--------------|2'--..........5-|5--56---..5-3---|3-------........
+words    come ON come ON be FORE the LIGHTS come ON ~ come ON ~ be FORE the LIGHTS come ON ~
+
+# the word LIGHTS goes up, and a small answer comes from under it
+== reply 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............5-|1'--------....5-|6---------....5-|5-5-1'------..5-|3-------......5-|2'--------....5-|1'--------....5-|5-5-2'------..5-|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# she hangs there, and then LIGHTS goes up to the same note
+== both 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............5-|1'--------....5-|6---------....5-|5-5-1'------..5-|3-------......5-|2'--------------|2'--..........5-|5-5-2'------..5-|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON ~ be FORE the LIGHTS come ON
+
+# the same, and LIGHTS is the hum an octave up, falling to the hum
+== top 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............5-|1'--------....5-|6---------....5-|5-5-1'------..5-|3-------......5-|2'--------------|2'--..........5-|5-5-3'------..5-|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON ~ be FORE the LIGHTS come ON
+
+# two wide calls, and then it all comes out at once
+== skip 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............5-|1'--------....5-|6---------....5-|6-5-6-5-1'6-5---|..............5-|2'--------------|2'--..........5-|6-5-6-5-1'6-5---|..5-3-------....
+words    come ON come ON come ON come ON be FORE the LIGHTS come ON ~ come ON come ON be FORE the LIGHTS come ON
+
+# both calls lean over the bar line
+== early 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ............5-1'|1'------....5-6-|6-------....5-5-|5-1'--------..5-|3-------....5-2'|2'--------------|............5-5-|5-2'--------..5-|3-------........
+words    come ON ~ come ON ~ be FORE the LIGHTS come ON come ON ~ be FORE the LIGHTS come ON
+
+# the calls start low and climb, the answer is where she started
+== under 1-9
+chords   C|C|G/B|Em|C|Am|G/B|D|Em
+sing     ..............3-|5---------....5-|1'--------....5-|5-5-2'------..1'|6-------......5-|1'--------....5-|2'--------....5-|5-5-3'------..5-|3-------........
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
+
+# the second one from the first round, unchanged
+== hold 1-9
+chords   G|G|D|Em|C|G|D|Em|C
+sing     ..............5-|5---..5-5---..5-|5-5-1'------..5-|3-----..........|..............5-|5---..5-5---..5-|5-5-2'------..1'|6-----..........|................
+words    come ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON

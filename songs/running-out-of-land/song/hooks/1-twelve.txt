@@ -1,4 +1,5 @@
 # Twelve hooks for the same moment. The horn of the boat is an F, which is 5 here. "now" is the hook the song had on 22 December.
+scene She is on a pier, shouting to somebody on a boat that has already left.
 bpm 148
 key Bb
 form horn 9, empty 9, one 9, stair 9, runout 9, shout 9, mutter 9, long 9, again 9, name 9, what 9, now 9

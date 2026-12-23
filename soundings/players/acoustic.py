@@ -98,17 +98,36 @@ def ringing(strokes, grips, tuning, end, seed):
     return resonance.render(plucks, grips, [], tuning, round(end * SR), seed, round_pick=True)
 
 
-def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked", misses=False):
-    """One continuous performance. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
+def fretted(grips, tune, tuning):
+    """The same hands with a tune on top: [(seconds, midi, seconds long)] are held down on the thinnest string that has the note, over whatever chord is there. Returns the hands and [(seconds, string)]."""
+    out, own, chord, where = [], {}, None, []
+    for t, kind, x in sorted([(a, 0, g) for a, g in grips] + [(a - .012, 1, (a, m, d)) for a, m, d in tune], key=lambda r: r[:2]):
+        if kind:
+            a, m, d = x
+            k = next(k for k in reversed(range(6)) if tuning[k] <= m)
+            own[k] = (m, a + d)
+            where.append((a, k))
+        else:
+            chord, own = x, {k: v for k, v in own.items() if v[1] > t + .05}
+        out.append((t, tuple(own[k][0] if k in own else chord[k] for k in range(6))))
+    return out, where
+
+
+def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked", misses=False, tune=()):
+    """One continuous performance. tune: [(bar, beat, midi, beats, strength 14-46)], a melody the same hand plays on the top strings while the rest goes on. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
     misses: a stroke that finds only damped strings still moves the hand, which changes every small unevenness after it. Honey in the Wires and
     Gold in the Throat were played that way."""
     last = last or score.total
     tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
     begin = max(0, score.at(first) - .4)
-    grips, strokes = [], []
+    strokes = []
+    grips = [(score.at(bar, six / 4) - begin, tuple(None if k == "x" else p + int(k) for p, k in zip(tuning, shape))) for bar in range(first, last) for six, shape in hands[score.bars[bar]]]
+    if tune:
+        grips, where = fretted(grips, [(score.at(b, q) - begin, m, score.long(b, q, d)) for b, q, m, d, _ in tune], tuning)
+        for (t, k), (b, q, m, d, v) in zip(where, tune):
+            ledger.note(who, begin + t, m, score.long(b, q, d))
+            strokes.append((t + rng.normal(0, .004), k, m, q % 1 == 0, v * .01 * rng.uniform(.92, 1.1)))
     for bar in range(first, last):
-        for six, shape in hands[score.bars[bar]]:
-            grips.append((score.at(bar, six / 4) - begin, tuple(None if k == "x" else p + int(k) for p, k in zip(tuning, shape))))
         for six, v, path, late in play(bar) or ():
             t = score.at(bar, six / 4) - begin
             hand = next(g for a, g in reversed(grips) if a <= t + .02)

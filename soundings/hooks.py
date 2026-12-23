@@ -1,6 +1,7 @@
 """Many hooks in one file, all sung by the same person over the same small band, so the only thing that differs is the tune.
 
 soundings hooks [FILE] [NAME ...]     song/hooks.txt if no file is given. Written like a song's page (sheet.py): every hook is a section
+soundings hooks [FILE] his            the way he moves when he hums (voice/gesture.py), not the way the rules do
 soundings hooks [FILE] ask            the same, and then clips and a brief for somebody who can hear: which one is still in your head?
 
 Any row a hook doesn't write (kick, snare, bass, strum ...) is played by the usual band. The numbers beside each are for looking at, not for choosing: ours have wandered,
@@ -17,6 +18,7 @@ from .desk import Desk
 from .players import ensemble as p
 from .sheet import Sheet
 from .voice import close
+from .voice.gesture import Gestures
 
 # four hooks from records he loves, transcribed by the same program from their split voices (Feels Like, Wildest Dreams, Watch, War)
 LOVED = dict(again="17-36", two="46-71", quiet="19-43", spread="7-14", leaps="7-18", speed="2.0-4.1")
@@ -38,12 +40,12 @@ def numbers(rows):
 
 def _play(job):
     """One player of the fair band. The page is read again in each process: functions can't be sent."""
-    who, path = job
+    who, path, how = job
     from song import band
     from song.score import CHORDS
     s = page(path, CHORDS)
     if who == "lead":
-        return who, close.lead(s.score, s.tune, {k: (.46, .96, 1.6, .22, 0) for k in s.score.form}, vary=.55, reach=.032)
+        return who, close.lead(s.score, s.tune, {k: (.46, .96, 1.6, .22, 0) for k in s.score.form}, vary=.55, reach=.032, gestures=Gestures() if how else None)
     if who == "drums":
         return who, p.drums(s.score, s.drums())
     if who == "bass":
@@ -66,7 +68,7 @@ def page(path, chords):
 def main(args):
     from song.score import CHORDS
     path = next((a for a in args if a.endswith(".txt")), "song/hooks.txt")
-    only, asking = [a for a in args if a != path and a != "ask"], "ask" in args
+    only, asking = [a for a in args if a not in (path, "ask", "his")], "ask" in args
     s = page(path, CHORDS)
     print(f"{'':12s}{'said again %':>13s}{'two notes %':>13s}{'quiet %':>9s}{'spread':>8s}{'leaps %':>9s}{'a second':>10s}")
     print(f"{'he loves':12s}" + "".join(f"{LOVED[k]:>{w}s}" for k, w in zip(LOVED, (13, 13, 9, 8, 9, 10))))
@@ -74,7 +76,7 @@ def main(args):
         r = numbers([q for k, q in s.tune if k == name])
         print(f"{name:12s}" + "".join(f"{r[k]!s:>{w}s}" for k, w in zip(LOVED, (13, 13, 9, 8, 9, 10))))
     with ProcessPoolExecutor(4) as crew:
-        got = dict(crew.map(_play, [(w, path) for w in ("lead", "drums", "bass", "strum")]))
+        got = dict(crew.map(_play, [(w, path, "his" in args) for w in ("lead", "drums", "bass", "strum")]))
     parts = got.pop("drums") | got
     d = Desk(s.score, dict(drums=p.KIT, bass=dict(bass=0), steel=dict(strum=0), voice=dict(lead=0)), dict(drums={k: 4 for k in s.score.form}, bass={k: 3 for k in s.score.form}, steel={k: -7 for k in s.score.form}),
              tone=p.DESK["tone"], yields=dict(strum=6), hall=p.DESK["hall"], near=p.DESK["near"], asis=("drums",), sides=.3, clear=dict(steel=6, bass=3), wide=dict(strum=5), wide_from=130, throw=None, loud=next(iter(s.score.form)))
