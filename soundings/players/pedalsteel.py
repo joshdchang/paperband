@@ -142,7 +142,7 @@ def play(n, strings, seed=0, who="steel", rock=.2, speed=5.1, slow=.34, hold=15.
     x = fx(both(x), bell(420, -3, .6), shelf(1700, 3.5))[:, 0]  # an amplifier with its middle scooped and its treble up
     x = (np.tanh(push * x + .06) - np.tanh(.06)) / push
     x = band(x, 85, 5600, 2)
-    x = fx(both(x.astype("f")), bell(2600, 2.5, .8), comp(-22, 2, 12, 180))
+    x = fx(both(x.astype("f")), bell(1500, -2.5, .8), bell(3400, 1, .8), comp(-22, 2, 12, 180))
     if echo:
         for r, side in ((1, .35), (2, -.35)):
             d = round(echo[0] * r * SR)

@@ -110,8 +110,8 @@ def pump(s, hum, start, cut, note=36, up=2.4, down=4.2, chug=.3, seed=1, hz=49.4
     return out + .2 * room(out, 1.4, 1.0, 900)
 
 
-def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5):
-    """rows: [(seconds, midi, how full 0-1, dB, pan)]. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
+def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5, soft=0.0):
+    """rows: [(seconds, midi, how full 0-1, dB, pan)]. soft: 0-1, how gently it is set down: the contact goes, the ring stays. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
     raw, out = mono(str(bottles)), silence(s.N)
     for j, (t, m, full, g, pan) in enumerate(rows):
         a = knocks[j % len(knocks)]
@@ -124,6 +124,7 @@ def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5):
         for ratio, level, dies in ((1, 1, .55), (1.0165, .5, .42), (1.594, .32, .22), (2.42, .1, .1)):
             ring += (.16 * level * np.sin(2 * np.pi * f * ratio * u + j) * np.exp(-u / (dies * (1 - .75 * full))) * np.clip((u - .001) / .003, 0, 1)).astype("f")
         ring = band(ring, 300, 14000 * (1 - .7 * full))
+        ring *= (1 - soft * np.exp(-u / .018)).astype("f")
         if wood is not None:
             k = band(wood[0][round(wood[1] * SR): round((wood[1] + .2) * SR)].copy(), 80, 900)
             ring[: len(k)] += .35 * k / (np.abs(k).max() + 1e-9) * np.exp(-np.arange(len(k)) / SR / .05).astype("f")

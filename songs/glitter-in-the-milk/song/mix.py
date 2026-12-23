@@ -25,7 +25,7 @@ PLAN = dict(
     crying=dict(lean=(1, 2), floor=1, c1=1, go=1, ask=-6, open=3, rise=(-3, 1), c3=1, c4=2, off=-1),
     after=dict(c1=-6, c2=-6, c3=-3, c4=-2),
     other=dict(c2=1, hum=1, rise=-2),
-    glass=dict(off=-5),
+    glass=dict(off=-9),
     barn=dict(row=(-1, 0), lean=-4, floor=-6, v1=-8, pre1=-8, c1=-9, go=-8, v2=-9, pre2=-9, c2=-9, ask=(-8, -14), hum=-16, open=-20, rise=(-12, -4), bed=-10, c3=-9, c4=-9, off=(-4, -5)))
 SING = dict(v1=2.2, pre1=2.6, c1=5, v2=2.4, pre2=3, c2=5.5, ask=0, hum=-3, open=3, bed=2, c3=6, c4=6.5, off=0)
 FADE = dict(row=-1, lean=-.5, off=(-1, -2))

@@ -40,7 +40,7 @@ def call(bar, hard=1.0, answer=True, up=0):
 def grip(bar, beat, paths, beats, hard):
     """One hand picks up to three strings, lowest first, and the tune, on top, far harder than what is under it (picked alike, the chord buried the bends): [(string, bar, beat, path, beats, how hard)]."""
     top = 3 - len(paths)  # the tune is always the same string
-    return [(k + top, bar, beat + .022 * k, path, beats - .022 * k, hard * (1 if k == len(paths) - 1 else .42)) for k, path in enumerate(paths)]
+    return [(k + top, bar, beat + .022 * k, path, beats - .022 * k, hard * (1 if k == len(paths) - 1 else .56)) for k, path in enumerate(paths)]
 
 
 def asks(bar, hard=.9):
@@ -78,7 +78,7 @@ def steel():
     return p.side(pedalsteel.play(s.N, strings, 5, **HANDS), .1)
 
 
-HANDS = {}
+HANDS = dict(slow=.23, bright=.8, grow=.4)
 
 
 def between():

@@ -58,7 +58,7 @@ def bottle():
         return silence(s.N)
     b = S("off")
     plank = (milking.mono(str(path("knocks"))), WOOD)
-    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 7, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0)
+    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 7, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75)
 
 
 PLAYERS = dict(bottle=bottle, door=door, stalls=stalls, pump=pump)
