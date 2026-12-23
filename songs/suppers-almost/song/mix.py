@@ -1,11 +1,9 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from scipy.signal import butter, sosfiltfilt
 
-from soundings.desk import GONE, SR, WAY, Desk, power  # noqa: F401
+from soundings.measure import power
+from soundings.mixer import WAY, Desk
 from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
@@ -36,23 +34,14 @@ PAN = dict(marimba=.18, piano=-.22, runner=.45)
 
 def give_way_to_the_call(x, desk):
     """The band leans back for the voice from the porch as it does for her."""
-    loud = desk.follow(np.sqrt(power(x["call"])), .16)
+    loud = desk.follow(np.sqrt(power(x["call"], desk.grid)), .16)
     there = np.clip(loud / (np.percentile(loud, 96) + 1e-9), 0, 1)
-    sos = butter(1, WAY, fs=SR, btype="bandpass", output="sos")
     for k, amount in dict(loop=4, brass=5, wash=5, piano=4, runner=4, bed=3).items():
-        x[k] = x[k] - sosfiltfilt(sos, x[k], axis=0).astype("f") * desk.curve(1 - 10 ** (-amount * there / 20))
+        x[k] = desk.give_way(x[k], amount, there, WAY)
 
 
 DESK = Desk(SCORE, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, loud="chorus2",
             duck=dict(bass=3, old=5.5, band=3), throw=-15, goal=-9.4, treat=give_way_to_the_call)
 
 if __name__ == "__main__":
-    DESK.build()
-    with ThreadPoolExecutor(2) as crew:  # the files are written while the report is worked out
-        y = DESK.master(DESK.total())
-        jobs = [crew.submit(DESK.export, SLUG, y, TITLE)]
-        if "final" in sys.argv:
-            jobs.append(crew.submit(lambda: DESK.export(SLUG + "-band-only", .93 * DESK.master(DESK.total(DESK.voices)), TITLE + " (band only)")))
-        DESK.note_form()
-        DESK.report(y)
-        [j.result() for j in jobs]
+    DESK.out(SLUG, TITLE, lambda leave: DESK.master(DESK.total(leave)) if not leave else .93 * DESK.master(DESK.total(leave)))

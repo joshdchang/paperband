@@ -152,10 +152,10 @@ def test_a_last_word_lasts_as_long_as_he_holds_it():
 
 
 def test_a_try_is_put_right_in_one_go_and_the_sound_of_it_is_left_alone(monkeypatch):
-    from soundings.person import desk
-    h, moves, real = _read(), [], desk.move
+    from soundings.person import vocal
+    h, moves, real = _read(), [], vocal.move
     h.said[1] = Said(h.said[1].note, 0, h.said[1].start, h.said[1].end, .9, 0.)
-    monkeypatch.setattr(desk, "move", lambda *a, **k: moves.append(1) or real(*a, **k))
+    monkeypatch.setattr(vocal, "move", lambda *a, **k: moves.append(1) or real(*a, **k))
     got = ready(h, {0, 2, 4, 5, 7, 9, 11})
     assert len(moves) == 1
     p = pitch(got.take.y)

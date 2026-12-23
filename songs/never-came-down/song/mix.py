@@ -3,13 +3,12 @@
 The one thing only this mix does: everything held (pads, bows, guitar echoes) hangs from the swing. It leans left on the bar where the swing is
 there, right where it is back, is bright and quick through the bottom and dull at the top, and leans further as she goes higher."""
 import json
-import sys
 
 import numpy as np
 import soundfile as sf
 
 from soundings import BUILD
-from soundings.desk import GONE, Desk  # noqa: F401
+from soundings.mixer import GONE, Desk  # noqa: F401
 from soundings.sound import band, bell, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, TUNE
@@ -100,10 +99,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=YIELD
 
 if __name__ == "__main__":
     presum()
-    DESK.build()
-    y = DESK.master(DESK.total())
-    DESK.export(SLUG, y, TITLE)
-    DESK.note_form()
-    DESK.report(y)
-    if "final" in sys.argv:
-        DESK.export(SLUG + "-band-only", DESK.master(DESK.total(DESK.voices)), TITLE + " (band only)")
+    DESK.out(SLUG, TITLE)

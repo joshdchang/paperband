@@ -26,6 +26,7 @@ A rest of an eighth or more is a breath. A "/" among the words is a breath with 
 import re
 from dataclasses import dataclass
 
+from .made import seen
 from .score import Score
 from .voice.mouth import SAID, word
 
@@ -53,6 +54,34 @@ class Event:
     hard: float | None = None  # what the row under it says, 0-1
 
 
+class Rows(dict):
+    """{(row, bar): its characters}, and it says which rows somebody reads."""
+
+    def get(self, at, other=None):
+        seen("row", at[0])
+        return super().get(at, other)
+
+    def __getitem__(self, at):
+        seen("row", at[0])
+        return super().__getitem__(at)
+
+    def __contains__(self, at):
+        seen("row", at[0])
+        return super().__contains__(at)
+
+    def __iter__(self):
+        seen("row", "*")
+        return super().__iter__()
+
+    def items(self):
+        seen("row", "*")
+        return super().items()
+
+    def keys(self):
+        seen("row", "*")
+        return super().keys()
+
+
 class Sheet:
     def __init__(self, path, chords, lead=.3, tail=5.0, middle=None, **how):
         """chords: name -> (bass midi, [chord tones]). middle: the midi note that 1 is when she sings it."""
@@ -76,7 +105,7 @@ class Sheet:
         first, at = {}, 0
         for k, v in form:
             first[k], at = at, at + v
-        self.total, self.first, self.cells, self.others = at, first, {}, {}
+        self.total, self.first, self.cells, self.others = at, first, Rows(), {}
         length = dict(form)
 
         def where(text, n):
@@ -139,13 +168,33 @@ class Sheet:
         need(all(bars), lambda: f"no chord for bar {next(self.name(b) for b in range(self.total) if not bars[b])}")
         need(not (gone := [b for b in range(self.total) if bars[b] not in chords]), lambda: f"{path.name}: {self.name(gone[0])} is {bars[gone[0]]!r}, and song/score.py has no chord of that name")
         self.score = Score(float(head["bpm"]), form, bars, chords, lead=lead, tail=tail, **how)
-        self.tune, self.said = self._sung(words)
+        self._tune, self._said = self._sung(words)
 
     def name(self, bar):
         k = max((k for k in self.first if self.first[k] <= bar), key=lambda k: self.first[k])
         return f"{k} {bar - self.first[k] + 1}"
 
-    # reading the page
+    # reading the page. What is read is noted, so that a player is only asked to play again when one of its own rows has changed (made.py)
+    asked_for = True
+
+    def row(self, name):
+        """Every character of one row, for telling whether it has changed. The words and the tune are one."""
+        if name == "sing":
+            return repr((self._tune, self._said))
+        if name == "others":
+            return repr(self.others)
+        return repr(sorted((bar, c) for (k, bar), c in dict.items(self.cells) if name in (k, "*")))
+
+    @property
+    def tune(self):
+        seen("row", "sing")
+        return self._tune
+
+    @property
+    def said(self):
+        seen("row", "sing")
+        return self._said
+
     def events(self, name):
         """Everything one row says, in order. A note held over the bar line is one event."""
         out, now = [], None
@@ -252,6 +301,7 @@ class Sheet:
     def sings(self, name, one=None):
         """Lines for anybody but her, as close.many wants them: [[(seconds, midi, seconds long, syllable, leaned on)]]."""
         keep, self.middle = self.middle, one or self.middle
+        seen("row", "others")
         rows = [r for _, r in self._sung(self.others.get(name, []), name)[0]]
         self.middle = keep
         return rows

@@ -10,7 +10,7 @@ from scipy.signal import istft, resample_poly, stft
 from soundings import SR
 from soundings import instruments
 from soundings.world.field import path
-from soundings.rides import warp
+from soundings.sound import warp
 from soundings.sound import band, bell, fx, put, room, shelf, trim
 from .score import SCORE
 

@@ -66,6 +66,12 @@ def spread(x, factor):
     return out
 
 
+def open_out(x, width):
+    """spread(), by a width that may be a line of its own."""
+    m = x.mean(1, keepdims=True)
+    return m + width * (x - m)
+
+
 def pairs(x):
     x = np.ascontiguousarray(x, "f")
     if x.ndim != 2 or x.shape[1] != 2:
@@ -98,6 +104,26 @@ def auto(x, points):
         part = x[i: i + 131072]
         part *= db(np.interp(np.arange(i, i + len(part)), t, v).astype("f")).reshape((-1,) + (1,) * (part.ndim - 1))
     return x
+
+
+def warp(x, depth, seed, slow=.43, quick=5.1, block=1 << 15):
+    """Uneven tape speed, one curve for both channels."""
+    r = np.random.default_rng(seed)
+    knots = np.arange(0, len(x) / SR + 1, .55)
+    drift = r.normal(size=len(knots))
+    out = np.empty_like(x)
+    for a in range(0, len(x), block):
+        n = min(block, len(x) - a)
+        t = (a + np.arange(n)) / SR
+        d = .0016 * np.sin(2 * np.pi * slow * t + seed) + .0011 * np.interp(t, knots, drift) + .00008 * np.sin(2 * np.pi * quick * t)
+        place = np.clip(a + np.arange(n) + depth * d * SR, 0, len(x) - 1.001)
+        i = place.astype(np.int64)
+        f = (place - i).astype("f")[:, None]
+        lo = i[0]
+        near = x[lo:i[-1] + 2]
+        i -= lo
+        out[a:a + n] = near[i] * (1 - f) + near[i + 1] * f
+    return out
 
 
 # colour
@@ -149,6 +175,11 @@ def limit(x, ceiling=-1.35, look=0.004, release=0.072):
     x = pairs(x).copy()
     engine.call("snd_limit", x, len(x), db(ceiling), round(look * SR), release)
     return x
+
+
+def tame(x, top):
+    """Round off the very tip of a hit so it can be turned up without pricking."""
+    return top * np.tanh(x / top)
 
 
 # rooms

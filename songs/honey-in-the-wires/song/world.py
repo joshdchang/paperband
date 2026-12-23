@@ -6,7 +6,7 @@ import numpy as np
 from soundings import SR
 from soundings import instruments
 from soundings.world.foley import bend, cut, events, mono
-from soundings.rides import warp
+from soundings.sound import warp
 from soundings.sound import band, bell, fx, put, room, shelf, trim
 from soundings.voice.throat import performance, sing
 from .band import pair

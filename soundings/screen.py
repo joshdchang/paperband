@@ -6,7 +6,7 @@ import numpy as np
 
 from . import SR
 from .measure import strongest
-from .rides import warp
+from .sound import warp
 from .sound import band, put, room
 
 

@@ -1,19 +1,18 @@
 """One house. Everything is in it, or outside it."""
-import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from soundings import SR
-from soundings.measure import strongest
-from soundings.rides import STEP, Rides, apply, draw, finish, load, open_out, power, tame, total
+from soundings.measure import power, strongest
+from soundings.mixer import Hand, Room, finish, load, total
 from soundings.measure import level
-from soundings.sound import band, bell, comp, db, fx, room, shelf, spread
+from soundings.sound import band, bell, comp, db, fx, open_out, room, shelf, spread, tame
 from . import SLUG, TITLE
 from .score import SCORE, SLAM
 
 at, S, N, U, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.total
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 VOICES = ("lead",)
 
 # A little of one worn tape under whatever holds a note.
@@ -54,33 +53,33 @@ UNDER = dict(low=-6, high=-6, answer=-9.5, piano=-8.5, strings=-7.5, pad=-13, fi
 WHERE = dict(low=("c1", 28), high=("c3", 28), answer=("c2", 28), piano=("c1", 28), strings=("c2", 28), pad=("p1", 14), finger=("c1", 28), boom=("c1", 28), kick=("c1", 28), snare=("c1", 28), small=("c2", 28),
              ticks=("c1", 28), deep=("c1", 28), bells=("post", 14), choir=("c1", 28), riff=("post", 14), descant=("c4", 22), far=("intro", 14), glow=("intro", 14), doubles=("c2", 28), broad=("c2", 28), wall=("c2", 28))
 RIDES = dict(
-    lead=DESK.step((0, 1.2), (S("p1") - .2, .8), (S("c1") - .2, 1.2), (S("v2") - .2, 1.4), (S("p2") - .2, 1), (S("c2") - .2, 2.2), (S("bridge") - .1, 1.4), (S("c3") - .2, 1.8), (SLAM - .2, 3.2), (S("c4") - .2, 4), (S("c4", 6) - .1, -1.5)),
-    low=DESK.step((0, 0), (S("v1"), 2), (S("p1"), 1), (S("c1"), 1), (S("post"), 1.5), (S("v2"), 1.5), (S("c2"), 1)),
+    lead=DESK.held((0, 1.2), (S("p1") - .2, .8), (S("c1") - .2, 1.2), (S("v2") - .2, 1.4), (S("p2") - .2, 1), (S("c2") - .2, 2.2), (S("bridge") - .1, 1.4), (S("c3") - .2, 1.8), (SLAM - .2, 3.2), (S("c4") - .2, 4), (S("c4", 6) - .1, -1.5)),
+    low=DESK.held((0, 0), (S("v1"), 2), (S("p1"), 1), (S("c1"), 1), (S("post"), 1.5), (S("v2"), 1.5), (S("c2"), 1)),
     high=[(0, 0), (S("bridge"), 2), (S("bridge", 6), 0), (SLAM, 1), (S("c4"), 1.5), (S("out"), 5), (TOTAL, 5)],
-    answer=DESK.step((0, 3), (S("c2"), 3), (SLAM, 3.5)),
-    piano=DESK.step((0, 4), (S("land"), 4), (S("v1"), 3.5), (S("p1"), 2.5), (S("c1"), 1.8), (S("post"), 1.5), (S("v2"), 3.8), (S("p2"), 2.5), (S("c2"), .5), (S("bridge"), 4), (S("bridge", 6), 2), (S("c3"), 6), (SLAM, 1), (S("c4", 6), 5)),
-    strings=DESK.step((0, 5.5), (S("land"), 1.5), (S("v1"), 4), (S("p1"), 2), (S("c1"), 3), (S("post"), 3), (S("v2"), 4), (S("p2"), 2), (S("c2"), 1.5), (S("bridge"), 3), (S("bridge", 6), 2), (S("c3"), 3), (SLAM, 2), (S("c4"), 2.5)),
-    broad=DESK.step((0, 0), (S("c1"), -1), (S("c2"), 0), (S("bridge"), -1), (SLAM, .5), (S("c4"), 1)),
-    wall=DESK.step((0, 0), (S("c1"), -1), (S("c2"), 0), (SLAM, 0), (S("c4"), .5)),
+    answer=DESK.held((0, 3), (S("c2"), 3), (SLAM, 3.5)),
+    piano=DESK.held((0, 4), (S("land"), 4), (S("v1"), 3.5), (S("p1"), 2.5), (S("c1"), 1.8), (S("post"), 1.5), (S("v2"), 3.8), (S("p2"), 2.5), (S("c2"), .5), (S("bridge"), 4), (S("bridge", 6), 2), (S("c3"), 6), (SLAM, 1), (S("c4", 6), 5)),
+    strings=DESK.held((0, 5.5), (S("land"), 1.5), (S("v1"), 4), (S("p1"), 2), (S("c1"), 3), (S("post"), 3), (S("v2"), 4), (S("p2"), 2), (S("c2"), 1.5), (S("bridge"), 3), (S("bridge", 6), 2), (S("c3"), 3), (SLAM, 2), (S("c4"), 2.5)),
+    broad=DESK.held((0, 0), (S("c1"), -1), (S("c2"), 0), (S("bridge"), -1), (SLAM, .5), (S("c4"), 1)),
+    wall=DESK.held((0, 0), (S("c1"), -1), (S("c2"), 0), (SLAM, 0), (S("c4"), .5)),
     pad=[(0, 4), (S("p1"), 2), (TOTAL, 1)],
-    boom=DESK.step((0, 0), (S("land"), -2), (S("v1"), -7), (S("v1", 4), -6.5), (S("p1"), -5.5), (S("c1"), -.6), (S("v2"), -6), (S("p2"), -5), (S("c2"), -.3), (S("bridge"), -3), (SLAM, 2)),
-    kick=DESK.step((0, 0), (S("land"), 0), (S("v1"), -4), (S("p1"), -3), (S("c1"), -.3), (S("post"), -1), (S("v2"), -3), (S("p2"), -3), (S("c2"), 0), (SLAM, .5)),
-    snare=DESK.step((0, 0), (S("c1"), 1), (S("post"), 1), (S("v2"), 0), (S("c2"), 1.5), (SLAM, 2)),
-    deep=DESK.step((0, 0), (S("c1"), 2), (S("bridge"), 4), (S("c3"), 4), (SLAM, 3)),
+    boom=DESK.held((0, 0), (S("land"), -2), (S("v1"), -7), (S("v1", 4), -6.5), (S("p1"), -5.5), (S("c1"), -.6), (S("v2"), -6), (S("p2"), -5), (S("c2"), -.3), (S("bridge"), -3), (SLAM, 2)),
+    kick=DESK.held((0, 0), (S("land"), 0), (S("v1"), -4), (S("p1"), -3), (S("c1"), -.3), (S("post"), -1), (S("v2"), -3), (S("p2"), -3), (S("c2"), 0), (SLAM, .5)),
+    snare=DESK.held((0, 0), (S("c1"), 1), (S("post"), 1), (S("v2"), 0), (S("c2"), 1.5), (SLAM, 2)),
+    deep=DESK.held((0, 0), (S("c1"), 2), (S("bridge"), 4), (S("c3"), 4), (SLAM, 3)),
     ticks=[(0, 1), (S("c1"), 0), (TOTAL, 0)],
-    glow=DESK.step((0, 0), (S("land"), 1.5), (S("v1"), 4), (S("p1"), 2), (S("post"), -.5), (S("v2"), 4), (S("c2"), 1.5), (S("out"), 1), (S("out", 4), 3)),
-    choir=DESK.step((0, 0), (S("c1"), 0), (S("c2"), 1), (S("c3"), 3.4), (SLAM, 1.8), (S("c4"), 2)),
-    riff=DESK.step((0, 0), (S("c4"), -1.5)),
-    far=DESK.step((0, 0), (S("land"), 1), (S("out"), 0)),
+    glow=DESK.held((0, 0), (S("land"), 1.5), (S("v1"), 4), (S("p1"), 2), (S("post"), -.5), (S("v2"), 4), (S("c2"), 1.5), (S("out"), 1), (S("out", 4), 3)),
+    choir=DESK.held((0, 0), (S("c1"), 0), (S("c2"), 1), (S("c3"), 3.4), (SLAM, 1.8), (S("c4"), 2)),
+    riff=DESK.held((0, 0), (S("c4"), -1.5)),
+    far=DESK.held((0, 0), (S("land"), 1), (S("out"), 0)),
 )
 
 
 def breaths_in(x, g, loud):
     """Chords drawn in backwards. The source is people and strings, so it blooms instead of scraping."""
     def mixture(weights, bar):
-        a = round((at(bar) + .05) * SR) // STEP * STEP
+        a = round((at(bar) + .05) * SR) // DESK.grid * DESK.grid
         n = round(3.2 * U * SR)
-        return sum(w * apply(x[k][a:a + n].copy(), g[k], a) for k, w in weights.items())
+        return sum(w * DESK.lay(x[k][a:a + n].copy(), g[k], a) for k, w in weights.items())
     back = np.zeros((N, 2), "f")
     pull = lambda src, arrive, source, beats, gain, pan=0.0, **k: DESK.backwards(back, mixture(src, source), arrive, beats, loud * db(gain), pan, **k)
     choir = dict(choir=1, strings=.7, piano=.5)
@@ -112,14 +111,14 @@ def build():
     g = {}
     for k in x:
         base = vr * db(UNDER[k]) / max(1e-6, strongest(piece(k, S(WHERE[k][0]), WHERE[k][1]), .4)) if k in WHERE else 1.0
-        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.ones()) * float(base)
-    x["back"], g["back"] = breaths_in(x, g, vr), DESK.ones()
+        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.flat()) * float(base)
+    x["back"], g["back"] = breaths_in(x, g, vr), DESK.flat()
 
     # The stops. The band lets go together; nothing but the singer, the breath in, and the switch.
     for k in x:
         if k in ("lead", "back", "light"):
             continue
-        hold = DESK.ones()
+        hold = DESK.flat()
         floor = .035 if k in ("strings", "far", "pad", "descant") else 0.0
         for bar, beat in STOPS:
             a, z, f = at(bar, beat), at(bar) - .003, .09 if floor else .035
@@ -130,7 +129,7 @@ def build():
         g[k] = g[k] * hold.astype("f")
 
     kick = np.sqrt(power(x["kick"], 240)) * g["kick"][::5][: N // 240]
-    duck = DESK.follow(np.clip(kick / .2, 0, 1), 240, .15)
+    duck = DESK.follow(np.clip(kick / .2, 0, 1), .15, 240)
     voice = np.sqrt(power(x["lead"], 480)) * g["lead"][::10][: N // 480]
     singing = np.interp(DESK.clock, (np.arange(len(voice)) + .5) * .01, np.convolve(np.clip(voice / (.45 * vr), 0, 1), np.ones(14) / 14, "same"))
     for k, amount in dict(low=1.6, high=1.6, answer=2.4, piano=2.2, strings=3, pad=4, choir=2.0, riff=1.4, descant=2, back=1.5, boom=1.2, finger=2.0, broad=3, wall=3, doubles=1).items():
@@ -143,19 +142,19 @@ def build():
     dark = np.interp(DESK.clock, [off, off + .03], [1, 0]).astype("f")
 
     # The opening starts as a small dark window a long way off, and it opens. The close notes are the only thing near.
-    window = DESK.curve((0, .03), (1, .12), (2, .34), (2.8, .55), (3.4, .95), (3.7, 1), (S("out"), 1), (S("out", 1), .3), (S("out", 3), .06), (TOTAL, .02))
-    width = DESK.curve((0, .15), (1.2, .45), (2.4, .85), (3.4, 1.35), (3.72, 1.4), (4, 1), (S("out"), 1), (S("out", 2), .5), (TOTAL, .2))
-    rise = db(DESK.curve((0, -5), (1, -3.2), (2, -1.6), (3, 0), (3.6, 2.4), (3.74, 2.8), (4, 0), (TOTAL, 0)))
-    ends = [(0, round(at(S("v1")) * SR) // STEP * STEP), (round(at(S("out"), -1) * SR) // STEP * STEP, N)]
+    window = DESK.bend((0, .03), (1, .12), (2, .34), (2.8, .55), (3.4, .95), (3.7, 1), (S("out"), 1), (S("out", 1), .3), (S("out", 3), .06), (TOTAL, .02))
+    width = DESK.bend((0, .15), (1.2, .45), (2.4, .85), (3.4, 1.35), (3.72, 1.4), (4, 1), (S("out"), 1), (S("out", 2), .5), (TOTAL, .2))
+    rise = db(DESK.bend((0, -5), (1, -3.2), (2, -1.6), (3, 0), (3.6, 2.4), (3.74, 2.8), (4, 0), (TOTAL, 0)))
+    ends = [(0, round(at(S("v1")) * SR) // DESK.grid * DESK.grid), (round(at(S("out"), -1) * SR) // DESK.grid * DESK.grid, N)]
 
     def house(k, a, z):
         y = x[k][a:z]
-        w = draw(window, a, z - a)
+        w = DESK.draw(window, a, z - a)
         y = band(y, 60, 900, 1) * (1 - w) + y * w
-        return open_out(y, draw(width, a, z - a)) * draw(rise, a, z - a)
+        return open_out(y, DESK.draw(width, a, z - a)) * DESK.draw(rise, a, z - a)
 
     # One guitar near the middle in the verses; a player on each side when it is meant to be big.
-    pans = dict(low=DESK.step((0, -.3), (S("c1"), -.82), (S("post"), -.35), (S("c2"), -.82), (S("bridge"), -.35)), high=DESK.step((0, -.35), (SLAM, -.82), (S("out"), -.3)), answer=[(0, .82), (TOTAL, .82)])
+    pans = dict(low=DESK.held((0, -.3), (S("c1"), -.82), (S("post"), -.35), (S("c2"), -.82), (S("bridge"), -.35)), high=DESK.held((0, -.35), (SLAM, -.82), (S("out"), -.3)), answer=[(0, .82), (TOTAL, .82)])
 
     def place(k):
         y = x[k]
@@ -166,12 +165,12 @@ def build():
                     wet = room(band(q[::-1].copy(), 180, 4200), 5.0, 1.4, 3600)[::-1]
                     q = .55 * q + 1.1 * wet * float(strongest(q, .4) / max(1e-6, strongest(wet.copy(), .4)))
                 y[a:z] = q
-        apply(y, g[k] * (dark if k != "light" else 1))
+        DESK.lay(y, g[k] * (dark if k != "light" else 1))
         if k in pans:
             y = np.roll(y, 288, 0) if k == "answer" else y
             side = DESK.ride(*pans[k])
-            apply(y[:, :1], np.sqrt(1 - side))
-            apply(y[:, 1:], np.sqrt(1 + side))
+            DESK.lay(y[:, :1], np.sqrt(1 - side))
+            DESK.lay(y[:, 1:], np.sqrt(1 + side))
         return y
 
     with ThreadPoolExecutor(4) as crew:
@@ -191,32 +190,32 @@ def build():
             y *= float(db(-18 - level(y[a:z])))
             return fx(y, comp(-28, 5, 4, 160)), a, z
         leaning, drums = crew.submit(lean), crew.submit(drumroom)
-        hall = crew.submit(DESK.send, out, HALL, 200, 7000, 3.8, 1.3, 4800)
-        near = crew.submit(DESK.send, out, NEAR, 170, 8000, .6, .5, 6200)
+        hall = crew.submit(Room(3.8, 1.3, 4800, 200, 7000).fed, out, HALL, N)
+        near = crew.submit(Room(.6, .5, 6200, 170, 8000).fed, out, NEAR, N)
         hall, near = hall.result(), near.result()
         for name, job, gain in (("lean", leaning, LEAN), ("drums", drums, DRUMROOM)):
             y, a, z = job.result()
             ref = level(total({k: out[k] for k in WALL})[a:z]) if name == "lean" else level(out["snare"][a:z])
-            gate = np.ones(DESK.K)
+            gate = np.ones(len(DESK.clock))
             for bar, beat in STOPS:
                 gate[(DESK.clock >= at(bar, beat)) & (DESK.clock < at(bar))] = 0
-            out[name] = apply(y, (db(DESK.ride(*DESK.step(*gain)) + ref - level(y[a:z])) * gate * dark).astype("f"))
+            out[name] = DESK.lay(y, (db(DESK.ride(*DESK.held(*gain)) + ref - level(y[a:z])) * gate * dark).astype("f"))
     # The hall is allowed to ring into the first half of each stop and is gone before the drop.
-    hush = np.ones(DESK.K)
+    hush = np.ones(len(DESK.clock))
     for bar, beat in STOPS:
         a, z = at(bar, beat), at(bar)
         on = (DESK.clock >= a) & (DESK.clock < z)
         hush[on] = .06 ** ((DESK.clock[on] - a) / (z - a))
-    out["hall"] = apply(hall, (hush * db(1 - 2.2 * duck) * dark).astype("f"))
-    out["near"] = apply(near, (np.full(DESK.K, db(-4)) * dark).astype("f"))
+    out["hall"] = DESK.lay(hall, (hush * db(1 - 2.2 * duck) * dark).astype("f"))
+    out["near"] = DESK.lay(near, (np.full(len(DESK.clock), db(-4)) * dark).astype("f"))
     return out
 
 
 def master(x, goal=-12.4):
-    apply(x, db(DESK.ride(*DESK.step(*SIZE))))
+    DESK.lay(x, db(DESK.ride(*DESK.held(*SIZE))))
     return finish(x, goal, bell(300, -1.2), bell(2300, 1.8, .6), shelf(8000, 1.2), comp(-17, 1.6, 30, 170))
 
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)

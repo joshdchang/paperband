@@ -28,7 +28,7 @@ write
   sing [SECTION ..] [who= steps=] sung with its words by a man who doesn't exist, kept in build/sung; sing words | check | setup
   hooks [FILE] [ask]             every hook in song/hooks.txt sung over the same small band, beside the numbers of ones he loves; ask makes the blind test
   score                          check words, breath, range, stress and chords before any sound
-  render ["a b" c]               render players (a quoted group shares one process); no names renders everybody
+  render [fresh] [NAME ..]       let these players play; no names is everybody. Whoever would play what is already there is left out (made.py), unless it says fresh
   mix [final]                    mix and print the report; final also makes the band-only version
   mix pre..chorus                only that passage, to try levels (run a whole mix once first)
   round [players]                render those, mix, run every check together, draw build/look.png
@@ -95,7 +95,7 @@ class Song:
         exec(says, scope)  # two plain strings
         self.title, self.slug = scope["TITLE"], scope["SLUG"]
         self.env = os.environ | dict(
-            SOUNDINGS_SONG=str(home), PYTHONPATH=str(home), PYTHONDONTWRITEBYTECODE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", NUMBA_CACHE_DIR=str(self.build / "numba"),
+            SOUNDINGS_SONG=str(home), PYTHONPATH=str(home), PYTHONDONTWRITEBYTECODE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", NUMBA_CACHE_DIR=str(ROOT / "build/numba"),
             # On a busy machine a mix spent 95% of its time asking for fresh memory. Keep what it has and skip huge pages: ten times less of that.
             MALLOC_ARENA_MAX="1", MALLOC_MMAP_MAX_="0", MALLOC_TRIM_THRESHOLD_="9000000000", MALLOC_TOP_PAD_="200000000", NUMPY_MADVISE_HUGEPAGE="0")
 
@@ -123,15 +123,10 @@ class Song:
         return code
 
 
-def render(s, groups):
-    if not groups:
-        groups = subprocess.run([*PY, "soundings.parts"], cwd=s.home, env=s.env, capture_output=True, text=True, timeout=60).stdout.split()
-    crew = int(os.environ.get("SOUNDINGS_CREW", 5))
-    with ThreadPoolExecutor(crew) as pool:
-        bad = list(pool.map(lambda g: s.run("soundings.parts", *g.split(), timeout=3600, out=f"render-{g.split()[0]}"), groups))
-    for g in groups:
-        s.tail(f"render-{g.split()[0]}", 12)
-    return max(bad, default=0)
+def render(s, args):
+    code = s.run("soundings.parts", *args, timeout=6 * 3600, out="render")
+    s.tail("render", 200)
+    return code
 
 
 def mix(s, args):

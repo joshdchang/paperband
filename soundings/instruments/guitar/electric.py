@@ -104,16 +104,27 @@ def amp(di, drive, cab="brit", tight=130, push=6, bite=0.0, seed=0, sag=0.0):
         return out
     a, z = live[0] * 512, min(len(di), (live[-1] + 60) * 512)
     x = soxr.resample(di[a:z].astype("f"), SR, fast)
-    sos = lambda *q, **k: butter(*q, fs=fast, output="sos", **k)
-    x = x * (.05 / (np.sqrt((di[a:z] ** 2).mean()) + 1e-9))
-    x = sosfilt(sos(1, tight, btype="highpass"), x)
-    x = x + (10 ** (push / 20) - 1) * sosfilt(sos(1, [650, 2600], btype="bandpass"), x) + bite * sosfilt(sos(1, 3200, btype="highpass"), x)
-    if sag:
-        x = x / (1 + sag * sosfilt(sos(1, 7), np.abs(x)) / .05)
-    x = np.tanh(x * 10 ** (drive / 20) + .22) - np.tanh(.22)
-    x = sosfilt(sos(1, [45, 7800], btype="bandpass"), x)
-    x = sosfilt(sos(2, 11000), np.tanh(1.7 * x - .1) + np.tanh(.1))
-    y = soxr.resample(x.astype("f"), fast, SR)[: z - a]
+    x *= np.float32(.05 / (np.sqrt((di[a:z] ** 2).mean()) + 1e-9))
+
+    def running(*q, **k):
+        """A filter that remembers where it was, so the whole can go through in pieces that stay in the cache: four times as fast as one array after another."""
+        sos = butter(*q, fs=fast, output="sos", **k)
+        state = np.zeros((len(sos), 2))
+
+        def go(piece):
+            y, state[:] = sosfilt(sos, piece, zi=state)
+            return y
+        return go
+    low, middle, pick, slow = running(1, tight, btype="highpass"), running(1, [650, 2600], btype="bandpass"), running(1, 3200, btype="highpass"), running(1, 7)
+    tubes, last = running(1, [45, 7800], btype="bandpass"), running(2, 11000)
+    for i in range(0, len(x), 1 << 15):
+        p = low(x[i: i + (1 << 15)])
+        p = p + (10 ** (push / 20) - 1) * middle(p) + bite * pick(p)
+        if sag:
+            p = p / (1 + sag * slow(np.abs(p)) / .05)
+        p = tubes(np.tanh(p * 10 ** (drive / 20) + .22) - np.tanh(.22))
+        x[i: i + len(p)] = last(np.tanh(1.7 * p - .1) + np.tanh(.1))
+    y = soxr.resample(x, fast, SR)[: z - a]
     y = fftconvolve(y, speaker(cab, seed))[: z - a].astype("f")
     out[a: a + len(y)] = y * (.1 / (np.sqrt((y ** 2).mean()) + 1e-9))
     return out

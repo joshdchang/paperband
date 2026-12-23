@@ -1,10 +1,9 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
 
 import numpy as np
 
 from soundings import SR
-from soundings.desk import GONE, Desk  # noqa: F401
+from soundings.mixer import GONE, Desk  # noqa: F401
 from soundings.sound import passband
 from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
@@ -72,10 +71,4 @@ def getting_small(x, desk):
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, loud="chorus2", duck=DUCK, crew=("crew", "platform"), treat=getting_small, pan=dict(rail=-.12), throw=-15)
 
 if __name__ == "__main__":
-    DESK.build()
-    y = DESK.master(DESK.total())
-    DESK.export(SLUG, y, TITLE)
-    DESK.note_form()
-    DESK.report(y)
-    if "final" in sys.argv:
-        DESK.export(SLUG + "-band-only", DESK.master(DESK.total(DESK.voices)), TITLE + " (band only)")
+    DESK.out(SLUG, TITLE)

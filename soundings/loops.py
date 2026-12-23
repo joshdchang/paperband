@@ -17,7 +17,7 @@ import numpy as np
 import soundfile as sf
 
 from . import LINK, PAGES, ROOT, SR
-from .desk import Desk
+from .mixer import Desk
 from . import ensemble as p
 from .sheet import Sheet
 from .measure import level
@@ -60,9 +60,8 @@ def make(name, crew):
     bus = {b: v for b, v in own.BUS.items()}
     d = Desk(s, bus, {b: twice(v) for b, v in own.PLAN.items()}, fade=twice(getattr(own, "FADE", {})), lead=None, tone=p.DESK["tone"] | getattr(own, "TONE", {}), pan=getattr(own, "PAN", {}), hall=p.DESK["hall"] | getattr(own, "HALL", {}), near=p.DESK["near"],
              stops=[(s.S(k + q, b), beat, n) for k, b, beat, n in getattr(own, "STOPS", ()) for q in ("", "2")], loud=own.LOUD, asis=("drums",), sides=.25, wide_from=125, clear=dict(bass=6, wide=5, steel=4, keys=4, bows=2), duck=dict(bass=2.5, wide=1),
-             wide=dict(strum=6, ring=6, over=4, hats=3, fingers=3, vibes=3, violin=4, piano=4, cello=3, strings=4), lifts=page.lifts(), throw=None, goal=-13, treat=getattr(own, "treat", None))
+             wide=dict(strum=6, ring=6, over=4, hats=3, fingers=3, vibes=3, violin=4, piano=4, cello=3, strings=4), lifts=page.lifts(), throw=None, goal=-13, treat=getattr(own, "treat", None), parts=parts)
     d.memory = HERE / "build" / f"{name}.json"
-    d.load = lambda k: d_load(d, parts[k], k)
     d.build()
     y = d.total()
     a = round(s.at(s.S(next(iter(own.FORM)) + "2")) * SR)
@@ -157,14 +156,6 @@ def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", m
             sf.write(OUT / f"{name}{end}+{up}.flac", np.clip(z, -1, 1), SR, subtype="PCM_16")
     notes = [n[1] for _, turns in out for u in turns for row in u["lines"] for n in row]
     return dict(name=name, place=0, title=title, colour=colour, beat=bar / beats, low=min(notes), high=max(notes), seconds=len(y[0]) / SR, keys=KEYS, parts=out)
-
-
-def d_load(d, y, k):
-    y = d.tone[k](y) if k in d.tone else y
-    if k in d.lifts:
-        y = y * d.curve(10 ** (d.by_bar(d.lifts[k]) / 20))
-    pan = d.pan.get(k, 0)
-    return y * np.sqrt([1 - pan, 1 + pan]).astype("f") if pan else y.copy()
 
 
 def main(names):

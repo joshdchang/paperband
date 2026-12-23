@@ -1,6 +1,6 @@
 """Does every song still sound the same after the program was changed?
 
-soundings same OTHER [SONG ..] [player=NAME,..] [mixes] [only]     OTHER is a second checkout of this repo, as it was before (git worktree add --detach ../before main)
+soundings same OTHER [SONG ..] [player=NAME,..] [mixes] [fresh] [only]     OTHER is a second checkout of this repo, as it was before (git worktree add --detach ../before main)
 
 Every player of every song is rendered in both, then mixed in both, and compared sample for sample: stems, the notes written down, and the finished file. What OTHER rendered is kept
 and not made again. "mixes" checks only the mixing, on the stems
@@ -26,7 +26,7 @@ def ask(root, song, *cmd, out=None, timeout=3600):
     """Run a module of that checkout on that song: (worked, what it printed)."""
     home = root / "songs" / song
     env = os.environ | dict(SOUNDINGS_SONG=str(home), PYTHONPATH=f"{home}:{root}", PYTHONDONTWRITEBYTECODE="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", NUMBA_CACHE_DIR=str(ROOT / "build/numba"),
-                            MALLOC_ARENA_MAX="1", MALLOC_MMAP_MAX_="0", MALLOC_TRIM_THRESHOLD_="9000000000", MALLOC_TOP_PAD_="200000000", NUMPY_MADVISE_HUGEPAGE="0")
+                            SOUNDINGS_CREW=str(CREW), MALLOC_ARENA_MAX="1", MALLOC_MMAP_MAX_="0", MALLOC_TRIM_THRESHOLD_="9000000000", MALLOC_TOP_PAD_="200000000", NUMPY_MADVISE_HUGEPAGE="0")
     got = subprocess.run(["nice", "-n", "10", sys.executable, "-m", *cmd], cwd=home, env=env, capture_output=True, text=True, timeout=timeout)
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -46,8 +46,11 @@ def make(job):
     print(f"{time.strftime('%H:%M:%S')} {'  before' if root != ROOT else '  now   '} {song:28s} {name:12s} {time.time() - t:6.1f} s{'' if ok else '  FAILED'}", flush=True)
 
 
-def players(root, song):
-    return ask(root, song, "soundings.parts")[1].split()
+def everybody(song, just, fresh):
+    """All players of a song here. Those whose stems would come out as they are, are left as they are (made.py), unless it has to be fresh."""
+    t = time.time()
+    ok, said = ask(ROOT, song, "soundings.parts", *(["fresh"] if fresh else []), *(just or []), out=ROOT / "songs" / song / "build/same/players.txt")
+    print(f"{time.strftime('%H:%M:%S')}   now    {song:28s} everybody    {time.time() - t:6.1f} s{'' if ok else '  FAILED: ' + said.splitlines()[-1]}", flush=True)
 
 
 def apart(a, b):
@@ -78,7 +81,7 @@ def compare(other, song):
 def main(args):
     other = Path(args[0]).resolve()
     just = next((a[7:].split(",") for a in args if a.startswith("player=")), None)
-    songs = [a for a in args[1:] if a not in ("only", "before", "mixes") and not a.startswith("player=")] or sorted((p.parent.parent.name for p in other.glob("songs/*/song/band.py")), key=lambda n: (n not in FIRST, n))
+    songs = [a for a in args[1:] if a not in ("only", "before", "mixes", "fresh") and not a.startswith("player=")] or sorted((p.parent.parent.name for p in other.glob("songs/*/song/band.py")), key=lambda n: (n not in FIRST, n))
     if "mixes" in args:
         for song in songs:
             for p in [*(other / "songs" / song / "build/parts").glob("*.wav"), *(other / "songs" / song / "build/notes").glob("*.json")]:
@@ -91,10 +94,14 @@ def main(args):
             for what in ("mix",) if "mixes" in args else ("players", "mix"):
                 jobs = []
                 for song in songs:
-                    for root in (other, *([ROOT] if "before" not in args else [])):
-                        kept = lambda n: root == other and (root / "songs" / song / f"build/same/{n}.done").exists()
-                        jobs += [(root, song, n) for n in (players(root, song) if what == "players" else ["mix"]) if not kept(n) and (just is None or n in just or n == "mix")]
+                    names = ask(other, song, "soundings.parts")[1].split() if what == "players" else ["mix"]
+                    jobs += [(other, song, n) for n in names if (just is None or n in just or n == "mix") and not (other / "songs" / song / f"build/same/{n}.done").exists()]
+                    if what == "mix" and "before" not in args:
+                        jobs.append((ROOT, song, "mix"))
                 list(crew.map(make, jobs))
+                if what == "players" and "before" not in args:
+                    for song in songs:
+                        everybody(song, just, "fresh" in args)
     return bool([1 for song in songs if compare(other, song)])
 
 

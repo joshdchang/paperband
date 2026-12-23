@@ -7,15 +7,15 @@ from scipy.signal import resample_poly
 
 from soundings import SR, screen
 from soundings.measure import strongest
-from soundings.sound import auto
+from soundings.sound import auto, tame, warp
 from soundings.world import clicks
-from soundings.rides import Rides, export, load, tame, total, warp
+from soundings.mixer import Hand, export, load, total
 from soundings.sound import band, bell, comp, db, fx, limit, put, room, shelf, spread, trim
 from . import SLUG, TITLE
 from .score import SCORE
 
 at, S, N, U, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.total
-DESK, METER = Rides(SCORE), pyloudnorm.Meter(SR)
+DESK, METER = Hand(SCORE), pyloudnorm.Meter(SR)
 
 
 def ride(x, *points):

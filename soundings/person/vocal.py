@@ -1,6 +1,6 @@
 """A finished vocal out of a handful of takes: the lead and everybody who stands behind it, all him.
 
-    from soundings.person.desk import Vocal
+    from soundings.person.vocal import Vocal
     v = Vocal(N, beat)                                               the song's length in samples, seconds in a beat
     v.section(lines, lead, layers, full=1, throws=("ON",), hold=.4)  once for every section he sings in
     v.save(folder)                                                   lead.wav: the whole vocal in stereo, ready for a song's mix. v.stems has every layer alone
@@ -22,7 +22,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
 
 from .. import SR
-from ..sound import band, bell, comp, db, fx, shelf
+from ..sound import band, bell, comp, db, fx, shelf, stand, through
 from . import Line, change
 from .takes import Heard, Take, alike, comp as join, dB, loud, meant, pitch, plain
 
@@ -351,15 +351,6 @@ def plate(seconds, seed, dark=6500, first=.0):
     out *= np.minimum(1, t / .006 + .15)[:, None]
     out = np.concatenate([np.zeros((int(first * SR), 2)), out])
     return (out / np.sqrt((out ** 2).sum(0))).astype("f")
-
-
-def through(x, ir):
-    x = x if x.ndim > 1 else np.stack([x, x], 1)
-    return np.stack([oaconvolve(x[:, i], ir[:, i]) for i in (0, 1)], 1).astype("f")
-
-
-def stand(y, pan):
-    return y[:, None] * np.sqrt(np.array([1 - pan, 1 + pan], "f"))
 
 
 class Vocal:

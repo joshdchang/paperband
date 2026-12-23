@@ -1,15 +1,14 @@
 """Everybody in the same room, with the microphones left where they were."""
-import sys
 
 import numpy as np
 
-from soundings.rides import Rides, finish, load
+from soundings.mixer import Hand, finish, load
 from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE
 
 at, S = SCORE.at, SCORE.S
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 VOICES = ("lead", "deep", "sides", "over", "crowd", "hum")
 FREE = ("lead", "deep", "back", "bird", "wings", "slowed", "cup", "old")  # these carry on when the band stops
 # Everybody stops, twice: she has asked for quiet. LIGHT is only the drums and the strumming stepping back while somebody else says two words.
@@ -83,7 +82,7 @@ def build():
     g, her = DESK.plan(x, PLAN, SING, "c1", ring=("bird", "cup"))
     # Backwards chords: one breath in before each way through.
     near = {b: DESK.mixture(x, dict(left=.8, right=.8, piano=.8, low=.6), S("c2", b), her) for b in (0, 8, 12)}
-    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.ones()
+    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.flat()
     pull = lambda src, bar, beats, gain, pan=0.0, **k: DESK.backwards(x["back"], src, bar, beats, her * db(gain), pan, **k)
     for sec, bar, v in (("c1", 8, -11), ("c2", 0, -9), ("c3", 8, -7)):
         pull(near[0 if bar == 0 else 8], S(sec, bar), 1.0, v, seconds=2.2)
@@ -102,4 +101,4 @@ def master(x, goal=-11):
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)

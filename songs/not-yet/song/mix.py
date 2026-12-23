@@ -1,9 +1,8 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
 
 import numpy as np
 
-from soundings.desk import Desk
+from soundings.mixer import Desk
 from soundings.sound import bell, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
@@ -51,10 +50,4 @@ DESK = Desk(SCORE, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=YIELDS, ha
 AIR = lambda y: fx(y, bell(280, -1.5, .7), bell(2600, 1.5, .6), shelf(6500, 3))  # a door slam and a light bulb are dark things; this opens the window
 
 if __name__ == "__main__":
-    DESK.build()
-    y = DESK.master(AIR(DESK.total()))
-    DESK.export(SLUG, y, TITLE)
-    DESK.note_form()
-    DESK.report(y)
-    if "final" in sys.argv:
-        DESK.export(SLUG + "-band-only", DESK.master(AIR(DESK.total(DESK.voices))), TITLE + " (band only)")
+    DESK.out(SLUG, TITLE, lambda leave: DESK.master(AIR(DESK.total(leave))))

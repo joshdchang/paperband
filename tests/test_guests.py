@@ -4,7 +4,7 @@ import pytest
 
 from banks.tools.measure import cents_off
 from soundings import SR, instruments
-from soundings.instruments import small_kit
+from soundings.instruments import crowd, small_kit
 
 LOW, HIGH = dict(synth_bass=33, tape_flutes=62), dict(synth_bass=45)
 

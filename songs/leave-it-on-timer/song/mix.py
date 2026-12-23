@@ -1,17 +1,16 @@
 """A parked car. Close, dry, and very low; the size comes from underneath and from the sides."""
-import sys
 
 import numpy as np
 
 from soundings import SR
 from soundings.measure import strongest
-from soundings.rides import Rides, apply, finish, load, tame
-from soundings.sound import band, bell, comp, db, fx, shelf
+from soundings.mixer import Hand, finish, load
+from soundings.sound import band, bell, comp, db, fx, shelf, tame
 from . import SLUG, TITLE
 from .score import SCORE, ZOOP
 
 at, S, U, TOTAL = SCORE.at, SCORE.S, SCORE.U, SCORE.total
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 WORN = ("glow", "pick")
 TONE = dict(
     lead=lambda: fx(load("lead"), bell(240, -4, .7), bell(1000, 2.5, .8), bell(3000, 3.0), shelf(6500, 1.5)), sides=lambda: fx(load("sides"), bell(300, -2.5), bell(3200, 1.5)), over=lambda: band(load("over"), 350, 8000), chop=lambda: load("chop"),
@@ -36,7 +35,7 @@ HALL = dict(lead=.1, sides=.22, over=.5, chop=.3, pick=.25, glow=.4, wall=.2, di
 NEAR = dict(lead=.3, sides=.2, chop=.3, pick=.4, snare=.45, hat=.5, ticks=.5, glow=.4, light=.4)
 
 
-s, step, OFF = S, DESK.step, -60
+s, step, OFF = S, DESK.held, -60
 RIDES = dict(
     lead=step((0, 0), (s("v1") - .1, 0), (s("p1") - .1, 2), (s("c1") - .2, 2), (s("v2") - .1, .5), (s("p2") - .1, 1.8), (s("c2") - .2, 2.6), (s("bridge") - .1, 1.4), (s("c3") - .2, 4.6), (s("c4") - .2, 4.9), (s("out"), 0)),
     sides=step((0, 0), (s("c1"), -2), (s("v2"), 0), (s("c2"), 0), (s("bridge"), 1), (s("c3"), 1), (s("c4"), 1.5)),
@@ -64,7 +63,7 @@ def eighths():
     ph = np.mod(q, 1) * U / 2
     lean = np.array([1, .62, .84, .66])[np.floor(q).astype(int) % 4]
     y = np.minimum(ph / .02, 1) * np.exp(-ph / .17) * lean * np.clip((U / 2 - ph) / .02, 0, 1)
-    floor = np.interp(DESK.clock, *zip(*[(max(0, at(b)), v) for b, v in DESK.step((0, .3), (s("v1"), .12), (s("p1"), .2), (s("c1"), .4), (s("v2"), .14), (s("p2"), .22), (s("c2"), .45), (s("bridge"), .3), (s("c3"), .5), (s("out"), .3))]))
+    floor = np.interp(DESK.clock, *zip(*[(max(0, at(b)), v) for b, v in DESK.held((0, .3), (s("v1"), .12), (s("p1"), .2), (s("c1"), .4), (s("v2"), .14), (s("p2"), .22), (s("c2"), .45), (s("bridge"), .3), (s("c3"), .5), (s("out"), .3))]))
     return (floor + (1 - floor) * y).astype("f")
 
 
@@ -75,11 +74,11 @@ def build():
     g = {}
     for k in x:
         base = vr * db(UNDER[k]) / max(1e-6, strongest(piece(k, S(WHERE[k]), 14 if WHERE[k] == "intro" else 28), .4)) if k in WHERE else 1.0
-        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.ones()) * np.float32(base)
+        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.flat()) * np.float32(base)
     gate = eighths()
     # Backwards chords, always short, always on the same beats.
     chord = {b: DESK.mixture(x, dict(lit=1, sides=.8), S("c2", b), vr, 3.2, .05) for b in range(4)}
-    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.ones()
+    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.flat()
     pull = lambda src, bar, beats, gain, pan=0.0, **k: DESK.backwards(x["back"], src, bar, beats, vr * db(gain), pan, **k)
     pull(chord[0], S("v1"), 3.2, -6, seconds=4.5)
     for sec, v in (("c1", -4), ("c2", -3), ("c3", -1.5)):
@@ -103,10 +102,10 @@ def build():
 
 
 def master(x, goal=-12.4):
-    apply(x, db(DESK.ride(*DESK.step(*SIZE))))
+    DESK.lay(x, db(DESK.ride(*DESK.held(*SIZE))))
     return finish(x, goal, bell(300, -1), bell(2600, 1.2, .6), shelf(8000, 1), comp(-17, 1.6, 30, 170))
 
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)
