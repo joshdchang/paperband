@@ -32,12 +32,12 @@ import pedalboard as pb
 GRID = 200  # every curve here has a point each 5 ms
 PLACES = dict(left=(-.9, -7.5, .25), right=(.9, -7.5, .25), up=(-.62, -8, .5), up2=(.62, -8, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
 
-FOLK = dict(left=(-.3, -8.5, .25), right=(.3, -8.5, .25), up=(-.5, -9, .5), up2=(.5, -9, .5), top=(-.6, -13, .85), top2=(.6, -13, .85), high=(.14, -15.5, .5), low=(0, -14, .5), whisper=(-.1, -18, .4))
+FOLK = dict(left=(-.3, -7.5, .25), right=(.3, -7.5, .25), up=(-.5, -7, .5), up2=(.5, -7, .5), top=(-.6, -11, .85), top2=(.6, -11, .85), high=(.14, -13.5, .5), low=(0, -14, .5), whisper=(-.1, -18, .4))
 PLACES["high"] = (.1, -15, .7)
 # how each kind is finished, first for a verse and then for a chorus; dB unless it says otherwise
 KINDS = dict(
-    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3.),
-    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, 0), box=(-.5, -1), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-19, -15), plate=(-40, -31), slap=None, breath=-15., lips=-9, gap=.3, air=None))
+    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5),
+    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, 0), box=(-.5, -1), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-20, -17), plate=(-40, -33), slap=None, breath=-15., lips=-9, gap=.3, air=None, lift=3.))
 LATE = dict(high=.012, left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
 SIZE = dict(high=.97, left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
 LOOSE = .3  # how much of his own timing a layer keeps
@@ -349,9 +349,10 @@ class Vocal:
         y = x[:, 0]
         return y * db(-22 - held(y))
 
-    def section(self, lines, lead, layers=None, full=1.0, order=(), want=None, throws=(), hold=0., lift=1.5):
+    def section(self, lines, lead, layers=None, full=1.0, order=(), want=None, throws=(), hold=0., lift=None):
         """throws: words whose last time in the section is thrown away down the hall. hold: seconds of nothing behind him just before this section, so that it lands.
         lift: dB the others are under where they stand when it begins, and over it when it ends."""
+        lift = self.how["lift"] if lift is None else lift
         one, cuts = join(lead, order, want, self.used)
         at, y = one.start, one.y
         said = [h for h in lead if h.take.name == cuts[0][1]][0].said if len(cuts) == 1 else self.who(lead, cuts)
@@ -415,7 +416,7 @@ class Vocal:
         byline = {}
         for s in takes[0].said:
             byline.setdefault(s.line, []).append(s.note)
-        return [Line(l.section, l.index, tuple(byline.get(j, ())), l.manner) for j, l in enumerate(lines)]
+        return [Line(lines[0].section, j, tuple(notes)) for j, notes in byline.items()]  # they may breathe in other places than the lead
 
     def who(self, lead, cuts):
         by, out = {h.take.name: h for h in lead}, []
