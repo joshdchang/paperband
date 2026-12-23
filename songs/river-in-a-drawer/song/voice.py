@@ -20,11 +20,11 @@ from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.5, .94, 1.4, .04, .006), c1=(.6, .95, 1.3, .04, .003), v2=(.48, .93, 1.6, .04, .005), c2=(.42, .92, 1.7, .04, .016), who=(.42, .9, 1.9, .04, .01), v3=(.6, .95, 1.4, .04, 0), c3=(.65, .97, 1.2, .04, 0), c4=(.85, 1.0, .9, .04, -.004), miss=(.36, .88, 2.1, .04, .015))
-# how each line comes in and is let go (soundings/voice/manner.py)
-WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cut", "lean fade", "clean cut", "sigh fall", "clean cut", "sigh fade", "clean cut", "push fall"],
-            v2=["clean cut", "clean fall", "lean fade", "push cut", "sigh fade", "clean cut"], c2=["clean cut", "sigh swell", "clean cut", "lean fade", "push cut", "clean cut", "sigh fall"],
-            who=["sigh fade", "clean cut", "sigh cut", "clean fade", "sigh fall", "push cut", "lean swell"], v3=["push cut", "clean cut", "push fall", "lean fade"],
-            c3=["clean cut", "push swell", "clean cut", "push fade", "clean cut", "push fall"], c4=["push cut", "push fall", "clean cut", "push swell", "push cut", "clean cut", "push fall", "clean swell"], miss=["sigh cut", "sigh fade"])
+# how each line comes in and is let go (soundings/voice/manner.py). She hardly ever tries: with a breath or a push before every line, two listeners heard a machine imitating the effort of singing
+WAYS = dict(v1=["clean cut", "clean fade", "clean cut", "clean fall"], c1=["clean cut", "clean fade", "clean cut", "clean fade", "clean cut", "clean fade", "clean cut", "push fall"],
+            v2=["clean cut", "clean fade", "clean fade", "clean cut", "clean fade", "clean cut"], c2=["clean cut", "clean cut", "clean fade", "clean cut", "clean swell", "clean fade", "clean cut"],
+            who=["clean fade", "clean cut", "clean fade", "clean fade", "clean cut", "clean fade", "clean cut"], v3=["clean cut", "clean fade", "clean cut", "lean fade"],
+            c3=["clean cut", "clean fade", "clean cut", "clean fade", "clean cut", "push fall"], c4=["push cut", "clean fade", "clean cut", "lean fade", "clean cut", "clean cut", "push fall", "clean swell"], miss=["clean fade", "clean fade"])
 # whose throat: size of it, seeds, how dark, where she stands
 THROAT = dict(lead=dict(size=1.0, seed=341, play=841, dark=.75, pan=0), other=dict(size=1.13, seed=512, play=207, dark=1.0, pan=.26))
 SISTER = (.4, .9, 1.5, .34, -.006)  # she is always a hair early
@@ -39,7 +39,7 @@ class Alone:
 
 
 TIE = lambda w: w.strip("*^!<_\\/=") == "~"
-AIR = dict(v1=.17, c1=.22, v2=.11, c2=.2, who=.09, v3=.2, c3=.22, c4=.24, miss=.1)  # how much of the whisper is under the note. With nothing else playing, more than this comes apart from the tune and scratches
+AIR = dict(v1=.13, c1=.12, v2=.1, c2=.11, who=.09, v3=.13, c3=.14, c4=.18, miss=.1)  # how much of the whisper is under the note. With nothing else playing, more than this comes apart from the tune and scratches
 
 
 def clean(b, rows, begin, seed):
@@ -89,7 +89,7 @@ def whisper(b, air, n, seed):
     y = np.pad(y, (0, n - len(y)))
     up = lambda x: np.interp(np.arange(n) / SR, np.arange(len(x)) / RATE, x)
     turn = 2 * np.pi * np.cumsum(440 * 2 ** ((up(b.pitch) - 69) / 12)) / SR
-    return (y / y.std() * (.775 + .225 * np.cos(turn)) * up(np.clip(b.force, 0, 1) ** .6 * air)).astype("f")[:, None]
+    return (y / y.std() * (.775 + .225 * np.cos(turn)) * up(np.clip(b.force, 0, 1) ** 1.4 * air)).astype("f")[:, None]
 
 
 def unbuzzed(y, b, rows, begin, seed):
@@ -97,12 +97,12 @@ def unbuzzed(y, b, rows, begin, seed):
     rng, t = np.random.default_rng(seed + 9), np.arange(len(b.pitch)) / RATE + begin
     down = -.9 * np.clip(61 - b.pitch, 0, 8)
     for r in rows:
-        first, end, slow, soft = r[0][0], r[-1][0] + r[-1][2], rng.uniform(.05, .22), rng.uniform(6, 16)
+        first, end, slow, soft = r[0][0], r[-1][0] + r[-1][2], rng.uniform(.04, .14), rng.uniform(1, 7)
         here = (t > first - .3) & (t < end + .3)
         down = np.where(here, down - soft * np.exp(-np.maximum(t - first + .02, 0) / slow) - 14 * np.clip((t - end + rng.uniform(.12, .3)) / .25, 0, 1), down)
         for a, p, d, w, k in r[1:]:
             if not TIE(w):
-                down = down - rng.uniform(1, 9) * np.exp(-np.maximum(t - a, 0) / rng.uniform(.02, .07)) * (t > a - .03) * (t < a + .4)
+                down = down - rng.uniform(0, 4) * np.exp(-np.maximum(t - a, 0) / rng.uniform(.02, .07)) * (t > a - .03) * (t < a + .4)
     g = np.interp(np.arange(len(y)) / SR, np.arange(len(b.pitch)) / RATE, 10 ** (blur(down, .012) / 20)).astype("f")[:, None]
     soft = fx(y.astype("f"), shelf(850, -24))
     return soft + (y - soft) * g
@@ -117,9 +117,9 @@ def she(who, name, rows, long):
     b, _ = mean(Gestures().perform(rows, a, z - a, q["play"], late, mouth=1.1, clean=1.0, vary=.55, reach=.032), rows, a, WAYS[name] if who == "lead" else ["clean cut", "push fade"])
     b = clean(b, rows, a, q["play"] + sum(map(ord, name)))
     more, open_, air = colour(b, rows, a, q["play"] + sum(map(ord, name)))
-    y = singer.sing(b, q["seed"], size=q["size"], bright=np.clip(bright + more, .05, 1.1), open_=np.clip(wide + open_, .6, 1.05), dark=q["dark"], fat=.3, air=.6)
+    y = singer.sing(b, q["seed"], size=q["size"], bright=np.clip(bright + more, .05, 1.1), open_=np.clip(wide + open_, .6, 1.05), dark=q["dark"], fat=.3, air=.05)
     if who == "lead":
-        h = hum.close(b, low=chest, wide=.55, clear=.3, edge=.03, air=.4)
+        h = hum.close(b, low=chest, wide=.55, clear=.3, edge=.03, air=.05)
     else:
         one, under = hum.sing(b, 611, size=1.1, wide=.45, clear=.12, edge=.03), hum.sing(replace(b, force=b.force ** .8), 613, octave=-1, size=1.05, wide=.4, clear=.1, edge=.03)
         h = (one + chest * under)[:, None].repeat(2, 1)
@@ -186,7 +186,7 @@ def crowd():
 
 
 def choir():
-    """Nine deep men, wide, in the octave under the tune, and a little of the old low voices above them for the words' vowels."""
+    """Nine deep men, wide, in the octave under the tune. They hold one note where she says three: when they said the words too they burbled."""
     rows = others("choir")
     rng, notes = np.random.default_rng(6), []
     for _, r in rows:
@@ -195,7 +195,7 @@ def choir():
     men = [replace(w, part="all") for w in people.crew([("all", "deep", float(rng.uniform(.9, 1.1)), pan, far, 0) for pan, far in zip((-.95, .95, -.7, .7, -.45, .45, -.2, .2, 0), (.3, .35, .1, .15, .5, .45, .7, .75, .9))])]
     out = people.sing(s.N, dict(all=notes), men, "square", wet=-11, seed=4)[: s.N]
     old = everybody("choir", rows)
-    return out / out.std() * old.std() + .35 * old
+    return out / out.std() * old.std() + .12 * old
 
 
 PLAYERS = dict(lead=lead, other=other, crowd=crowd, choir=choir)

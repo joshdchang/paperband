@@ -20,7 +20,7 @@ def climb(a, z, n=8):
     return [round(a + (z - a) * i / (n - 1), 1) for i in range(n)]
 
 
-BPM = dict(open=[88], fall=[88], v1=climb(88, 93), c1=climb(96, 102), v2=climb(104, 121, 7), c2=climb(121, 125), who=climb(122, 126, 6), v3=climb(128, 134), c3=climb(136, 143), c4=climb(146, 168), miss=[88, 84, 80])
+BPM = dict(open=[80], fall=[88], v1=climb(88, 93), c1=climb(96, 102), v2=climb(104, 121, 7), c2=climb(121, 125), who=climb(122, 126, 6), v3=climb(128, 134), c3=climb(136, 143), c4=climb(146, 168), miss=[88, 84, 80])
 SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.4, tail=1.6, pace={k: [b / 88 for b in v] for k, v in BPM.items()})
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []

@@ -16,7 +16,7 @@ BUS = dict(hands=dict(clap=4, own=10, body=8), door=dict(kick=0), floor=dict(bas
 PLAN = dict(
     hands=dict(open=(3, 6), fall=-1, v1=-1, c1=3, v2=0, c2=4, who=-4, v3=2, c3=4, c4=(3, 4), miss=4),
     door=dict(v1=3, c1=6, v2=4.5, c2=7, who=2, v3=6, c3=8, c4=8.5),
-    floor=dict(fall=8, v1=5, c1=7, v2=7, c2=7.5, who=4, v3=6.5, c3=8, c4=9.5),
+    floor=dict(fall=10.5, v1=5, c1=7, v2=7, c2=7.5, who=4, v3=6.5, c3=8, c4=9.5),
     grain=dict(fall=-2, v1=-9, c1=-2, v2=-7, c2=0, who=-10, v3=-3, c3=1, c4=(1, -1)),
     small=dict(c1=-13, c2=-12, v3=-13, c3=-11, c4=-10),
     teeth=dict(v2=-9),

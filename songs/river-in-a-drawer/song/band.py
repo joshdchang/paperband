@@ -12,12 +12,13 @@ ROUND = "TOROBOLO"
 HARD = dict(T=.7, O=.45, R=.8, L=.75, B=.98)
 
 
-def opening(first=.3, less=.9525, blows=26):
-    """A round, a quicker round, a quicker round, and nothing in it but the game: each blow comes 4.75 % sooner than the one before, up to eleven a second, which two people can do. At twenty-four a listener laughed. -> events, and when they miss."""
+def opening(first=.3, less=.9615, blows=25):
+    """A round, a quicker round, a quicker round, and nothing in it but the game. Two people who have done this ten thousand times: dead even, no harder as it gets faster, softer if anything, never wild. Then one of them stops.
+    At twenty-four blows a second a listener laughed, and at eleven, louder and looser, another did. This ends at nine. -> events, and when they miss."""
     rng, t, out = np.random.default_rng(11), s.lead, []
     for i in range(blows):
         w = ROUND[i % 8]
-        out.append((t + rng.normal(0, .003), w, HARD[w] * (1.12 if i % 8 == 4 else 1) * (.84 + .2 * i / blows)))
+        out.append((t + rng.normal(0, .0012), w, HARD[w] * (1.1 if i % 8 == 4 else 1) * (.95 - .2 * (i / blows) ** 2)))
         t += first * less ** i
     return out, t
 
