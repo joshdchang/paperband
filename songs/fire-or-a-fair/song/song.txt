@@ -147,12 +147,12 @@ mandolin~ -4|-8|-50|-50
 banjo~   -4|-6|-8|-50
 fiddle~  -4|-4|-6|0
 
-# The ground goes up a half step instead of home, into the chord that was dark. One guitar in threes that never come out even, and the steel. Close enough to see.
+# The ground goes up a half step instead of home, into the chord that was dark. One guitar in threes that never come out even, and the steel. A tune she hasn't had: up a sixth first, and then down. Close enough to see.
 == bridge 1-8
 chords   D|A|E/G#|B|D|A|B/D#|C#sus
-sing     ....1-2-5---4-..|3b----2-........|5---4-4-2---....|6---5-5-1'----6-|--..2-5---4-4-..|3b----2-........|..3-5-6---5-3-..|2---------------
+sing     ....3b5-1'--7b..|5-----3b........|5---4-4-2---....|6---5-5-1'----6-|--..5-1'--7b5-..|5-----3b........|..3-5-6---5-3-..|2---------------
 words    there's a RING of PEO ple DARK on their BACKS LIGHT on their FA ces and ONE of them's WA ving like they KNOW who it IS
-kick     8...............|................|5...4...5...4...|%|6...5...6...5...|%|%|%
+kick     8...............|4...4...4...4...|5...4...5...4...|%|6...5...6...5...|%|%|%
 upright  r---------------|%|r-------r-----r-|%|%|%|%|%
 people   ................|................|................|........1'------|................|..3b----2-......|1---------------|2---------------
 people:  OH OH OH OH OH
@@ -193,11 +193,11 @@ all      5---------------|................|........3-2-1-6-|------------....|...
 all:     OH EI ther WAY OH EI ther WAY OH there's
 high     1'--------------|................|..............1'|------------....|................|........5-5-5---|3'--------------|------..........
 high:    OH OH EI ther WAY OH
-# There was nothing here the first time. And at the end she holds the highest one right through their "either way", and comes down onto home with them.
+# There was nothing here the first time.
 == c3 9-14
 chords   F#|B|G#m|C#sus|Bm/D|C#sus
-sing     1'--7-5-3---5---|6---------------|--------........|........3-2-1---|..2'------------|----------......
-words    SING ing from HERE to THERE EI ther WAY DRIVE
+sing     1'--7-5-3---5---|6---------------|--------........|........3-2-1---|..2'------------|------..3-2-1---
+words    SING ing from HERE to THERE EI ther WAY DRIVE EI ther WAY
 kick     9...8...9...8.5.|9...8...9...8.5.|9...8...9...8.5.|9...8...........|9...8...9...8.5.|9...8...9...8...
 hat_half ..5...6...5...6.|..5...6...5...6.|..5...6...5...6.|..5.............|..5...6...5...6.|..5...6...5...6.
 crash    5...............
