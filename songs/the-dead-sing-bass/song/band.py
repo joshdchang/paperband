@@ -46,6 +46,12 @@ def bass_side():
     return y + .7 * wet
 
 
+def dead():
+    """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
+    y, wet = side(s, page.sings("dead", 56), seats(here(("deep", "uncle", "deep", "rough")), 12, .15, .8, seed=31, size=1.05, down=(-12, -24, -12)), name="dead", bright=5, scoop=.9, walls=-1)
+    return fx(y + wet, bell(180, 3, .8))
+
+
 def lows():
     """The sub's own tune, sung an octave over it by people you can't quite find. It is hardly there at first and more there every chorus."""
     rows, now, end = [], [], None
@@ -90,6 +96,13 @@ def brk():
     return dict(brk=breakbeat.chop(s, page, "brk", src), kick=got["kick"][: s.N], snare=(got["snare"] + .5 * got["air"])[: s.N])
 
 
+def cellar():
+    """The same break, played by whoever is under the floor: the boards keep the top of it, and it comes up through the whole room."""
+    y = breakbeat.chop(s, page, "under", breakbeat.source(PLAYED))
+    y = band(y, 45, 330)
+    return fx(y * 2.2 + 1.5 * room(y, .9, .5, 1000)[: s.N], bell(70, 4, .9), comp(-26, 3, 6, 120))
+
+
 def sub():
     return floor.sub(s, page.notes("sub", 32, .9))
 
@@ -102,4 +115,4 @@ def below():
     return floor.below(s, hits("below"))
 
 
-PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, stab=stab, brk=brk, sub=sub, feet=feet, below=below)
+PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, dead=dead, cellar=cellar, stab=stab, brk=brk, sub=sub, feet=feet, below=below)

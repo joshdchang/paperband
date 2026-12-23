@@ -4,7 +4,7 @@ from .score import SCORE as s, SHEET
 
 IDEA = "Three sides of a hollow square sing, and the bass side is empty chairs. She is asking somebody on it to come in on time. The voice is a stand-in that only sings the vowels; sing it over the top."
 NAMES = dict(open="A chair", square="Three sides", v1="Shoes", pre1="Who sits where", c1="Come in", after1="In shapes", v2="Cold or low", pre2="The door", c2="Come in", floor="Under the floor", window="Nobody", c3="It asks her", shapes="Everybody", out="One side at a time", dead="The dead", last="Your turn")
-CHORUS = ["Come in,", "come in,", "the dead sing bass.", "Don't get up,", "don't get up!", "I kept the low one warm.", "Come in,", "the dead come in from un-der-neath.", "Come in,", "I can feel you in my teeth."]
+CHORUS = ["Come in,", "come in,", "the dead sing bass.", "Don't get up,", "don't get up!", "I kept the low one warm.", "Come in,", "the dead come in from un-der-neath.", "I've got your note", "in my teeth."]
 TEXT = dict(
     v1=["Take your shoes off the ta-ble.", "Leave a chair with no-bo-dy in it.", "You know your part, it's one long line.", "Come in when I put my foot down."],
     pre1=["Tre-ble by the win-dow,", "al-to by the stove,", "ten-or with your back to the door."],
@@ -30,4 +30,4 @@ def _hits(name):
     return [round(s.at(e.bar, e.beat), 2) for e in SHEET.events(name)]
 
 
-CUE = dict(treble=_notes("treble", 56), alto=_notes("alto", 56), tenor=_notes("tenor", 56), basses=_notes("basses", 56), sub=_notes("sub", 32), feet=_hits("feet"), below=_hits("below"), brk=_hits("brk"), stab=_hits("stab"), sit=round(s.at(s.S("gap"), 3.9), 2), end=round(s.at(s.total), 2))
+CUE = dict(under=_hits("under"), treble=_notes("treble", 56), alto=_notes("alto", 56), tenor=_notes("tenor", 56), basses=sorted(_notes("basses", 44) + _notes("dead", 44)), sub=_notes("sub", 32), feet=_hits("feet"), below=_hits("below"), brk=_hits("brk"), stab=_hits("stab"), sit=round(s.at(s.S("gap"), 3.9), 2), end=round(s.at(s.total), 2))
