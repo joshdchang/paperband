@@ -5,21 +5,19 @@ import numpy as np
 from soundings.players import bells
 from soundings.players.field import whole
 from soundings.sound import SR, band, put, room, silence, trim
-from .band import BELLS, lines, where
-from .method import AT, ME, ROUNDS, YOU
+from .band import BELLS, rung, where
+from .method import ME, ROUNDS, YOU
 from .score import SCORE as s
 
 
-def blows(section, rows, first=0, hard=.95, only=None):
-    """[(seconds, midi, how hard)]: two rows to a line and then the gap."""
-    out = []
-    for r, row in enumerate(rows):
-        bar = lines(section)[first + r // 2]
-        for i, k in enumerate(row):
-            if only is None or k in only:
-                b, q = where(bar, i + 6 * (r % 2))
-                out.append((s.at(b, q), BELLS[k], hard * (1 if i else 1.03)))
-    return out
+def rounds(*starts, hard=1):
+    """The six in order, starting at each of these (bar, beat)."""
+    return [(s.at(*where(bar, q + i)), BELLS[k], hard) for bar, q in starts for i, k in enumerate(ROUNDS)]
+
+
+def blows(section, hard=.95, first=0, last=99, only=ROUNDS):
+    """[(seconds, midi, how hard)] of the course, lines first to last of a section."""
+    return [(t, BELLS[k], hard * (1 if i else 1.03)) for row, when, j in rung(section) if first <= j < last for i, (k, t) in enumerate(zip(row, when)) if k in only]
 
 
 # One church clock, eight blows (JarredGibb, CC0): the same bell from another day each time it is struck.
@@ -27,25 +25,26 @@ STRIKES = (("219051", (.04, 2.62), 574.), ("219048", (.18, 2.75, 5.32), 574.), (
 
 
 def fired():
-    """All six at once, four times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
-    return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k in ("unpack", "still") for b in (0, 1) for n in ROUNDS]
+    """All six at once, eight times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
+    return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k in ("unpack", "still", "coat", "yours") for b in (0, 1) for n in ROUNDS]
 
 
 def belfry():
     """Among them: the first six, every chorus, and the end. After "Stand" each one is caught at the top of its swing and the tenor is the last thing there is."""
-    row = blows("rounds", [ROUNDS, (), ROUNDS, ()]) + blows("v1", AT["v1"][:2], hard=.8) + blows("c1", AT["c1"], hard=.8) + blows("c2", AT["c2"], hard=.85) + blows("cross", AT["cross"][2:], 1, .9) + fired() + blows("part", AT["part"], hard=.75) + blows("c3", AT["c3"], hard=.95) + blows("home", [ROUNDS, ROUNDS], hard=1)
-    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(blows("home", [ROUNDS], 1, 1), s.N, STRIKES, 5, seconds=9.))
+    a, z = s.S("rounds"), s.S("home")
+    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1) + fired() + blows("part", .7) + blows("c3") + rounds((z, 0), (z, 6))
+    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(rounds((z + 3, 0)), s.N, STRIKES, 5, seconds=9.))
 
 
 def ropes():
     """Under them: through two floors, while she counts the walls. And the two that matter, coming down the stairs to you, when everything else stops."""
-    far = bells.through_the_floor(bells.ring(blows("days", AT["days"], hard=.8) + blows("dodge", AT["dodge"], hard=.6), s.N, STRIKES, 2))
-    near = bells.ring(blows("dodge", [(), *AT["dodge"][1:]], hard=.8, only=(ME, YOU)), s.N, STRIKES, 3, spread=.8)
-    return .22 * far + 1.3 * bells.above(near, .3)
+    far = bells.through_the_floor(bells.ring(blows("days", .8) + blows("dodge", .6), s.N, STRIKES, 2))
+    both = [q for q in blows("dodge", .8, only=(ME, YOU)) if q[0] > rung("dodge")[1][1][0] - .1]  # from row 46
+    return .22 * far + 1.3 * bells.above(bells.ring(both, s.N, STRIKES, 3, spread=.8), .3)
 
 
 def street():
-    return bells.street(bells.ring(blows("v1", AT["v1"][2:], 1) + blows("v2", AT["v2"]) + blows("cross", AT["cross"][:2]), s.N, STRIKES, 4))
+    return bells.street(bells.ring(blows("v1", first=1) + blows("v2") + blows("cross", last=1), s.N, STRIKES, 4))
 
 
 def walls():

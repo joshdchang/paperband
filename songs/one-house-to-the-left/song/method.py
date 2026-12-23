@@ -48,9 +48,9 @@ if __name__ == "__main__":
         mark = lambda i: ("+" if beside(ROWS[i]) else " ") + ("x" if i and first(ROWS[i]) != first(ROWS[i - 1]) else " ")
         print(f"lead {k // 12 + 1} line {k % 12 // 2 + 1}   {''.join(map(str, a))}{mark(k + 1)}  {''.join(map(str, b))}{mark(k + 2)}")
 
-# rows of the course by section: two to a line, from the first verse to the end of the last chorus
+# rows of the course by section: two to a line, from the first verse to the end of the last chorus. In the passing the middle two lines have four each: eight rows, 27 to 34, at double speed.
 AT, _k = {}, 1
-for _name, _bars in dict(v1=9, c1=9, v2=9, c2=9, cross=18, days=12, dodge=6, part=3, c3=15).items():
-    AT[_name] = ROWS[_k: _k + 2 * _bars // 3]
-    _k += 2 * _bars // 3
-assert _k == 61 and AT["c3"][-1] == ROUNDS
+for _name, _rows in dict(v1=6, c1=6, v2=6, c2=6, cross=12, days=8, dodge=4, part=2, c3=10).items():
+    AT[_name] = ROWS[_k: _k + _rows]
+    _k += _rows
+assert _k == 61 and AT["c3"][-1] == ROUNDS and all(map(beside, ROWS[46:50])) and not beside(ROWS[45]) and not beside(ROWS[50])

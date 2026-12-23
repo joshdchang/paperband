@@ -12,7 +12,7 @@ function scene(g, W, H, t, beat, cue, calm) {
   g.fillStyle = '#0c0f11'; const tw = w * .62, tx = left + span + (small ? -tw * .75 : w * .3); g.fillRect(tx, road - h * 2.1, tw, h * 2.1);
   for (let i = 0; i < 4; i++) g.fillRect(tx + i * tw / 3.5, road - h * 2.1 - 8 * px, tw / 7, 9 * px);
   const place = b => { // where a person is: the walk from the house they had to the house they have takes one blow
-    const a = was[1].indexOf(b), z = now[1].indexOf(b), u = calm ? 1 : Math.min(1, Math.max(0, (t - now[0]) / (cue.beat * 1.6)));
+    const a = was[1].indexOf(b), z = now[1].indexOf(b), u = calm ? 1 : Math.min(1, Math.max(0, (t - now[0]) / ((now[2] || cue.beat) * 1.6)));
     return a + (z - a) * u * u * (3 - 2 * u);
   };
   for (let i = 0; i < 6; i++) {
@@ -25,7 +25,7 @@ function scene(g, W, H, t, beat, cue, calm) {
   }
   const me = place(3), you = place(5), fired = cue.fire.filter(q => q <= t).pop(), all = fired === undefined ? 0 : Math.exp(-(t - fired) / .7); // all six at once
   for (const b of [1, 2, 4, 6, 5, 3]) {
-    const q = place(b), i = now[1].indexOf(b), hit = now[0] + i * cue.beat, since = t - hit;
+    const q = place(b), i = now[1].indexOf(b), hit = now[0] + i * (now[2] || cue.beat), since = t - hit;
     const ring = Math.max(all, k < 0 ? 0 : since >= 0 ? Math.exp(-since / .55) : 0), steady = b === 3 || b === 5 ? .62 : .1;
     const c = b === 3 ? '243,201,105' : b === 5 ? '143,214,178' : '214,205,184', x = left + (q + .34) * w, y = top + h * .35, a = Math.min(1, steady + ring * (b === 3 || b === 5 ? .4 : .42));
     const glow = g.createRadialGradient(x, y, 0, x, y, w * (.55 + .3 * ring)); glow.addColorStop(0, `rgba(${c},${a * .34})`); glow.addColorStop(1, `rgba(${c},0)`);
