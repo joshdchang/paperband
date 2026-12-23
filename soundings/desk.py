@@ -117,6 +117,8 @@ class Desk:
         return np.interp(self.clock, (np.arange(len(e)) + .5) * STEP / SR, out)
 
     def load(self, name):
+        if late := sorted(p.stem for p in (BUILD / "parts").glob("*.unfinished")):
+            raise SystemExit(f"the last render of {', '.join(late)} did not finish, so its stem is an old one: soundings render {' '.join(late)}")
         p = BUILD / f"parts/{name}.wav"
         if not p.exists():
             raise SystemExit(f"no stem called {name}: run soundings render first")

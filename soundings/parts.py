@@ -26,6 +26,8 @@ if __name__ == "__main__":
     for name in sys.argv[1:]:
         assert name in who, f"nobody called {name}; there is {' '.join(who)}"
         t = time.time()
+        unfinished = BUILD / f"parts/{name}.unfinished"
+        unfinished.touch()  # stays if this player fails, and the mix says so instead of using the last stem it made
         ledger.clear()
         got = who[name]()
         ledger.save(name)
@@ -38,3 +40,4 @@ if __name__ == "__main__":
             sf.write(new, y, SR, subtype="FLOAT", format="WAV")
             new.replace(BUILD / f"parts/{part}.wav")  # in one step: never half a stem, and never through a link into another copy of the song
             print(f"{part:10s} peak {abs(y).max():6.3f}  average {20 * np.log10(y.std() + 1e-9):6.1f} dB  {time.time() - t:4.0f} s", flush=True)
+        unfinished.unlink()
