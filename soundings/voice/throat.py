@@ -8,7 +8,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import resample_poly
 
-from .. import SR
+from .. import SR, engine
 from ..sound import trim
 from .mouth import SAID, VOWEL, hums, shuts, start, word
 
@@ -181,6 +181,29 @@ def hill(x, c, w):
     return w * w / (w * w + (x - c) ** 2)
 
 
+def fine(x, step=STEP):
+    """A control, RATE times a second, as one value for every sample: straight lines, `step` samples apart."""
+    x = np.ascontiguousarray(x, "d")
+    out = np.empty(len(x) * step, "f")
+    engine.call("snd_stretch", x, len(x), step, out)
+    return out
+
+
+def overtones(phase, parts, bulge=None, block=8192):
+    """A voice from its overtones. parts: (how loud, how far round it starts) for the 1st, 2nd, ..., both as controls. bulge: how far the pulse leans at each sample, more for the higher ones."""
+    y, room = np.zeros(len(phase), "f"), np.empty(block)
+    for k, (loud, turn) in enumerate(parts, 1):
+        loud, turn = (fine(x, len(phase) // len(x)) for x in (loud, turn))
+        for i in range(0, len(y), block):  # in pieces that stay in the cache
+            at = slice(i, min(len(y), i + block))
+            a = np.multiply(k, phase[at], out=room[: at.stop - i])
+            a += turn[at]
+            if bulge is not None:
+                a += .04 * k * bulge[at]
+            y[at] += np.multiply(loud[at], np.sin(a, out=a), out=a)
+    return y
+
+
 def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0.0, gentle=0.0):
     """size: under 1 a bigger throat, over 1 a smaller one. bright: 0 is a hum behind a hand, 1 is somebody singing out.
     open_: how far the mouth opens. buzz: how much the top glitters. dark: takes the top off.
@@ -210,12 +233,8 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0
             g = g * np.exp(buzz * min(.2, .025 * k) * drift(.035))
         gains.append(g * np.clip((10400 - q) / 1600, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .02)
-    out = lambda x: np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
-    phase = 2 * np.pi / HZ * np.cumsum(out(f), dtype="d") + rng.uniform(0, np.pi)
-    y = np.zeros(n * STEP, "f")
-    for k, g in enumerate(gains, 1):
-        angle = -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)
-        y += out(g / (.1 + mag) ** .8) * np.sin(k * phase + out(angle))
-    y *= out(1 + .03 * drift(.02) + .012 * drift(.003))
-    y *= out(b.force ** 1.15)
+    phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
+    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)))
+    y *= fine(1 + .03 * drift(.02) + .012 * drift(.003))
+    y *= fine(b.force ** 1.15)
     return trim(resample_poly(y, SR // HZ, 1).astype("f"), .008, .02)

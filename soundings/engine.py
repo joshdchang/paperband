@@ -9,6 +9,7 @@ F, D, U, P, I = c.c_float, c.c_double, c.c_size_t, c.c_void_p, c.c_int
 API = 3
 CALLS = dict(
     snd_lay=[P, P, U, U, I, D, D],                     # one sound added into another
+    snd_stretch=[P, U, U, P],                          # a slow control as fine as the sound it moves
     snd_play=[P, U, P, U, U, P, U, D],                 # one recording at a pitch and a level that both move
     snd_space=[P, P, U, F, F, F],                      # a room, reflections only
     snd_width=[P, P, U, F],                            # nearer to the middle or further from it

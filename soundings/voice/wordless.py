@@ -12,7 +12,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 from .. import SR
 from ..measure import level
 from ..sound import band, bell, comp, db, fx, put, room, shelf, trim
-from .throat import blur, ramp, wander
+from .throat import blur, fine, overtones, ramp, wander
 
 RATE = 400
 HZ = 16000
@@ -38,10 +38,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
     rng = np.random.default_rng(seed)
     n = len(line.pitch)
 
-    motion = lambda w: wander(rng, n, w)
-
-    def expand(x):
-        return np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
+    motion, expand = lambda w: wander(rng, n, w), lambda x: fine(x, STEP)
 
     strength = blur(line.weight, 0.008)
     pushed = blur(strength, 0.112)
@@ -67,13 +64,8 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
         gains.append(gain * np.clip((7270 - fk) / 550, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), 0.021)
     phase = 2 * np.pi / HZ * np.cumsum(expand(f), dtype="d") + rng.uniform(0, np.pi)
-    voice = np.zeros(n * STEP, "f")
-    slow = expand(aperture)
-    for k, g in enumerate(gains, 1):
-        # Excite every partial with the same pulse. A slight shift in
-        # closure changes the higher harmonics more than the first.
-        angle = -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)
-        voice += expand(g / (0.15 + mag) ** 0.86) * np.sin(k * phase + expand(angle) + 0.04 * k * slow)
+    # Excite every partial with the same pulse. A slight shift in closure changes the higher harmonics more than the first.
+    voice = overtones(phase, ((g / (0.15 + mag) ** 0.86, -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)) for k, g in enumerate(gains, 1)), expand(aperture))
     voice *= expand(1 + 0.038 * motion(0.019) + 0.015 * motion(0.003))
     # Optional aspiration for an open vowel. A closed hum has no
     # broadband air layer. Retain small timing and closure variations.

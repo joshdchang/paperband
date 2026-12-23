@@ -1,4 +1,4 @@
-//! One sound added into another, in place.
+//! One sound added into another, in place; and a slow control made as fine as the sound it moves.
 use std::slice;
 
 trait Sample: Copy {
@@ -45,6 +45,26 @@ pub unsafe extern "C" fn snd_lay(dst: *mut f32, src: *const u8, frames: usize, c
             lay(out, slice::from_raw_parts(src.cast::<f64>(), n), one, [left, right]);
         } else {
             lay(out, slice::from_raw_parts(src.cast::<f32>(), n), one, [left, right]);
+        }
+    }
+    0
+}
+
+/// Straight lines between points `step` samples apart; the last one is held.
+/// # Safety
+/// x holds n f64; dst holds n * step f32.
+#[no_mangle]
+pub unsafe extern "C" fn snd_stretch(x: *const f64, n: usize, step: usize, dst: *mut f32) -> i32 {
+    if x.is_null() || dst.is_null() || n == 0 || step == 0 || n > isize::MAX as usize / 16 / step {
+        return -1;
+    }
+    let (x, out) = unsafe { (slice::from_raw_parts(x, n), slice::from_raw_parts_mut(dst, n * step)) };
+    for (j, part) in out.chunks_exact_mut(step).enumerate() {
+        let here = x[j];
+        let slope = x.get(j + 1).map_or(0., |next| next - here);
+        for (i, y) in part.iter_mut().enumerate() {
+            let at = (j * step + i) as f64 / step as f64;
+            *y = (slope * (at - j as f64) + here) as f32;
         }
     }
     0

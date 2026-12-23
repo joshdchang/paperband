@@ -9,7 +9,7 @@ from scipy.signal import resample_poly
 from .. import SR
 from ..sound import trim
 from .mouth import SAID, VOWEL, hums, shuts, start as begins, word as bare
-from .throat import HZ, NEUTRAL, RATE, STEP, blur, hill, ramp, wander
+from .throat import HZ, NEUTRAL, RATE, blur, fine, hill, overtones, ramp, wander
 
 MARKS = "*^!<_\\/="
 NEUTRAL = NEUTRAL[None]
@@ -203,19 +203,15 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, dark=1.0, air=1.
             g = g * np.exp(min(.2, .025 * k) * drift(.035))
         gains.append(g * np.clip((10400 - q) / 1600, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .02)
-    out = lambda x: np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
-    phase = 2 * np.pi / HZ * np.cumsum(out(f), dtype="d") + rng.uniform(0, np.pi)
-    y = np.zeros(n * STEP, "f")
-    for k, g in enumerate(gains, 1):
-        angle = -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)
-        y += out(g / (.1 + mag) ** .8) * np.sin(k * phase + out(angle))
-    y *= out((1 + .03 * drift(.02) + .012 * drift(.003)) * (1 - .12 * h))
-    y *= out(b.force ** 1.15)
+    phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
+    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)))
+    y *= fine((1 + .03 * drift(.02) + .012 * drift(.003)) * (1 - .12 * h))
+    y *= fine(b.force ** 1.15)
     if air:
         from scipy.signal import butter, sosfilt
         z = rng.normal(size=len(y)).astype("f")
         warm = sosfilt(butter(2, [900, 4200], fs=HZ, btype="bandpass", output="sos"), z).astype("f")
         moving = np.clip(np.abs(np.gradient(blur(b.force, .02))) * RATE / 5, 0, 1)  # only while the breath is starting or stopping
         level_ = .035 * air * blur(moving, .03) * np.clip(b.force * 3, 0, 1) * (1 - .5 * b.lips) * b.airy
-        y += warm / warm.std() * out(level_) * float(np.abs(y).max()) * (.6 + .4 * np.sin(phase)).astype("f")
+        y += warm / warm.std() * fine(level_) * float(np.abs(y).max()) * (.6 + .4 * np.sin(phase)).astype("f")
     return trim(resample_poly(y, SR // HZ, 1).astype("f"), .008, .02)
