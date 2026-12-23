@@ -640,6 +640,30 @@ def feet(lab, pose, below=0.6):
     return lab
 
 
+def whole(a, lab, at):
+    """After the bow is drawn: the slit beside it and the spots of top inside the violin are violin."""
+    import cv2
+    import numpy as np
+
+    full, disc = 255 if a.dtype == np.uint8 else 1, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35))
+    for t in range(len(a)):
+        x, y = int(at[t, 0]), int(at[t, 1])
+        box = (slice(max(0, y - 130), H), slice(max(0, x - 170), x + 200))
+        L, A = lab[t][box], a[t][box]
+        shut = cv2.morphologyEx((L == 8).astype(np.uint8), cv2.MORPH_CLOSE, disc) > 0
+        shut[:18], shut[:, :18], shut[:, -18:] = False, False, False
+        slit = shut & ((L == 0) | (A < 0.9 * full))
+        L[slit & (L == 0)], A[slit] = 8, full
+        _, c, st, _ = cv2.connectedComponentsWithStats((lab[t] == 4).astype(np.uint8), connectivity=4)
+        for j in range(1, len(st)):
+            if st[j, 4] < 8000:
+                m = c == j
+                rim = lab[t][(cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~m]
+                if (rim == 8).mean() > 0.6:
+                    lab[t][m] = 8
+    return crumbs(a, lab, 1500)
+
+
 def bow(f, a, lab, at):
     """A violin's bow, which is too thin and quick to follow: a straight line past the bridge (at), found in every picture as what isn't there in the pictures
     around it, by the steadiest way through the clip, and drawn into matte and regions (8) from its tip to the hand."""
@@ -878,7 +902,7 @@ def trace(name):
         lab = wood(f, lab)
     end = tie(f, c.get("tie"), pose, hand, lab, c.get("smooth"))
     if c.get("bow"):
-        a, lab = bow(f, a, lab, end)
+        a, lab = whole(*bow(f, a, lab, end), end)
     a8 = (np.clip(a, 0, 1) * 255).astype(np.uint8)
     PLATES.mkdir(exist_ok=True)
     np.save(PLATES / f"{name}_rgb.npy", np.stack(seen)[..., ::-1])
