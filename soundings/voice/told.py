@@ -19,17 +19,20 @@ from ..sound import comp, fx, silence
 # Asked of two listeners who had to say who they would follow for three minutes, five ways of the same verse and chorus, each twice: this blend first both times (7 of 10), steel alone, a felt piano for the start and
 # a cello alone behind it ("film score"), an electric played with a slide last ("a saxophone", "an animal").
 BASE = dict(start="clean_guitar", hold="steel", begin=.75, vowel=.8, body=.5, size=.4, octave=0, body_octave=0, slides=1, breath=.12, wide=.2, seed=6)
-WAYS = dict(low=dict(body=.7, size=.12, octave=-12),  # near and quiet: a verse
+WAYS = dict(low=dict(start="piano_felt", begin=1.0, vowel=.6, body=.4, size=.1, octave=-12),  # near and quiet: a verse. With more cello than that, or the string louder than the piano, a third listener heard "a slightly comic brassiness"
             open=dict(body_octave=-12),  # over a whole band: a chorus. The cello stays an octave under
             keys=dict(start="piano_felt", begin=1.0, vowel=0, body=0, size=0, octave=-12))  # a piano with a cloth over its strings, by itself, for the stillest place
 
 
 def told(s, tune, how="open", level=.05):
-    """how: one way for everybody, or {section: way}. Returns (samples, 2), every section about level loud while it plays, and nothing at all between the lines."""
-    pick = lambda k: BASE | (lambda w: WAYS[w] if isinstance(w, str) else w)(how.get(k, "open") if isinstance(how, dict) else how)
+    """how: one way for everybody, or {section: way}, or a list of ways for a section, one for each of its lines, the last one for the rest. Returns (samples, 2), every section about level loud while it plays, and nothing at all between the lines."""
+    pick = lambda w: BASE | (WAYS[w] if isinstance(w, str) else w)
     groups = {}
+    count = {}
     for section, line in tune:
-        way = pick(section)
+        count[section] = i = count.get(section, -1) + 1
+        here = how.get(section, "open") if isinstance(how, dict) else how
+        way = pick(here[min(i, len(here) - 1)] if isinstance(here, list) else here)
         groups.setdefault((section, tuple(sorted(way.items()))), []).append(said(line, way))
     out, every = silence(s.N), {}
     for (section, way), lines in groups.items():  # one take of each way, so that the same person comes back
