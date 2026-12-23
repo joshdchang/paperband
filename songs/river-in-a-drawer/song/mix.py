@@ -45,4 +45,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=dict(lead=lambda y: fx(y, b
             duck=dict(floor=4, grain=2), clear=dict(grain=5, crowd=2, choir=2), sides=.3, wide_from=140, wide=dict(grain=5, crowd=6, choir=6, own=2), goal=-10)
 
 if __name__ == "__main__":
-    DESK.out(SLUG, TITLE)
+    DESK.out(SLUG + "-hummed" * HUM, TITLE)

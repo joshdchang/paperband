@@ -37,6 +37,13 @@ PAN = dict(fingers=-.25, twelve=.45)
 
 def treat(x, d):
     """Her ear, or yours, is on the flank of a cow: everything outside goes away and what is left is what she hears."""
+    for k in ("pre1", "pre2"):  # "was it", and nothing behind it but the machines: the chorus needs somewhere to come from
+        if k in d.score.form:
+            a, z = d.score.at(d.score.S(k) + 3, 2), d.score.at(d.score.S(k) + 4)
+            gone = d.curve(1 - .92 * np.interp(d.clock, [a - .04, a + .1, z - .03, z], [0, 1, 1, 0]))
+            for stem in ("row", "fingers", "strum", "steel", "between"):
+                if stem in x:
+                    x[stem] = x[stem] * gone
     # the steel is told from a horn by what is between 1800 and 5000 Hz: its pick, its bar. Whoever else is there moves over while it plays
     if "steel" in x:
         here = d.follow(np.sqrt((x["steel"][: len(x["steel"]) // 480 * 480].reshape(-1, 480, 2) ** 2).mean((1, 2))), .15)
