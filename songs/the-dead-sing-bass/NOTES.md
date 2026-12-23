@@ -83,6 +83,10 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - The choir again (umber-456): everybody with his own mouth for "la", some climbing up to the note, and 5 dB more of the room: 5 to 6 of 10, first for being human and first for a record. The one who stands out front on each bench was "a small brass instrument" when he
   was 4.5 dB over the rest; 2.5 now.
 
+- Whole song, pine-981: 7, "haunted"; verse one is out of the weak list ("an extraordinary inhaling sound around 0:24"). "The low men are its best idea", "the thing I came away wanting to sing was the low men's answer": they come up 2 dB everywhere and the break and the sub
+  step back for their words. Weakest is 1:49 to 1:59, so when she says there is nobody at the window he answers her, an arm's length away and hardly singing, and when she says it of the stove he starts to and leaves it.
+- Her bends (osier-420: all of them, six tenths, three tenths, with a duplicate): nobody could tell them apart, so she stays as she is. The last line's rhythm could be sung back, 9 of 10 sure, the notes 8.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
