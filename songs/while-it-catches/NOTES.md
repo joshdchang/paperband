@@ -65,7 +65,22 @@ Still open: from A4 up every version turns to a flute. The original never sang a
 | over C sharp | never recorded, not once |
 
 In E this song asked him for 61 seconds, out of 116, on notes over anything he has recorded; an octave down, 38 seconds on notes under C sharp or gone. In **A** it is 1 second over, 5 seconds under, 78 at home, and the held NIGHT is his strongest A.
-So his line went down a fifth, and the hands kept their shapes with a capo on the fifth fret: the band sounds a fourth higher and is over him instead of round him.
+The version he has is still in E. When he records it, move it: his line a fifth down, the hands keeping their shapes with a capo on the fifth fret, so that the band sounds a fourth higher and is over him. `version-4-draft.patch` does it.
+
+## Version 4, not finished (23 Dec 2026)
+
+Stopped before it beat version 3. `version-4-draft.patch` is all of it, against the song as it stands; what was last rendered of it is in `build/v4-draft`, two changes behind the patch.
+
+| Asked | What the listeners said |
+| --- | --- |
+| The words, sung by the made-up tenor, for testing | Every line understood but "two below" ("to be low") and "one bird up" ("bird of gold"). "Apricots" and "not one of them" land. The line to sing tomorrow: "we're the weather tonight". Crowded: "matches, light it off mine", "falls we're the", "late, light it"; "them" is a poor word to hold. All re-set in the patch; the new setting was not heard |
+| The band alone, version 3 | "I'd play this again". Sags at 1:03 to 1:16 and 2:21 to 2:39; the low notes at 1:10 are the fires singing, and are taken for honks |
+| Who tells the quiet parts, at 0:12 and at 1:02 | Two listeners, both: the whispered saxophone first (8 / 6 / 8 and 8.5 / 7 / 8.5), then the finished piano, then the felt piano; the muted trumpet last on the whole ("lounge") |
+| Kit or box drum, with a dulcimer or without, second chorus | The kit, 7.5 to 6.5. Nobody heard the dulcimer |
+| The whole of it against version 3, two listeners, one order each | Version 3 both times, 7.8 to 7.2 and 8.2 to 7.4. The rebuilt saxophone wailed ("very close to a whiny voice cracking up", worst at 1:13, where it was also as loud as a chorus). What the draft had that version 3 hasn't: the second chorus ("this second chorus does say something new", "the best structural surprise in either recording") |
+
+The second chorus, from the idea: she is out of matches, so one fire is lit off the next. "Light it off mine" three times, a step higher each time, the figure handed to another player every bar, and the band only comes back when she says "run".
+In the patch and heard by nobody: a saxophone with its slides taken out, and a pulse that no longer stops through the second verse.
 
 ## Verdicts
 

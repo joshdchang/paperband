@@ -1,0 +1,411 @@
+diff --git a/songs/while-it-catches/song/band.py b/songs/while-it-catches/song/band.py
+index c42a190..46b7c27 100644
+--- a/songs/while-it-catches/song/band.py
++++ b/songs/while-it-catches/song/band.py
+@@ -8,31 +8,31 @@ from soundings import ensemble as p
+ from soundings import instruments
+ from soundings.sound import bell, fx, room, shelf
+ from . import hand
+-from .score import SCORE as s, SHEET as page
++from .score import CAPO, SCORE as s, SHEET as page
+ 
+-CAPO = 0
++ONE = 52 + CAPO  # where the hands have 1
+ SHAPE = {"E": "022100", "E/G#": "422100", "A": "x02220", "C#m": "x46650", "B": "x24440", "Bsus": "x24400", "F#m": "244222", "F#/A#": "x14322", "C": "x32010", "E/B": "x22100"}  # low string to high
+ LOW = {"E": "6", "E/G#": "6", "F#m": "6"}
+ 
+ 
+ def figure():
+     """The one who starts it. Close, wooden, fingers."""
+-    return hand.guitar("figure", "figure", "thumb", SHAPE, LOW, CAPO, 52, 4)
++    return hand.guitar("figure", "figure", "thumb", SHAPE, LOW, CAPO, ONE, 4)
+ 
+ 
+ def twelve():
+     """The next row: the same hand on twelve strings, whose thin pairs are an octave up."""
+-    a, b = (hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 52, seed, twelve=True) for seed in (9, 23))
++    a, b = (hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, ONE, seed, twelve=True) for seed in (9, 23))
+     return p.side(a.mean(1, keepdims=True) * [1, 1], -.8).astype("f") + p.side(b.mean(1, keepdims=True) * [1, 1], .8).astype("f")
+ 
+ 
+ def mando():
+-    return p.on(s, "mandolin", hand.together(page.notes("mando", 64, .55)), 6, hand=.1)
++    return p.on(s, "mandolin", hand.together(page.notes("mando", ONE + 12, .55)), 6, hand=.1)
+ 
+ 
+ def banjo():
+     """With the flesh of the fingers, so that it is a glint and not a rattle."""
+-    return p.on(s, "banjo", [(b, q, m, d, v, "flesh") for b, q, m, d, v in hand.together(page.notes("banjo", 64, .5))], 8, hand=.3)
++    return p.on(s, "banjo", [(b, q, m, d, v, "flesh") for b, q, m, d, v in hand.together(page.notes("banjo", ONE + 12, .5))], 8, hand=.3)
+ 
+ 
+ def strum():
+@@ -53,13 +53,13 @@ def _bow(row, one, at_six=-27):
+ 
+ 
+ def cello():
+-    return p.bowed(s, _bow("cello", 40), high=2600, grow=.5)
++    return p.bowed(s, _bow("cello", ONE - 12), high=2600, grow=.5)
+ 
+ 
+ def fiddle():
+     """Two of them, low on the instrument, one each side: warm and never a sheen on top."""
+-    a = p.bowed(s, _bow("fiddle", 52), "vn", 180, 3600, 1.0, .9, .35)
+-    b = p.bowed(s, [(x, q + .03, n - 12, d, g) for x, q, n, d, g in _bow("fiddle", 52)], "vc", 150, 3400, 1.0, .9, .35)
++    a = p.bowed(s, _bow("fiddle", ONE), "vn", 180, 3600, 1.0, .9, .35)
++    b = p.bowed(s, [(x, q + .03, n - 12, d, g) for x, q, n, d, g in _bow("fiddle", ONE)], "vc", 150, 3400, 1.0, .9, .35)
+     return p.side(a, .85) + p.side(b, -.85)
+ 
+ 
+@@ -71,7 +71,7 @@ def reeds():
+ 
+ def keys():
+     """The upright in the packing shed: the figure in octaves, or the chord."""
+-    return p.piano(s, page.chords("keys", 52, .5) + hand.together(page.notes("keyfig", 64, .5)) + [(b, q, m - 12, d, v * .8) for b, q, m, d, v in hand.together(page.notes("keyfig", 64, .5))], name="piano_upright")
++    return p.piano(s, page.chords("keys", ONE, .5) + hand.together(page.notes("keyfig", ONE + 12, .5)) + [(b, q, m - 12, d, v * .8) for b, q, m, d, v in hand.together(page.notes("keyfig", ONE + 12, .5))], name="piano_upright")
+ 
+ 
+ def glow():
+diff --git a/songs/while-it-catches/song/mix.py b/songs/while-it-catches/song/mix.py
+index 0d1e094..bb49770 100644
+--- a/songs/while-it-catches/song/mix.py
++++ b/songs/while-it-catches/song/mix.py
+@@ -13,15 +13,15 @@ PLAN = dict(
+     one=dict(open=(1.5, 2), v1=-3, pre=-3.5, c1=(-2, 0), go=(1, 1), v2=-4, c2=(-1.5, 0), dawn=(-3, -3), c3=(-1, 0), out=(1, 2)),
+     rows=dict(open=(-4, -1), v1=(-11, -9), pre=-8, c1=(-5, -4), go=-2, v2=-9, c2=(-5, -3.5), dawn=(-9, -6), c3=(-5, -4.5), out=(-3, -8)),
+     hands=dict(c1=(-3, -2), go=-3, c2=(-2, -1), c3=(-1, 0)),
+-    keys=dict(c1=-10, go=-5, c2=(-10, -8), c3=-8),
+-    bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-9, -11), go=-7, v2=-9, c2=(-10, -8), dawn=(-6.5, -6), c3=(-8, -7), out=-6),
++    keys=dict(c1=-10, go=-5, c2=(-12, -10), c3=-8),
++    bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-9, -11), go=-7, v2=-9, c2=(-12.5, -10.5), dawn=(-6.5, -6), c3=(-8, -7), out=-6),
+     ground=dict(pre=(-14, -10), c1=(-15, -17), go=-12, c2=-16, dawn=(-15, -13), c3=(-16, -17), out=-10),
+     valley=dict(c2=1, c3=2),
+     scene=dict(open=0, pre=-9, c1=-8, v2=-7, c2=-8, dawn=-9, c3=-8, out=-4))
+-SING = dict(v1=2.5, pre=3.5, c1=5.5, v2=1.5, c2=5.5, dawn=2.5, c3=5.5, out=4.5)
+-FADE = dict(open=-3, v1=-4.5, pre=(-4, -2), c1=(-3, -2), go=(-2.5, -4), v2=-4.5, c2=(-2.5, 0), dawn=(-6, -.5), c3=0, out=(-1, -5))
+-TONE = USUAL["tone"] | dict(lead=lambda y: y, figure=lambda y: fx(y, bell(210, -3), shelf(1300, 4), shelf(5000, 3)), twelve=lambda y: fx(y, bell(230, -4), shelf(1500, 2), shelf(5000, 1)), mando=lambda y: fx(y, bell(3200, -4, .8), shelf(5500, -4)), banjo=lambda y: fx(y, bell(900, -2), shelf(4000, -4)),
+-                            strum=lambda y: fx(y, bell(220, -5), shelf(1500, 3), shelf(4500, 5)), fiddle=lambda y: fx(y, bell(400, -3), shelf(1000, 4)), keys=lambda y: fx(y, bell(300, -3), shelf(1000, 5)), reeds=lambda y: fx(band(y, 110, 3500), bell(420, -3)), glow=lambda y: band(y, 180, 4500))
++SING = dict(v1=-1, pre=.5, c1=6.5, v2=-2, c2=5, dawn=0, c3=8, out=1)
++FADE = dict(open=-3, v1=-3, pre=(-3, -1.5), c1=(-3, -2), go=(-2.5, -4), v2=-2.5, c2=(-2, 0), dawn=(-6, -.5), c3=0, out=(-1, -5))
++TONE = USUAL["tone"] | dict(lead=lambda y: y, figure=lambda y: fx(y, bell(210, -3), shelf(1300, 4), shelf(5000, 5)), twelve=lambda y: fx(y, bell(230, -4), shelf(1500, 2), shelf(5000, 3.5)), mando=lambda y: fx(y, bell(3200, -4, .8), shelf(5500, -4)), banjo=lambda y: fx(y, bell(900, -2), shelf(4000, -4)),
++                            strum=lambda y: fx(y, bell(220, -5), shelf(1500, 3), shelf(4500, 7)), fiddle=lambda y: fx(y, bell(400, -3), shelf(1000, 4)), keys=lambda y: fx(y, bell(300, -3), shelf(1000, 5)), reeds=lambda y: fx(band(y, 110, 3500), bell(420, -3)), glow=lambda y: band(y, 180, 4500))
+ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=dict(mando=-.7, banjo=.75, keys=.4, cello=-.2), yields=USUAL["yields"] | dict(figure=6, twelve=7, mando=5, banjo=5, strum=9, keys=7, fiddle=3, reeds=4, glow=4),
+             hall=USUAL["hall"] | dict(lead=.17, figure=.08, twelve=.12, mando=.14, banjo=.12, fiddle=.1), near=USUAL["near"] | dict(lead=.13, figure=.1, twelve=.12, mando=.12, upright=.05), stops=STOPS, loud="c3", asis=("drums", "scene"), crew=("valley",), throw=-19,
+             duck=dict(low=2.5, hands=1, ground=1.5), clear=dict(low=4, hands=4, rows=2, one=1.5, keys=3, bows=2, ground=3), sides=.5, wide_from=125, lifts=page.lifts(), wide=dict(strum=7, twelve=3, mando=2, keys=5, glow=6, reeds=5, cello=3, fiddle=3), goal=-11)
+diff --git a/songs/while-it-catches/song/score.py b/songs/while-it-catches/song/score.py
+index ddb0a53..2fd6975 100644
+--- a/songs/while-it-catches/song/score.py
++++ b/songs/while-it-catches/song/score.py
+@@ -7,11 +7,15 @@ from soundings.sheet import Sheet
+ from soundings.voice import mouth
+ 
+ mouth.SAID.update({"weath": "eh", "er": "er", "night": "ai", "catch": "ae", "es": "eh", "match": "ae", "row": "oh", "run": "uh", "light": "ai", "lit": "ih", "falls": "aw", "one": "uh", "not": "ah", "warm": "aw", "trees": "ee", "a": "uh", "pri": "ih", "cots": "ah", "sun": "uh", "rise": "ai", "un": "uh", "buck": "uh", "i've": "ai", "we're": "ih", "til": "ih", "whole": "oh", "der": "er", "riv": "ih",
+-                   "two": "oo", "be": "ee", "low": "oh", "coat": "oh", "sleeve": "ee", "wrong": "aw", "arm": "ah", "back": "ae", "wind": "ih", "flame": "ei", "hill": "ih", "them": "eh", "face": "ei", "down": "au", "hands": "ae", "cold": "oh", "road": "oh", "white": "ai", "peach": "ee", "dawn": "aw", "birds": "er", "while": "ai", "look": "uu", "me": "ee", "at": "ae", "half": "ae", "past": "ae", "four": "aw", "black": "ae", "out": "au", "tell": "eh", "moon": "oo", "it": "ih", "can": "ae", "wait": "ei", "frost": "aw", "too": "oo", "late": "ei", "smoke": "oh", "ly": "ai", "ing": "ih", "lying": "ai", "rows": "oh", "and": "ae", "bird": "er", "up": "uh", "gold": "oh", "on": "ah", "edge": "eh", "top": "ah", "fell": "eh", "were": "er", "its": "ih", "it's": "ih"})
++                   "two": "oo", "be": "ee", "low": "oh", "coat": "oh", "sleeve": "ee", "wrong": "aw", "arm": "ah", "back": "ae", "wind": "ih", "flame": "ei", "hill": "ih", "them": "eh", "face": "ei", "down": "au", "hands": "ae", "cold": "oh", "road": "oh", "white": "ai", "peach": "ee", "dawn": "aw", "birds": "er", "while": "ai", "look": "uu", "me": "ee", "at": "ae", "half": "ae", "past": "ae", "four": "aw", "black": "ae", "out": "au", "tell": "eh", "moon": "oo", "it": "ih", "can": "ae", "wait": "ei", "frost": "aw", "too": "oo", "late": "ei", "smoke": "oh", "ly": "ai", "ing": "ih", "lying": "ai", "rows": "oh", "and": "ae", "bird": "er", "up": "uh", "gold": "oh", "on": "ah", "edge": "eh", "top": "ah", "fell": "eh", "wake": "ei", "were": "er", "its": "ih", "it's": "ih"})
+ 
+-# (the lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60. A fourth under where it was written: from A4 up the hum turns into a flute, and down here the guitar has its open strings
+-CHORDS = {"E": (28, [52, 56, 59, 64]), "E/G#": (32, [52, 56, 59, 64]), "A": (33, [52, 57, 61, 64]), "C#m": (37, [52, 56, 61, 64]), "B": (35, [54, 59, 63, 66]), "Bsus": (35, [52, 54, 59, 64]), "F#m": (30, [54, 57, 61, 66]),
++# Josh sings it: low A to the D over middle C. In his own recordings he is loudest and surest from C# to B flat, a half tone flat at the C# above, and gone under B (23 Dec 2026, NOTES.md)
++HIS = 45  # the midi note that 1 is when he sings it
++CAPO = 5  # the hands make the shapes of E with the capo on the fifth fret, so chords are called by their shapes and sound a fourth higher
++# (the lowest note, as a bass plays it; [the chord, low to high]), before the capo. Middle C is 60
++SHAPES = {"E": (28, [52, 56, 59, 64]), "E/G#": (32, [52, 56, 59, 64]), "A": (33, [52, 57, 61, 64]), "C#m": (37, [52, 56, 61, 64]), "B": (35, [54, 59, 63, 66]), "Bsus": (35, [52, 54, 59, 64]), "F#m": (30, [54, 57, 61, 66]),
+           "F#/A#": (34, [54, 58, 61, 66]), "C": (36, [52, 55, 60, 64]), "E/B": (35, [52, 56, 59, 64])}
+-SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=1.3, tail=3.5, middle=52)
++CHORDS = {k: (low + CAPO, [m + CAPO for m in some]) for k, (low, some) in SHAPES.items()}
++SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=1.3, tail=3.5, middle=HIS)
+ SCORE, TUNE = SHEET.score, SHEET.tune
+ STOPS = []
+diff --git a/songs/while-it-catches/song/song.txt b/songs/while-it-catches/song/song.txt
+index 963cc60..83270bc 100644
+--- a/songs/while-it-catches/song/song.txt
++++ b/songs/while-it-catches/song/song.txt
+@@ -2,8 +2,8 @@
+ # One figure, 3-5-6-5-3-1'5-3-: it is the chorus's own line, run. The fires say it first, taking one after another down a row; one guitar picks it up from them and never puts it down; everybody
+ # else plays it with them, as one hand (hand.py), or holds the chord under it. The figure stays where it is and what is under it moves: lit from below.
+ bpm 126
+-key E
+-middle 52
++key A
++middle 45
+ form open 6, v1 8, pre 4, c1 12, go 2, v2 6, c2 16, dawn 12, c3 18, out 8
+ 
+ 
+@@ -19,8 +19,8 @@ upright  ................|................|................|r---------------|r--
+ 
+ == v1 1-4
+ chords   E|A|C#m|B
+-sing     ..3-4-5-----3-2-|4---3-1-........|..1-2-3-5---3-..|....2-3-4-5-----
+-words    two be LOW in the A pri cots you've got my COAT on i've got the MATCH
++sing     ..3--4-5--..3-2-|4---3-1-........|..1-2-3-5---3-..|....2-3-4-5-----
++words    TWO be LOW in the A pri cots you've got my COAT on i've got the MATCH
+ figure   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-5-6-5-2-7-5-2-
+ figure!  7 5 6 5 5 8 5 4 |%|%|%
+ thumb    l...4...l...4...|%|%|%
+@@ -29,7 +29,7 @@ upright  r-------r-------|%|%|r-------r---r---
+ 
+ == v1 5-8
+ chords   E/G#|A|F#m|B
+-sing     ....5-3-5---3-2-|6---5-3-2-......|....2-3-4---3-2-|3-2-----........
++sing     ....5-3-5---3-2-|6-----5-3---2---|....2-3-4---3-2-|3-2-----........
+ words    PUT your BACK to the WIND a MIN ute there's a MOON in the BUCK et
+ figure   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+ twelve   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+@@ -41,7 +41,7 @@ cello    3---------------|4---------------|2---------------|5,------7,------
+ 
+ == pre 1-4
+ chords   C#m|A|F#/A#|B
+-sing     1'--7-6------5-6|5--1------......|1'--2'-6-----5-6|7-------....1-1-
++sing     1'--7-6------5-6|5-----1-........|1'--2'-6-----5-6|7-------....1-1-
+ words    LOOK at ME while it CATCH es LOOK at ME NOT the FLAME we're the
+ figure   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|2-4#6-4#2-1'6-2-|2-5-6-5-2-7-5-2-
+ twelve   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|2-4#6-4#2-1'6-2-|2-5-6-5-2-7-5-2-
+@@ -58,8 +58,8 @@ snare    ................|..2...2...2...2.|..2.2.2.2.2.2.3.|..3.3.3.3.......
+ 
+ == c1 1-8
+ chords   E|A|C#m|F#/A#|A|E/G#|F#m|B
+-sing     1'------7-5-6---|--------....1-1-|1'------7-5-2'--|--------....1-1-|1'------7-5-3'--|----..3'--2'1'6-|--------..6-1'--|2'--1'-6-5--1-1-
+-words    WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT LIGHT it and RUN and NOT ONE of them FALLS we're the
++sing     1'------7-5-6---|--------....1-1-|1'------7-5-2'--|--------....1-1-|1'------7-5-3'--|----..3'--2'1'6-|--------..6-1'--|2'--1'-6-5------
++words    WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT LIGHT it and RUN and NOT ONE of them FALLS
+ figure   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-4#6-4#2-1'6-2-|3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+ twelve   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-4#6-4#2-1'6-2-|3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+ mando    ................|3-5-6-5-2'1'6-5-|................|2-4#6-4#2-1'6-2-|................|................|................|................
+@@ -112,27 +112,27 @@ reeds    c---------------|%
+ 
+ == v2 1-6
+ chords   E|A|C#m|F#m|A|B
+-sing     ..3-4-5-----6-5-|4---3-2-........|....5-6-1'----6-|5-------........|..4-6-----5-6-5-|6---5-4-5-------
++sing     ..3-4-5-----6-5-|4---3-2-........|....5-6-1'----6-|5-------........|4-6---5-6---5-..|..6---5-4-5-----
+ words    HALF past FOUR in the A pri cots and your HANDS are BLACK we're OUT of MATCH es LIGHT it off MINE
+ figure   3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|2-5-6-5-2-7-5-2-
+ figure!  7 5 6 5 5 8 5 4 |%|%|%|%|%
+ thumb    l...4...l...4...|%|%|%|%|%
+-kick     ................|................|................|................|7...4...6...4...|................
+-upright  ................|................|................|................|r-------r-------|r---------------
++kick     6...4...5...4...|%|7...4...6...4...|%|%|7...4...6...5...
++upright  r-------r-------|%|%|%|%|r-------r---r---
+ cello    ................|................|6,------5,------|4,--------------|4---------------|5,------7,------
+ mando    ................|................|................|................|................|................
+-fires    ................|................|................|................|................|5---2'--5'------
++fires    ................|................|................|................|................|................
+ 
+ == c2 1-4
+ chords   E|B|C#m|A
+-sing     ................|5---4-3---2-1-2-|--..............|5---6-1'--7-1'2'
++sing     ................|5---4-3---2-1-2-|--..........5-6-|1'--7-1'-2'---..
+ words    TELL the MOON it can WAIT TELL the FROST it's too LATE
+ figure   3-5-6-5-3-1'5-3-|2-5-6-5-2-7-5-2-|3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-
+ thumb    l...4...l...4...|%|%|%
+ figure!  7 5 6 5 5 8 5 4 |%|%|%
+-kick     9...............|................|................|........7...8...
++kick     7...5...7...5...|%|%|7...5...8...6...
+ floor    ................|................|................|........5.5.6.7.
+-upright  r---------------|%|%|%
++upright  r-------r-------|%|%|r---r---r---r---
+ cello    ................|................|6,--------------|4,--------------
+ crowd    1'------7-5-6---|--------....1-1-|1'------7-5-2'--|--------........
+ crowd:   WEATH er to NIGHT we're the WEATH er to NIGHT
+@@ -140,38 +140,38 @@ fires    3---------------
+ 
+ == c2 5-8
+ chords   A|E/G#|F#m|B
+-sing     3'------2'1'6---|....1'--1'2'3'--|--------..6-1'--|2'--1'-2'-3'----
+-words    WEATH er to NIGHT LIGHT it and RUN and NOT ONE of them FALLS
+-figure   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+-twelve   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-5-2-
+-mando    ................|................|................|2-5-6-5-2-7-5-2-
++sing     1'--6-5-6-----..|2'--7-5-7-----..|3'--2'1'2'----..|....2'--3'--....
++words    LIGHT it off MINE LIGHT it off MINE LIGHT it off MINE and RUN
++figure   3-5-6-5-2'1'6-5-|................|................|2-5-6-5-2-7-....
++twelve   ................|3-5-6-5-2'1'6-5-|................|2-5-6-5-2-7-....
++mando    ................|................|2-4-6-4-2-1'6-2-|2-5-6-5-2-7-....
+ thumb    l...4...l...4...|%|%|%
+-figure!  8 6 7 6 6 9 6 5 |%|%|%
+-kick     9.....6.9...6...|%|%|%
+-snare    ..2.2.2.7.2.2.2.|%|%|%
++figure!  7 5 6 5 5 8 5 4 |%|%|8 6 7 6 6 9 6 5 
++kick     7...5...7...5...|%|8...6...8...6...|8...7...8.......
++snare    ................|................|..2...2...2...2.|..3.3.3.3.......
+ floor    ................|................|................|........4...5.6.
+-strum    D.duu.duD.duu.du|%|%|%
+-upright  r---r-r-r---r-r-|%|%|%
++strum    ................|%|%|%
++upright  r-------r-------|%|r---r---r---r---|r-------r-------
+ cello    4---------------|3---------------|2---------------|5,--------------
+-fiddle   4---------------|3---------------|2---------------|7,--------------
+-reeds    c---------------|%|%|%
+-keys     C-------C-------|%|%|%
++fiddle   ................|................|2---------------|7,--------------
++reeds    ................|................|c---------------|%
++keys     ................|................|................|C-------C-------
+ 
+ == c2 9-16
+ chords   C#m|B|A|E/G#|F#m|A|C|B
+-sing     1'----7-5-6-----|--..............|5-------........|............6-1'|--1'-6-5---6-1'-|--2'-1'-6-1'-2'-|--3'----2'--1'--|2'--------------
++sing     3'------2'1'6---|--..............|5-------........|............6-1'|--1'-6-5-..6-1'-|--2'-1'-6..1'2'-|--3'----2'--1'--|2'--------------
+ words    WEATH er to NIGHT OH and NOT ONE of them and NOT ONE of them and NOT ONE of them FALLS
+ figure   3-5-6-5-3-1'5-3-|2-5-6-5-2-7-5-2-|3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|2-5-6-5-2-7-5-2-
+ twelve   3-5-6-5-3-1'5-3-|2-5-6-5-2-7-5-2-|3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|2-5-6-5-2-7-5-2-
+ mando    ................|2-5-6-5-2-7-5-2-|................|................|................|................|................|2-5-6-5-2-7-5-2-
+-keyfig   ................|2-5-6-5-2-7-5-2-|................|3-5-6-5-2'1'6-5-|................|................|................|2-5-6-5-2-7-5-2-
++keyfig   ................|%|%|%|%|%|%|%
+ thumb    l...4...l...4...|%|%|%|%|%|%|%
+ figure!  8 6 7 6 6 9 6 5 |%|%|%|%|%|%|%
+-kick     9.....6.9...6...|9.....6.9...6...|9.....6.9...6...|9...............|9.....6.9...6...|9.....6.9...6...|9.......9.......|9...............
+-snare    ..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|................|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|................
++kick     9.....6.9...6...|9.....6.9...6...|9.....6.9...6...|9.....6.9...6...|9.....6.9...6...|9.....6.9...6...|9.......9.......|9...............
++snare    ..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|..2.2.2.7.2.2.2.|................
+ floor    5...............|................|5...............|............4.5.|5...............|............4.5.|5...4...5...6...|6...5...4...3...
+-strum    D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|H---------------|D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|H---------------
+-upright  r---r-r-r---r-r-|r---r-r-r---r-r-|r---r-r-r---r-r-|r---------------|r---r-r-r---r-r-|r---r-r-r---r-r-|r-------r-------|r---------------
++strum    D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|D.duudduD.duudud|H---------------
++upright  r---r-r-r---r-r-|r---r-r-r---r-r-|r---r-r-r---r-r-|r---r-r-r---r-r-|r---r-r-r---r-r-|r---r-r-r---r-r-|r-------r-------|r---------------
+ cello    6,--------------|5,--------------|4,--------------|3,--------------|2,--------------|4,--------------|6b,-------------|5,--------------
+ fiddle   3---------------|2---------------|1---------------|7,--------------|6,--------------|1---------------|1---------------|2---------------
+ reeds    c---------------|%|%|%|%|%|%|%
+@@ -179,8 +179,8 @@ keys     C-------C-------|%|%|%|%|%|%
+ 
+ == dawn 1-4
+ chords   A|E/G#|F#m|C#m
+-sing     ................|3---3-4-5-----4-|3-5-----........|....3-4-5---1'--
+-words    SMOKE ly ing DOWN in the ROWS and one BIRD UP
++sing     ................|3---3-4-5-----4-|3-5-----........|..3-4-5---6-1'--
++words    SMOKE ly ing DOWN in the ROWS and one BIRD a WAKE
+ figure   3-------5-------|3-------5-----2'|2---4---6---1'--|3-5-6-5-3-1'5-3-
+ figure!  6 4 5 4 4 7 5 4 |%|%|%
+ thumb    l...4...l...4...|%|%|%
+@@ -202,7 +202,7 @@ twelve   ................|................|3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-
+ 
+ == dawn 9-12
+ chords   F#m|A|C|B
+-sing     1'--7-6---------|--..............|1'--2'-1'--2'-1'|3'----2'----1-1-
++sing     1'--7-6---------|--..............|1'--2'-1'--2'-1'|3'----2'--..1-1-
+ words    LOOK at ME LOOK at ME while it CATCH es we're the
+ figure   2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|2-5-6-5-2-7-5-2-
+ twelve   2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|2-5-6-5-2-7-5-2-
+@@ -242,8 +242,8 @@ fires    3-----5---1'----
+ 
+ == c3 9-18
+ chords   A|E/G#|F#m|C#m|A|E/B|F#m|A|C|C
+-sing     ................|3'--4'3'--2'1'2'|--..............|3'--4'3'--1'7-1'|--..............|........5-6-1'2'|3'--------------|....6-1'--4'----|3'----2'--1'----|----------------
+-words    TOLD the MOON it could WAIT TOLD the FROST it was LATE and NOT ONE of THEM and NOT ONE of them FELL
++sing     ................|3'--4'3'--2'1'2'|--..............|3'--4'3'--1'7-1'|--..............|..........5-1'--|3'--------------|....6-1'--4'----|3'----2'--1'----|----------------
++words    TOLD the MOON it could WAIT TOLD the FROST it was LATE and NOT ONE and NOT ONE of them FELL
+ figure   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|3b5-6b5-3b1'5-3b
+ twelve   3-5-6-5-2'1'6-5-|3-5-6-5-2'1'6-5-|2-4-6-4-2-1'6-2-|3-5-6-5-3-1'5-3-|3-5-6-5-2'1'6-5-|3-5-6-5-3-1'5-3-|2-4-6-4-2-1'6-2-|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|3b5-6b5-3b1'5-3b
+ mando    ................|................|................|................|................|................|................|3-5-6-5-2'1'6-5-|3b5-6b5-3b1'5-3b|3b5-6b5-3b1'5-3b
+@@ -274,6 +274,6 @@ kick     8...5...7...5...|7...4...6...4...|7.......6.......|................|...
+ upright  r-------r---r---|r-------r-------|r---------------|r---------------|r---------------|r---------------|r---------------|................
+ cello    1---------------|4,--------------|3,--------------|6,--------------|4,--------------|5,--------------|1---------------|................
+ reeds    c---------------|%|................|................|................|................|................|................
+-sing     --------........|................|................|....5-4-3-------|................|....5-4-2-----2-|3-------........|................
++sing     --------........|................|................|....5-4-3-------|................|....5-4-2---..2-|3---------......|................
+ words    LOOK at ME LOOK at ME it's LIGHT
+ fires    ................|................|................|................|................|................|........5-------|................
+diff --git a/songs/while-it-catches/song/voice.py b/songs/while-it-catches/song/voice.py
+index c4b448b..1109dc1 100644
+--- a/songs/while-it-catches/song/voice.py
++++ b/songs/while-it-catches/song/voice.py
+@@ -1,20 +1,24 @@
+ """Who sings: nobody. Instruments have her line until Josh does, and they play the words and not only the notes (Josh, 23 Dec 2026: "use the real instruments to substitute for the voice, in a really refined
+ great way such that it does not sound too orchestral and i can sub out later for my own voice recording").
+ 
+-What is said to one person is said by a piano with a cloth on its strings, low, under the fingers. What is said to everybody is said on a wooden guitar, picked, with a steel under it that nobody should notice, holding
+-the vowel on. Blind listeners cast them: a bow was a brass band to one and a film to another; a steel by itself is a man taking a country solo, and is kept for the end, when everybody who can pick a string has the tune and
+-she answers over them.
++What is said to one person is said by a saxophone at a whisper: two blind listeners put it over a felt piano, a finished one and a muted trumpet (23 Dec 2026), and Josh the same hour: "i really like the whispered saxaphone
++overall". What is said to everybody is said on a wooden guitar, picked, with a steel under it that nobody should notice, holding the vowel on. A steel by itself is a man taking a country solo, and is kept for the end, when
++everybody who can pick a string has the tune and she answers over them.
+ What makes it speech: a word is started, not slid into, and one that begins on a T or a K is always picked, where a soft one may be slid to. Big words are come to late, small ones hurry after. A word that ends on
+ a T is over; one that ends open is let go of. A line that comes back is never bent in the same place."""
++from dataclasses import replace
++
+ import numpy as np
+ 
+ from soundings import SR, instruments
++from soundings.instruments import blown, sings
+ from soundings.instruments.guitar import pedalsteel
+-from soundings.sound import bell, fx, silence
++from soundings.sound import bell, comp, fx, silence
+ from soundings.voice.mouth import word
+ from .score import SCORE as s, SHEET as page, TUNE
+ 
+-CAST = dict(v1="felt", pre="felt", c1="wood", v2="felt", c2="wood", dawn="felt", c3="wood", out="felt")
++SOFT = "saxophone"
++CAST = dict(v1=SOFT, pre=SOFT, c1="wood", v2=SOFT, c2="wood", dawn=SOFT, c3="wood", out=SOFT)
+ HARD = tuple("ptkbdgcq")
+ ONE_WORD = {("weath", "er"), ("pri", "cots"), ("min", "ute"), ("buck", "et"), ("catch", "es"), ("match", "es"), ("ly", "ing"), ("to", "night")}
+ 
+@@ -85,6 +89,13 @@ def struck(rows, name="piano_felt", by=0, soft=1.0, seed=6, **how):
+     return instruments.play(name, out, s.N / SR, seed=seed, who="lead", **how)[: s.N]
+ 
+ 
++def plain(rows, seed=0):
++    """The whispered saxophone, said and not wailed. As it comes it reaches for the big words from under and swells on them; alone in this song two listeners heard "a whiny voice cracking up" (23 Dec 2026). So a note is begun on
++    the note, and moves on without a slide."""
++    him = replace(blown.SAX, under=(.1, .25), scoop=(0, .12), glide=blown.SAX.slur, shake=(4.5, 5.1, .025, .03), drift=.015, slides=False, moves=.3)
++    return fx(blown.told(him, sings.words(rows, .55), s.N / SR, seed), comp(-24, 2.0, 10, 120))[: s.N]
++
++
+ def even(y, rows, to=.05):
+     """As loud as whoever had it before, and silent where nobody has it."""
+     hold = np.zeros(s.N + SR, "f")
+@@ -110,21 +121,26 @@ def has(who, rows):
+         front = struck(rows, "guitar", seed=5)
+         held = [[q for q in r if q[2] > .45] for r in rows]
+         under = steel([r for r in held if r], bright=.6, bar=.06, reach=0, hide=.8)
+-        return even(one(even(front, rows) + .28 * even(fx(under, bell(900, -4, .7)), rows)), rows)
++        over = struck(rows, "guitar", by=12, soft=.8, seed=15)  # and the same line over it, because he sings a fifth lower than she did and the hands are now above him
++        return even(one(even(front, rows) + .38 * even(over, rows) + .28 * even(fx(under, bell(900, -4, .7)), rows)), rows)
++    if who == "saxophone":
++        return even(one(plain(rows)), rows)
++    if who == "saxophone+":  # and one finger of a piano on the front of every word, underneath
++        return even(even(one(plain(rows)), rows) + .5 * even(one(sings.lead(s, [("told", r) for r in rows], dict(told=.55), "piano_felt")), rows), rows)
+     if who == "steel":
+-        return even(one(.55 * even(steel(rows, bright=.6, bar=.07, reach=.12), rows) + even(struck(rows, "guitar", seed=5), rows)), rows)
++        return even(one(.55 * even(steel(rows, bright=.6, bar=.07, reach=.12), rows) + even(struck(rows, "guitar", seed=5), rows) + .45 * even(struck(rows, "guitar", by=12, soft=.8, seed=15), rows)), rows)
+     raise ValueError(who)
+ 
+ 
+ def lead():
+-    out = silence(s.N)
+-    lines = chosen([r for _, r in TUNE])
++    out, said = silence(s.N), chosen([r for _, r in TUNE])
+     small, over = s.at(s.S("c2") + 4) - 1, s.at(s.S("c3") + 8) - .5  # until the band comes in she is still talking to one person; and once the valley has the tune, she is a steel
+-    for section, who in CAST.items():
+-        mine = [r for (k, _), r in zip(TUNE, lines) if k == section]
+-        soft = [r for r in mine if section == "c2" and r[0][0] < small]
+-        bare = [r for r in mine if section == "c3" and r[0][0] > over]
+-        out += has(who, [r for r in mine if r not in soft and r not in bare]) + has("felt", soft) + has("steel", bare)
++    parts = {}
++    for (section, plain), row in zip(TUNE, said):
++        who = SOFT if section == "c2" and row[0][0] < small else "steel" if section == "c3" and row[0][0] > over else CAST[section]
++        parts.setdefault((section, who), []).append(plain if who == SOFT else row)
++    for (section, who), rows in parts.items():
++        out += has(who, rows) * (.45 if section == "c2" and who == SOFT else 1)  # she is not at the chorus yet
+     return out
+ 
+ 
+diff --git a/songs/while-it-catches/song/world.py b/songs/while-it-catches/song/world.py
+index c3bac69..8aff8ed 100644
+--- a/songs/while-it-catches/song/world.py
++++ b/songs/while-it-catches/song/world.py
+@@ -9,7 +9,7 @@ from scipy.signal import lfilter
+ from soundings import SR
+ from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
+ from soundings.world.foley import cut, mono
+-from .score import SCORE as s, SHEET as page
++from .score import CAPO, SCORE as s, SHEET as page
+ 
+ 
+ def throat(x, f, ring):
+@@ -59,7 +59,7 @@ def fires():
+     for j, e in enumerate(rows):
+         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
+         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
+-        midi = page.pitch(e, 52)
++        midi = page.pitch(e, 52 + CAPO)
+         put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -16 if e.bar < 2 else -13, pan)
+     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
+     return out + .3 * far

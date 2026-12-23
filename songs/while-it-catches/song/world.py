@@ -9,7 +9,7 @@ from scipy.signal import lfilter
 from soundings import SR
 from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
 from soundings.world.foley import cut, mono
-from .score import CAPO, SCORE as s, SHEET as page
+from .score import SCORE as s, SHEET as page
 
 
 def throat(x, f, ring):
@@ -59,7 +59,7 @@ def fires():
     for j, e in enumerate(rows):
         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
-        midi = page.pitch(e, 52 + CAPO)
+        midi = page.pitch(e, 52)
         put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -16 if e.bar < 2 else -13, pan)
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
     return out + .3 * far
