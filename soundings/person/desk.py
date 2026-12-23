@@ -28,9 +28,10 @@ from .takes import Heard, Take, alike, comp as join, dB, loud, meant, pitch, pla
 import pedalboard as pb
 
 GRID = 200  # every curve here has a point each 5 ms
-PLACES = dict(left=(-.9, -6.5, .25), right=(.9, -6.5, .25), up=(-.62, -9.5, .5), up2=(.62, -9.5, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
+PLACES = dict(left=(-.9, -7.5, .25), right=(.9, -7.5, .25), up=(-.62, -8, .5), up2=(.62, -8, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
 
 LATE = dict(left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
+SIZE = dict(left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
 LOOSE = .3  # how much of his own timing a layer keeps
 
 
@@ -65,9 +66,9 @@ def marks(y, p):
     return out
 
 
-def move(y, p, semis=None, when=None):
+def move(y, p, semis=None, when=None, size=1.0):
     """The same mouth on other notes and at other times: whole periods are laid down closer or further apart. semis: how far to move the pitch, every 5 ms of the result.
-    when: for every 5 ms of the result, which second of y is heard there."""
+    when: for every 5 ms of the result, which second of y is heard there. size: how big a man he is: 1.05 is a longer throat and a darker voice on the same notes."""
     n = len(y) if when is None else int(len(when) * SR / GRID)
     m = marks(y, p)
     at = np.array([a for a, *_ in m])
@@ -90,6 +91,11 @@ def move(y, p, semis=None, when=None):
         r, q = int(min(near(i - 1), 2000)), int(min(near(i + 1), 2000))  # from the opening before to the one after, so pieces left alone add up to exactly what was there
         w = np.concatenate([.5 - .5 * np.cos(np.pi * np.arange(r) / r), .5 + .5 * np.cos(np.pi * np.arange(q + 1) / q)])
         g = x[a + pad - r: a + pad + q + 1] * w
+        if size != 1 and v:
+            q, r_ = int(q * size), int(r * size)
+            g = np.interp(np.arange(-r_, q + 1) / size, np.arange(-r, len(g) - r), g)
+            w = np.interp(np.arange(-r_, q + 1) / size, np.arange(-r, len(w) - r), w)
+            r = r_
         o = int(round(t))
         lo = max(0, r - o)
         hi = min(len(w), len(out) - o + r)
@@ -322,7 +328,7 @@ class Vocal:
             own = np.arange(len(when)) / GRID
             y = move(y, p, when=when + LOOSE * np.clip(own - when, -.06, .06) - LATE.get(name, 0))
             p = pitch(y)
-            y = move(y, p, tune(y, at, lines, .9, p))
+            y = move(y, p, tune(y, at, lines, .9, p), size=SIZE.get(name, 1))
         y = np.pad(y, (0, max(0, len(lead) - len(y))))[: len(lead)]
         s, v = power(y, 4000, 11500, .004), power(y, 100, 2500, .015)
         if name != "whisper":  # where there is more hiss than voice
@@ -335,8 +341,9 @@ class Vocal:
         y = x[:, 0]
         return y * db(-22 - held(y))
 
-    def section(self, lines, lead, layers=None, full=1.0, order=(), want=None, throws=(), hold=0.):
-        """throws: words whose last time in the section is thrown away down the hall. hold: seconds of nothing behind him just before this section, so that it lands."""
+    def section(self, lines, lead, layers=None, full=1.0, order=(), want=None, throws=(), hold=0., lift=1.5):
+        """throws: words whose last time in the section is thrown away down the hall. hold: seconds of nothing behind him just before this section, so that it lands.
+        lift: dB the others are under where they stand when it begins, and over it when it ends."""
         one, cuts = join(lead, order, want, self.used)
         at, y = one.start, one.y
         said = [h for h in lead if h.take.name == cuts[0][1]][0].said if len(cuts) == 1 else self.who(lead, cuts)
@@ -370,10 +377,11 @@ class Vocal:
                 continue
             q = self.layer(name, takes, takes.lines if hasattr(takes, "lines") else self.lines_of(takes, lines), raw, at, sung)
             g = under + 10 * (full - 1)
+            q = q * grow(db(np.interp(c, [said[0].start, said[-1].end], [-lift, lift])), len(q))
             self.put(name, stand(q, pan) * db(g), at)
             back += stand(q, pan) * db(g)
         # where he is standing
-        self.put("near", through(y, self.rooms["near"]) * db(-19 + 2 * full), at)
+        self.put("near", through(y, self.rooms["near"]) * db(-22 + full), at)
         send = np.stack([y, y], 1) + back * 1.3
         send = band(send * grow(db(-8 * (power(y, 5000, 11000, .01) > power(y, 200, 3000, .01))), len(y))[:, None], 260, 7000)
         wet = through(send, self.rooms["plate"]) * db(-25 + 9 * full)
@@ -382,7 +390,7 @@ class Vocal:
             k = int(ms * SR / 1000)
             slap[k: k + len(y), ear] += band(np.stack([y, y], 1), 300, 4200)[:, 0]
         self.put("plate", wet, at)
-        self.put("slap", slap * db(-27 + 8 * full), at)
+        self.put("slap", slap * db(-30 + 6 * full), at)
         for w in throws:
             hit = [s for s in said if plain(s.note.word) == plain(w)]
             if hit:

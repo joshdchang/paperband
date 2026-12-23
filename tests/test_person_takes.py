@@ -96,3 +96,11 @@ def test_a_section_comes_out_wide_and_whole():
     assert np.isfinite(x).all() and np.abs(x).max() < 1
     assert {"dry", "left", "right", "plate", "throw"} <= set(v.stems)
     assert .2 < (x[:, 0] - x[:, 1]).std() / x.sum(1).std() < .9
+
+
+def test_a_bigger_man_on_the_same_note_is_darker():
+    y = voice(ROWS, 2)
+    p, mean = pitch(y), lambda v: (np.abs(np.fft.rfft(v)) ** 2 @ np.fft.rfftfreq(len(v), 1 / SR)) / (np.abs(np.fft.rfft(v)) ** 2).sum()
+    big = desk.move(y, p, size=1.1)
+    assert middle(big) == pytest.approx(middle(y), abs=.05)
+    assert mean(big) < .97 * mean(y)
