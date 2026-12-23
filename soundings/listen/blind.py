@@ -3,6 +3,7 @@
 soundings blind [other.mp3 ...]                 all of this song in 29-second pieces, three pieces of each other song, neutral names
 soundings audition FROM LONG a.wav b.wav ...    the same passage of several versions, evened in loudness, one of them hidden twice
 soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
+python -m soundings.listen.blind players a.wav ...   different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
 import os
@@ -68,6 +69,16 @@ Then rank them from the one you would most want to hear again to the least, sayi
 a great record of a great player? Name the one thing that matters most.
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+PLAYERS = LISTEN + """Each is a different short piece by a small band. Nobody sings. For each one, in plain words and with times:
+
+1. Name every instrument you hear, the one that leads first. If you can't tell what something is, say what it is most like.
+2. For EACH of those instruments: is this a real person playing a real instrument? Answer from 0 (certainly a machine, a keyboard or a sample) to 10 (certainly a person), and say what gives it away. Point at moments.
+3. Which instrument is the least believable, and what exactly would you change about its sound or its playing to be fooled?
+4. Is anything out of tune, harsh, too loud, too quiet to matter, cut off, or odd?
+5. Would you play the piece again? What did it make you feel, if anything?
+
+Say it when you are unsure.
 """
 
 
@@ -166,6 +177,15 @@ def audition(a, long, paths, brief=None):
     finish(d, key, (brief or PICK).format(files=listed(d)))
 
 
+def players(paths):
+    """Different pieces, each heard once: nothing to rank, only whether each instrument is believed."""
+    d, key = place(), []
+    for letter, i in zip("abcdefghijklmnop", random.sample(range(len(paths)), len(paths))):
+        write(d / f"{letter}.wav", even(hear(paths[i])[: LONG * SR]))
+        key.append(f"{letter} = {paths[i]}")
+    finish(d, key, PLAYERS.format(files=listed(d)))
+
+
 def hooks(paths):
     """Which one is still in your head. One of them is there twice. The hooks file says who is singing to whom, in one line: scene She is on a pier, shouting to ..."""
     from song.score import CHORDS
@@ -209,4 +229,4 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    dict(blind=lambda: blind(rest), audition=lambda: audition(*rest[1:3], rest[3:], PLAYING) if rest[0] == "playing" else audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()
+    dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], PLAYING) if rest[0] == "playing" else audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()

@@ -69,6 +69,11 @@ twice. If the listener puts those two far apart, or describes them differently,
 its ranking is a guess and you learned nothing. Make the versions properly
 different: small changes come back as "the same".
 
+For an instrument, `python -m soundings.listen.blind players a.wav b.wav ..` sends different short pieces and asks of every
+instrument in them: what is it, is a person playing it, what gives it away? Read a score beside the ones it gives the rest of the
+band in the same clip (our guitar gets 6 or 7, the drums 3 to 5), and send the bare recording too: it tells you whether the fault
+is in the recording or in the player.
+
 Evening the loudness removes "louder is better". It also hides a change that is
 only about overall level.
 
