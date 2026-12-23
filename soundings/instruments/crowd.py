@@ -48,7 +48,7 @@ def crowd(name, events, seconds, seed=0, size=0.8):
             if sound == "stomp":  # hard ones are short and all floor: a chest of drawers is what is left between 200 and 600 Hz
                 y = y - passband(y[:, None], 210, 620, 1)[:, 0] * 0.55 * min(1, 1.2 * mine)
                 y = y * np.exp(-np.maximum(0, np.arange(len(y), dtype="f") / SR - lead - 0.05) / (0.16 - 0.1 * min(1, mine)))
-            g = db(level + 26 * np.log10(max(0.05, mine)) - 5 * w["far"] - 10 * np.log10(len(who)) + 2)
+            g = np.float32(db(level + 26 * np.log10(max(0.05, mine)) - 5 * w["far"] - 10 * np.log10(len(who)) + 2))
             add(out, y[:, None] * np.sqrt([1 - w["pan"], 1 + w["pan"]]).astype("f"), when - lead + (w["late"] + rng.normal(0, 0.013)) * (1.25 - 0.75 * min(1, v) if sound == "stomp" else 1.35) + 0.006 * w["far"] + loose, g)  # the harder feet are meant, the more they agree; hands never quite do
     if sound == "stomp":  # heard from across the floor: the knock and the room, and little of the weight, which up close is somebody walking over the microphone
         out = highpass(out, 75)
