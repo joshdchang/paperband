@@ -363,7 +363,7 @@ The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", 
   way through, 16 cents wide, under whatever we wrote. Measure 3.5 to 7 Hz in a recording before you blame the vibrato you added (`Tube.still` takes it out). With six tenths of it out the flute was put first alone and in the band, blind; with nearly all of it out, second: "it settles down a little too completely".
 - **Match notes by ear and not by power** (`Tube.heard`): at equal power the low words of a line are hardly there and the high ones pierce.
 - **A word carried on to a long note lives on that note.** Weighed as a little syllable it was "blank" for every instrument.
-- **Not heard by anybody:** leaned words made heavier against the little ones, a phrase begun more quietly the second time.
+- **Not heard by anybody:** leaned words made heavier against the little ones, a phrase begun more quietly the second time. Nor a flute and a trumpet that ease off lower down, so that the first high line of the chorus was 3 dB softer: two listeners, eight clips each, all tied. What they ask for there is a bigger band.
 - **A held note may swell and sink further on a reed than seems polite; on a flute the same is "a wobble somebody applied".** `Player.moves`.
 - **Four ways to leave a line, and never the same one twice running.** The same puff of air after each line was the first thing every listener named. Vibrato is a tenth of a semitone at most, late, and not on every long note.
 
