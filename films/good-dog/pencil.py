@@ -29,8 +29,12 @@ class Sheet:
 def roo(L):
     """she is standing on her own ground, which is our ceiling"""
     b = L; b.limb("fur", [(-.10, 0, .62), (.02, 0, 1.05), (.14, 0, 1.45)], [.34, .27, .16], k=.12); b.limb("fur", [(-.25, 0, .50), (-.75, 0, .22), (-1.30, 0, .12), (-1.75, 0, .22)], [.20, .15, .10, .03], k=.12, n=10); b.egg("fur", (.02, -.26, .56), (.34, .16, .36), k=.05); b.limb("fur", [(.10, -.30, .32), (-.12, -.32, .16), (.0, -.32, .06), (.62, -.32, .05)], [.10, .07, .07, .06], k=.03); b.limb("fur", [(.18, -.18, 1.32), (.44, -.24, 1.08), (.60, -.24, 1.26)], [.07, .055, .045], k=.03); b.limb("fur", [(.14, .12, 1.30), (.40, .14, 1.02), (.62, .12, 1.12)], [.07, .055, .045], k=.03)
-    h = b.sub((.26, -.04, 1.72), turn(yaw=-26, roll=8), 1.1); h.egg("fur", (0, 0, 0), (.19, .15, .16), k=.05).cone("fur", (.1, 0, -.03), (.34, 0, -.08), .12, .085, k=.05).egg("nose", (.42, 0, -.05), (.045, .06, .04), k=.02); [h.egg("fur", (-.10, y, .30), (.055, .05, .20), turn(roll=-16), k=.02).egg("inner", (-.075, y - .035, .30), (.03, .03, .14), turn(roll=-16), k=0) for y in (-.09, .10)]; h.egg("white", (.13, -.12, .06), .062, k=0); h.egg("black", (.165, -.165, .055), .030, k=0); h.cone("fur", (.06, -.17, .155), (.20, -.17, .10), .018, .022, k=0); h.egg("nose", (.26, -.07, -.135), (.07, .05, .022), turn(roll=12), k=0)
+    h = b.sub((.26, -.04, 1.72), turn(yaw=-26, roll=8), 1.55); h.egg("fur", (0, 0, 0), (.19, .15, .16), k=.05).cone("fur", (.1, 0, -.03), (.34, 0, -.08), .12, .085, k=.05).egg("nose", (.42, 0, -.05), (.045, .06, .04), k=.02); [h.egg("fur", (-.10, y, .30), (.055, .05, .20), turn(roll=-16), k=.02).egg("inner", (-.075, y - .035, .30), (.03, .03, .14), turn(roll=-16), k=0) for y in (-.09, .10)]; h.egg("white", (.13, -.12, .06), .062, k=0); h.egg("black", (.165, -.165, .055), .030, k=0); h.cone("fur", (.06, -.17, .155), (.20, -.17, .10), .018, .022, k=0); h.egg("nose", (.26, -.07, -.135), (.07, .05, .022), turn(roll=12), k=0)
     b.limb("inner", [(.13, -.27, .72), (.22, -.24, .62), (.30, -.16, .70)], .022, k=0)
+
+
+def crease(m):  # it has been carried about
+    import maps; v = m.new("Mapping"); m.put(v.inputs["Vector"], m.attr("uv2").outputs["Vector"]); v.inputs["Scale"].default_value = (3.1, .95, 1); t = m.new("TexImage"); t.image = maps.image("paper"); t.extension = "MIRROR"; m.put(t.inputs[0], v); q = m.new("SeparateColor"); m.put(q.inputs[0], t.outputs[0]); return m.bump(q.outputs[2], .45, .012, m.bump(q.outputs[1], .55, .16))
 
 
 def build(S):
@@ -72,11 +76,11 @@ def build(S):
         who(L); what, near, face, names = L.root.look(x0, x1, z0, z1, .0085, -5, 5); lit = np.clip(face @ np.array((-.5, -.62, .60)), 0, 1); inn = np.argwhere(what == names.index("fur"))
         for r, c in inn[q.integers(0, len(inn), n)]:
             d = 1 - lit[r, c] + d0
-            if q.uniform() > d: continue
+            if q.uniform() > d * (.25 if z1 - r * .0085 < .42 else 1.): continue  # leave the face clear
             f = face[r, c]; t = np.array((f[2], -f[0])) + (.35, .55); t /= np.linalg.norm(t) + 1e-9; l = q.uniform(.05, .12); p = np.array((x0 + c * .0085, z1 - r * .0085)); s.line([p - t * l * .5, p + t * l * .5], r=.005, dark=.18 + .34 * d, wob=.002)
-    for dx in (-.09, .08): dog(up(2.55 + dx, 1.66, 1.02), 1, .12, .006, False, roo)
-    for c, r, sq in (((2.60, 1.02), .40, 1.), ((2.42, .42), .26, 1.), ((2.29, .02), .23, .9), ((2.6, 1.2), .52, .9)): s.circle(c, r, 10, sq, r=.007, dark=.50, blue=True, wob=.009)
-    dog(up(2.55, 1.66, 1.02), 3, .74, .0105, True, roo); hatch(up(2.55, 1.66, 1.02), roo, 3200)
+    for dx in (-.09, .08): dog(up(2.55 + dx, 1.72, .92), 1, .12, .006, False, roo)
+    for c, r, sq in (((2.64, 1.15), .36, 1.), ((2.50, .62), .24, 1.), ((2.31, .14), .30, .9)): s.circle(c, r, 10, sq, r=.007, dark=.50, blue=True, wob=.009)
+    dog(up(2.55, 1.72, .92), 2, .74, .0085, True, roo); hatch(up(2.55, 1.72, .92), roo, 2600)
     cx, cz, r = 10.55, .72, .62  # something round, not decided
     s.circle((cx, cz), r, 0, 1., 3.2, r=.007, dark=.32, blue=True, wob=.012); s.circle((cx, cz), r * .97, 0, 1., 2.4, r=.012, dark=.66); s.line([(cx - r * 1.25, cz), (cx + r * 1.25, cz)], r=.006, dark=.30, blue=True); s.line([(cx, cz - r * 1.25), (cx, cz + r * 1.25)], r=.006, dark=.30, blue=True); [s.circle((cx + .22 * o, cz + .05), .12, 0, 1.2, 2., r=.007, dark=.50) for o in (-1, 1)]; s.circle((cx, cz - .12), .13, 0, .8, 2., r=.007, dark=.50); [s.circle((cx + .58 * o, cz + .42), .27, 0, 1., 2., r=.007, dark=.50) for o in (-1, 1)]
     for px_, pz_, k_ in ((8.95, -.02, 1.), (9.25, -.32, .8)):  # paws, tried a few ways
@@ -89,7 +93,7 @@ def build(S):
     XX, ZZ = np.meshgrid(np.linspace(x0, x1, s.W), np.linspace(z1, z0, s.H)); d = np.hypot(XX - 9.75, ZZ - 1.30); an = np.arctan2(ZZ - 1.3, XX - 9.75); cup = np.exp(-((d - .50 - .006 * np.sin(3 * an)) / .016) ** 2) * (.45 + .35 * np.sin(an * 1. + 1) + .2 * np.sin(an * 5)) + .10 * (d < .5) * np.exp(-((d - .5) / .10) ** 2); cup = np.clip(cup * (1 + .3 * g2), 0, 1)[..., None] * .55
     rub = np.exp(-(((XX - 7.9) / .55) ** 2 + ((ZZ - .55) / .16) ** 2) ** 2)[..., None]; lead = lead * (1 - .0 * rub)
     pap, gr, bl = (np.array(w.rgb(v)) for v in ("#f7f2e6", "#2b2a2e", "#3d86dc")); C = pap * fib; C = C * (1 - cup) + np.array(w.rgb('#8a5526')) * cup; C = C * (1 - smear) + gr * smear; C = C * (1 - blue) + bl * blue; C = C * (1 - lead) + gr * lead; H, W = s.H, s.W; im = bpy.data.images.new("sheet", W, H, float_buffer=True); im.colorspace_settings.name = "Non-Color"; im.pixels.foreach_set(np.concatenate([np.clip(C, 0, 1), np.ones((H, W, 1))], -1)[::-1].astype(np.float32).ravel()); im.pack()
-    m = w.Mat("sheet"); t = m.new("TexImage"); t.image = im; m.put(t.inputs[0], m.attr("uv2").outputs["Vector"]); m.bsdf(Base_Color=t.outputs[0], Roughness=.9, Specular_IOR_Level=.15, Normal=m.bump(m.noise(60, 3), .12, .01), Emission_Color=t.outputs[0], Emission_Strength=.16)
+    m = w.Mat("sheet"); t = m.new("TexImage"); t.image = im; m.put(t.inputs[0], m.attr("uv2").outputs["Vector"]); m.bsdf(Base_Color=t.outputs[0], Roughness=.9, Specular_IOR_Level=.15, Normal=crease(m), Emission_Color=t.outputs[0], Emission_Strength=.16)
     gx, gz = np.meshgrid(np.linspace(x0, x1, 260), np.linspace(z0, 2.0, 60)); gy = .42 - .03 * np.sin(gx * .7 + 1) - .10 * np.clip(1 - (gz + .2) / .5, 0, 1) ** 2; i = np.arange(gx.size).reshape(gx.shape); w.mesh("sheet", np.stack([gx, gy, gz], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), m, uv2=np.stack([(gx - x0) / (x1 - x0), (gz - z0) / (z1 - z0), 0 * gx], -1).reshape(-1, 3))
     import paper  # it is taped up, and the tape is old
     tp = w.Mat("tape"); tp.bsdf(Base_Color=w.rgb("#e6cf94"), Roughness=.35, Alpha=.72, Normal=tp.bump(tp.noise(22, 3), .3, .01))

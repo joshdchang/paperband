@@ -228,6 +228,8 @@ Instead it had its own sort of creative unique stylistic elements."
 - People big enough to feel, traced from real movement.
 - **Many handmade materials in one picture, each completely different and full of its own texture.** Of a dog dug through a sliced-open Earth, cut paper
   to shag rug to china to mosaic to plasticine: "this is so cool!! please add detail and texture to each layer". Bright and funny works too, not only dark.
+- **Materials that show how they were handled.** He asked for more of it by name: "make the paper texture way more compelling", "also the fabric and the clay",
+  "and the cardboard". Paint strokes, creases, tears, thumbprints and fuzz, not a pattern laid over a flat shape.
 - An idea you get without being told. Things slightly wrong on purpose. Surprise that belongs.
 - The finish as part of the feeling: "almost like a film color grading on top, something to make it feel really nostalgic".
 - An ending that is one still picture of things you have already seen: "inspired and really elegant".
@@ -238,6 +240,7 @@ Instead it had its own sort of creative unique stylistic elements."
 - Delicate craft for its own sake. A film sewn in thread got "I frankly don't love this".
 - Icons and stick figures: "the stick figures like this are kinda wack". Small people need as much care as large ones.
 - A theme that is illustrated and then lingers: "it kinda lingers on that for a while". Show a line once, by something left behind there.
+- Joins that are only two things cut off and pushed together: "the seems are weird". One thing has to turn into the next.
 - A still picture held too long. A still earns about two seconds, a picture that is going somewhere about four.
 - Things that don't work physically: "why is there a second door?"
 - People appearing from nowhere, and faked actions: "We try to fake him, like getting out of the car. Just think of something

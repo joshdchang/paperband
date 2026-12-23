@@ -1,7 +1,7 @@
 """The slice of the Earth: where the layers lie, where the dog goes through them, and what every layer needs to put things in Blender.
 
 One picture is 12 wide and 19.2 high, from -1.2 up to 18. The cut face is at y = 0 and the rooms go back from it."""
-import bpy, numpy as np, math
+import bpy, os, numpy as np, math
 W, H, BOTTOM = 12., 19.2, -1.2
 LAYERS = ["garden", "party", "tea", "romans", "cave", "dinosaurs", "middle"]
 EDGE = [18., 14.5, 12.05, 9.35, 7.0, 5.15, 1.95, -1.4]  # where one stops and the next begins
@@ -13,6 +13,12 @@ def dog(z):
     from scipy.interpolate import PchipInterpolator, CubicSpline
     return CubicSpline(_D[::-1, 1], _D[::-1, 0])(z)
 def thick(z): return .60 + .035 * np.sin(np.asarray(z, float) * 2.1 + 1)
+def ease(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
+def wide(z): z = np.asarray(z, float); s = (dog(z + .02) - dog(z - .02)) / .04; return thick(z) * np.sqrt(1 + s * s)  # half of him, straight across, though he leans
+def skin(x, z):
+    """how far forward he stands where he is only relief, as in the mosaic"""
+    r = thick(z); d = np.abs(np.asarray(x) - dog(z)) / wide(z) * r; return -np.clip(.32 + np.sqrt(np.clip(r * r - d * d, 0, 1)), 0, .7) * .20
+def jag(x): """where the china has snapped"""; u = np.asarray(x, float) * 4.3; return edge(3, x) - .07 + .13 * (np.abs((u + .23 * np.sin(u * 2.3)) % 2 - 1) - .5) + .05 * (np.abs(u * 2.7 % 2 - 1) - .5)
 def spine(z0, z1, n=80):
     """down his back from z0 to z1: points (x, z), and which way he is going"""
     z = np.linspace(z0, z1, n); x = dog(z); d = np.gradient(np.c_[x, z], axis=0); return np.c_[x, z], d / np.linalg.norm(d, axis=1, keepdims=True)
@@ -93,4 +99,6 @@ def shoot(path, samples=48, threads=10, exposure=0., look="AgX - Medium High Con
     S = bpy.context.scene; S.render.engine = "CYCLES"; C = S.cycles; C.samples = samples; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = "OPENIMAGEDENOISE"; C.max_bounces = 6; C.diffuse_bounces = 3; C.glossy_bounces = 4; C.transmission_bounces = 4; C.sample_clamp_indirect = 6; S.render.threads_mode = "FIXED"; S.render.threads = threads
     S.view_settings.view_transform = view
     if view == "AgX": S.view_settings.look = look
-    S.view_settings.exposure = exposure; S.render.image_settings.file_format = "PNG"; S.render.filepath = str(path); bpy.ops.render.render(write_still=True)
+    S.view_settings.exposure = exposure; S.render.image_settings.file_format = "PNG"; S.render.filepath = str(path)
+    if os.environ.get("MAC"): import mac; mac.render(path)
+    else: bpy.ops.render.render(write_still=True)
