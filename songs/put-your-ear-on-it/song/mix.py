@@ -11,7 +11,7 @@ BUS = dict(drums=dict(kick=0, snare=-5.5, tick=-5, split=-11.5, tom=-3), far=dic
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, h3=8, end=(-3, -8)),
-    far=dict(ice=2, cabin=-6, v1=-7, v2=-5, end=(-3, -10)),
+    far=dict(ice=2, cabin=-6, v1=-7, v2=-5, end=(-6, -10)),
     bass=dict(h1=5.5, after1=6, v2=2, h2=6, h3=6.5),
     steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-3.5, after1=2.5, v2=-4, h2=-4.5, bridge=-3, h3=-4.5, end=(-1, -2)),
     glass=dict(h1=-5, after1=-4, h2=-5, h3=-4),

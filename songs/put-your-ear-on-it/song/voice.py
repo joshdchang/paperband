@@ -4,8 +4,7 @@ from dataclasses import replace
 import numpy as np
 
 from soundings import SR
-from soundings.person import vocal
-from soundings.person.takes import pitch
+from soundings.sound import band
 from soundings.voice import worded
 from soundings.voice.gesture import Gestures
 from soundings.voice.lead import sung_by
@@ -85,6 +84,11 @@ def lead():
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
     y = sung_by("tenor", s, TUNE, HOW, gestures=Person, seeds=dict(end=2), **SAME)
     t, db = np.arange(s.N) / SR, np.zeros(s.N)
+    # his first three lines are from another go, joined in the breath before "walk like": "the most naturally sung" of three
+    first = sung_by("tenor", s, [r for r in TUNE if r[0] in ("v1", "pre1", "h1")], HOW, gestures=Person, seeds=dict(v1=2), **SAME)
+    walk = [r for k, r in TUNE if k == "v1"][3][0][0]
+    over = np.clip((t - walk + .37) / .06, 0, 1).astype("f")[:, None]
+    y = first * (1 - over) + y * over
     for name, rows in HUSH.items():
         lines = [r for k, r in TUNE if k == name]
         for j, less in rows.items():
@@ -95,6 +99,13 @@ def lead():
         end = [r for k, r in TUNE if k == name][-1][-1]
         x = np.clip((t - end[0] - end[2] + early) / long, 0, 1)
         db += -60 * x ** 2 * (t < end[0] + end[2] + 1)
+    say = [r for k, r in TUNE if k == "v1"][-1][-1]  # and "say" left a buzz on the air after it
+    x = np.clip((t - say[0] - say[2] + .02) / .1, 0, 1)
+    db += -60 * x ** 2 * (t < say[0] + say[2] + 1)
+    last = [r for k, r in TUNE if k == "h3"][-1][-1]  # the long one ran as even as a machine: his breath goes, so it gets smaller and darker all the way down
+    x = np.clip((t - last[0] - .3) / (last[2] - .3), 0, 1) * (t < last[0] + last[2] + 2)
+    db -= 7 * x
+    y = y + (band(y, 20, 1100) - y) * (.85 * x).astype("f")[:, None]
     return y * (10 ** (db / 20)).astype("f")[:, None]
 
 
@@ -103,15 +114,16 @@ def hummed():
     return sung_by("hum", s, TUNE, HOW, gestures=Person, **SAME)
 
 
-def two(size=1.09):
-    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them.
-    size: a longer throat on the same notes. As she came, five listeners heard a girl."""
-    y = worded.others(s, page.sings("two"), "aunt", pan=.12)
-    side = np.abs(y).max(0) / np.abs(y).max()
-    at = int(s.at(s.S("bridge")) * SR)
-    x = (y[at:] / side).mean(1)
-    y[at:] = vocal.move(x, pitch(x), size=size)[:, None] * side
-    return y
+def two():
+    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side. In C she had a longer throat put on her, because five listeners heard a girl; down here she is a woman by herself.
+    Her breaths were 7 to 11 dB under her words, and three listeners named them: 12 less."""
+    tune = page.sings("two")
+    y = worded.others(s, tune, "aunt", pan=.12)
+    t, db = np.arange(s.N) / SR, np.zeros(s.N)
+    for last, line in zip(tune, tune[1:]):
+        a, z = last[-1][0] + last[-1][2] + .15, line[0][0] - .1
+        db -= 12 * np.clip((t - a) / .05, 0, 1) * np.clip((z - t) / .04, 0, 1)
+    return y * (10 ** (db / 20)).astype("f")[:, None]
 
 
 PLAYERS = dict(lead=lead, hummed=hummed, two=two)

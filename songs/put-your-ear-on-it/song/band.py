@@ -14,7 +14,7 @@ from soundings.sound import band, put, silence
 from . import world
 from .score import K, SCORE as s, SHEET as page, TUNE
 
-CAPO = 2 + K
+CAPO = 2 + K  # below nought: every string let down three semitones, the low one to C sharp
 SHAPE = {"D": "x32010", "D/F#": "032010", "G": "133211", "Gmaj7": "103210", "A": "320003", "Asus": "330013", "Bm": "x02210", "Em": "xx0231", "Em7": "xx0211", "F#m": "022000", "C": "x13331", "Dsus": "x30010"}
 LOW = {"G": "6", "Gmaj7": "6", "A": "6", "Asus": "6", "F#m": "6", "D/F#": "6", "Em": "4", "Em7": "4"}
 HEARS = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .8) for _, r in TUNE]
@@ -31,10 +31,17 @@ def _ice(y, metres, thick=.25):
     return np.stack([np.pad(g, (0, s.N - len(g))) for g in got], 1).astype("f")
 
 
+UNDER = 10 ** (-6 / 20)
+
+
 def bass():
     play = page.bass("bass")
     row = [(s.at(b, q), n, s.long(b, q, d), v) for b in range(s.total) for q, n, d, v in play(b) or ()]
-    return _ice(instruments.play("synth", row, p.secs(s), seed=3, who="bass", patch="sequence", cutoff=430, res=.42), 9) if row else silence(s.N)
+    if not row:
+        return silence(s.N)
+    # in A the roots are 26 to 33, under what a phone or a small speaker has: the line is an octave up, and where it was written is felt under it
+    line, under = (instruments.play("synth", [(a, n + up, d, v) for a, n, d, v in row], p.secs(s), seed=3, who="bass", patch="sequence", cutoff=430, res=.42) for up in (12, 0))
+    return _ice(line / line.std() * .1 + under / under.std() * .1 * UNDER, 9)
 
 
 def glass():
@@ -65,7 +72,7 @@ def drip():
 
 
 def moan():
-    """The lake itself, held by strings tuned to the chord (National Park Service, public domain). A little slow, so that its own note, about C sharp, is our C."""
+    """The lake itself, held by strings tuned to the chord (National Park Service, public domain). Slow, so that its own note, about C sharp, is our A."""
     spans = [(s.at(e.bar, e.beat), s.at(e.bar, e.beat) + s.long(e.bar, e.beat, e.beats), s.chord(e.bar)[1]) for e in page.events("moan")]
     if not spans:
         return silence(s.N)
@@ -73,7 +80,7 @@ def moan():
     k = np.arange(0, min(len(y) - 1, s.N * r), r)
     y = np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f")
     y = np.pad(y, ((0, max(0, s.N - len(y))), (0, 0)), mode="wrap")[: s.N]
-    y = band(y, 150, 2600)
+    y = band(y, 126, 2600)
     e = np.sqrt(uniform_filter1d((y ** 2).mean(1), 9600) + 1e-9)[:, None]
     out = sampler.ring((y / e ** .75).astype("f"), spans, p.secs(s) + .1, decay=2.2, partials=5, slope=7, spread=5)[: s.N]
     return out / (out.std() + 1e-9) * .08

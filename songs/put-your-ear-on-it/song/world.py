@@ -66,8 +66,8 @@ def runs():
 
 def lake():
     """The real one, at Yellowstone, in December (National Park Service). Under everything, and then not."""
-    y = band(whole("singinglake"), 110, 1500)
     r = 2 ** ((K + 1) / 12)
+    y = band(whole("singinglake"), 104 / r, 1416 / r)  # slowed, it still ends where it ended
     n = s.N
     k = np.arange(n) * r + 52 * SR
     y = np.stack([np.interp(k % (len(y) - 1), np.arange(len(y)), c) for c in y.T], 1).astype("f")
