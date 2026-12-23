@@ -1,91 +1,150 @@
-"""Who sings: the hum of the recut of Stay Till the Static, chosen blind on While It Catches, never over G 4 here and never bare. She is in the water, talking up at somebody on a dock."""
-from dataclasses import replace
+"""Who carries the tune, until Josh sings it: three players heard as one person, saying the words on the page and not only the notes.
 
+She is in the water, talking up at somebody on a dock. Talking (verses): a felt piano, near, says every word, and an octave under it a cello grows out of the ones that are held. Calling (choruses): a pedal steel,
+every word picked where it is, with that cello coming up under the long ones. Right down (the bridge) the piano begins it alone and the cello comes to it.
+All of it is one stem, lead, on the voice bus: without it there is a hole the size of one voice, and nobody in the band has her line."""
 import numpy as np
 
-from soundings import ledger
-from soundings.sound import band, bell, fx, put, shelf
-from soundings.voice import close, hum, singer
-from soundings.voice.throat import RATE, blur, ramp
+from soundings import SR, instruments, ledger
+from soundings.instruments.bowed import bow_take
+from soundings.sound import band, bell, comp, db, fx, put, render_voice, room, shelf, silence, trim
 from .score import SCORE as s, SHEET as page, TUNE
 
-# section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.17, .86, 2.8, .13, .010), c1=(.23, .9, 2.4, .15, .002), v2=(.18, .86, 2.7, .13, .008), c2=(.24, .9, 2.4, .15, .002), down=(.17, .87, 2.8, .14, .014), c3=(.25, .9, 2.3, .16, 0))
-# What the first hum does with a long note, three ways so no two in a row go alike: (where in the note, how loud)
-SWELLS = [((0, .6), (.36, 1), (.76, .84), (1, .5)), ((0, .72), (.2, 1), (.6, .78), (1, .42)), ((0, .5), (.55, 1), (.82, .9), (1, .62))]
+T, STEP = s.N / SR, 48
+HARD, SOFT = "bcdgkpqt", "aeiouhwylrmn"  # how a word begins: stopped, or not stopped at all
 
 
-def alive(b, rows, a, seed=5):
-    """A long note opens and closes as it swells, shakes once it has settled, and gives out at the end of a line. High up, the vowel is an uh and not an oo: an oo there is one bare sine, which is a flute."""
-    rng, t = np.random.default_rng(seed), np.arange(len(b.pitch)) / RATE + a
-    pitch, force, lips, airy, i = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.airy.copy(), 0
-    swell = np.ones(len(t))
+def words(*sections):
+    """[breath] of [(seconds, midi, seconds long, word, leaned on)], the marks taken off."""
+    late = lambda k: .012 if k[0] in "vd" else .003
+    return [[(t + late(k), p, d, w.strip("^!<_=/").lower(), bool(lean)) for t, p, d, w, lean, *_ in r] for k, r in TUNE if k in sections]
+
+
+def shut(w):
+    """How far the sound stops before this word, 0 to 1."""
+    return 0 if w.startswith("~") else .9 if w[0] in HARD else .3 if w[0] in SOFT else .65
+
+
+def bow(rows, down=0, seed=3, dip=1.0, cutting=True, top=5200, tone=True):
+    """One cello. The hand slides only inside a word; a new word is a new bit of bow, stopped before a hard letter and hardly at all before a soft one, bitten where the word is leaned on. Little words are a shade of the
+    big ones. It shakes late, a little, on long notes, and lets go of a line the way a person does, by running out."""
+    rng, out = np.random.default_rng(seed), silence(s.N)
     for r in rows:
-        for j, (at, p, d, *_) in enumerate(r):
-            if d < .6:
-                continue
-            u = (t - at) / d
-            on = ramp((t - at + .03) / .05) * ramp((at + d + .04 - t) / .05)
-            where, loud = zip(*SWELLS[i % 3])
-            i += 1
-            swell *= 1 + on * (np.interp(u, where, loud) - 1)
-            shut = np.interp(u, (0, .3, .7, 1), (.5, 0, .1, .6))
-            lips += on * np.maximum(0, shut - lips)
-            pitch += on * ramp((t - at - .2) / .35) * ramp((at + d - t) / .14) * .12 * np.sin(2 * np.pi * rng.uniform(4.7, 5.4) * (t - at) + rng.uniform(0, 6))
-            if j == len(r) - 1:
-                pitch -= on * .29 * ramp((u - .8) / .2)
-                airy = np.maximum(airy, on * ramp((u - .7) / .25) * (.8, .3, 1)[i % 3])
-    return replace(b, pitch=pitch, force=force * swell ** .4, lips=np.clip(blur(lips, .02), 0, 1), airy=blur(airy, .05)), blur(swell, .012), ramp((pitch - 65) / 5)
+        a, z = r[0][0] - .06, r[-1][0] + r[-1][2] + .16
+        n = round((z - a) * SR)
+        t = np.arange(0, n + 2 * STEP, STEP) / SR + a
+        mean = np.average([p + down for _, p, *_ in r])
+        base = min((43, 47, 50, 53, 57, 60, 64, 67), key=lambda b: abs(mean - b))
+        raw, sr = bow_take(base)
+        pitch, gain = np.full(len(t), r[0][1] + down, float), np.zeros(len(t))
+        for j, (at, p, d, w, lean) in enumerate(r):
+            if j:
+                was = r[j - 1][1]
+                run = (.10 if w.startswith("~") else .045) + .004 * abs(p - was)
+                pitch += (p - was) * (.5 - .5 * np.cos(np.pi * np.clip((t - at + run * .7) / run, 0, 1)))
+            end = r[j + 1][0] if j + 1 < len(r) else at + d
+            u = np.clip((t - at) / max(end - at, .05), 0, 1)
+            high = (1 if lean else rng.uniform(.5, .66)) * (.86 + .14 * min(1, d))
+            path = np.interp(u, (0, .12, .4, 1), (.95, 1.05, 1, .74)) if d > .5 else np.interp(u, (0, .3, 1), (1, 1, .82))
+            on = (t >= at - .02) & (t < end - .02)
+            gain[on] = (high * path)[on]
+            if d > .75:
+                shake = np.clip((t - at - .45) / .5, 0, 1) * np.clip((end - t) / .2, 0, 1) * (t < end)
+                pitch += .1 * shake * np.sin(2 * np.pi * rng.uniform(4.6, 5.3) * (t - at))
+            pitch += rng.normal(0, .03) * ((t >= at) & (t < end))
+        k = np.hanning(25)
+        gain = np.convolve(gain, k / k.sum(), "same")
+        for j, (at, p, d, w, lean) in enumerate(r):
+            if j:
+                gain *= 1 - dip * shut(w) * np.exp(-((t - at + .022) / (.02 if lean else .014)) ** 2)
+        last = r[-1][0] + r[-1][2]
+        gain *= np.clip((t - a) / .05, 0, 1) * np.interp(t, (last - .3 * min(1, r[-1][2]), last, last + .15), (1, .5, 0))
+        # a different bit of the bow for every word, and the bite of a real beginning for the ones that are leaned on
+        rate, src, notes = 2 ** ((pitch - base) / 12) * sr / SR, np.zeros(0, "f"), []
+        need = np.concatenate([[0], np.cumsum(rate[:-1]) * STEP])
+        total = int(need[-1]) + 9600
+        cuts = [0] + ([int(np.interp(at - .02, t, need)) for at, *_ in r[1:]] if cutting else []) + [total]
+        src, f = np.zeros(total + 4800, "f"), round(.018 * sr)
+        for j, (i, e) in enumerate(zip(cuts, cuts[1:])):
+            begin = round((rng.uniform(.03, .07) if r[j][4] else rng.uniform(.35, 1.2)) * sr)
+            piece = raw[begin:]
+            while len(piece) < e - i + 2 * f:
+                g = round(.35 * sr)
+                m = np.linspace(0, 1, g, dtype="f")
+                body = raw[round(.4 * sr):]
+                piece = np.concatenate([piece[:-g], piece[-g:] * (1 - m) + body[:g] * m, body[g:]])
+            piece = trim(piece[: e - i + f].copy(), f / sr if j else .002, f / sr) if sr == SR else piece[: e - i + f] * np.minimum(1, np.minimum(np.arange(e - i + f), np.arange(e - i + f)[::-1]) / f).astype("f")
+            src[i: i + len(piece)] += piece.astype("f")[: len(src) - i]
+        y = render_voice(src, np.stack([rate, gain], 1).astype("f"), STEP, n)
+        y = band(np.stack([y, y], 1), 62, top)
+        y /= np.sqrt((y ** 2).sum() / max(1, (gain > .3).sum() * STEP * 2)) + 1e-9
+        put(out, y.astype("f"), a, -20)
+        for at, p, d, *_ in r:
+            ledger.note("lead cello", at, p + down, d)
+    return out if not tone else fx(out, bell(220, -2.5, .8), bell(900, 1.5, .8), shelf(2500, 1.5))
 
 
-def rounder(b, high, by):
-    """The same breath with the throat open wide enough, high up, that the octave above the note is in it."""
-    shape = b.shape.copy()
-    shape[:, 0] = np.maximum(shape[:, 0], high * by * 440 * np.exp2((b.pitch - 69) / 12))
-    return replace(b, shape=shape)
+def keys(rows, down=0, seed=6, ring=.0, hard=.62):
+    """A felt piano: the front of every word, and it doesn't hold what it can't hold."""
+    rng, notes = np.random.default_rng(seed), []
+    for r in rows:
+        for t, p, d, w, lean in r:
+            notes.append((t - .004, p + down, d + ring + (.25 if d > .5 else .02), (hard if lean else hard * rng.uniform(.62, .74))))
+    return instruments.play("piano_felt", notes, T, seed, who="lead piano")
+
+
+def steel(rows, up=0, seed=12):
+    """Every word is picked where it is. Only "August" is reached for: the pedal pulls it up out of "still"."""
+    notes, rng = [], np.random.default_rng(seed)
+    for r in rows:
+        for j, (t, p, d, w, lean) in enumerate(r):
+            pulled = w == "au" or w.startswith("~")
+            notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (.8 if lean else rng.uniform(.5, .6)), *(("pull",) if pulled else ())))
+    return instruments.play("pedal_steel", notes, T, seed, rock=.1, slow=.2, hide=.45, bright=.8, wet=.35, far=.12)
+
+
+def loud(y, vol):
+    a = np.abs(y).max(1) > .02 * np.abs(y).max()
+    return y * np.float32(db(vol) / (y[a].std() + 1e-9))
+
+
+def blooms(rows, least=.42):
+    """Only the words that are held, each growing out of the note that was struck."""
+    return [[(t + .06, p, d - .04, "ah", True)] for r in rows for t, p, d, w, _ in r if d > least]
+
+
+def only(y, rows):
+    """Nothing at all between her lines: a recording's own hiss would be turned up with them."""
+    g = np.zeros(s.N // 480 + 2, "f")
+    at = np.arange(len(g)) * .01
+    for r in rows:
+        g = np.maximum(g, np.interp(at, [r[0][0] - .12, r[0][0] - .06, r[-1][0] + r[-1][2] + .5, r[-1][0] + r[-1][2] + 1.3], [0, 1, 1, 0]))
+    return y * np.interp(np.arange(s.N) / 480, np.arange(len(g)), g).astype("f")[:, None]
+
+
+def near(y, wide=.35):
+    """A piano as wide as a person."""
+    m = y.mean(1, keepdims=True)
+    return m + wide * (y - m)
 
 
 def lead():
-    out = np.zeros((s.N, 2), "f")
-    for name, (bright, wide, low, chest, late) in HOW.items():
-        rows = [r for k, r in TUNE if k == name]
-        a, z = close.span(rows)
-        for r in rows:
-            for t, p, d, *_ in r:
-                ledger.note("lead", t, p, d)
-        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.4, reach=.034)
-        b, swell, high = alive(b, rows, a)
-        y = singer.sing(rounder(b, high, 1.4), 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
-        c = rounder(b, high, 2.1)
-        h = hum.close(c, low=chest, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)]
-        y = y[: len(h)]
-        slow = lambda q: np.interp(np.arange(len(y)) / 48000, np.arange(len(q)) / RATE, q).astype("f")[:, None]
-        # her octave underneath doesn't thin out as she goes up
-        h = h + slow(high) * (hum.close(c, low=chest * 1.7, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)] - h)
-        lips = slow(blur(b.lips, .03))
-        y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
-        put(out, close.even(y, -22) * slow(swell) ** .6, a)
-    return fx(out, bell(300, -1, .8), bell(820, -2, .7), shelf(2600, -3.5))
+    v1, v2, call, deep = words("v1"), words("v2"), words("c1", "c2", "c3"), words("down")
+    say = lambda rows, vol, seed=6: loud(near(keys(rows, 0, seed)), vol)
+    hold = lambda rows, vol, seed=3: loud(bow(blooms(rows), -12, seed, dip=.4, top=9000), vol)
+    out = say(v1, -21) + hold(v1, -30) + say(v2, -21, 7) + hold(v2, -26, 4)
+    out += loud(steel(call), -20) + loud(bow(blooms(call, .7), -12, 8, top=9000), -29)
+    out += say(deep, -21, 9) + hold(deep[len(deep) // 2:], -26, 10)
+    out = fx(only(out, v1 + v2 + call + deep), comp(-22, 2, 12, 140))
+    return out + .10 * room(band(out, 200, 5000), .5, .5, 4500)
 
 
-def hummed():
-    return lead()
+def answers():
+    """One fiddle, low, in the water already: what comes back when the line lets go. It belongs to the band and never has her notes."""
+    rows = [[(t, p, d, w, bool(lean)) for t, p, d, w, lean, *_ in r] for r in page.sings("all")]
+    notes = [(t + .01, p, d + .1, .62 if lean else .5) for r in rows for t, p, d, w, lean in r]
+    y = instruments.play("violin", notes, T, 4, lift=.5)
+    return fx(band(y, 190, 6500), bell(1100, -2, .8), shelf(3500, -3))
 
 
-def joiners():
-    """Two others already holding her note as she lets go of it."""
-    return close.joiners(s, TUNE, lambda section, line: section == "v1" and line in (3, 4))
-
-
-def everybody():
-    """Whoever else has gone in: they ask it after her the second time, and with her at the end."""
-    return close.many(s, page.sings("all"), close.CROWD, .3, 1.4)
-
-
-def below():
-    """The last chorus has somebody under her as well, an octave down."""
-    rows = [r for r in page.sings("all") if s.section(s.where(r[0][0] + .1)[0])[0] == "c3"]
-    return close.many(s, rows, [(81, -.3, .02, .9, -12), (82, .3, .01, .94, -12)], .25, 1.4)
-
-
-PLAYERS = dict(everybody=everybody, below=below, lead=lead, hummed=hummed, joiners=joiners)
+PLAYERS = dict(lead=lead, answers=answers)

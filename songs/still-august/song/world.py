@@ -4,14 +4,14 @@ import numpy as np
 from soundings import SR
 from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
 from soundings.world.field import found
-from soundings.world.foley import cut, events
+from soundings.world.foley import mono
 from . import water
 from .score import SCORE as s, SHEET as page
 
 DIVES = [s.at(s.S(k)) for k in ("under", "c3")]  # the one who jumps, and at the end the other one
 RUNS = [s.at(s.S(k)) for k in ("run", "again")]
 JUMP = 3 * s.U  # the last board, both feet, and then a beat of nothing under them
-STEPS = [q * s.U for q in (-1.82, -1.14, -.56, 0, .5, 1, 1.5, 1.85, 2.18, 2.5)]  # somebody gets going, is in time by the time you notice, and sprints the last of it
+STEPS = [q * s.U for q in (-2.03, -1.52, -1.01, -.5, 0, .5, 1, 1.5, 2, 2.5)]  # running, in eighths: within a twentieth of a second of how fast the person in the recording runs
 
 
 def mono2(y):
@@ -21,19 +21,20 @@ def mono2(y):
 DOCK = (.800, 1.374, 2.105, 2.755, 3.302)  # where each board begins to give, in the recording
 
 
-def feet(at, skin=.2, own=.62):
-    """Bare feet on a real dock, each step with everything that rattles after it. Cut short and rounded off they were a drum; so is a run that is perfectly even."""
-    out, rng = silence(s.N), np.random.default_rng(4)
-    flesh = events("bareB", .2, .03, .27, 16, .2)
+RAN = (1.13, 1.45, 1.78, 2.1, 2.46, 2.79, 3.17, 3.52, 3.87, 4.2, 4.58)  # one unbroken run in bareB, step after step
+
+
+def feet(at, skin=.55, wood=.28):
+    """Somebody running barefoot, eleven steps of theirs in the order they ran them, each with all of what comes after it, on the boards of the dock. Steps picked from here and there, or cut short, were a drum, a carriage and a door."""
+    out, rng, run = silence(s.N), np.random.default_rng(4), mono("bareB")
     for j, t in enumerate(at + q for q in (*STEPS, JUMP)):
-        near = min(1, j / len(STEPS))
-        b = found("dock", DOCK[(j * 2) % 5] - .06, own, semis=rng.uniform(-.6, .6))
-        b = fx(band(b, 60, 5000 + 6000 * near), bell(110, -2, .8), shelf(900, 4))
-        k = band(mono2(flesh[(5 * j) % len(flesh)]), 180, 9000)
-        side = .2 * (-1) ** j
-        put(out, trim(b / (np.abs(b).max() + 1e-9), .01, .25) * .55 * (1.3 if j == len(STEPS) else 1), t - .06, -6 + 6 * near - (2 if j % 2 else 0), side)
-        put(out, trim(k / (np.abs(k).max() + 1e-9), .01, .08) * skin, t - .03, -6 + 6 * near, side)
-    return out + .3 * room(band(out, 200, 5000), .5, .5, 5000)
+        near, last = .4 + .6 * min(1, j / len(STEPS)), j == len(STEPS)
+        k = band(mono2(run[round((RAN[j] - .07) * SR):round((RAN[j] + .36) * SR)]), 40, 14000)
+        b = band(found("dock", DOCK[(j * 2) % 5] - .06, .6, semis=rng.uniform(-.5, .5)), 50, 9000)
+        put(out, trim(k / np.abs(k).max(), .02, .09) * skin * near * (1.3 if last else 1), t - .07)
+        put(out, trim(b / np.abs(b).max(), .01, .2) * wood * near * (1.8 if last else 1), t - .06)
+    out = fx(band(out, 160, 14000), shelf(500, 11))  # the recording is nearly all boom, and boom is a drum: a foot is what is above it
+    return out + .12 * room(band(out, 200, 6000), .5, .5, 6000)
 
 
 def steps():
@@ -51,7 +52,7 @@ def boards():
         hard = int(e.what) / 9
         b = found("dock", DOCK[(i * 3) % 5] - .06, .46 if hard > .6 else .30, semis=rng.uniform(-.4, .4) + (0 if e.beat % 2 == 0 else 1.5))
         b = fx(band(b, 45, 3000 + 6000 * hard), bell(85, 4 if e.beat % 2 == 0 else -4, .8), shelf(900, 6), shelf(5000, -4), comp(-22, 2.5, 6, 90))
-        put(out, trim(b / (np.abs(b).max() + 1e-9), .01, .18) * .5 * hard ** 1.3, s.at(e.bar, e.beat) - .06 + rng.normal(0, .004), 0, .18 * (-1) ** i)
+        put(out, trim(b / (np.abs(b).max() + 1e-9), .01, .18) * (.3 if s.section(e.bar)[0] in ("c1", "c2", "c3") else .5) * hard ** 1.3, s.at(e.bar, e.beat) - .06 + rng.normal(0, .004), 0, .18 * (-1) ** i)
     return out + .22 * room(band(out, 200, 5000), .5, .5, 5000)
 
 

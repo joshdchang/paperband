@@ -1,6 +1,6 @@
 """One low guitar in the air, and everything else is under the water.
 
-The guitar's strings are let down six frets, shapes in E, the two top strings open and ringing in every chord (F and B flat). DEEP is what is heard from below: a felt piano saying the call, a choir, cellos and strings holding
+The guitar's strings are let down six frets, shapes in E, the two top strings open and ringing in every chord (F and B flat). DEEP is what is heard from below: a felt piano and a little harmonium saying the call, cellos and strings holding
 its chord, all of it through song/water.py. Nobody doubles anybody loosely: a line has one player, or a section that was recorded as one."""
 import numpy as np
 
@@ -8,7 +8,6 @@ from soundings import SR, instruments
 from soundings import ensemble as p
 from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
 from soundings.instruments.guitar import pedalsteel
-from soundings.voice import close
 from . import water
 from .score import SCORE as s, SHEET as page
 
@@ -53,7 +52,7 @@ def play(name, rows, **k):
 
 
 def dry(where):
-    """Everybody who is under the water, before the water: (the call on a felt piano, the choir, the held chord)."""
+    """Everybody who is under the water, before the water: (the call on a felt piano, the reeds, the held chord)."""
     call = [r for r in page.notes("call", 58) if r[0] in where]
     keys = [(b, q + (.03 if up else 0), m + up, min(d + 1, 4 - q), v) for b, q, m, d, _ in call for up, v in ((0, .62), (12, .5))]
     keys += [(b, 0, s.chord(b)[0] + (12 if s.chord(b)[0] < 34 else 0), 4, .5) for b in where]
@@ -65,7 +64,7 @@ def dry(where):
             joined[-1] += r
         else:
             joined.append(r)
-    choir = close.many(s, joined, close.CROWD, .3, 1.5) if joined else silence(s.N)
+    reeds = instruments.play("harmonium", [(t, m, d, .5) for r in joined for t, m, d, *_ in r], T, 3)
     chord = play("strings", held(where, 0, .5)) * 1.0
     low = p.bowed(s, [(b, 0, (lambda n: n if n >= 38 else n + 12)(s.chord(b)[0]), 4.1, -24) for b in where], high=1800, grow=.4)
     # the same low guitar, down there with them: every chord rolled and left to ring
@@ -73,7 +72,7 @@ def dry(where):
     guitar = p.pick(s, SHAPE, lambda b: hand.get(b, []), CAPO, 11, "drowned", body="measured", sway=.02)
     still = lambda b: (72, 77, 72, 77, 84) if s.bars[b] in ("F", "F/A") else (70, 77, 82, 77, 77 if b + 1 < s.total and s.bars[b + 1] in ("F", "F/A", "Fsus") else 70)  # the two open strings of the guitar, in bells: they stay where they are while the chords go by under them
     bars_of_wood = p.vibes(s, [(b, q, m, .3 - .03 * i) for b in where for i, (q, m) in enumerate(zip((.5, 1.5, 2, 3, 3.5), still(b)))])
-    return play("piano_felt", keys), choir, chord, low, guitar, bars_of_wood
+    return play("piano_felt", keys), reeds, chord, low, guitar, bars_of_wood
 
 
 def even(y, vol):
@@ -83,8 +82,8 @@ def even(y, vol):
 
 def deep():
     out = silence(s.N)
-    piano, choir, chord, low, guitar, bells = dry(bars(*WET))
-    y = even(piano, -16) + even(choir, -25) + even(chord, -35) + even(low, -27) + even(guitar, -14) + even(bells, -21)
+    piano, reeds, chord, low, guitar, bells = dry(bars(*WET))
+    y = even(piano, -16) + even(reeds, -25) + even(chord, -35) + even(low, -27) + even(guitar, -14) + even(bells, -21)
     y = water.under(y.astype("f"))
     # The line that is there from the first footstep, both times: this same music, backwards, coming up through the boards
     for a in (s.at(S("under")), s.at(S("c3"))):
@@ -123,9 +122,6 @@ def steel():
     says(u, [(0, 67), (.8, 70)], 3.6)
     says(u + 1, [(0, 72), (1.4, 70), (2.4, 67)], 3.8, .5)
     says(S("c1", 8), [(0, 65), (.7, 67), (2.2, 70)], 4, .5)
-    says(S("v2", 5), [(.5, 67), (1.5, 70), (2.6, 72)], 3, .5)
-    for b, to in ((S("c3", 1), 72), (S("c3", 9), 74), (S("c3", 10), 72), (S("c3", 11), 74)):
-        says(b, [(2, to - 2), (2.5, to)], 2, .5)
     return p.side(pedalsteel.play(s.N, [rows], 5, bright=.7, rock=.12), .25)
 
 
