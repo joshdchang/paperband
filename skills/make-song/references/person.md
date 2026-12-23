@@ -28,7 +28,7 @@ Everything is in `/home/t3code/.cache/soundings-voices` (W), outside git. SoulX-
 - `W/run.sh SECTION VOICE score|melody SEED [STEPS] [key=value ...]` sings `W/SECTION.json` with the example `W/refs/VOICE.wav` + `.json` into `W/out/`. About
   75 s for a 13 s chorus. **Always sing through it**: two at a time on the whole machine, and it waits its turn. 8 steps is a quick sketch, 32 is real.
 - `W/make.py SECTION..` writes the song's words and notes for it (`cool`: an octave down, late, let go early, one word hangs). `W/over.py` lays takes over the real band, all alike. `W/true.py` says how far each note is from the written one.
-- `W/refs.py`, `ref.py`, `refs2.py` made the examples: `f1 f2` women, `m1 m6 m7 m10` men singing plainly, `m1b m6b m7b m10b` the same men breathy. `W/vocalset/*.parquet` is the whole set, with spoken, very soft and creaky recordings too.
+- `W/make.py`, `ref.py`, `refs2.py` made the examples: `f1 f2` women, `m1 m6 m7 m10` men singing plainly, `m1b m6b m7b m10b` the same men breathy. `W/vocalset/*.parquet` is the whole set, with spoken, very soft and creaky recordings too.
 - `W/stems.py` puts takes into a copy of the song (`songs/before-the-lights-come-on/tries/voice`), which then mixes as usual.
 
 **Known.** The model takes its *manner* from the example as much as its tone: a trained singer being careful with a nursery rhyme gave a careful, sappy chorus.
@@ -43,3 +43,15 @@ the curve we gave it was measured from a hum with no gaps for consonants, and th
 | The man | `soundings/person/who.py`, the example it makes | One made-up folk singer, the same man in a whisper, talking and full voice |
 | Phrasing | `soundings/person/phrasing.py` | How each word is sung: when, how long, how it bends, how hard, where he breathes, which one hangs |
 | Takes | `soundings/person/takes.py`, `desk.py` | Many takes of a line, faults thrown out, the best pieces joined, and the way a close pop vocal is finished |
+
+## Working on it
+
+- Four people share this checkout. Edit only the files in your row; a change you need elsewhere goes in your report. Commit small, explicit paths, straight to `main`,
+  and push. Never stash, reset or check out over anything. `songs/stay-till-the-static/film`, `soundings/video` and `skills/make-music-video` belong to somebody else.
+- `. .venv/bin/activate`. New packages only if they are free for commercial use and run on a Mac too; add them to `pyproject.toml`. Big files go in W, never in git or `/tmp`.
+- The machine is shared: `nice`, `timeout`, six threads at most outside the queue. Tests: `T3_ALLOW_LOCAL_TESTS=1 timeout 300 /home/t3code/bin/t3-test -- .venv/bin/python -m pytest -q tests/test_x.py`, only the files you wrote or broke.
+- **You can't hear.** To have something listened to: lay takes over the band alike with `W/over.py`, run `soundings audition 0 14 A.wav B.wav ...` from the song's folder (it hides one twice), replace the paragraph
+  in the printed `brief.txt` that begins "The lead voice is a stand-in" with the question you are really asking, then start one fresh listener with `delegate_task`: provider `codex`, model `gpt-6.3-astra`,
+  `reasoningEffort` `medium`, title and task exactly as printed and nothing added. Always hide `h1-f2-score-2026` among them: he called that one sappy, so a listener who likes it best is not hearing what he hears.
+  Never send a listener a reference recording or anything of Josh's.
+- Send him nothing and publish nothing. The coordinator does that.
