@@ -104,3 +104,29 @@ Forty more bars between the new name and the return: a second verse, headlights,
 ## Sounds used
 
 Band of recorded instruments, all CC0 (`banks/README.md`, `band`), outdoor recordings by timsc (CC0), and guitars, radio and voice made in code. The guitars use GuitarSet's statistics, which need credit: `Full/Session.txt` has the line.
+
+## His own voice on it, 22 and 23 Dec 2026
+
+He sings it a line at a time on the singing page; `soundings sung stay-till-the-static [KEY]` makes the vocal (`private/sung`, never in git).
+
+- "This is better however I can't really sing this low." (an octave under the hum) So the page has four keys and begins five semitones up.
+- "Record this. See if you can salvage it. I guess I'm curious how well you can produce and modify/tune my voice to make it really work and sound beautiful and layer it properly into music and maybe fix the timing and whatever."
+- Of the first pass (original key, tuned halfway, the folk finish): "this first pass isn't very good. I want you to smooth out some of the issues in my voice while still making it sound sort of natural and having some of the rasp. But just make it sound much prettier, much fuller like elias hix's voice."
+- "My sense is that with really good production you can make almost any voice recording sound really great."
+- "wow this gives me new appreciation for people who are good at singing" / "maybe I'll have you give me pointers"
+
+**What was wrong with it, measured** beside a raw recording of Hix he sent, 40 seconds of it (numbers only; nothing of it goes into anything):
+
+| | Hix raw | Hix's record | Josh raw |
+| --- | --- | --- | --- |
+| off the note, cents | 15 | 17 | 22 |
+| note over breath, 1.5 to 5 kHz | 8.6 dB | 5.4 | -0.4 |
+| first harmonic over the second (more: the throat hardly shuts) | -0.4 | 1.6 | 5.8 |
+| 2 to 4 kHz under the whole | -17 | -16 | -28 |
+| climb into a note out of silence, semitones | .08 | .08 | .48 |
+| one note to the next | 4.4 dB | 3.8 | 2.3 |
+
+So he is in tune and steady; what is missing is a firm tone, and an equaliser can't give it because it brings the breath up too. Each line is comped and tuned, then sung again by the voice-conversion half of SoulX-Singer with himself as the example
+(the timing and the pitch come back to the hundredth), and his own breath, rasp and consonants are laid over it (`himself.firm`): 9.9 dB on the line it was tried on. The harmonies are his other tries moved to the notes and sung again the same way.
+Another fault of the first pass: he sings straight through from the line before, and the reader took those words for the line's own ("stay" two seconds long). Every try is cut to its own line now (`himself.only`).
+

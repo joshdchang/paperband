@@ -1,12 +1,12 @@
 """What he sang is lined up by where his voice is, a note he chose stays his, and the voices behind him sing where and when he did."""
-import json
 
 import numpy as np
 import pytest
 
 from soundings import SR
 from soundings.person import Line, Note
-from soundings.person.himself import READER, _joined, _late, _octave, alone, as_sung, chords, his_tune, likeness
+from soundings.person.himself import READER, _late, _octave, above, alone, as_sung, chords, firm, his_tune, likeness, only, steady, whole
+from soundings.person.takes import pitch
 from soundings.person.takes import Heard, Said, Take
 
 LINE = [Line("Verse", 0, (Note(11.0, 11.4, 50, "at", False), Note(11.4, 12.2, 53, "six", True), Note(12.6, 13.4, 48, "o", True)))]
@@ -66,17 +66,60 @@ def test_the_chord_behind_a_moment(name, up, want):
     assert at(2.0) == at(3.9) == want
 
 
-def test_his_voice_for_the_engine_has_every_word_he_sang(tmp_path):
-    singer = likeness([_read()], tmp_path)
-    e = singer.example()
-    said = json.loads(e.notes.read_text())[0]
-    long = sum(map(float, said["duration"].split()))
-    assert [n for n in said["note_pitch"].split() if n != "0"] == ["50", "53", "48"]
-    assert abs(long - said["time"][1] / 1000) < .03 and abs(len(said["f0"].split()) / 50 - long) < .1
+def test_a_try_is_cut_to_its_own_line():
+    """He sings on from the line before, and its words were taken for this one's."""
+    t = np.arange(4 * SR) / SR + 9.0
+    y = np.random.default_rng(1).normal(0, .001, len(t))
+    for a, z in ((9.1, 10.55), (11, 11.4), (11.4, 12.2), (12.6, 12.95)):
+        on = (t >= a) & (t < z)
+        y[on] += .2 * np.sin(2 * np.pi * 150 * t[on])
+    line = [Line("Verse", 0, (Note(11.0, 11.4, 50, "at"), Note(11.4, 12.2, 53, "six")))]
+    got = only(Take("a", y.astype("f"), 9.0), line)
+    assert 10.55 <= got.start < 11 and 12.2 < got.end < 12.6
 
 
-def test_two_pieces_become_one_take_with_nothing_moved():
-    a, b = _read(), _read()
-    b = Heard(Take("b", b.take.y, 15.0), [Said(s.note, 1, s.start + 5, s.end + 5, s.clear, s.off) for s in b.said], "again")
-    h = _joined([b, a])
-    assert h.take.start == 10 and len(h.said) == 6 and np.array_equal(h.take.y[5 * SR:], b.take.y)
+def test_a_note_that_wanders_is_steadied_and_a_slide_between_notes_is_not():
+    n = [Note(10.5, 11.5, 50, "stay"), Note(11.5, 12.5, 55, "till")]
+    c = np.arange(3 * SR) / SR + 10
+    m = np.interp(c, [10.5, 11.44, 11.56, 12.5], [50, 50, 55, 55]) + .5 * np.sin(2 * np.pi * 1.6 * c)
+    y = sum(np.sin(2 * np.pi * k * np.cumsum(440 * 2 ** ((m - 69) / 12)) / SR) / k for k in range(1, 9)) * .1 * ((c > 10.5) & (c < 12.5))
+    h = Heard(Take("a", y.astype("f"), 10.0), [Said(q, 0, q.start - READER, q.end, .9, 0.) for q in n], "")
+    before, after = pitch(h.take.y), pitch(steady(h).take.y)
+    held = slice(int(.75 * 200), int(1.35 * 200))
+    assert np.nanstd(after[held]) < .6 * np.nanstd(before[held])
+    slide = int(1.5 * 200)
+    assert abs(after[slide] - before[slide]) < .35
+
+
+def test_his_voice_for_the_model_is_only_him(tmp_path):
+    import soundfile as sf
+    y, r = sf.read(likeness([_read(), _read(), _read(), _read(), _read(), _read()], tmp_path / "himself.wav"))
+    assert r == SR and 2 < len(y) / SR < 12.5
+
+
+def test_sung_again_the_note_is_the_models_and_the_breath_is_his():
+    t = np.arange(2 * SR) / SR
+    tone = lambda a: a * sum(np.sin(2 * np.pi * 150 * k * t) / k for k in range(1, 30))
+    hiss = np.random.default_rng(2).normal(0, .02, len(t))
+    own, again = (tone(.1) + hiss).astype("f"), tone(.2).astype("f")
+    own[: SR // 2] = hiss[: SR // 2]  # an s before it
+    again[: SR // 2] = 0
+    y = firm(own, again)
+    s, v = slice(SR // 8, 3 * SR // 8), slice(SR, 3 * SR // 2)
+    assert np.std(y[s]) == pytest.approx(np.std(own[s]), rel=.05)
+    noise = lambda x: np.std(x[v] - tone(np.std(x[v]) / np.std(tone(1.)[v]))[v])
+    assert .1 * noise(own) < noise(y) < .75 * noise(own)
+
+
+def test_a_harmony_is_another_try_on_other_notes_at_his_times():
+    some = [_read(), _read(.02)]
+    got = above(11.0, some, chords(dict(at=[[0, "C"]])))
+    assert [p for p, *_ in got] == ["up", "up2"]
+    for _, _, h in got:
+        up = [q.note.pitch - n.pitch for q, n in zip(h.said, LINE[0].notes)]
+        assert all(3 <= u <= 9 for u in up)
+        p = pitch(h.take.y)
+        c = np.arange(len(p)) / 200 + h.take.start
+        assert abs(np.nanmedian(p[(c > 11.55) & (c < 12.1)]) - h.said[1].note.pitch) < .5
+    a, b = (h.take.y[SR: 3 * SR] for _, _, h in got)
+    assert not np.array_equal(a, b)  # nobody is his own copy

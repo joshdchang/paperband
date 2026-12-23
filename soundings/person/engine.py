@@ -398,6 +398,42 @@ def takes(lines, who=None, seeds=(1,), steps=32, longest=LONGEST, **how):
     return [[Sung(f"{p.lines[0].section}-{p.lines[0].index}-{a['seed']}", _heard(KEPT / f"{a['key']}.wav"), p.start, p, a["seed"], KEPT / f"{a['key']}.wav") for a in row] for p, row in zip(plan, asks)]
 
 
+def again_as(ys, like, steps=24):
+    """The same singing, sung again in the voice of a recording: every slide, breath and beat of it kept, the room and the seams gone. ys: [(sound, seed), ..]. like: a few seconds of whose voice it is to be. [sound, ..]
+    Slow here (eighteen seconds for every one), so everything is kept and nothing is done twice."""
+    model = MODEL.with_name("soulx-singer-svc-f16.gguf")
+    KEPT.mkdir(parents=True, exist_ok=True)
+    keys = [hashlib.sha256(repr((model.name, fingerprint(like), hashlib.sha256(np.asarray(y, "f").tobytes()).hexdigest(), seed, steps)).encode()).hexdigest()[:24] for y, seed in ys]
+    new = {k: q for k, q in zip(keys, ys) if not (KEPT / f"{k}.wav").exists()}
+
+    def go(some):
+        with tempfile.TemporaryDirectory(dir=KEPT, prefix="now-") as d:
+            d, rows = Path(d), []
+            for k, (y, seed) in some:
+                sf.write(d / f"{k}.wav", y, SR)
+                rows.append(dict(id=k, audio=str(d / f"{k}.wav"), voice_ref=str(like), options=dict(seed=str(seed), num_steps=str(steps))))
+            (d / "all.json").write_text(json.dumps(rows))
+            (d / "out").mkdir()
+            cmd = command("--request-sequence", d / "all.json", "--out-dir", d / "out")
+            cmd[cmd.index("gen")], cmd[cmd.index(str(MODEL))] = "svc", str(model)
+            code = run(cmd, d / "log", 600 + 90 * sum(len(y) for _, (y, _) in some) / SR)
+            for k, _ in some:
+                wav = d / "out" / f"{k}.wav"
+                if not wav.exists():
+                    raise SystemExit(f"he wasn't sung again (exit {code}):\n" + "\n".join((d / "log").read_text(errors="replace").splitlines()[-8:]))
+                wav.replace(KEPT / f"{k}.wav")
+    todo = sorted(new.items(), key=lambda q: -len(q[1][0]))
+    if todo:
+        print(f"{len(ys)} pieces, {len(new)} of them new: {sum(len(y) for y, _ in new.values()) / SR:.0f} seconds to sing again", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(SLOTS) as pool:
+            list(pool.map(go, [todo[i::SLOTS] for i in range(min(SLOTS, len(todo)))]))
+    out = []
+    for k, (y, _) in zip(keys, ys):
+        z = _heard(KEPT / f"{k}.wav")[: len(y)]
+        out.append(np.pad(z, (0, len(y) - len(z))))
+    return out
+
+
 # takes to a stem
 def apart(sung):
     """[(line, its cells, sound, where it starts)]: a piece cut into its lines again, each cut at the quietest moment of the breath between them."""
