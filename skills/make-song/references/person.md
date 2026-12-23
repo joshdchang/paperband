@@ -78,7 +78,19 @@ were kept apart from choruses. Reasons, with what they were read from:
 - **The end of a line fades.** The last word is 15 dB down when it stops.
 
 **Who bends the notes.** A pitch curve that stops wherever the mouth shuts keeps the words as clear as `score` does (the smear is gone), so everything can be controlled. It should be in a chorus and shouldn't in a verse:
-listeners put the curve first in the chorus and the model left alone last (it lost the first "come"), and the other way round in the verse. `perform` does that by itself.
+listeners put the curve first in the chorus and the model left alone last (it lost the first "come"), and the other way round in the verse. `perform` does that by itself. Give it `who=` and a told line is sung once by the
+model alone and then follows its own pitch: 8 of 10 in the verse, against 7 and 6 without (one listener, one verse).
+
+**A verse hangs one word**, in its last line: "He spends an awful lot of feeling on 'socks'… almost as much as on 'love.'"
+
+**An acoustic chorus**, an octave under the page. Words are held into each other, but one that ends on two shut sounds stops .12 s before the next consonant, so "lights" can have its ts. He goes straight to a high note, with no
+overshoot and no shake, and it is no louder than the line round it. A long word is let go of a little early. The first time a line comes he drops its last word; when it comes back he stays on it. This is written from what Josh said
+and from the take that lost its ts. **It has not been sung or heard yet**: every listener score above is from before it, and the chorus ones are of the page's own pitch.
+
+**Calling it.** `perform(as_written(TUNE), {"h1": Way(1, "LIGHTS"), "v1": Way(0)}, who=SINGER, spelt=SPELT)`. `Way(sung, hangs, drops, hard, manner)`: 0 is told to one person and 1 is sung; everything left out is read from the page.
+Pass the same `spelt=` as the engine gets. `seed=` gives another performance.
+
+**Still wrong.** "moths" is heard as "moss", and "before the lights" comes close to "before lights".
 
 **What he said of `m4p` in the big chorus, 22 Dec 2026:** "he sounds too nasaly and old", "also he starts belting in like astupid opera kind of way", "think accoustic folk". So nobody belts, and a belted example is never used again: full is not loud. An acoustic folk chorus is one man singing at ease in the
 middle of his voice, words held, with others close round him singing softly: a third over him, a soft octave up, one beside him. Weight and roughness were the wrong things to choose by. The man is young, in his twenties, and open: warm, out of the mouth and the chest and not the nose. Ask every listener how old he is and whether
