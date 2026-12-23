@@ -73,7 +73,7 @@ def fills():
     for k in ("c1", "c2", "c3"):
         if k in s.form:
             b, v = S(k), .75 if k == "c3" else .6
-            r += fill(b + 1, 2.25, [(65, 69), 65], [(77, 81), 77], 2.0, v) + fill(b + 7, 1.75, [(65, 67), 62], [(74, 76), 71], 1.6, v)
+            r += fill(b + 1, 2.25, [(65, 69), 65], [(74, 77), 72], 2.0, v) + fill(b + 7, 1.75, [(65, 67), 62], [(74, 76), 71], 1.6, v)
     if "v2" in s.form:
         b = S("v2")
         r += fill(b + 1, .25, [(65, 64), 60], [(74, 72), 69], 1.5) + fill(b + 3, .5, [60, (62, 64), 67], [69, (71, 72), 76], 2.6, .55)
@@ -86,8 +86,8 @@ def fills():
 def over(b, hard=1.0):
     """The second singer: the floor's tune is under it, and it leans a third above, and at the end goes where the tune can't."""
     r = grip(b - 1, 3.0, [[(0, 64), (.4, 67)], [(0, 71), (.4, 72)]], 1.0, .7 * hard) + grip(b, 0, [[(0, 67), (.35, 69)], [(0, 74), (.35, 76)]], 2.9, hard) + grip(b, 3, [[(0, 69)], [(0, 76)]], .9, .7 * hard)
-    r += grip(b + 1, 0, [[(0, 69), (.4, 72)], [(0, 77), (.4, 81)]], 2.4, hard) + grip(b + 1, 2.5, [[(0, 72), (.25, 69)], [(0, 81), (.25, 77)]], 1.4, .8 * hard)
-    r += grip(b + 2, 0, [[(0, 69), (.3, 72)], [(0, 77), (.3, 79)]], 1.9, .95 * hard) + grip(b + 2, 2, [[(0, 67)], [(0, 76)]], 1.4, .8 * hard) + grip(b + 2, 3.5, [[(0, 65), (.3, 67)], [(0, 74), (.3, 76)]], .5, .7 * hard)
+    r += grip(b + 1, 0, [[(0, 65), (.4, 69)], [(0, 74), (.4, 77)]], 2.4, hard) + grip(b + 1, 2.5, [[(0, 69), (.25, 72)], [(0, 77), (.25, 79)]], 1.4, .75 * hard)
+    r += grip(b + 2, 0, [[(0, 72)], [(0, 79)]], 1.9, .85 * hard) + grip(b + 2, 2, [[(0, 67)], [(0, 76)]], 1.4, .8 * hard) + grip(b + 2, 3.5, [[(0, 65), (.3, 67)], [(0, 74), (.3, 76)]], .5, .7 * hard)
     return r + grip(b + 3, 0, [[(0, 67), (.4, 65)], [(0, 76), (.4, 74)]], 1.9, .9 * hard) + grip(b + 3, 2, [[(0, 62), (.5, 67)], [(0, 71), (.5, 76)]], 1.8, .85 * hard)
 
 
@@ -225,6 +225,10 @@ def thump():
     y = both(np.tanh(1.6 * y).astype("f"))
     for e in page.events("kick"):
         put(out, y * (int(e.what) / 9) ** 1.3 * .35, s.at(e.bar, e.beat) - .001)
+    if "c3" in s.form:  # the once: the first one goes down through the floor
+        t = np.arange(round(1.1 * SR)) / SR
+        drop = np.sin(2 * np.pi * np.cumsum(33 + 45 * np.exp(-t / .16)) / SR) * np.exp(-t / .38) * np.clip(t / .004, 0, 1) * np.clip((1.1 - t) / .2, 0, 1)
+        put(out, both(np.tanh(1.3 * drop).astype("f")) * .3, s.at(S("c3")))
     return out
 
 

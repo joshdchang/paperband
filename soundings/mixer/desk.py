@@ -128,12 +128,12 @@ class Desk(Console):
         return out
 
     def there(self, row):
-        """1, and 0 wherever a bus has no line in the plan: what it last played gets a third of a second to ring out."""
+        """1, and 0 wherever a bus has no line in the plan: what it last played gets a third of a second to ring out, and it is back before its first hit, which is never quite on the beat."""
         out, since = np.ones(len(self.clock)), None
         for name in (*self.order, None):
             a = self.score.edges(name)[0] if name else self.score.N / SR + 1
             if since is not None and (name is None or name in row):
-                out *= 1 - self.line([since, since + .35, a - .03, a], [0, 1, 1, 0])
+                out *= 1 - self.line([since, since + .35, a - .12, a - .06], [0, 1, 1, 0])
                 since = None
             elif since is None and name and name not in row:
                 since = a

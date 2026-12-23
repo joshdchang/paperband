@@ -14,6 +14,6 @@ CHORDS = {"C": (36, [55, 60, 64, 67]), "Am": (33, [57, 60, 64, 69]), "F": (29, [
           "C/E": (28, [55, 60, 64, 67]), "Gsus": (31, [55, 60, 62, 67]), "Fmaj9": (29, [57, 60, 64, 67])}
 # What the eight machines knock, nearest first: a sixteenth apart, so two beats go round once. The loud ones are 3, 3 and 2 apart. Nothing in it is wrong over any chord of the song.
 ROW = [76, 67, 72, 79, 67, 72, 74, 69]
-SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=1.9, tail=4.0)
+SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=1.9, tail=5.5)
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []  # real silence: (bar, beat, beats of nothing), e.g. (SCORE.S("lift", 1), 3, 1)
