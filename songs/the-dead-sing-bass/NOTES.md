@@ -42,6 +42,9 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
   extraordinarily neatly", and the S of sol with the break's hats "a fierce spray". So: everybody on a bench now stops, leans and wanders by himself, one in four can be picked out, the s is 8 dB down, and the second time round only the women call, upwards.
 - The break answers the second call, at 7.5 s, and not the third at 10: one empty hole is enough to know that it is a hole.
 
+- Second listener (yarrow-131, the earlier opening and a duplicate hidden among them): the new one first, duplicate tied, the people 6.5 against 5.5, "That change of scale is the hook. It made me sit up immediately"; the ending "a performance finishing,
+  everybody leaving the listener waiting, and then somebody remembering there's one last thing to say". Still wrong: held notes fuse into one bright thing; wants one singer you can follow. More throats come with the bank.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
