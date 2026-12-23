@@ -12,8 +12,8 @@ from .score import SCORE as s, SHEET as page, STOPS
 
 BUS = dict(drums=dict(brk=0, kick=5.5, snare=3), floor=dict(sub=0), tramp=dict(feet=0, below=1), sides=dict(treble=-3, alto=-3.5, tenor=-1.5, walls=3), man=dict(keyer=0), right=dict(bass_side=0), under=dict(lows=0), dead=dict(dead=0, early=0), cellar=dict(cellar=0), hits=dict(stab=0), place=dict(chair=0, breath=0, hum=0), voice=dict(lead=0))
 PLAN = dict(
-    drums={"square": 6, "break": 6, "v1": 2, "pre1": (2, 5), "c1": 6.5, "after1": 7, "v2": 2, "pre2": (2, 5), "c2": 8.3, "window": (0, 7), "c3": (9, 11), "shapes": (9.5, 11), "out": (5, 0)},
-    floor={"c1": 6.5, "after1": 8, "v2": 4, "pre2": 4.5, "c2": 9, "floor": 2.5, "window": 2.5, "c3": 8.5, "shapes": 8.5, "out": 7, "dead": 7},
+    drums={"square": 6, "break": 6, "v1": 2, "pre1": (2, 5), "c1": 6.5, "after1": 7, "v2": 2, "pre2": (2, 5), "c2": 8.3, "window": (0, 7), "c3": (8.5, 10), "shapes": (8.5, 10), "out": (5, 0)},
+    floor={"c1": 6.5, "after1": 8, "v2": 4, "pre2": 4.5, "c2": 9, "floor": 2.5, "window": 2.5, "c3": 7.5, "shapes": 7.5, "out": 7, "dead": 7},
     tramp={"open": 2, "square": 4, "break": 3, "v1": 0, "pre1": 0, "c1": 0, "after1": 1, "v2": -4, "pre2": (0, 4), "c2": 0, "floor": 1.5, "window": -1, "c3": 2, "shapes": 2, "out": 2, "dead": 1},
     sides={"open": 6, "square": 8, "break": 5, "v1": 1, "pre1": 3, "after1": 4, "c2": 3, "c3": (3, 7), "shapes": (6, 7.5), "out": 0},
     man=dict(open=0), right=dict(last=(-4, 1)), under={"c2": -9, "floor": -11, "c3": -20, "shapes": -20, "out": (-5, 0), "dead": (0, 1)}, dead={"c1": 11, "v2": (5, 10), "c2": 10, "floor": 2, "window": 4, "c3": (9.5, 11), "shapes": (10, 12)}, cellar={"floor": 2.5, "window": (3, 3)},

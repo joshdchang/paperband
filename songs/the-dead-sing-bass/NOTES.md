@@ -90,6 +90,11 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - Whole song, thistle-724: 8, "haunted", "the sense that the dead gradually learn the song, and eventually don't need her to sing it for them". The near man's "fah" after the window was "a very serious man doing a funny voice", so he hums with his mouth shut; the middle is two
   bars shorter; the low middle of the last chorus thinner; the last stamps are boots on boards and not metal.
 
+- Whole song, umber-426: 8, "haunted", best 1:58 to 2:08, "that's the song in miniature"; "Especially that wait. I thought the song was over, and then somebody was still there." Two in a row at 8 that would play it again. Still said against it: the first verse while she is
+  alone (0:25 to 0:32), a crowd 6 of 10, and the two tunes at the climax on top of each other. The dead sit on the right now, where their chairs are, with the drums and the sub a decibel lower there.
+
+- The last chorus before and after that move (amber-290, with a duplicate, heard in mono, so not where they sit): no difference, 8 and 8 and 7 of 10 for following both tunes. Kept, because the right is where their chairs are.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

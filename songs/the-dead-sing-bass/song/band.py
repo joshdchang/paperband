@@ -63,7 +63,7 @@ def bass_side():
 
 def dead():
     """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
-    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .15, .8, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
+    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .5, .45, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
     return fx(y + wet, bell(180, 3, .8))
 
 
