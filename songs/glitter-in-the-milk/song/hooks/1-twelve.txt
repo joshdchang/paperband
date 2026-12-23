@@ -1,0 +1,64 @@
+scene It is half past four in the morning in a barn. Somebody is milking cows. The one she is singing to has just walked in, straight from a night of dancing.
+bpm 137
+key C
+form wipe 9, rise 9, no 9, finish 9, night 8, leave 8, loud 9, ear 8, stamp 9, held 9, strangers 9, door 8
+
+== wipe 1-9
+chords   C|F|C|Am|G|F|C|Dm|G
+sing     ..............5-|1'--7-6-5-3-----|----..........3-|5---6-3'----2'--|7-------......5-|1'--7-6-5-6-----|------..........|6---5-1'--5-2---|--------........
+words    there's GLIT ter in the MILK it's STILL last NIGHT on YOU there's GLIT ter in the MILK WIPE your HANDS on ME
+
+== rise 1-9
+chords   C|F|C|Am|G|F|C|F|G
+sing     ..............3-|5--3--5-6-1'----|----..........5-|1'-6--3'--2'1'--|--------......3-|5--3--5-6-2'----|----............|3'--2'1'--6-5---|--------........
+words    there's GLIT ter in the MILK it's STILL last NIGHT on YOU there's GLIT ter in the MILK WIPE your HANDS on ME
+
+== no 1-9
+chords   C|F|G|Am|F|C|F|G|G
+sing     ................|1'--7-5-----....|........3'------|2'----1'--......|..............5-|6---3-------....|1'--7-5-----....|....3'----------|------..........
+words    GO to BED NO HOLD this with BOTH HANDS GO to BED NO
+
+== finish 1-9
+chords   C|Am|F|C|Am|F|C|G|G
+sing     ................|3'--2'1'2'--7-6-|------..3---5---|------..........|3'--2'1'2'--7-1'|------..5---1'--|------..........|6---3-------....|................
+words    WHAT did they FIN ish ON HUM it WHAT did they FIN ish ON HUM it LOW er
+
+== night 1-8
+chords   C|F|C|F|G|Am|F|G
+sing     ..............5-|3'----2'1'----6-|5-------......5-|3'----2'4'----3'|2'------......6-|5-6-1'6-5-6---3-|2-------........|................
+words    it's STILL last NIGHT on YOU it's STILL last NIGHT on YOU it's been to MOR row in HERE for HOURS
+
+== leave 1-8
+chords   C|F|C|Am|G|F|C|G
+sing     ..............3-|5---6-5-3-1-----|--....3'--1'----|--....3'--1'2'--|------........5-|1'----7-6-1'--6-|5-------........|................
+words    there's GLIT ter in the MILK LEAVE it LEAVE it IN by NOON it's in EV ry ONE
+
+== loud 1-9
+chords   C|Am|F|C|G|Am|F|F|G
+sing     ............5-6-|1'------....5-6-|2'------........|..3'3'2'1'2'6---|--..5-6-7-------|------......5-6-|1'------....5-6-|3'--------......|................
+words    was it LOUD was it LOUD did AN y bo dy ASK where i WAS was it LOUD was it LOUD
+
+== ear 1-8
+chords   C|F|C|Am|G|F|G|G
+sing     ................|5---6-1'--6-5---|------........5-|3'--2'1'2'--1'6-|1'--5-------....|5---6-3'--1'6---|----............|................
+words    PUT your EAR on HER it's LOUD er in THERE than where YOU WERE PUT your EAR on HER
+
+== stamp 1-9
+chords   C|C|F|Am|G|C|F|Am|G
+sing     ..............5-|1'--7-6---5-6-3-|------......5-6-|3'----2'1'6-----|--------......5-|1'--7-6---5-6-2'|------......5-6-|3'----2'1'5-----|------..........
+words    your STAMP'S come OFF on my HAND does it MEAN i was THERE your STAMP'S come OFF on my HAND does it MEAN i was THERE
+
+== held 1-9
+chords   C|F|C|F|G|F|Am|F|G
+sing     ..............1'|3'------2'--1'2'|5-----------..5-|1'--2'4'----3'--|2'----------..1'|3'------2'--1'2'|6-----------....|3'--2'1'----6---|5-----------....
+words    there's GLIT ter in the MILK it's STILL last NIGHT on YOU there's GLIT ter in the MILK WIPE your HANDS on ME
+
+== strangers 1-9
+chords   C|F|C|F|G|Am|F|G|G
+sing     ..............1-|3---5-6---5-1'--|6-------......1-|3---5-6---5-2'--|7-------........|3'----2'1'------|--......3'----2'|5-------........|................
+words    she WON'T let DOWN for STRAN gers she WON'T let DOWN for STRAN gers SAY it LOW SAY it LOW
+
+== door 1-8
+chords   C|F|Am|G|F|Dm|G|G
+sing     ................|1'--7-5-----..5-|1'7-6-3'----2'--|------..........|1'--7-6-----..6-|1'7-6-5-----2---|------..........|................
+words    SHUT the DOOR you're LET ting the DARK IN SHUT the DOOR you're LET ting the DARK IN
