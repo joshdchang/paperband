@@ -45,11 +45,32 @@ def wheel(midi):
     return w
 
 
+def drawbars(stops, n):
+    """How loud each of the nine is, 0-1: a number, or n of them where a hand pulls the bars out as it plays."""
+    loud = lambda s: np.array([db(-3.0 * (8 - int(c))) if c != "0" else 0.0 for c in s])
+    if isinstance(stops, str):
+        return loud(stops)
+    when, how = [], []
+    for i, (at, s) in enumerate(sorted(stops)):
+        if i:  # it takes a hand most of a second to draw them
+            when, how = when + [at - .35], how + [how[-1]]
+        when, how = when + [at + (.35 if i else 0)], how + [loud(s)]
+    u = np.arange(n) / SR
+    return [np.interp(u, when, [h[k] for h in how]) for k in range(9)]
+
+
+def smear(at, chord, long=.45, down=17):
+    """The flat of the hand drawn up the keys into a chord that begins at `at`: [(when, midi, seconds, how hard)], white keys only."""
+    top = max(m for m in chord)
+    keys = [m for m in range(top - down, top) if m % 12 in (0, 2, 4, 5, 7, 9, 11)]
+    return [(at - long * (1 - (i / len(keys)) ** .8), m, .11, .7) for i, m in enumerate(keys)]
+
+
 def keyed(notes, n, stops, rng, click, perc):
     """How loud each wheel is, summed over keys and drawbars, as sound: one phase for each wheel all song long, as they never stop turning."""
     hz, out = wheels(), np.zeros(n, "d")
     phase, t0 = rng.uniform(0, 2 * np.pi, 91), 0
-    bars = [(b, db(-3.0 * (8 - int(s)))) for b, s in zip(BARS, stops) if s != "0"]
+    bars = [(b, g) for b, g in zip(BARS, drawbars(stops, n)) if np.max(g) > 0]
     ends = [(when, when + long) for when, _, long, _ in notes]
     for i, (when, midi, long, _) in enumerate(notes):
         a = int(when * SR)
@@ -72,7 +93,7 @@ def keyed(notes, n, stops, rng, click, perc):
             if hz[w] < 90:  # the lowest wheels are nearly square
                 y = y + .22 * np.sin(3 * (2 * np.pi * hz[w] * t + phase[w])) + .08 * np.sin(5 * (2 * np.pi * hz[w] * t + phase[w]))
             y += .012 * np.sin(2 * np.pi * hz[max(0, w - 1)] * t + phase[max(0, w - 1)]) + .012 * np.sin(2 * np.pi * hz[min(90, w + 1)] * t + phase[min(90, w + 1)])
-            out[a: a + m] += g * env * y
+            out[a: a + m] += (g[a: a + m] if np.ndim(g) else g) * env * y
         if perc and not any(x < when - .03 and z > when + .01 for x, z in ends):  # only when nothing else is held down
             w = wheel(midi + (12 if perc == 2 else 19))
             u = np.arange(m) / SR
@@ -146,8 +167,8 @@ def lets_go(notes, seconds):
 
 @instrument("organ", 36, 96)
 def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, click=1.0, perc=0, shiver=0.0, near=.12, apart=1.0):
-    """A tonewheel organ through a cabinet whose horn turns. stops: the nine drawbars, 0-8. turn: [(second, "slow" or "fast" or "still")], a hand on the switch. swell: [(second, 0-1)], the foot.
-    drive: how hard the valve is pushed when the foot is down. click: the contacts. perc: 2 or 3 for that harmonic struck on every note begun afresh. shiver: the organ's own chorus, 0-1. apart: how far apart the two microphones are heard."""
+    """A tonewheel organ through a cabinet whose horn turns. stops: the nine drawbars, 0-8, or [(second, drawbars), ..] for a hand that pulls more of them as it goes. turn: [(second, "slow" or "fast" or "still")], a hand on the switch. swell: [(second, 0-1)], the foot.
+    drive: how hard the valve is pushed when the foot is down. click: the contacts. perc: 2 or 3 for that harmonic struck on every note begun afresh. shiver: the organ's own chorus, 0-1. apart: how far apart the two microphones are heard; over 1, wider than the cabinet. smear() is the hand sliding up into a chord."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     t = grid(seconds)
     foot = drawn(swell, t) if swell else leaned(notes, t, rng, start=.7, end=.8)
@@ -157,7 +178,7 @@ def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, 
         hands += [(max(0, when + late + rng.normal(0, .005)), midi, long, x) for when, midi, long, x in chord]
     y = keyed(hands, n, stops, rng, click, perc)
     y = scanner(y, shiver)
-    one = np.sqrt(sum(db(-3.0 * (8 - int(s))) ** 2 for s in stops if s != "0") / 2)
+    one = np.sqrt((drawbars(stops if isinstance(stops, str) else sorted(stops)[0][1], 1) ** 2).sum() / 2)
     push = smooth(10 ** (RANGE * .75 * np.log10(np.maximum(foot, .02)) / 20), n)[:, 0]
     y = y / one * push
     y = between(y, None, 6500, 1) * .7 + y * .3  # the pedal and the valve before it lose the top
