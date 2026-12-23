@@ -19,9 +19,9 @@ PLAN = dict(
     words=dict(open=1, v1=1, c1=-2, v2=1, c2=-2, stairs=2, c3=0, hush=2, lean=2),  # the whisper is who she is; the voice under it only keeps the tune
     thump=dict(v1=0, c1=3, v2=1, c2=4, stairs=-3, c3=5, wall=10, lean=-2),
     nails=dict(v1=-13, c1=-12, v2=-13, c2=-12, c3=-14, lean=-14),
-    bass=dict(v1=2, c1=3.5, v2=2.5, c2=4.5, stairs=0, c3=6.5, lean=0),
+    bass=dict(v1=2, c1=3.5, v2=2.5, c2=4.5, stairs=0, c3=5, lean=0),
     hums=dict(v1=-9, stairs=-8),
-    town=dict(open=(-3, -5), v1=(-9, -7), c1=(-6, -4), v2=(-4, -1), c2=(4, 6), stairs=(-8, -2), c3=(9.5, 11), wall=20, lean=-9),
+    town=dict(open=(-3, -5), v1=(-9, -7), c1=(-6, -4), v2=(-4, -1), c2=(4, 6), stairs=(-8, -2), c3=(7, 11.5), wall=20, lean=-9),
     walk=dict(open=-12, v1=(-9, -6), c1=-5, v2=(-3, -2), c2=-1, stairs=-3, c3=3, wall=7, lean=-10),
     breath=dict(c3=-14, wall=-13, hush=-14, lean=-18, stay=-13.5),
     room=dict(open=(-26, -24), v1=-26, c1=-26, v2=-26, c2=-26, stairs=-24, c3=-26, wall=-24, hush=-24, lean=-25, stay=-26))
@@ -68,7 +68,7 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(2) as c:
         full = c.submit(lambda: DESK.master(DESK.total()))
         bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        last = round((at('stay', 5, 4) + 2.2 - DESK.skip / SR) * SR)  # they have breathed out; nothing after it
+        last = round((at('stay', 4, 4) + 2.2 - DESK.skip / SR) * SR)  # they have breathed out; nothing after it
         y = trim(full.result()[:last], .001, .6)
         DESK.export(SLUG + part, y, TITLE)
         if bare:

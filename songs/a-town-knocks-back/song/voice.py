@@ -64,7 +64,9 @@ def hers():
     for j, (section, row) in enumerate(TUNE):
         if line(row) not in SAID:
             mouth, when, notes = told(row, DOWN, speed=.62)  # slowly, so that there is less to stretch
-            when[-1] = when[-1][0], min(when[-1][1], 1.4 * (mouth.shape.shape[1] / 400 - mouth.vowels[-1]))  # and the last word never much longer than anybody would say it
+            when[-1] = when[-1][0], min(when[-1][1], 1.15 * (mouth.shape.shape[1] / 400 - mouth.vowels[-1]))  # and the last word never much longer than anybody would say it
+            v = mouth.vowels + [9]
+            when = [(t, min(d, 1.25 * (z - a)) if w in ("nine", "inch") else d) for (t, d), a, z, (*_, w) in zip(when, v, v[1:], words(row))]  # a long note is held shorter than it is written, as people who talk do
             yield section, row[0][0], mouth.on(when, notes, seed=j)[:2], mouth.sung(when, notes, seed=j, loose=.7)
 
 
@@ -74,6 +76,10 @@ def breathed():
     for section, row in TUNE:
         if line(row) in SAID:
             y = whisper.say(talk(row), .82)
+            if section == "hush" and line(row) == "say something":  # the only time all night that she forgets to whisper
+                loud = whisper.spoken(talk(row), .82)
+                y = whisper.breathed(loud)[:len(loud)] * .6
+                y = y + (band(loud[:len(y)], 90, 7000) / power(loud) * power(y) * .9)[:, None].astype("f")
             put(out, y / power(y) * .06, row[0][0] - .06, 0)
     for section, t, (begin, y), _ in hers():
         put(out, y / power(y) * .06, begin, 2 if section == "stairs" else 0)
@@ -105,14 +111,14 @@ def town(rows, seed=3):
                 continue
             mouth, when, notes = told(row, down, name, vowels=row[0][0] < s.at(s.S("lean")))
             when = [(t + rng.normal(0, .025), d) for t, d in when]
-            when[-1] = when[-1][0], when[-1][1] * rng.uniform(.65, 1.1)  # they run out of air one by one
+            when[-1] = when[-1][0], when[-1][1] * rng.uniform(.6, 1.05) * (.75 if line(row).endswith("vowels") else 1)  # they run out of air one by one
             slip = late + rng.normal(0, .03) + away
             begin, y = mouth.sung(when, notes, seed=100 * j + k, off=off, loose=1.7)
             y = y / power(y) * .07
             y = np.stack([y, y], 1)
-            put(out, fx(y, shelf(3500, -2 - 40 * away)), begin + slip, loud - 25 * away + 2 * (j < 3), pans[j] * (.6 if j < 3 else 1))
+            put(out, fx(y, shelf(3500, -2 - 40 * away)), begin + slip, loud - 25 * away + 4 * (j < 3) - 3 * (down < -12), pans[j] * (.6 if j < 3 else 1))
             put(out, band(y, 250, 2200), begin + slip + rng.uniform(.16, .3), loud - 11 - 12 * away, -pans[j] * .8)
-    return fx(out, bell(300, -1.5, .7), comp(-20, 2, 12, 150)) / np.sqrt(len(TOWN)) * 2
+    return fx(band(out, 130, 12000), bell(300, -3, .7), comp(-20, 2, 12, 150)) / np.sqrt(len(TOWN)) * 2
 
 
 PLAYERS = dict(lead=lead, words=breathed)

@@ -134,15 +134,18 @@ class Line:
     def _times(self, when):
         v, L = self.vowels, self.shape.shape[1] / RATE
         t, end = [q[0] for q in when], [q[0] + q[1] for q in when]
-        src, tgt = [0.0], [t[0] - min(v[0], .22)]
-        src[0] = v[0] - min(v[0], .22)
+        bare = [w.lstrip("ˈˌ")[0] in "AIOWQYiuæɑɔəɐɛɜɪʊʌ" for w in self.words]  # the model puts a puff of breath and a stop in front of a vowel: "a stray S or T", "little catches before words"
+        run = .012 if bare[0] else .22
+        src, tgt = [v[0] - min(v[0], run)], [t[0] - min(v[0], run)]
         quiet = []
         for i in range(len(v)):
             last = i == len(v) - 1
             stop = L if last else v[i + 1]
-            before = 0 if last else min(.15, .5 * (stop - v[i]))  # the next word's consonants, at their own pace
+            skip = 0 if last or not bare[i + 1] else min(.13, .35 * (stop - v[i]))  # left out, so that one vowel runs into the next
+            stop -= skip
+            before = 0 if last or skip else min(.15, .5 * (stop - v[i]))  # the next word's consonants, at their own pace
             part = stop - before - v[i]
-            room = (max(end[i], t[i] + min(part, .5)) if last else t[i + 1] - min(before, .5 * (t[i + 1] - t[i]))) - t[i]
+            room = (max(end[i], t[i] + min(part, .5)) if last else t[i + 1] - (.035 if skip else min(before, .5 * (t[i + 1] - t[i])))) - t[i]
             rest = 0
             if not last and room - (end[i] - t[i]) > .16:
                 rest = room - max(end[i] - t[i], min(part, .16))
@@ -154,6 +157,10 @@ class Line:
                 quiet.append((t[i] + room, t[i] + room + rest))
                 src.append(v[i] + part + 1e-4)
                 tgt.append(t[i] + room + rest)
+            if skip:
+                src.append(v[i + 1] - .02)
+                tgt.append(tgt[-1] + .012)
+        tgt = list(np.maximum.accumulate(tgt))
         begin, n = tgt[0], round((tgt[-1] - tgt[0]) * RATE)
         u = begin + np.arange(n) / RATE
         at = np.clip(np.interp(u, tgt, src) * RATE, 0, self.shape.shape[1] - 1.001)
@@ -172,7 +179,7 @@ class Line:
             k = np.clip(np.arange(len(F)) * size, 0, len(F) - 1.001)
             j, w = k.astype(int), (k % 1)[:, None]
             shape = shape[j] * (1 - w) + shape[j + 1] * w
-        env = np.exp(shape) * gain * np.clip((u - begin) / .02, 0, 1) * np.clip((u[-1] - u) / .05, 0, 1)
+        env = np.exp(shape) * gain * np.clip((u - begin) / (.05 if self.words[0].lstrip("ˈˌ")[0] in "AIOWQYiuæɑɔəɐɛɜɪʊʌ" else .02), 0, 1) * np.clip((u[-1] - u) / .05, 0, 1)
         rng, N = np.random.default_rng(seed), n * HOP
         through = lambda x, e: istft(stft(x, SR, nperseg=WIN, noverlap=WIN - HOP)[2][:, :n] * e, SR, nperseg=WIN, noverlap=WIN - HOP)[1]
         tilt = np.clip((F / 500.) ** .7, .12, 3.2)[:, None] ** (open_[None] * hushed)

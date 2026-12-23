@@ -312,7 +312,7 @@ def feet(s, page, name="feet", people=22, tight=.016, wide=.85, seed=23):
         for e in page.events(name):
             v = e.hard if e.hard is not None else int(e.what) / 9
             y = mine[int(rng.integers(5))]
-            put(out, y * v ** 1.3 * rng.uniform(.6, 1), s.at(e.bar, e.beat) + late + rng.normal(0, tight), 0, pan)
+            put(out, y * v ** 1.3 * 1.5 * rng.random() ** 1.6, s.at(e.bar, e.beat) + late + rng.normal(0, tight), 0, pan)
     return fx(band(out, 60, 11000), bell(110, 3, .8), comp(-20, 2, 5, 90)) / np.sqrt(people)
 
 
