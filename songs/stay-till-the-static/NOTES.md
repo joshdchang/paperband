@@ -177,4 +177,5 @@ Restrained can be measured. When a man on the records leans on a word, 6 to 21 d
 his pitch within .05 of a semitone and his loudness following at .95. That is somebody singing out; it is also somebody whose voice is a little less nice. At the sides it gives him the size and leaves him his voice.
 
 And the less of his timing is moved the better: words 60 ms out, moved, lost to words left alone, three listens running. A tenth of a second is where it begins to be worth it.
-All of this is `person/leaning.py`, used by `soundings sung`. What it can't do: he sang it quietly. A loud take can be made softer.
+All of this is `person/leaning.py`, used by `soundings sung`. Made again by that program from the raw recording, against the file he was given (which was put together by hand), a listener who wasn't told put the program's first by a hair ("55%") and the file he was given, hidden twice, 60 to 40 against itself: the same thing. The voices at his sides were not sung again for that; they were the ones already made.
+ What it can't do: he sang it quietly. A loud take can be made softer.
