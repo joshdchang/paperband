@@ -44,10 +44,10 @@ def _stroke(note, hard, back, wood, rng, air=.3, bar=.12, iron=1.0, tone=1.0, bo
         pipe += level * np.sin(2 * np.pi * f * ratio * t) * np.exp(-t / (dies * (.6 if back else 1)))
     from scipy.signal import fftconvolve
     rung = fftconvolve(k * np.exp(-t / .012), pipe)[:n]
-    sung = instruments.play("marimba", [(0.0, note, .2, .35 + .5 * hard)], .4, seed=int(rng.integers(99)), who="stalls")[:n].mean(1) * np.exp(-t / .07) if bar else 0 * t
+    wooden = instruments.play("marimba", [(0.0, note, .2, .35 + .5 * hard)], .4, seed=int(rng.integers(99)), who="stalls")[:n].mean(1) * np.exp(-t / .07) if bar else 0 * t
     puff = band(rng.standard_normal(n).astype("f"), 600, 2600) * np.clip((t - .012) / .012, 0, 1) * np.exp(-np.maximum(0, t - .024) / (.014 if back else .026))
     one = lambda x: x / (np.sqrt((x[: SR // 20] ** 2).mean()) + 1e-9)
-    y = sung * one(rung) + (.75 if back else .55) * one(k * np.exp(-t / .02)) + (.5 if back else 1) * air * one(puff) + (bar * one(sung) if bar else 0)
+    y = sung * one(rung) + (.75 if back else .55) * one(k * np.exp(-t / .02)) + (.5 if back else 1) * air * one(puff) + (bar * one(wooden) if bar else 0)
     if dry:
         whole = np.zeros(n, "f")
         whole[: min(n, len(a))] = a[:n]
