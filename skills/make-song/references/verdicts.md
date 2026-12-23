@@ -114,7 +114,9 @@ orchestral, but that shouldn't be the first thing I think".
 
 ## 4. The voice tests
 
-He rated ways of carrying a melody without a real singer:
+He rated ways of carrying a melody without a real singer. **These numbers are relative**: "Okay i
+ranked it a 5 but it was only relative". They say what beat what on the same tune, not that a 5
+was good enough to finish with. Don't quote one as proof that something already gives him chills.
 
 | Rating | What |
 | --- | --- |
@@ -137,6 +139,16 @@ three for notes that begin, swell and end less alike.
 
 The same hook he already loved in a finished song scored 2 of 5 as guitar and
 piano. So low scores on bare sketches say little about the writing.
+
+One tune, his favourite hook, played several ways in one batch: guitar and piano 2, whole band
+and piano 3, guitar and hum 3, the same hum phrased from a real singer's measured timing and
+bends 4, that hum over the whole band 5. Rules written by hand got 4; phrasing learned from
+statistics 1. On an equal tune, **who is performing it and how** moved him more than anything else did.
+
+His own humming, measured and sung by the stand-in, against our rules, same line and voice: both
+blind listeners called his the more human ("almost conversational rhythm"; "much more intimate,
+recognizably human-sounding"). They split on which they would keep in the song. His higher
+notes came out "hollow, flute-like". One old line he didn't like, so it says nothing yet about a tune he does.
 
 ## 5. What nobody has solved yet
 

@@ -126,7 +126,14 @@ Read [writing.md](references/writing.md). In short:
   the beat; little words are quick and light. This is what most often makes the
   voice feel stiff or "a beat behind".
 
-**Hold a contest for the hook before anything else.** Write ten or more in
+**If he has hummed something, start there.** `soundings take` lists what he hummed at
+<https://kraken.tail922cf9.ts.net/soundings/hum>; `soundings take NAME` sings it back in the
+stand-in's voice and writes its notes the way a page does. Find the few seconds that
+lift, build the hook on those, and keep how he placed and bent them: that is the part our
+rules have never got right. Choosing among his takes is your job, not his. The recording is
+only measured. It never goes into a song, to a listener or into git.
+
+**With no hum, hold a contest for the hook before anything else.** Write ten or more in
 `song/hooks.txt`, different in kind and not ten versions of one. `soundings hooks`
 sings them all over the same small band, `soundings hooks ask` has a listener say which
 it can still sing with nothing playing, and the best two or three go round again with

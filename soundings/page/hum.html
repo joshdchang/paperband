@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hum over this</title>
+<base href="/soundings/">
+<style>
+:root{--ground:#12161a;--line:#2a3238;--text:#d9dcd8;--dim:#8d979a;--bright:#fff6e6;--on:#e8a15b}
+*{box-sizing:border-box}
+html{background:var(--ground);color-scheme:dark}
+body{margin:0 auto;max-width:640px;padding:44px 22px 210px;color:var(--text);font:17px/1.55 'Gill Sans','Gill Sans Nova',Optima,'Segoe UI','Liberation Sans',sans-serif}
+h1{margin:0 0 14px;color:var(--bright);font:600 clamp(38px,10vw,58px)/1.02 Baskerville,'Libre Baskerville','Hoefler Text',Georgia,serif;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:34em}
+.dim{color:var(--dim);font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,label:focus-within{outline:2px solid var(--on);outline-offset:4px;border-radius:8px}
+#loops{margin:34px 0 26px;border-top:1px solid var(--line)}
+.loop{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;width:100%;padding:18px 0;border-bottom:1px solid var(--line)}
+.loop i{width:44px;height:44px;border-radius:50%;background:var(--c);opacity:.32;transition:opacity .2s,transform .2s;display:grid;place-items:center}
+.loop i:after{content:"";border:8px solid transparent;border-left:12px solid var(--ground);border-right:0;margin-left:3px}
+.loop b{display:block;font:600 23px/1.2 Baskerville,'Libre Baskerville','Hoefler Text',Georgia,serif;color:var(--text)}
+.loop span{color:var(--dim);font-size:15px}
+.loop:hover i{opacity:.6}
+.loop.on i{opacity:1}
+.loop.on b{color:var(--bright)}
+.loop.on i:after{border:0;width:13px;height:14px;margin:0;border-left:4px solid var(--ground);border-right:4px solid var(--ground)}
+label{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}
+input{width:20px;height:20px;accent-color:var(--on);flex:none}
+#takes{margin-top:34px}
+.take{border-top:1px solid var(--line);padding:18px 0}
+.take h2{margin:0 0 8px;font:600 19px/1.25 Baskerville,'Libre Baskerville','Hoefler Text',Georgia,serif;color:var(--bright)}
+.take p{margin:0 0 10px;font-size:15px;color:var(--dim)}
+.take audio{width:100%;height:42px;display:block}
+.take .again{border:1px solid var(--line);border-radius:22px;padding:9px 16px;font-size:15px;color:var(--text)}
+#bar{position:fixed;inset:auto 0 0;background:#171c21;border-top:1px solid var(--line);padding:14px 22px calc(18px + env(safe-area-inset-bottom))}
+#bar>div{max-width:596px;margin:0 auto}
+#way{display:flex;gap:4px;margin-bottom:14px}
+#way div{flex:var(--n);font-size:13px;color:var(--dim);min-width:0}
+#way div:before{content:"";display:block;height:4px;border-radius:2px;margin-bottom:6px;background:linear-gradient(90deg,var(--on) var(--p,0%),#36414a var(--p,0%))}
+#way .now{color:var(--bright)}
+#go{display:flex;align-items:center;gap:16px;width:100%;min-height:62px}
+#go i{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--text);display:grid;place-items:center;position:relative}
+#go i:before{content:"";position:absolute;inset:-3px;border-radius:50%;background:#e4573d;opacity:.35;transform:scale(var(--loud,0))}
+#go i:after{content:"";width:40px;height:40px;border-radius:50%;background:#e4573d;transition:all .16s;position:relative}
+#go.on i:after{width:22px;height:22px;border-radius:5px}
+#go b{display:block;font-size:20px;font-weight:600;color:var(--bright)}
+#go span{color:var(--dim);font-size:15px}
+#go:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Hum over this</h1>
+<p>Put headphones on. Play whichever one pulls at you, and when something wants to come out, let it. No words, no plan. Wrong notes are fine, and so is saying nothing for a while.</p>
+<p class="dim">Your recording stays on Kraken and is never in a song. The software only takes how you did it: when, how hard, how it bends. Then its own voice sings it back to you.</p>
+<div id="loops"></div>
+<label><input type="checkbox" id="phones" checked><span>I’m wearing headphones</span></label>
+<p class="dim" id="mic" role="status"></p>
+<div id="takes"></div>
+<div id="bar" hidden><div>
+<div id="way" aria-hidden="true"></div>
+<button id="go"><i></i><div><b>Start humming</b><span>It keeps going round. Come in whenever you like.</span></div></button>
+</div></div>
+<script>
+'use strict'
+const $ = id => document.getElementById(id), sound = {}
+let ctx, loops = [], now, playing, mic, tape, ready
+
+const say = (b, s) => { $('go').querySelector('b').textContent = b; $('go').querySelector('span').textContent = s }
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const where = () => ((ctx.currentTime - playing.from) % now.seconds + now.seconds) % now.seconds
+
+function stopLoop() {
+  if (!playing) return
+  const { node, gain } = playing
+  gain.gain.setTargetAtTime(0, ctx.currentTime, .05)
+  node.stop(ctx.currentTime + .4)
+  playing = null
+  document.querySelectorAll('.loop').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false') })
+}
+
+async function play(loop) {
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' })
+  await ctx.resume()
+  if (tape) return
+  document.querySelectorAll('audio').forEach(a => a.pause())
+  const same = playing && now === loop
+  stopLoop()
+  if (same) return
+  now = loop
+  $('bar').hidden = false
+  document.documentElement.style.setProperty('--on', loop.colour)
+  $('way').innerHTML = loop.form.map(([k, t], i) => `<div style="--n:${((loop.form[i + 1] || [0, loop.seconds])[1] - t).toFixed(2)}">${k}</div>`).join('')
+  const row = document.querySelector(`[data-name="${loop.name}"]`)
+  row.classList.add('on')
+  row.setAttribute('aria-pressed', 'true')
+  if (!sound[loop.name]) {
+    say('Loading…', 'A few seconds, the first time')
+    $('go').disabled = true
+    try {
+      sound[loop.name] = await ctx.decodeAudioData(await (await fetch(`hum/${loop.name}.flac`)).arrayBuffer())
+    } catch (e) {
+      say('That one didn’t load', 'Tap it again to retry')
+      row.classList.remove('on')
+      return
+    }
+    $('go').disabled = false
+  }
+  if (now !== loop || playing) return
+  const node = ctx.createBufferSource(), gain = ctx.createGain()
+  node.buffer = sound[loop.name]
+  node.loop = true
+  gain.gain.value = $('phones').checked ? .8 : .35
+  node.connect(gain).connect(ctx.destination)
+  const from = ctx.currentTime + .06
+  node.start(from)
+  playing = { node, gain, from }
+  say('Start humming', 'It keeps going round. Come in whenever you like.')
+}
+
+// a phone or laptop turns wireless headphones into a telephone if it uses their microphone, so use its own when there is one
+async function openMic() {
+  const ask = more => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !$('phones').checked, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...more } })
+  let stream = await ask({})
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput')
+  const using = stream.getAudioTracks()[0].label
+  const own = all.find(d => /built-?in|macbook|iphone|ipad|internal/i.test(d.label))
+  if (own && /airpod|bluetooth|buds|beats|headset|hands-?free|wh-|wf-/i.test(using)) {
+    stream.getTracks().forEach(t => t.stop())
+    stream = await ask({ deviceId: { exact: own.deviceId } })
+  }
+  $('mic').textContent = `Microphone: ${stream.getAudioTracks()[0].label || 'on'}`
+  return stream
+}
+
+async function start() {
+  if (!navigator.mediaDevices?.getUserMedia) { $('mic').textContent = 'This browser won’t share its microphone. Open the page in Safari or Chrome.'; return }
+  $('go').disabled = true
+  try {
+    const stream = await openMic()
+    await ctx.resume()
+    if (!ready) {
+      const code = 'class Tape extends AudioWorkletProcessor{constructor(){super();this.x=new Float32Array(4096);this.i=0;this.port.onmessage=()=>{this.done=1}}process(q){const a=q[0][0];if(!a)return !this.done;if(!this.i)this.t=currentTime;this.x.set(a,this.i);this.i+=a.length;if(this.i>=4096||this.done){this.port.postMessage([this.t,this.x.slice(0,this.i),!!this.done]);this.i=0}return !this.done}}registerProcessor("tape",Tape)'
+      await ctx.audioWorklet.addModule('data:text/javascript;base64,' + btoa(code))
+      ready = true
+    }
+    if (!playing) await play(now)
+    const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, 'tape', { channelCount: 1, channelCountMode: 'explicit' }), mute = ctx.createGain()
+    mute.gain.value = 0
+    src.connect(node).connect(mute).connect(ctx.destination)
+    tape = { stream, src, node, mute, parts: [], count: 0, rate: ctx.sampleRate, loop: now, phones: $('phones').checked, late: (ctx.outputLatency || 0) + (ctx.baseLatency || 0) }
+    node.port.onmessage = ({ data: [t, x, last] }) => {
+      if (!tape || tape.node !== node) return
+      if (!tape.count) tape.at = ((t - playing.from) % now.seconds + now.seconds) % now.seconds
+      tape.parts.push(Int16Array.from(x, v => Math.max(-1, Math.min(1, v)) * 32767))
+      tape.count += x.length
+      let top = 0
+      for (const v of x) top = Math.max(top, Math.abs(v))
+      tape.top = Math.max(tape.top || 0, top)
+      $('go').style.setProperty('--loud', Math.min(1.5, .9 + Math.sqrt(top)))
+      say('Stop', clock(tape.count / tape.rate))
+      if (last) finish()
+    }
+    $('go').classList.add('on')
+    say('Stop', '0:00')
+  } catch (e) {
+    $('mic').textContent = e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page, then tap again.' : `The microphone didn’t open: ${e.message}`
+  }
+  $('go').disabled = false
+}
+
+function finish() {
+  const t = tape
+  tape = null
+  t.src.disconnect(); t.node.disconnect(); t.mute.disconnect()
+  t.stream.getTracks().forEach(k => k.stop())
+  $('go').classList.remove('on')
+  $('go').style.removeProperty('--loud')
+  stopLoop()
+  say('Start humming', 'Go again, as many times as you like.')
+  if (t.count < t.rate * 1.5) { $('mic').textContent = 'That was too short to keep.'; return }
+  const head = new DataView(new ArrayBuffer(44)), text = (o, s) => [...s].forEach((c, i) => head.setUint8(o + i, c.charCodeAt(0)))
+  text(0, 'RIFF'); head.setUint32(4, 36 + t.count * 2, true); text(8, 'WAVEfmt '); head.setUint32(16, 16, true); head.setUint32(20, 65537, true)
+  head.setUint32(24, t.rate, true); head.setUint32(28, t.rate * 2, true); head.setUint32(32, 1048578, true); text(36, 'data'); head.setUint32(40, t.count * 2, true)
+  send(t, new Blob([head, ...t.parts], { type: 'audio/wav' }))
+}
+
+async function send(t, blob) {
+  const box = document.createElement('div')
+  box.className = 'take'
+  box.innerHTML = `<h2>${t.loop.title}, ${clock(t.count / t.rate)}</h2><p role="status">Sending it…</p>`
+  $('takes').prepend(box)
+  box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+  const p = box.querySelector('p')
+  if (t.top < .004) p.textContent = 'That came through almost silent. Sending it anyway…'
+  try {
+    const got = await fetch('hum/take', { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Loop': t.loop.name, 'X-At': t.at.toFixed(4), 'X-Late': t.late.toFixed(4), 'X-Headphones': t.phones ? '1' : '0' }, body: blob })
+    if (!got.ok) throw Error(await got.text())
+    const { take } = await got.json()
+    try { localStorage.setItem('hum', JSON.stringify([[take, t.loop.title, clock(t.count / t.rate)], ...JSON.parse(localStorage.getItem('hum') || '[]')].slice(0, 40))) } catch {}
+    follow(box, take)
+  } catch (e) {
+    p.textContent = `It didn’t arrive (${e.message}). It’s still here in this tab. `
+    const again = document.createElement('button')
+    again.className = 'again'
+    again.textContent = 'Send it again'
+    again.onclick = () => { box.remove(); send(t, blob) }
+    box.append(again)
+  }
+}
+
+async function follow(box, take) {
+  const p = box.querySelector('p')
+  p.textContent = 'Saved. Our voice is learning it. You can go again meanwhile.'
+  for (;;) {
+    const got = await fetch(`hum/answers/${take}.json`).catch(() => null)
+    if (got?.ok) {
+      const a = await got.json()
+      if (!a.notes?.length) { p.textContent = a.failed === 'nobody was singing' ? 'Saved, but I couldn’t find a voice in it. Is the right microphone on?' : 'Saved, but singing it back failed. The recording is safe.'; return }
+      p.textContent = 'You, sung by our voice:'
+      const s = document.createElement('audio')
+      s.controls = true
+      s.preload = 'metadata'
+      s.src = `hum/answers/${take}.mp3`
+      s.onplay = () => { if (!tape) stopLoop(); document.querySelectorAll('audio').forEach(o => o !== s && o.pause()) }
+      box.append(s)
+      return
+    }
+    await new Promise(r => setTimeout(r, 1500))
+  }
+}
+
+$('go').onclick = () => tape ? ($('go').disabled = true, tape.node.port.postMessage(0), setTimeout(() => { $('go').disabled = false; if (tape) finish() }, 400)) : start()
+$('phones').onchange = () => { if (playing) playing.gain.gain.setTargetAtTime($('phones').checked ? .8 : .35, ctx.currentTime, .05) }
+addEventListener('beforeunload', e => { if (tape) e.preventDefault() })
+
+;(function draw() {
+  if (playing && now) {
+    const t = where()
+    ;[...$('way').children].forEach((d, i) => {
+      const a = now.form[i][1], z = (now.form[i + 1] || [0, now.seconds])[1]
+      d.style.setProperty('--p', Math.max(0, Math.min(100, 100 * (t - a) / (z - a))) + '%')
+      d.classList.toggle('now', t >= a && t < z)
+    })
+  }
+  requestAnimationFrame(draw)
+})()
+
+fetch('hum/loops.json').then(r => r.json()).then(list => {
+  loops = list
+  for (const l of list) {
+    const b = document.createElement('button')
+    b.className = 'loop'
+    b.dataset.name = l.name
+    b.style.setProperty('--c', l.colour)
+    b.setAttribute('aria-pressed', 'false')
+    b.innerHTML = `<i></i><div><b>${l.title}</b><span>${l.about}</span></div>`
+    b.onclick = () => play(l)
+    $('loops').append(b)
+  }
+}).catch(() => { $('mic').textContent = 'The loops didn’t load. Reload the page.' })
+try {
+  for (const [take, title, long] of JSON.parse(localStorage.getItem('hum') || '[]')) {
+    const box = document.createElement('div')
+    box.className = 'take'
+    box.innerHTML = `<h2>${title}, ${long}</h2><p role="status"></p>`
+    $('takes').append(box)
+    follow(box, take)
+  }
+} catch {}
+</script>
+</body>
+</html>

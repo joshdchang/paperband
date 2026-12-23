@@ -33,6 +33,7 @@ From 298 lines in `heard.jsonl`, 20 to 22 December 2026. Ids are in brackets. `s
 
 ## Where his words and ratings disagree
 
+- **A score is a rank inside its batch, never a grade.** "Okay i ranked it a 5 but it was only relative" [running-out-of-land-2026-12-23-11]. No 5 here means "good enough".
 - **Scores wobble by about a point.** The identical file got 5, 4 and 4 within 42 minutes [one-hook-seven-ways--band-hum-hers, the-voice--first-hum, pretty-carriers--first-hum]. Treat one-point gaps as weak.
 - **Low hook scores are partly about the sketch.** The hook of a song he loves got only 2 on guitar and piano [hooks-2--ruler], as most of our hooks did. He said such sketches are "hard to judge... without the full production" (19:27Z, 21 Dec). A 2 there doesn't prove a bad tune.
 - **Static scored only 3** as a sketch, three times [hooks--stay-till-the-static, hooks-2--stay-till-the-static-2, hooks-3--static-sung]. It still topped or tied each batch, so **rank within a batch predicted better than the number**.

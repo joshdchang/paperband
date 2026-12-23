@@ -14,6 +14,8 @@ cd songs/stay-till-the-static-recut
 soundings round                          # render everybody, mix, run every check
 ```
 
+To start from a tune somebody hums: open the humming page (`/soundings/hum`), hum over a loop, and `soundings take` writes down what they did.
+
 To write one: `soundings new "Title"`, put a dozen hooks in `song/hooks.txt` and run `soundings hooks`, then write the
 whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 
