@@ -31,6 +31,10 @@ class Player:
     drift: float = .035  # semitones
     tongue: float = 1.  # how hard its consonants are
     cuts: float = 0.  # how often a word is begun with a flick of a finger, as a wooden flute's are: a note above for a thirtieth of a second
+    slides: bool = True  # he slides into one word of every line, whether or not the page says so
+    gives: tuple = (.04, .14)  # semitones a held note sinks in its middle
+    spends: float = 0.  # how much of the breath is gone by the end of a long line: it sinks and darkens, and the air in it comes up, until he breathes
+    ripple: tuple = (.62, 1.)  # how long a note has to be before it shakes at all, and how often one that long does
     easy: float = 74.  # above this note he eases off: high is not loud
     deep: float = 64.  # and under this one he leans in, or it disappears
     space: float = -15.  # dB of the room it is in
@@ -62,7 +66,7 @@ def breathed(line, who, rng, soft=1., leaves=0):
     top = max(range(len(line)), key=lambda i: (line[i].lean, line[i].key + 4 * line[i].long))  # what the line is going to
     reach = [i for i in range(1, len(line)) if line[i].lean and 0 < abs(line[i].key - line[i - 1].key) <= 5 and line[i].long > .4 and line[i].shut < .7]
     reach = max(reach, key=lambda i: line[i].long + .3 * (i == top)) if reach else -1  # one word in a line is slid to
-    slid = {i for i, w in enumerate(line) if i and w.climbs} or {reach}  # unless the page says which
+    slid = {i for i, w in enumerate(line) if i and w.climbs} or ({reach} if who.slides else set())  # unless the page says which
     mood, wait, eager = rng.uniform(.92, 1.08), rng.normal(.006, .012), rng.uniform(.55, 1.6)  # the same words a second time are not said the same way
     line = [w._replace(at=w.at + wait) for w in line]
     for i, w in enumerate(line[1:], 1):  # a word carried on to a long note lives there: it isn't one of the little ones
@@ -117,9 +121,9 @@ def breathed(line, who, rng, soft=1., leaves=0):
             live[here] *= 1 + ((.07 + .03 * who.moves) * slow(rng, n, .3) * ramp((t - on) / .15))[here]
             pitch += who.drift * 1.3 * slow(rng, n, rng.uniform(.2, .45)) * ramp((t - on) / .2) * ramp((z - t) / .1)
             # and it gives a little in the middle, and comes back, or doesn't
-            pitch -= rng.uniform(.04, .14) * np.interp(u, [0, .25, .65, 1], [0, 0, 1, rng.choice([.2, .6, 1.3])]) * (t >= on) * (t < z + .3)
+            pitch -= rng.uniform(*who.gives) * np.interp(u, [0, .25, .65, 1], [0, 0, 1, rng.choice([.2, .6, 1.3])]) * (t >= on) * (t < z + .3)
         # held: it starts to live late, and only a little
-        if w.long > .62:
+        if w.long > who.ripple[0] and (who.ripple[1] == 1 or rng.uniform() < who.ripple[1]):
             rate, a = rng.uniform(*who.shake[:2]), w.at + w.long * rng.uniform(*who.late)
             turning = np.cumsum(rate * (1 + .13 * slow(rng, n, .35))) / RATE  # never the same speed, or the same width, twice
             s = ramp((t - a) / .35) * ramp((z - t) / .12) * np.sin(2 * np.pi * (turning - np.interp(a, t, turning))) * (1 + .4 * slow(rng, n, .3)) * rng.choice([.35, .7, 1.], p=[.35, .4, .25])
@@ -147,6 +151,9 @@ def breathed(line, who, rng, soft=1., leaves=0):
     k = np.hanning(int(.14 * RATE)); k /= k.sum()
     wind = np.convolve(np.pad(np.interp(t, *np.array(knots).T), len(k), "edge"), k, "same")[len(k):-len(k)] * live * soft * (1 + .035 * slow(rng, n, .4) + .012 * slow(rng, n, .05))
     pitch = np.convolve(np.pad(pitch, 1, "edge"), [.25, .5, .25], "valid") + who.drift * slow(rng, n, .5) + .15 * who.drift * slow(rng, n, .06)
+    if who.spends:
+        gone = who.spends * np.clip((t - line[0].at) / max(2.5, line[-1].at + line[-1].long - line[0].at), 0, 1) ** 1.5
+        wind, air = wind * (1.08 - .3 * gone), air * (1 + .5 * gone)
     return begin, Breath(pitch, np.clip(wind, .01, 1.15), np.clip(shut, 0, 90), air, starts, turns)
 
 
@@ -162,7 +169,8 @@ def told(who, lines, seconds, seed=0, soft=1.):
     return y + db(who.space) * room(y, .7, .45, 4200)[: len(y)]
 
 
-# a felt over the bell, and never blown to where it rings: brighter was "a hotel lounge" and "announcing", all horn and no trumpet "a keyboard", and an octave lower "a slightly comic trombone"
+# a felt over the bell, and never blown to where it rings. Darker still, it and the flute were taken for a machine three times out of three: what tells of a player is up there.
+# Brighter was "a hotel lounge" and "announcing", all horn and no trumpet "a keyboard", and an octave lower "a slightly comic trombone"
 TRUMPET = Player(Tube((("trumpet", .6), ("horn", .4)), "trumpet", colours=((.08, -.7), (.5, 0), (1.05, .75)), rises=22, front=((200, 1), (650, 0), (1150, -4), (1700, -5), (3000, -9), (6000, -18), (12000, -30)), halo=-28, air=-32, much=1.7, heard=.6, stirs=1.6),
                  52, 86, easy=70, shake=(4.7, 5.6, .03, .03), late=(.55, .75), ahead=.13, drift=.075, tongue=.8)
 
@@ -177,11 +185,11 @@ FLUTE = Player(Tube((("altoflute", .6), ("flute", .25), ("bassflute", .15)), "al
                     whisper=((90, -40), (250, -12), (600, -3), (1100, 0), (2000, -5), (3500, -15), (6000, -28), (16000, -60)), rises=24, still=.8), 55, 91,
                slur=(.008, .018), glide=(.08, .13), speaks=.04, shake=(4.6, 5.4, .03, .04), late=(.6, .8), ahead=.14, drift=.04, tongue=.75, cuts=.4, easy=72, deep=67, moves=0)
 # mostly the bass one, its boom taken down and its reed let through: the ordinary one down there was "a honk", the two evenly mixed "a ghost", an octave up "a whistle"
-CLARINET = Player(Tube((("bassclarinet", .7), ("clarinet", .3)), "bassclarinet", colours=((.08, -.45), (.5, .1), (1.05, .6)), rises=12, much=.85, heard=.8, wide=5, halo=-29, air=-31, front=((120, -8), (250, -2), (500, 2), (900, 5), (1500, 3), (3000, -5), (6000, -15), (12000, -26))),
-                  38, 82, slur=(.006, .014), glide=(.06, .1), under=(.05, .3), scoop=(.04, .2), speaks=.035, shake=(4.5, 5.1, .05, .05), ahead=.09, drift=.04, tongue=.55, easy=66, deep=50)
+CLARINET = Player(Tube((("bassclarinet", .7), ("clarinet", .3)), "bassclarinet", colours=((.08, -.45), (.5, .1), (1.05, .6)), rises=12, much=.85, heard=.8, wide=5, lap=2, turns=1.3, halo=-29, air=-31, front=((120, -8), (250, -2), (500, 3), (900, 7), (1500, 5), (3000, -3), (6000, -15), (12000, -26))),
+                  38, 82, slur=(.006, .014), glide=(.06, .1), under=(.05, .3), scoop=(.04, .2), speaks=.035, shake=(4.5, 5.1, .05, .05), ahead=.09, drift=.03, tongue=.55, easy=66, deep=50, moves=2.2, spends=1, ripple=(1.1, .6), slides=False, gives=(.02, .07))
 SAX = Player(Tube((("tenorsax", .55), ("altosax", .45)), "altosax", colours=((.08, -.7), (.5, 0), (1.05, .8)), front=((200, 1), (700, 0), (1600, -2), (3000, -6), (6000, -14), (12000, -26)), halo=-25, air=-28,
                   whisper=((90, -34), (250, -10), (600, -2), (1000, 0), (2000, -4), (4000, -12), (8000, -28), (16000, -54)), rises=20), 44, 80,
-             slur=(.008, .02), glide=(.08, .13), speaks=.04, shake=(4.5, 5.1, .05, .05), ahead=.12, drift=.04, tongue=.6, easy=64, deep=54)
+             slur=(.008, .02), glide=(.08, .13), speaks=.04, shake=(4.5, 5.1, .035, .05), ahead=.12, drift=.02, tongue=.6, easy=64, deep=54, gives=(.02, .07))
 
 
 @sings("flute", up=12)

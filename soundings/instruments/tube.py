@@ -33,6 +33,8 @@ class Tube:
     heard: float = 0.  # 0-1: how far notes are matched by how loud an ear finds them and not by their power. A low note of the same power is hardly there, a high one pierces
     still: float = 0.  # 0-1: how much of the recorded player's own vibrato is taken out of the trembling, where they had one, so that the only one is this player's
     stirs: float = 0.  # dB an octave its colour leans about, a few times a second: lips are never still, and brass recorded for a sample library is
+    lap: int = 7  # moments, of 4 ms, either side of a change of note while the one gives way to the other. A finger takes 10 ms
+    turns: float = 0.  # dB an octave the colour drifts by inside a held note, slowly, by itself and not with how loud it is
     wide: int = 0  # semitones either side whose colours are mixed into a note's: a good player hides the seams a reed has between its registers
 
 
@@ -226,7 +228,7 @@ def blow(tube, b, seed=0, parts=44):
     marks = sorted([(max(0, int(a)), how) for a, how in b.starts] + [(int(a), None) for a in b.turns] + [(0, 0)] * (not b.starts), key=lambda r: r[0])
     for j, (a, how) in enumerate(marks):
         z = marks[j + 1][0] if j + 1 < len(marks) else n
-        lap = 0 if how is not None or not j else 7
+        lap = 0 if how is not None or not j else tube.lap
         a = max(0, a - lap)
         if z - a < 3:
             continue
@@ -248,6 +250,8 @@ def blow(tube, b, seed=0, parts=44):
     amp = (C * db(colour(tube, b.pitch, b.wind * db(-.45 * b.shut), parts) + level[:, None] - 20)).astype("complex64")
     if tube.stirs:
         amp *= db(tube.stirs * wander(rng, (n, 1), .22 * RATE) * np.minimum(np.log2(np.arange(1, parts + 1)), 3.5) + .5 * tube.stirs * wander(rng, (n, parts), .15 * RATE) * (np.arange(parts) > 0)).astype("f4")
+    if tube.turns:
+        amp *= db(tube.turns * wander(rng, (n, 1), .7 * RATE) * (np.minimum(np.log2(np.arange(1, parts + 1)), 3.5) - .6)).astype("f4")
     f = 440 * 2 ** ((pitch - 69) / 12)
     m = n * HOP
     t, grid = np.arange(m), np.arange(n) * HOP
