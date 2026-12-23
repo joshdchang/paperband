@@ -91,6 +91,29 @@ What is still weak: the singer changes age when the tune climbs or falls a long 
 | The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." Then, of this one: "7 is directionally better but still not inspired" | My reading: The biggest and most euphoric of the eight, so the nearest. What is missing is a tune worth it; and the made-up man | Stopped, then taken up again: see the next row |
 | The same version, after hearing the new songs too | 23 Dec 2026, about 11:35 | "I really do like the opening and chorus of glitter in the milk, just some of the elements there are like a bit too weird. I think it's good. I think it's good you took risks here. Um, but, How can we like? Maybe produce it without the fake vocal and refine some of the structure and elements of it to make it really, really, really good. I think we can get there with glitter in the milk. Don't take this as like a little light pass. Actually, actually go deep on every single part of it and make it excellent." | He likes the opening and the chorus. Too weird: to be found player by player, most likely the machines' clatter, the steel's first bends and the made-up man | Every part made again, no made-up voice: see "Made again" |
 
+## Made again
+
+23 Dec 2026. Josh: "I really do like the opening and chorus of glitter in the milk, just some of the elements there are like a bit too weird … Maybe produce it without the fake vocal … actually go deep on every single part of it and make it excellent." The build is in `tries/again` until it beats what he has.
+
+**Who is weird?** The opening and the first chorus, whole and then every player alone, two new listeners each with his card. All four said the same.
+
+| | Most to blame | What was done |
+| --- | --- | --- |
+| Weird | the steel's scoops ("a comic voice", "making a joke about" the tune), then the synth sparks ("toy keyboard"), the plucked sequencer ("rubber ball", "a game soundtrack"), the machines | Steel: every note is picked where it is; one is reached for in each phrase. Sparks and sequencer thrown out |
+| Scattered, noisy | the machines' clatter, first every time ("fills every gap"), then sparks and sequencer | The machines have their notes back, wood and iron, no second stroke. They lock once, thin to three notes under the steel, and are gone when the floor comes |
+| Ominous, cheap | the pump, the second singers (heard as a whistle), the chopped synth chords | Pump and singers out; the chords are held, wide, and only lean back from the kick |
+| Must stay | the door, the knocks finding a beat, the steel's tune, the floor arriving, both acoustic guitars, both kicks, the bass, the tune | Kept, in the same order and at the same seconds |
+
+**Who carries the tune with nobody singing?** Asked in the real mix.
+
+| Where | Tried | What listeners said |
+| --- | --- | --- |
+| Opening, new against his, each twice | | The new one, "about 90%": 8, 8, 8 against 6, 6, 5. "Like seeing the landscape open up through a window." |
+| First verse, parts alone | felt piano, cello, clean electric, steel, cello with electric | Piano first ("somebody sitting in a room playing something for you", 8.5), cello second ("genuine yearning", but bowed note by note). Electric "comic", steel "quaint" |
+| First chorus, six ways, each twice, two listeners | steel with a cello an octave under, steel alone, piano, electrics, steel with electric, and the one he has | The one he has came last both times. Steel with cello 1st and 3rd ("one last look at a place you're leaving"), steel alone 3rd and 1st, piano 2nd and 2nd. A cello alone with the tune was "a dramatic score": never by itself |
+
+So: the piano has the first verse, the cello the second, the steel has the opening and every chorus with the cello coming up only under its long notes, and in the still middle the piano hands the tune to the cello.
+
 ## Sounds used
 
 Every one is CC0, from FSD50K; the full list with makers is `found/SOURCES.json`, and the ones in the song are in `found/SOURCES.md`.
