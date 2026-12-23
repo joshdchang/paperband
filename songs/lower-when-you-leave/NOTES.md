@@ -109,3 +109,9 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 - **The question at the end.** Somebody who heard all eight endings in a row said to cut the hum that comes back after the van stops, and go straight to the little tune. With words, blind, both ways: with the question 8, without 7. "The best moment is 'Is that how you sound?' emerging
   over the last of the engine noise. It earns its place. I like that the little tune appears to answer it." Without it, "the wait feels a little long". So it stays.
 - Still weak: from the high end of the last chorus down into "A pound says" he is "distinctly more like a man", and that is where one listener lost him. As a person, 6 there.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: A made-up man with words, taken for a young woman by a listener; narrower than Static (.20) | Stopped. Nothing here goes on as it is |

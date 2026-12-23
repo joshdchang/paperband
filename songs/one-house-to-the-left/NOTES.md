@@ -169,3 +169,9 @@ Changed: the first verse is sung through, not told, 0.8 dB further back and with
 **yarrow-285, two passages, the version before beside this one, this one hidden twice in the first.** This one liked best in both: narrowly in the verse and chorus (play again 8 and 8 against 7; the hidden pair "the same"), and at 0:59 for the dog, who is now made out (9 against 8). A person 7, and 8 in the passing. Only talking 4, nasal 5, bored 3, trying too hard 2, musical theatre 2, old 2. "'Monday I was somebody's mother / I was good at it' gets me. The second sentence is so small after the first." "'I can hear you run the bath' is the line that gets me most out of all five clips." The verse is sung more in this version than the coordinator asked for ("more said than sung"): two whole-song listeners in a row wanted it.
 Still wrong: "mother" is nearly "muller"; the second "I'm one house to the left" is the same as the first; nasal; at 1:30 he and the one next door are hard to tell apart.
 This last version has been heard whole by nobody: in these two passages only.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: A made-up man; narrow (.18) for a song made of bells and ringing guitars | Stopped. Nothing here goes on as it is |

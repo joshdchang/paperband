@@ -133,3 +133,9 @@ The rule from the voices lane is that the made-up man who sings words is not goo
 ## The whisper
 
 Made twice. Our own shaped noise was heard by a speech recogniser as "hot spice if you're a". The one in the song is a small free speech model's mouth (Kokoro 82M, Apache 2.0) with every trace of its voice replaced by breath, and is recognised word for word.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: A whispered lead for three minutes; 40% of it more than 12 dB under its loud part; nearly mono (width .05, Static .28) | Stopped. Nothing here goes on as it is |

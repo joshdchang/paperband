@@ -9,9 +9,11 @@ One person is going to hear these. This is what that person has said about music
 - A small tune that surprises once and stays in the head. Things that change as they come back.
 - Instruments that sound touched by a person: close wooden guitar, cello, soft bells, a slow swell behind a voice, other voices arriving as a line lets go.
 - A soft voice that phrases like somebody meaning it. It does not have to sound real.
-- Risks. A strange idea that half works beats a neat one.
+- Risks. A strange idea that half works beats a neat one. But the sound stays full and beautiful whatever the idea is: strange words over a warm, wide, generous band.
 
 **Can't stand**
+- Creepy, eerie, haunted, sinister, unsettling: if you would use one of those words, it is a fault here and never praise. So are a whispering or raspy voice up close, and long bare stretches.
+- A made-up realistic singer. "Most of the voices are super creepy" was said of eight songs whose singers a listener like you had scored 6 to 8 out of 10 for sounding like a person. The soft hum in Stay Till the Static is fine.
 - Boring, pleasant, monotonous, mellow, safe, "corporate". Something that starts and just carries on.
 - Noisy, busy, chaotic, scattered: many clever parts wanting attention at once.
 - Sappy, sweet, melodramatic, stage-musical, orchestral, children's or theme-park music. Anything comic or cute, stomps, clapped hooks.

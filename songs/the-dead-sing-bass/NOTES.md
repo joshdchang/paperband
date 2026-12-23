@@ -117,6 +117,7 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: The dead answer from empty chairs. Listeners' praise was "haunted" and "creepy", and I took it for praise | Stopped. Nothing here goes on as it is |
 
 ## Sounds used
 

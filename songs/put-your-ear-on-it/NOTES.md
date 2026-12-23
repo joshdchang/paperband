@@ -53,6 +53,7 @@ In the last chorus the words are said once: "I only sing!", cut off, and where e
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: A made-up man and woman over one guitar and ice; the idea itself is dread; nothing full until 0:37 | Stopped. Nothing here goes on as it is |
 
 ## Listeners
 

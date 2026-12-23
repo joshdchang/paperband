@@ -88,6 +88,7 @@ What is still weak: the singer changes age when the tune climbs or falls a long 
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." Then, of this one: "7 is directionally better but still not inspired" | My reading: The biggest and most euphoric of the eight, so the nearest. What is missing is a tune worth it; and the made-up man | Stopped. Nothing here goes on as it is |
 
 ## Sounds used
 

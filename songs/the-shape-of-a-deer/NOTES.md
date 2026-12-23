@@ -164,3 +164,9 @@ accepting that nobody will answer… resist making the second question more dram
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/instruments/stairwell.py`, `banks/README.md`); the driver is the made-up man in `soundings/voice/worded.py`; the steel plate is `clanks` from `banks/trains`; bass, drums and guitars are ours.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: A made-up man; somebody missing in the passenger seat; narrow (.16) | Stopped. Nothing here goes on as it is |

@@ -97,3 +97,9 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 | Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
 | Her words and her sister's | Kokoro 82M's made voices `bf_emma` and `af_nicole`, Apache 2.0, through `soundings/voice/line.py` | free |
 | Bass and kick | ours, `soundings/instruments/trapdoor.py` | ours |
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." | My reading: Said near a whisper, bent on to a tune, over almost nothing but bass; nearly mono (.07) | Stopped. Nothing here goes on as it is |

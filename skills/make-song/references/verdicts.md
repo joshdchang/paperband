@@ -112,6 +112,14 @@ of mystical and specific and direct".
 but carries" (his example was Caves), and of strings: "not necessarily nothing
 orchestral, but that shouldn't be the first thing I think".
 
+**Eight songs in one night** (23 Dec 2026: A Town Knocks Back, Lower When You Leave, Put Your Ear On It, One House to the Left, River in a Drawer, Glitter in the Milk, The Dead Sing Bass, The Shape of a Deer). "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." Then: "7 [Glitter in the Milk] is directionally better but still not inspired".
+**General**, my reading:
+- **Listeners were asked "would you play it again" and answered with "haunted", "creepy", "quiet dread", and that was counted as praise.** About thirty rounds then pulled every song that way. They weren't given his card. A listener who judges for him gets `taste/card.md` (`soundings taste guess`), and those words are faults.
+- **The made-up singer was chosen on "is it a person", 6 to 8 of 10.** His card already said he can't stand a voice "trying to be human and just missing". More human is not less creepy. The voice he has never minded is the soft hum of Stay Till the Static.
+- **"Strange" was read as a licence for bare.** Five of the eight ideas are about dread, absence or the dead. He asked for crazy and untried; he never asked for dark. The idea may be strange; the sound is full and beautiful from the first bars.
+- Measured: all eight are narrower than Static and Wildest Dreams (sides .05 to .20 of the sound, against .28 and .24). Warmth and hiss don't tell them apart: Wildest Dreams is as bright as they are.
+- The one he liked best is the biggest and most euphoric one, and what it lacks is the tune.
+
 ## 4. The voice tests
 
 He rated ways of carrying a melody without a real singer. **These numbers are relative**: "Okay i

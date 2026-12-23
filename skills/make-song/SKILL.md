@@ -241,17 +241,20 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 - Hits land on the grid; feel comes from a few milliseconds and from strength.
 
 **The voice** is a stand-in, and never a recording of a real singer: he has ruled it out.
-Who has the lead is one word in `voice.py`, `sung_by(WHO, ...)`: somebody who doesn't exist
-singing the words, the words said near a whisper, or a hum with a mouth for the vowels. Blind,
-the sung words were taken for a person far more often than the hum on every song they were
-tried on (numbers in `references/person.md`); try a man and a woman on the passage that lies
-highest. Choose the key for whoever sings before the band is built: the same passage over plain
-chords, as written, three and five semitones lower ("Move the song, not the singer"). Keep the hum beside them as `hummed`, for him to sing over: `soundings mix hum`.
+**The lead is the soft hum**, `sung_by("hum", ...)`, the one he loves in Stay Till the Static. On 23 Dec
+2026 he heard eight songs led by made-up singers and whispers: "Most of the voices are super creepy."
+Listeners had scored those singers 6 to 8 of 10 for being a person, so that score says nothing
+about whether he will like one. Don't send him a made-up singer or a whisper again unless he asks.
+Choose the key so the hum is warm: the same passage over plain chords, as written, three and five lower.
 For the hum, aim for pretty and clear. A brighter singer with clearer consonants lost to it in
 four blind comparisons out of four, and the older `choir` reads as a buzzy horn. A clear, high
 voice with no body under it is "grating": keep the soft hum and its low shadow leading, and let
 the open mouth only say which vowel. Letting an instrument or other voices join as she lets go
 of a line was rated highest of anything tried.
+
+**Full and beautiful, whatever the idea is.** "You took creative and did creepy and weird and raspy and
+minimal. They should still sound full and beautiful." A strange idea is wanted; a dark, bare or eerie
+sound is not. If a listener says haunted, creepy or unsettling, that is a fault to mend.
 
 ## 7. Be the one who says no
 
