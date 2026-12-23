@@ -3,7 +3,7 @@ from . import SLUG, TITLE  # noqa: F401
 from .score import FAN, SCORE as s, SHEET as page
 from .band import SECTIONS
 
-IDEA = "A hotel at three in the morning. One air shaft runs past every room, and its fan hums a low B. Somebody is playing to themselves, and it's sad, because of the B. Then the fan is switched off. No words, and nobody sings any: it's a band of strangers who don't know yet that they're one."
+IDEA = "A hotel at three in the morning. One air shaft runs past every room, and its fan hums a low B. Somebody is playing to themselves, and it's sad, because of the B. Then the fan is switched off. No words. It's a band of strangers who don't know yet that they're one."
 NAMES = dict(shaft="The fan", open="Off", v1="Another room", lift1="The stairs", c1="The one that springs", v2="The one that sighs", lift2="The stairs", c2="The one that springs", alone="Listening", spin="The switch", hum="The fan", c3="Together", home="Doors")
 TEXT = {}
 MOMENTS = [
@@ -14,7 +14,8 @@ MOMENTS = [
     ("c1", 0, 0, "Everybody who is awake plays his."),
     ("v2", 0, 0, "Everybody with a horn plays hers."),
     ("alone", 0, 0, "They listen."),
-    ("spin", 0, 0, "A switch, a long way down."),
+    ("alone", 7, 0, "A switch, a long way down."),
+    ("spin", 0, 0, "She tries three notes of his."),
     ("hum", 0, 0, "Only the fan."),
     ("hum", 2, 0, "One player has never been heard, because he only plays along with it."),
     ("c3", 0, 0, "Both tunes. They always fitted."),
@@ -37,6 +38,6 @@ def lit(*rows, floor=.35):
 
 
 _t = lambda name, bar=0, q=0: round(s.at(s.S(name, bar), q), 2)
-CUE = dict(beat=round(s.U, 4), zero=s.lead, fan=[[round(max(0, float(x)), 2) for x in r] for r in FAN], glad=[_t("shaft", 3), _t("spin")], together=[_t("c3"), _t("home")], end=round(s.at(s.total), 2),
+CUE = dict(beat=round(s.U, 4), zero=s.lead, fan=[[round(max(0, float(x)), 2) for x in r] for r in FAN], glad=[_t("shaft", 3), _t("alone", 7)], voices=[_t("c3", 8), _t("home")], together=[_t("c3"), _t("home")], end=round(s.at(s.total), 2),
            drums=[[round(s.at(a), 2), round(s.at(z), 2)] for _, a, z in SECTIONS],
            rooms=[lit("piano", "left"), lit("harp"), lit("squeeze"), lit("horns"), lit("fingers", "strum"), lit("stomps", "claps", floor=.9), lit("upright", "bass"), lit("lead", floor=.9)])

@@ -30,13 +30,14 @@ def fan():
     turn = 2 * np.pi * np.cumsum(B * v * (1 + .0007 * (slow(.9, 1) - 1))) / SR
     out = np.zeros((n, 2), "f")
     # the shaft is a pipe: it likes some of the wheel's overtones and not others, and those are the ones a small loudspeaker can play
-    for k, g in {1: 1., 2: .8, 3: .42, 4: .34, 5: .05, 6: .16, 8: .1, 9: .03, 12: .035, 16: .014}.items():
+    for k, g in {1: 1., 2: .8, 3: .5, 4: .4, 5: .05, 6: .16, 8: .1, 9: .03, 12: .035, 16: .014}.items():
         for side in (0, 1):
             y = np.sin(k * turn + rng.uniform(0, 2 * np.pi)) + .35 * np.sin(k * turn * 1.0011 + rng.uniform(0, 6))
             out[:, side] += (g * y * slow(.35 + .1 * k, .13) * v ** (1.1 + .25 * k)).astype("f")
-    out *= (1 + .16 * np.sin(turn / 6) + .07 * np.sin(turn / 3 + 1))[:, None].astype("f")  # six blades, one of them bent
+    bent = .05 + .4 * np.clip(1 - v, 0, .6)  # six blades, one of them bent: at full speed it is a hum, and as it slows you begin to hear them go by
+    out *= (1 + bent * np.sin(turn / 6) + .4 * bent * np.sin(turn / 3 + 1))[:, None].astype("f")
     puff = np.stack([sosfilt(butter(2, [140, 900], "bandpass", fs=SR, output="sos"), rng.normal(size=n)) for _ in (0, 1)], 1)
-    out += (.55 * puff * (v ** 2.5 * (1 + .5 * np.sin(turn / 6 + .5)))[:, None]).astype("f")
+    out += (.3 * puff * (v ** 2.5 * (1 + 2 * bent * np.sin(turn / 6 + .5)))[:, None]).astype("f")
     mid = out.mean(1, keepdims=True)  # in the middle of the building, not one half in each ear
     side = out - mid
     return (1.4 * mid + .5 * band(side, 160, 6000)) * .1

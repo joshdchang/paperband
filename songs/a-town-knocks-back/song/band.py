@@ -186,14 +186,14 @@ def crowd():
     return voice.town(page.sings("crowd"))
 
 
-def air(at, long, into, together, seed, people=60):
+def air(at, long, into, together, seed, people=26):
     """Sixty people taking one breath, or letting it go. Only air: no throats in it, nothing below 400, or it is an animal. together: how many seconds apart they are."""
     out, rng = silence(s.N), np.random.default_rng(seed)
     for j in range(people):
         pan, size, far, d = rng.uniform(-1, 1), rng.uniform(.88, 1.15), rng.uniform(-10, -3) + 7 * (j < 7), long * rng.uniform(.8, 1.15) * (.8 if j < 7 else 1)
         n = round(d * 48000)
         u, x = np.linspace(0, 1, n), rng.standard_normal((n, 1)).astype("f").repeat(2, 1)
-        y = sum(g * band(x, f / size * .8, f / size * 1.25) for f, g in (((900, .8), (1900, 1.), (3600, .5)) if into else ((620, .9), (1350, 1.), (2700, .3))))
+        y = sum(g * band(x, f / size * .86, f / size * 1.16) for f, g in (((900, .8), (1900, 1.), (3600, .5)) if into else ((620, .9), (1350, 1.), (2700, .3))))
         shape = np.sin(np.pi * u ** (1.5 if into else .55)) ** 1.6
         put(out, y / y.std() * .05 * shape[:, None].astype("f"), at + rng.normal(0, together * (1.6 if j < 7 else 1)) - (d - long) / 2, far, pan)
     return band(out, 400, 6500) / np.sqrt(people) * 2

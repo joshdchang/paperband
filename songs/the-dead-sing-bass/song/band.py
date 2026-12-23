@@ -25,7 +25,7 @@ def bench(name):
     """The first two times there is no break to hide in, and more of them, and they are frighteningly ready: everybody on the note at once. After that they are people."""
     how = SIDES[name]
     rows, z = page.sings(name, 56), s.at(s.S("break")) - .1
-    y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how | dict(loose=1.35)), name=name)
+    y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how | dict(loose=1.7)), name=name)
     y1, wet1 = side(s, [r for r in rows if r[0][0] < z], seats(**how | dict(n=how["n"] + 3, wide=how["wide"] * 1.25, seed=how["seed"] + 50, loose=.6)), name=name, walls=-3, rt=1.5)
     return y + y1, wet + wet1
 
@@ -43,14 +43,14 @@ def keyer():
 
 
 def bass_side():
-    """The side nobody has heard: many, soft, near. They go up to the second note as one, and hold it as one long breath each; the ones who run short come back on a closed mouth, where you can't hear them start. Every start in here
+    """The side nobody has heard: many, soft, near. Three pairs stay on her first note when the rest go up, so that it is an open fifth and plainly more than one man. They go up as one, and hold it as one long breath each; the ones who run short come back on a closed mouth, where you can't hear them start. Every start in here
     that could be heard made it "several fellows trying to get a phrase started"."""
     (a, p, d, *_), (b, q, e, *_) = page.sings("basses", 56)[0]
     y, rng = silence(s.N), np.random.default_rng(77)
     for i in range(10):
         long = e * (1 if i < 2 else rng.uniform(.5, .97))
-        row = [(a, p, d, "la", 0), (b, q, long, "la", 0)]
-        near, wet = side(s, [row], seats(("deep", "uncle"), 2, .42, .45, seed=60 + i, size=1.04, down=(-12, -12), loose=.35, roam=1.3), name="basses", bright=0, walls=-9, rt=1.5)
+        row = [(a, p, d, "la", 0), (b, p if i in (1, 4, 7) else q, long, "la", 0)]
+        near, wet = side(s, [row], seats(("deep", "uncle", "tenor")[i % 3], 2, .4, .55, seed=60 + i, size=1.04, down=(-12, -12), loose=.8, roam=1.6), name="basses", bright=0, walls=-9, rt=1.5)
         y += (near + wet) / 3
         if i > 5:  # back in, under the others
             t = b + long * rng.uniform(.5, .62)
@@ -64,7 +64,7 @@ def bass_side():
 
 def dead():
     """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
-    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .15, .8, seed=31, size=1.05, down=(-12, -24, -12), loose=1.3), name="dead", bright=5, walls=-3)
+    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .15, .8, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
     return fx(y + wet, bell(180, 3, .8))
 
 

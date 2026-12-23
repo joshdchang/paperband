@@ -22,9 +22,23 @@ function scene(g, W, H, t, beat, cue, calm) {
     const hit = k >= 0 && !calm && on ? .12 * Math.max(0, 1 - ((t - cue.zero) / cue.beat % 1) * 2.5) : 0;
     g.fillStyle = on ? rgba(.1 + (.62 + hit) * on) : 'rgba(255,255,255,.022)'; g.fillRect(x + pad, y + pad, rw - 2 * pad, rh - 2 * pad);
     g.strokeStyle = 'rgba(255,255,255,.10)'; g.strokeRect(x + pad, y + pad, rw - 2 * pad, rh - 2 * pad);
-    if (k >= 0 && on > .02) {  // somebody, standing in the light
-      const px = x + rw * (c > 1 ? .4 : .6), py = y + rh - pad, s = rh * .5, sway = calm ? 0 : Math.sin((t - cue.zero) / cue.beat * Math.PI + k) * s * .035;
-      g.fillStyle = `rgba(12,15,22,${.85 * on})`; g.beginPath(); g.ellipse(px, py, s * .2, s * .66, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(px + sway, py - s * .84, s * .15, 0, 7); g.fill();
+    const singing = k < 0 && all && t > cue.voices[0] + (c + f) * .15 && t < cue.voices[1];
+    if ((k >= 0 && on > .02) || singing) {  // somebody, against their own lamp, and what they play
+      const px = x + rw * (singing ? .5 : c > 1 ? .62 : .38), py = y + rh - pad, s = Math.min(rh * .62, rw * .74), d = c > 1 ? -1 : 1, sway = calm ? 0 : Math.sin((t - cue.zero) / cue.beat * Math.PI + k) * .03;
+      g.save(); g.beginPath(); g.rect(x + pad, y + pad, rw - 2 * pad, rh - 2 * pad); g.clip(); g.translate(px, py); g.scale(d * s, s);
+      g.fillStyle = g.strokeStyle = `rgba(20,19,20,${singing ? 1 : on > .98 ? 1 : on * .8})`; g.lineCap = 'round'; g.lineJoin = 'round';
+      const box = (a, b, w_, h_) => g.fillRect(a, b, w_, h_), limb = (w_, ...q) => { g.lineWidth = w_; g.beginPath(); q.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.stroke(); };
+      const sit = k === 0 || k === 4 || k === 2, up = sit ? .16 : 0;
+      g.rotate(sway); g.beginPath(); g.arc(0, -.98 + up, .1, 0, 7); g.fill(); limb(.2, [0, -.74 + up], [0, -.46 + up]);  // head, body
+      if (sit) { limb(.1, [0, -.36], [.24, -.34], [.24, 0]); limb(.05, [-.12, -.28], [.1, -.28], [.1, 0]); limb(.05, [-.12, -.28], [-.12, 0]); } else limb(.1, [-.05, -.46], [-.07, 0]), limb(.1, [.05, -.46], [.09, 0]);
+      if (k === 0) { limb(.06, [.02, -.64], [.36, -.5]); box(.36, -.78, .26, .78); box(.3, -.5, .1, .07); }
+      if (k === 1) { limb(.06, [.03, -.76], [.2, -.7], [.13, -.93]); box(.07, -.97, .16, .055); }
+      if (k === 2) { const o = calm ? .1 : .1 + .06 * Math.sin((t - cue.zero) / cue.beat * Math.PI / 2); for (let i = 0; i < 5; i++) box(-.02 + i * o * .7, -.66, .045, .3); box(-.12, -.68, .1, .34); box(o * 3.3, -.68, .1, .34); }
+      if (k === 3) { limb(.06, [.03, -.7], [.24, -.86]); limb(.045, [.1, -.93], [.56, -.93], [.56, -.8], [.24, -.8], [.24, -.93]); g.beginPath(); g.moveTo(.54, -.95); g.lineTo(.74, -1.06); g.lineTo(.74, -.8); g.fill(); }
+      if (k === 4 || k === 7) { const q = k === 4 ? .1 : 0; g.beginPath(); g.ellipse(.06, -.5 + q, .17, .12, -.35, 0, 7); g.fill(); limb(.05, [.1, -.52 + q], [.62, -.72 + q]); limb(.055, [.02, -.76 + q], [.36, -.64 + q]); }
+      if (k === 5) { const b_ = calm ? 0 : Math.abs(Math.sin((t - cue.zero) / cue.beat * Math.PI / 2)); limb(.06, [0, -.76], [.2, -.7 - .1 * b_], [.1, -.9]); limb(.06, [0, -.76], [-.2, -.7 - .1 * b_], [.06, -.92]); }
+      if (k === 6) { g.beginPath(); g.ellipse(.26, -.34, .16, .3, 0, 0, 7); g.fill(); limb(.05, [.26, -.5], [.24, -1.2]); limb(.055, [.02, -.76], [.24, -.92]); limb(.055, [.02, -.7], [.22, -.52]); }
+      g.restore();
     }
   }
   // the shaft

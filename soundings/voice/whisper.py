@@ -18,7 +18,7 @@ from ..sound import band, bell, comp, fx, trim
 
 HOME = BANKS.parent / "models" / "kokoro"
 FROM = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/"
-VOICES = "af_nicole af_heart af_bella af_kore af_sarah am_adam am_michael am_fenrir am_onyx am_puck bf_emma bf_isabella bm_george bm_lewis bm_fable".split()
+VOICES = "af_nicole af_heart af_bella af_kore af_sarah am_adam am_michael am_fenrir am_onyx am_puck bf_emma bf_isabella bm_george bm_lewis bm_fable af_alloy af_aoede af_jessica af_nova af_river af_sky am_echo am_eric am_liam bf_alice bf_lily bm_daniel".split()
 WIN, HOP = 960, 120
 
 

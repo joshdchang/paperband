@@ -24,9 +24,10 @@ MOMENTS = [
     ("c1", 4, 0, "They have learned the name, but only the vowels."),
     ("v2", 7, 1, "And nobody does."),
     ("stairs", 0, 0, "Sticks on the rims, one foot each. Sixty people trying to be quiet."),
-    ("c3", 0, 0, "The door. It is the same band it has been all along, and now it is in the room. She whispers two lines; the rest is theirs."),
-    ("wall", 0, 0, "What was whispered at the start, played by all of them from no distance at all. Then sixty people breathe in, and hold it."),
-    ("lean", 0, 0, "They lean over the bed: sticks on rims, one boot, lips. This time it is \"you\" who come an inch."),
+    ("c3", 0, 0, "The door. It is the same band it has been all along, and now it is in the room. The voices stay out in the street, with nothing but the vowels."),
+    ("c3", 3, 1, "Everything stops for an inch."),
+    ("wall", 0, 0, "Two knocks, by all of them, from no distance at all. Then nothing."),
+    ("lean", 0, 0, "They are further off again. This time it is \"you\" who come an inch."),
     ("stay", 0, 0, "They stop, and they are still there."),
     ("stay", 4, 3, "From the other side of the bed."),
 ]

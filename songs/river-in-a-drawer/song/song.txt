@@ -90,15 +90,16 @@ words    don't you don't you MISS ~ ~ me WHO'S it NOW
 crowd    ................|................|..4'--2'1'--6---|................
 crowd:   MISS ~ ~ me
 hands    B.........RLB...|B.........RLB...|B.....O.B.O.R.O.|T.O.R...B.RLB...
+# This time she only says half of the rule, and holds it. The word is gone from the line after it too, and the hands fall in the hole.
 == c2 5-8 like c1 5-8
 bass     ................|................|7b,...1---------|3b--------------
 door     ................|................|9...8...........|9...............
 spoon    ................|................|................|................
-hands    ................|B...........RLB.|B.........O.....|....O.O.OROLOROL
-sing     4-5-6-1'2'--1-2-|6---5-3-....1-3-|2...4-3-1-2-----|----............
-words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM
-crowd    ................|6---5-3-........|2...4-3-1-2-----|----............
-crowd:   MISS me ~ MISS! you HAVE to SWIM
+hands    ................|B...............|B.........O.....|....O.O.OROLOROL
+sing     4-5-6-1'2'------|6---5-------1-3-|....4-3-1-2-----|----............
+words    WHO was it THEN ~ / MISS me if you you HAVE to SWIM
+crowd    ................|................|....4-3-1-2-----|----............
+crowd:   you HAVE to SWIM
 
 # Nobody plays but the backs of their hands. Then for the first time the other one answers, and a heart starts under the two of them.
 == who 1-3
@@ -166,6 +167,8 @@ sing     4-5-6-1'2'--1-2-|6---5-3-....1-3-|2...4-3-1-2-----|----........1-2-
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't you
 other    ........5---....|................|................|................
 other:   ME
+crowd    ................|6---5-3-........|2...4-3-1-2-----|----............
+crowd:   MISS me ~ MISS! you HAVE to SWIM
 # The last time round nobody waits for anybody.
 == c4 1-4 like c1 1-4
 other    ................|................|................|............6,--
@@ -178,8 +181,8 @@ bass     4-------4---..44|1-------1---1-11|7b,-----7b,-7b,-|4-------4---4-44
 table    ....6.......6...|%|%|%
 far      ....7.......7...|%|%|%
 many     8.......8.678...|%|%|%
-choir    6-------5---3---|1'------6---5---|..4'--2'1'--6---|2'--6-1'--------
-choir:   MISS me ~ MISS me ~ MISS ~ ~ me WHO'S it NOW
+choir    6---------------|1'--------------|4'------6-------|2'------1'------
+choir:   OO OO OO ~ OO ~
 == c4 5-8 like c3 5-8
 chords   C|F|Bb|Bb
 sing     ............1-2-|6---5-3-....1-3-|2...4-3-1-2-----|------..5---1'--
@@ -192,8 +195,8 @@ crowd:   MISS me ~ MISS! you HAVE to SWIM don't YOU
 table    ....6.......6...|%|%|6...6...6.6.6.6.
 far      ....7.......7...|%|%|7...7...7.7.7.7.
 many     8.......8.678...|%|8.......8.....8.|8...8...8.8.8.8.
-choir    4-5-6-1'2'------|6-------5---3---|2...4-3-1-2-----|------..5---1'--
-choir:   WHO was it THEN ~ MISS me ~ MISS! you HAVE to SWIM don't YOU
+choir    4-------2'------|6---------------|2-------4-------|2-----..5---1'--
+choir:   OO ~ OO OO ~ OO don't YOU
 
 # Where the word would be, the hands miss. Nothing. Then she asks once more, by herself, slowly, and no hand comes for it.
 == miss 1-3
