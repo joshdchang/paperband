@@ -9,7 +9,7 @@ from soundings.desk import Desk
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 
-BUS = dict(hands=dict(clap=0, own=6, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(breath=0, drawer=0),
+BUS = dict(hands=dict(clap=0, own=6, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(breath=0, drawer=0, house=0),
            sister=dict(other=0), crowd=dict(crowd=0), voice=dict(lead=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
@@ -30,7 +30,7 @@ def treat(x, d):
     if "miss" in d.score.form:
         t = d.score.at(s.S("miss"), 0)
         for k in x:
-            if k not in ("clap", "own", "body"):
+            if k not in ("clap", "own", "body", "house"):
                 x[k] = x[k] * d.curve(np.interp(d.clock, [t - .012, t + .004], [1, 0]))
 
 

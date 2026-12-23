@@ -31,6 +31,9 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
 
 ## Listeners, round by round
 
+1. **Hook contest, twelve hooks** (`song/hooks/1-twelve.txt`, blind, a fresh listener). "Don't you miss me" over the swinging clap won, with moderate confidence; "Who's it now?" came second. The hidden repeat tied with itself. Advice: let the third "miss" miss its clap; the space after the first "me" was too long. Both taken.
+2. **Hook contest, six rewrites** (`song/hooks/2-swing.txt`, blind, another listener). First, the one with the high third "miss": "a single moment I'd involuntarily sing tomorrow"; "Suddenly I heard the sister actually asking whether she'd be missed". Second, the one where the late "miss" runs into "Who's it now?": "the most complete sequence I'd remember", "the most convincing conversation". The repeat tied again. Advice: the last "miss" on the same high note, short, then a hole, then "you have to swim". The chorus is those two joined, with that advice.
+
 ## Sounds used
 
 | Sound | Source | Licence |

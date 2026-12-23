@@ -28,4 +28,14 @@ def drawer():
     return out
 
 
-PLAYERS = dict(breath=breath, drawer=drawer)
+def house():
+    """The room they are in. You only notice it when they stop: under the opening until the floor goes, and again after the last miss (Red Library Ambience R10-03, CC0)."""
+    out = silence(s.N)
+    y = band(found("R10-03-Noisy-Room-Tone", 5, 16), 70, 7000)
+    y = y / y.std() * .0024
+    put(out, trim(y[: round((s.at(s.S("fall")) - .25) * SR)], .3, .004), .25, 0, 0)
+    put(out, trim(y[: round((s.N / SR - s.at(s.S("miss")) - .02) * SR)], .02, .003), s.at(s.S("miss")), 0, 0)
+    return out
+
+
+PLAYERS = dict(breath=breath, drawer=drawer, house=house)
