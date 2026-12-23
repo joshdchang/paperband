@@ -99,3 +99,13 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 
 - Every listener says the voice, alone, is a flute, a horn or a synth: the same roundness on every note, no mouth closing, no breath taken. In verse one it is "cute". The shape of the phrases is what they believe.
 - The drums are "very regular", and the loud middle of the half still crowds its own tune a little.
+
+## Turn three: it has its words
+
+- A made-up man (the tenor, an octave under the page) sings the real words, moved by the same hand as the hum (`voice.lead`). The hum stays as `hummed`: `soundings mix hum`.
+- **Verse two into the second chorus**, blind, the hum there twice and tied with itself: him 7 of 10 for a person, 8 to play again; the hum 1 and 4. "Slightly wounded, singing to somebody"; "'and here you are' has a lovely, resigned quality". Taken for a young woman there. Wanted: the
+  four lefts not all struck alike.
+- A woman (the girl) sang all of it too: 7 / 7 in the first chorus, but "quite nasal, childlike, slightly theatrical" in the second. Not used.
+- **The question at the end.** Somebody who heard all eight endings in a row said to cut the hum that comes back after the van stops, and go straight to the little tune. With words, blind, both ways: with the question 8, without 7. "The best moment is 'Is that how you sound?' emerging
+  over the last of the engine noise. It earns its place. I like that the little tune appears to answer it." Without it, "the wait feels a little long". So it stays.
+- Still weak: from the high end of the last chorus down into "A pound says" he is "distinctly more like a man", and that is where one listener lost him. As a person, 6 there.
