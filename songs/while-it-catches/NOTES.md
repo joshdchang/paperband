@@ -24,7 +24,9 @@ Everybody with the tune is on the `voice` bus, so `while-it-catches-band-only` i
 | First chorus again, equally loud | steel, wooden guitar over a steel, felt piano over a steel | Wooden guitar over steel: "the most like somebody having something to say". Steel second, "a session guitarist taking a solo" |
 
 So: felt piano for what is said to one person (verses, lead-in, dawn, the end); wooden guitar with a steel holding its vowels for the choruses; the steel by itself only where the valley has the tune at the end and she answers over it.
-The band alone was heard once, before the high strings were thinned: "it holds up surprisingly well without him", but the mandolin and piano finished his sentences. They now play the figure only in his rests.
+The band alone was heard twice: "it holds up surprisingly well without him", "alive enough to listen to without the singer, though it sags twice" (1:07 and 1:43). High strings were thinned so that they answer in his rests. Until the second of those listens the valley's guitars were still in the band mix by mistake; since then neither they nor the lead can be measured in it.
+
+**The whole song, heard blind by a new listener each time:** 7 and 7.4 with the hum, 7.5; then with instruments 7, 7, 7.2, 7, 7 and 7.5. All would play it again. Best in the last one: the climb at 2:22, "like the person has finally said the thing they've been circling for two minutes". What they all still hold against it is the stand-in: its notes begin and end too much alike, most of all bare, at 0:15 and 1:02. That is what his voice, or the better instruments being built, is for.
 
 **Before that, the hum** (kept for what it taught; nothing below is in the song now). the soft hum, straight on to its notes. Josh's own gestures were tried and scooped into the low notes like "a funny little horn"; straight won on both hidden copies. A stand-in, no words sung.
 

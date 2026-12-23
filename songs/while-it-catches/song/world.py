@@ -47,7 +47,6 @@ def match():
     out = silence(s.N)
     x = cut("415155", .6, 3.1, 0, (.01, 1.2))
     x = (x * 10 ** (np.interp(np.arange(len(x)) / SR, (.8, 1.6), (0, 3)) / 20))[:, None].repeat(2, 1).astype("f")  # and it goes on burning under the first notes
-    x = fx(band(x, 120, 9000), shelf(3000, -4))
     x = x + .12 * room(x, .5, 1., 5000)[:len(x)]
     put(out, x / np.abs(x).max() * .5, s.at(0) - 1.24, -3.5, .06)
     return out

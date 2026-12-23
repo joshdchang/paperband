@@ -135,7 +135,7 @@ def valley():
     for some, far in (([r for r in rows if r[0][0] < lit], .6), ([r for r in rows if r[0][0] >= lit], 1)):
         for seed, late, where, name, by in ((12, 0, -.7, "guitar", 0), (21, .016, .7, "guitar", 0), (33, .008, .1, "mandolin", 12)):
             y = struck([[(at + late, p, d, w, k) for at, p, d, w, k in r] for r in some], name, by, 1.15 * far, seed)
-            out += far * even(y.mean(1, keepdims=True) * np.sqrt([1 - where, 1 + where]).astype("f"), some, .035 if by else .05)
+            out += far * even(y.mean(1, keepdims=True) * np.sqrt([1 - where, 1 + where]).astype("f"), some, .02 if by else .05)
     return out
 
 

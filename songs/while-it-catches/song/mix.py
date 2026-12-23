@@ -15,7 +15,7 @@ PLAN = dict(
     hands=dict(c1=(-3, -2), go=-3, c2=(-2, -1), c3=(-1, 0)),
     keys=dict(c1=-10, go=-5, c2=(-10, -8), c3=-8),
     bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-9, -11), go=-7, v2=-9, c2=(-10, -8), dawn=(-6.5, -6), c3=(-8, -7), out=-6),
-    ground=dict(pre=(-14, -10), c1=(-15, -17), go=-12, c2=-16, dawn=(-14, -10), c3=(-16, -17), out=-10),
+    ground=dict(pre=(-14, -10), c1=(-15, -17), go=-12, c2=-16, dawn=(-15, -13), c3=(-16, -17), out=-10),
     valley=dict(c2=1, c3=2),
     scene=dict(open=0, pre=-9, c1=-8, v2=-7, c2=-8, dawn=-9, c3=-8, out=-4))
 SING = dict(v1=2.5, pre=3.5, c1=5.5, v2=1.5, c2=5.5, dawn=2.5, c3=5.5, out=4.5)
