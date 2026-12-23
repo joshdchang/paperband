@@ -1,8 +1,9 @@
 """The live kit and the bass player (soundings/band/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
 import numpy as np
+from scipy.signal import butter, sosfilt
 
 from soundings import SR
-from soundings.band import bassist, drummer, show
+from soundings.band import bassist, drummer, grooves, show
 from soundings.players import ensemble
 
 BEAT = [(b * 1.6 + q * .1, n, v) for b in range(6) for n, way in (("kick", "x.....x...x....."), ("snare", "....x.......x..."), ("hat", "x.x.x.x.x.x.x.x.")) for q, c in enumerate(way) if c == "x" for v in (.7,)]
@@ -63,6 +64,31 @@ def test_no_two_backbeats_alike():
     hits = [y[round((.1 + .5 * i) * SR):][: SR // 10] for i in range(8)]
     for a, b in zip(hits, hits[1:]):
         assert np.dot(a, b) / np.sqrt(np.dot(a, a) * np.dot(b, b)) < .97
+
+
+def test_a_cloth_stops_the_note_and_not_the_crack():
+    def fall(cloth):
+        got = drummer.play([(.1 + .5 * i, "snare", .9) for i in range(6)], 3.2, 2, cloth=cloth)["snare"].mean(1)
+        low = sosfilt(butter(4, [150, 300], "bandpass", fs=SR, output="sos"), got)
+        return [np.mean([10 * np.log10((y[round((.1 + .5 * i + a) * SR):round((.1 + .5 * i + z) * SR)] ** 2).mean()) for i in range(6)]) for y, a, z in ((low, .03, .1), (got, 0, .03))]
+    (ring, crack), (dead, same) = fall(0), fall(1)
+    assert ring - dead > 6 and abs(crack - same) < 4
+
+
+def test_shaped_parts_hold_a_figure_and_stop_together():
+    s = show.score(158, "D " * 16, tail=.5)
+    part = grooves.shaped("racing", s, [("verse", 0, 4), ("lift", 4, 8), ("chorus", 8, 16)])
+
+    def bar(b):
+        got = []
+        part(b, lambda q, k, v, late=0.: got.append((q, k)), lambda *a: None)
+        return got
+    for a, b in ((8, 10), (12, 14)):  # the same two bars come round again, as on the records
+        assert {h for h in bar(a) if h[1] == "kick"} == {h for h in bar(b) if h[1] == "kick"}
+    assert all({(1., "snare"), (3., "snare")} <= set(bar(b)) for b in (8, 9, 12, 13))
+    assert len(bar(13)) > len(bar(9)) - 4 and sum(k == "kick" for _, k in bar(13)) > sum(k == "kick" for _, k in bar(9)) > sum(k == "kick" for _, k in bar(8))
+    stops = grooves.holes("racing", [("lift", 4, 8), ("chorus", 8, 16)])
+    assert [b for b, _, _ in stops] == [7, 11]
 
 
 def test_a_page_plays_on_either_kit():
