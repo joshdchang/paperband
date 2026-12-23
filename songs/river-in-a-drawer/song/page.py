@@ -4,7 +4,7 @@ from .score import SCORE as s, SHEET, TUNE
 
 IDEA = "Two sisters play a clapping game that gets faster every time round, until somebody misses. The rule is the hook. The voice is a stand-in that only sings the vowels; sing it over the top."
 NAMES = dict(open="The game", fall="The floor", v1="A drawer", c1="The rule", v2="A button", c2="The rule", who="Who's it", v3="A sister", c3="The rule", c4="Faster", miss="The miss")
-CALL, LATE, ASK, THEN, MISS, SWIM = "Don't you miss me.", "Don't you", "miss me. Who's it now?", "Who was it then?", "If you miss", "you have to swim."
+CALL, LATE, ASK, THEN, MISS, SWIM = "Don't you miss me.", "Don't you", "miss, miss, miss me. Who's it now?", "Who was it then?", "If you miss", "you have to swim."
 RULE = [CALL, CALL, LATE, ASK, THEN, CALL, MISS, SWIM]
 TEXT = dict(
     v1=["My mo-ther had a riv-er and she kept it in a drawer,", "she fed it with a tea-spoon and the riv-er wan-ted more.", "One for the salt and one for the door,", "and you nev-er put your hand in to see what it's for."],
