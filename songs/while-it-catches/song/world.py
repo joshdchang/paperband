@@ -59,7 +59,7 @@ def fires():
         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
         midi = page.pitch(e, 52)
-        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -13, pan)
+        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -16 if e.bar < 2 else -13, pan)
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
     return out + .3 * far
 

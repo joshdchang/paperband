@@ -111,21 +111,21 @@ def has(who, rows):
 def lead():
     out = silence(s.N)
     lines = chosen([r for _, r in TUNE])
+    small = s.at(s.S("c2") + 4) - 1  # until the band comes in she is still talking to one person
     for section, who in CAST.items():
-        out += has(who, [r for (k, _), r in zip(TUNE, lines) if k == section])
+        mine = [r for (k, _), r in zip(TUNE, lines) if k == section]
+        out += has("felt", [r for r in mine if r[0][0] < small]) + has(who, [r for r in mine if r[0][0] >= small]) if section == "c2" else has(who, mine)
     return out
 
 
 def valley():
-    """Everybody in the rows has the tune, and she answers. Small, a piano; lit, the bows of two people."""
+    """Everybody in the rows has the tune, and she answers: three people with strings, down the hill first, and then right here."""
     rows = chosen(page.sings("crowd"), 31)
-    small = [r for r in rows if s.edges("c2")[0] <= r[0][0] < s.edges("c2")[1]]
-    lit = [r for r in rows if r[0][0] >= s.edges("c3")[0]]
-    out = has("felt", small) if small else silence(s.N)
-    if lit:
+    lit, out = s.edges("c3")[0], silence(s.N)
+    for some, far in (([r for r in rows if r[0][0] < lit], .6), ([r for r in rows if r[0][0] >= lit], 1)):
         for seed, late, where, name, by in ((12, 0, -.7, "guitar", 0), (21, .016, .7, "guitar", 0), (33, .008, .1, "mandolin", 12)):
-            y = struck([[(at + late, p, d, w, k) for at, p, d, w, k in r] for r in lit], name, by, 1.15, seed)
-            out += even(y.mean(1, keepdims=True) * np.sqrt([1 - where, 1 + where]).astype("f"), lit, .035 if by else .05)
+            y = struck([[(at + late, p, d, w, k) for at, p, d, w, k in r] for r in some], name, by, 1.15 * far, seed)
+            out += far * even(y.mean(1, keepdims=True) * np.sqrt([1 - where, 1 + where]).astype("f"), some, .035 if by else .05)
     return out
 
 
