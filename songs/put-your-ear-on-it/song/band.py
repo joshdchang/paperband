@@ -51,7 +51,7 @@ def arp():
     """The machine learns what the guitar has been picking and plays it in sixteenths. On the page 1 to 4 are the chord from the bottom and 5 to 8 the same an octave up. It comes in shut under "take your hat off", and somebody opens it."""
     at = lambda k, bar=0: s.at(s.S(k, bar), 0)
     hand = [(0, .16), (at("pre1", 2), .16), (at("h1"), .5), (at("h1", 1), .62), (at("after1"), .6), (at("after1", 3), .78), (at("v2"), .3), (at("v2", 8), .26), (at("h2"), .62), (at("bridge"), .16),
-            (at("bridge", 7), .16), (at("h3"), .2), (at("h3", 3), .26), (at("h3", 4), .68), (at("h3", 11), .84), (at("end"), .84)]
+            (at("bridge", 7), .16), (at("h3"), .2), (at("h3", 3), .26), (at("h3", 4), .68), (at("h3", 11), .84), (at("h3", 11) + 1.3, .12), (at("end"), .12)]
     row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (0 if int(e.what) < 5 else 12), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
     row += [(a, n + 12, d, v * .6) for a, n, d, v in row if a >= at("h3", 4) - .01]  # an octave on top, the last time only
     return keys("synth", row, p.secs(s), seed=11, who="arp", patch="pluck", knob=hand, env=1.7, res=.08, drive=.45, cutoff=620, amp=(.006, .7, .32, .35), filt=(.004, .45, .2, .35), warm=.3, after="juno") if row else silence(s.N)

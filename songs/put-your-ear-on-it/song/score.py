@@ -14,7 +14,7 @@ mouth.SAID.update({"horse": "aw", "breath": "eh", "job": "ah", "up": "uh","n't":
     "i'd": "ai", "say": "ei", "that's": "ae", "the": "uh", "good": "uu", "noise": "aw", "take": "ei", "hat": "ae", "some": "uh", "thing": "ih", "hea": "eh", "vy": "ee",
     "see": "ee", "if": "ih", "minds": "ai", "i": "ai", "da": "uh", "drove": "oh", "pi": "ee", "an": "ae", "o": "oh", "ver": "er", "hard": "ah", "cleared": "ee",
     "throat": "oh", "you're": "aw", "not": "ah", "cold": "oh", "count": "au", "don't": "oh", "thank": "ae", "it'll": "ih", "ask": "ae", "what": "uh", "for": "aw",
-    "near": "ee", "er": "er", "lowed": "au", "now": "au", "we": "ee", "weigh": "ei", "can't": "ae", "tell": "eh", "which": "ih", "you": "oo", "did": "ih", "last": "ae",
+    "near": "ee", "er": "er", "raised": "ei", "voice": "aw", "lowed": "au", "now": "au", "we": "ee", "weigh": "ei", "can't": "ae", "tell": "eh", "which": "ih", "you": "oo", "did": "ih", "last": "ae",
     "hear": "ee", "i'm": "ai", "and": "ae", "to": "oo", "so": "oh", "far": "ah",
 })
 

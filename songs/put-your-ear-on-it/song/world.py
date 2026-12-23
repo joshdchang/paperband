@@ -59,6 +59,7 @@ def runs():
     crack(S("h1"), 0, .18, edge=-3, way=-1, seed=5, seconds=1.9, width=700, near=12, deep=1.6)  # the one from the beginning, and this time it is the first beat of the machine
     # what comes back for "holding", the first time: low, and from the other side of the lake. The second time nothing does, and nobody says so
     crack(S("h1", 7), 0, .1, top=420, seed=31, seconds=.5, width=200, near=60, deep=2.2, after=1.8)
+    crack(S("h3", 12), 0, .11, top=700, way=-1, seed=31, seconds=.5, width=200, near=60, deep=2.2, after=1.8)  # and once more, when he says I
     return out
 
 
