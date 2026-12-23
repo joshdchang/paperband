@@ -212,24 +212,28 @@ def turn(slots=None):
     """A place at the microphone. The lock goes to the program that sings as well, so if this one dies the place is still taken until that one is done."""
     d = VOICES / "slots"
     d.mkdir(parents=True, exist_ok=True)
-    said = False
-    while True:
-        for i in range(1, (slots or SLOTS) + 1):
-            f = open(d / str(i), "a")
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                f.close()
-                continue
-            try:
-                yield f.fileno()
-            finally:
-                f.close()
-            return
-        if not said:
-            print("waiting for a place: two are singing already", file=sys.stderr, flush=True)
-            said = True
-        time.sleep(1)
+    got = None
+    with open(d / "door", "a") as door:  # everybody queues at the door, so whoever came first goes first
+        try:
+            fcntl.flock(door, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("waiting for a place: others are in front", file=sys.stderr, flush=True)
+            fcntl.flock(door, fcntl.LOCK_EX)
+        while got is None:
+            for i in range(1, (slots or SLOTS) + 1):
+                f = open(d / str(i), "a")
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    got = f
+                    break
+                except BlockingIOError:
+                    f.close()
+            else:
+                time.sleep(.5)
+    try:
+        yield got.fileno()
+    finally:
+        got.close()
 
 
 def command(*more, threads=6):
