@@ -12,13 +12,13 @@ from .score import SCORE as s, SHEET as page, STOPS
 BUS = dict(drums=KIT | dict(kick=8, snare=8, over=-3), people=dict(floor=0), bass=dict(bass=0), upright=dict(upright=0), piano=dict(piano=0), harp=dict(harp=0), squeeze=dict(squeeze=0), reeds=dict(reeds=0), horns=dict(horns=0), glow=dict(glow=0),
            guitars=dict(fingers=-2, strum=0), lead=dict(lead=0), howl=dict(howl=0), crowd=dict(crowd=0), fan=dict(fan=0, switch=-3))
 # dB, all against one another; (start, end) moves through the section. Not named: silent there.
-PLAN = dict(drums=dict(lift1=(-6, -1), c1=5, v2=1, lift2=(-3, 2), c2=6, c3=7, home=5),
-            people=dict(lift1=(-9, -4), c1=-6, v2=-8, c2=-6, c3=-5),
+PLAN = dict(drums=dict(lift1=(-11, -7), c1=5, v2=1, lift2=(-3, 2), c2=6, c3=7, home=5),
+            people=dict(lift1=(-14, -11), c1=-6, v2=-8, c2=-6, c3=-5),
             bass=dict(c3=4, home=3), upright=dict(lift1=-2, c1=2, v2=-1, lift2=0, c2=2.5),
-            piano=dict(shaft=-3, open=0, v1=-3, lift1=-4, c1=-2, v2=-3, lift2=-4, c2=-2, alone=0, spin=0, hum=-7, c3=-2, home=-3),
+            piano=dict(shaft=-3, open=0, v1=-3, lift1=-6, c1=-2, v2=-3, lift2=-4, c2=-2, alone=0, spin=0, hum=-7, c3=-2, home=-3),
             harp=dict(open=-7, v1=(-6, -4), c1=-1, v2=-4, c2=-1, spin=-5, c3=0, home=-11),
-            squeeze=dict(v1=-11, lift1=(-2, 1), c1=1, lift2=(-2, 1), c2=2, c3=2.5, home=0),
-            reeds=dict(lift1=(-14, -6), lift2=(-13, -5), alone=(-12, -7), spin=-7),
+            squeeze=dict(v1=-11, lift1=(-3, -1), c1=1, lift2=(-2, 1), c2=2, c3=2.5, home=0),
+            reeds=dict(lift1=(-14, -6), lift2=(-13, -5), alone=(-16, -13), spin=-7),
             horns=dict(c1=0, v2=0, lift2=(-6, -1), c2=1, c3=1, home=1), glow=dict(c3=-6),
             guitars=dict(v1=-5, lift1=-6, c1=-4, v2=-5, lift2=-6, c2=-3, c3=-3),
             lead=dict(hum=1, c3=4.5, home=0), howl=dict(hum=(-8, -1)), crowd=dict(c3=1.5),
@@ -52,8 +52,13 @@ def treat(x, d):
             x[k] = x[k] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in his], [0, much, much, much if much > 0 else 0])))
     if "crowd" in x:  # a choir behind a guitar tells people what to feel: far off, until the tune is his
         x["crowd"] = x["crowd"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 11), 2), at(S("c3", 12)))], [-12, 0])))
+    # his hole is a hole: feet, bass and him. With the band playing on through it four listeners in a row asked for the small voice that was already there
+    hole = [t - d.skip / 48000 for t in (at(S("c3", 8)) - .05, at(S("c3", 8)) + .05, at(S("c3", 9), 2.4), at(S("c3", 9), 3))]
+    for k, much in dict(crowd=-40, horns=-40, strum=-40, floor=-40, squeeze=-40, piano=-12, snare=-40, clap=-40, toms=-40, air=-20, over=-6, kick=-3, bass=-3).items():
+        if k in x:
+            x[k] = x[k] * db(d.curve(np.interp(d.clock, hole, [0, much, much, 0])))
     if "harp" in x:
-        x["harp"] = x["harp"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 9), 3), at(S("c3", 10)))], [0, 11, 11, 0])))
+        x["harp"] = x["harp"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 9), 3), at(S("c3", 10)))], [0, 7, 9, 0])))
     opens(d, x, "harp", [(at(S("v1")), 0), (at(S("v1", 4)), .15), (at(S("lift1")), .45), (at(S("c1")), 1), *gone, *home[1:]])
     opens(d, x, "squeeze", [(at(S("v1", 4)), 0), (at(S("lift1")), .6), (at(S("lift1", 2)), 1), *home])
     opens(d, x, "horns", [(at(S("c1")), .5), (at(S("c1", 4)), 1), *home])
