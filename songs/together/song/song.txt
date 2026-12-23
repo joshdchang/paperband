@@ -1,0 +1,209 @@
+# Together. A hotel at three in the morning. One air shaft goes past every room, and its fan hums a low B.
+#
+# In one room somebody plays a tune that sighs. It is sad, because of the B. The fan is switched off. The same five notes are in D, and glad, and through the wall there is somebody else, with a tune that springs.
+# They are strangers playing two tunes, and it takes them two minutes to find out that it is one: SIGH moves in bars 1 and 3 and holds in 2 and 4, SPRING answers in the holes, over the same four chords.
+# Held back until then: both at once; the note B in the bass; and the one player who has only ever played along with the fan, and so can't be heard until it comes back on. The last SIGH goes up where every other one went down.
+#
+# SIGH    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....       SPRING  ..1-2-3---------|..1-2-7,--------|..1-2-5-----3---|2---1---------..
+# kit: grooves "racing" (band.py). feet and hands: people upstairs. left: the piano's left hand.
+bpm 148
+key D
+form shaft 4, open 8, v1 8, lift1 4, c1 8, v2 8, lift2 2, c2 4, alone 8, spin 4, hum 4, c3 16, home 8
+
+# The fan, and somebody playing along with nothing. It is switched off under the last held note.
+== shaft 1-4
+chords   Bm|Bm|G|Bm
+piano    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+piano!   7       3 4 7   |                |7       3 4 6
+
+# The same notes. Now it is their own left hand that says what they mean. The second time somebody answers through the wall.
+== open 1-4
+chords   D|A|G|D
+piano    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+piano!   7       3 4 7   |                |7       3 4 6
+left     1-----5---3'----|5,----3-----5---|4,----1-----6---|1,----5,----1---
+left!    5     3   3     |5     3     3   |5     3     3   |5     3     3
+== open 5-8 like open 1-4
+harp     ................|......1-2-7,----|................|......1-2-3-----
+harp!                    |      4 5 7     |                |      4 5 8
+
+# He opens his door. The whole of his tune, and people above who can't keep their feet still.
+== v1 1-4
+chords   D|A|G|D
+harp     ..1-2-3---------|..1-2-7,--------|..1-2-5-----3---|2---1---------..
+harp!      5 6 8         |  5 6 7         |  5 6 9     6   |6   7
+piano    1--.....5,--....|7,--.....5,-....|1--.....6,--....|3,--..5,--......
+piano!   5       4       |%|%|%
+left     1-----5-----5---|5,----3-----3---|4,----1-----1---|1-----5-----5---
+left!    6     4     4   |%|%|%
+stomps   7.......5.......|7.......5.......|7.......5.......|7.......5.....4.
+fingers  l..3.2..1..3.2..|%|%|l..2.1.3.2..1...
+== v1 5-8 like v1 1-4
+claps    ....5.......6...|....5.......6...|....5.......6...|....5.......6.5.
+harp     ..1-2-3---------|..1-2-7,--------|..1-2-6-----5---|3---2---1-......
+squeeze  ................|........2---3---|................|........5-3-2-1-
+squeeze! ................|        5   6   |                |        5 5 6 7
+upright  1---------5,----|5,--------2-----|4,--------1-----|1---------5,----
+
+# Up a stair at a time, and one beat with nobody in it.
+== lift1 1-4
+chords   Em|G|A|A
+squeeze  ..1-2-3-------..|..1-2-5-------..|..2-3-6-------..|..5-6-7-----....
+squeeze! ..5.6.7.        |  5 6 7         |  6 7 8         |  8 8 9
+piano    2-2-2-2-2-2-2-2-|1-1-1-1-1-1-1-1-|2-2-2-2-2-2-2-2-|7,7,7,7,7,7,....
+piano!   3 3 3 3 4 4 4 4 |4 4 4 4 5 5 5 5 |5 5 5 5 6 6 6 6 |6 6 7 7 8 8
+left     2,---....2,---..|4,---....4,---..|5,---....5,---..|5,5,5,5,5,5,....
+upright  2,------2,------|4,------4,------|5,------5,------|5,5,5,5,5,5,....
+stomps   6...6...6...6...|%|7...7...7...7...|7...7...7.......
+
+# SPRING, by everybody who is awake. Three people with horns in the holes.
+== c1 1-4
+chords   D|A|G|D
+squeeze  ..1-2-3---------|..1-2-7,--------|..1-..5-----3---|2---1---------..
+squeeze! ..7.8.9.        |  7 8 8         |  7   9     7   |7   8
+piano    1.....1...1.....|2.....2...2.....|1.....1...1.....|1.....1...1.....
+piano!   7     5   6     |%|%|%
+left     1,-----1---5,---|5,-----5,--2----|4,-----4,--1----|1,-----1---5,---
+upright  1-1-..1-1---1-1-|%|%|1-1-..1-1---5,6,
+horns    ................|........1.1.2---|................|........5.5.6-5-
+horns!                   |        7 6 8   |                |        7 7 9 7
+== c1 5-8 like c1 1-4
+squeeze  ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
+harp     ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
+horns    1---------......|........1.1.2---|4,--------......|........5.6.1'--
+upright  1-1-..1-1---1-1-|%|4,4,..4,4,--4,4,|1-1-..1-1---1---
+claps    ....8.......8...|%|%|%
+
+# The other tune, by the three with the horns, who are further down and lazier. The one with the piano hears her own tune come back up the stairs.
+== v2 1-4
+chords   D|A|G|D
+horns    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+horns!   7       5 6 8   |                |7       5 6 7
+piano    ................|........5-3-2-1-|................|....6-5-3-2-1---
+piano!                   |        5 4 4 5 |                |    5 5 4 4 6
+upright  1---------5,----|5,--------2-----|4,--------1-----|1---------5,----
+fingers  l..3.2..1..3.2..|%|%|l..2.1.3.2..1...
+stomps   7.......5.......|%|%|%
+== v2 5-8 like v2 1-4
+harp     ................|......5-6-5-----|................|......1'7-5-----
+harp!                    |      5 5 7     |                |      5 5 7
+claps    ....6.......6...|%|%|%
+# No stairs this time: two bars of leaning on the door
+== lift2 1-2
+chords   G|A
+squeeze  ..1-2-5-------..|..2-3-6-------..
+squeeze! ..6.7.8.        |  7 8 9
+horns    1---------------|2-----------....
+horns!   6               |8
+piano    1-1-1-1-1-1-1-1-|7,7,7,7,7,7,....
+piano!   4 4 4 4 5 5 6 6 |6 6 7 7 8 8
+left     4,---....4,---..|5,5,5,5,5,5,....
+upright  4,------4,------|5,5,5,5,5,5,....
+stomps   7...7...7...7...|7...7...7.......
+# and taken away in the middle of the word
+== c2 1-4 like c1 5-8
+horns    1---------......|........1.1.2---|4,--------......|3---2---........
+squeeze  ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---........
+harp     ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---........
+piano    1.....1...1.....|2.....2...2.....|1.....1...1.....|1.....1.........
+left     1,-----1---5,---|5,-----5,--2----|4,-----4,--1----|1,----1-........
+upright  1-1-..1-1---1-1-|5,5,..5,5,--5,5,|4,4,..4,4,--4,4,|1-1-..1-........
+claps    ....8.......8...|%|%|....8...........
+
+# Everybody listens. She plays it as if nobody did, and for once doesn't stop where it stops.
+== alone 1-4
+chords   G|G|Em|Em
+piano    1-------7,1-5,--|------------....|6,------5,6,3,--|--------....3,5,
+piano!   6       3 3 5   |                |6       3 3 4   |            3 3
+left     4,----1-----6---|4,----1-----3---|2,----6,----5---|2,----6,----2---
+left!    4     3     3   |%|%|%
+reeds    ................|................|5,--------------|----------------
+== alone 5-8
+chords   G|G|A|A
+piano    1-------7,1-5---|--------3---2---|2-----1-7,------|----------------
+piano!   7       4 4 8   |        5   5   |7     4 6
+left     4,----1-----6---|4,----1-----3---|5,----2-----5---|5,--------------
+left!    5     4     4   |%|%|%
+reeds    1---------------|----------------|2---------------|----------------
+reeds.2  6,--------------|----------------|5,--------------|----------------
+
+# Somewhere below a switch goes. Each of them hears it coming, and plays SPRING a step higher, to get it said.
+== spin 1-4
+chords   A|A|A|A
+squeeze  ..1-2-3-------..|..2-3-5-------..|..3-5-6-......5-|6-1'2'------....
+squeeze! ..6.6.7.        |  6 7 8         |  7 8 9       8 |9 9 9
+harp     ................|..2-3-5-------..|..3-5-6-......5-|6-1'2'------....
+piano    2-2-2-2-2-2-2-2-|2-2-2-2-2-2-2-2-|3-3-3-3-3-3-3-3-|5-5-5-5-5-5-....
+piano!   4 4 4 4 5 5 5 5 |5 5 5 5 6 6 6 6 |7 7 7 7 7 7 7 7 |8 8 8 8 9 9
+left     5,---....5,---..|%|5,5,5,5,5,5,5,5,|5,5,5,5,5,5,....
+horns    ................|................|2---------------|2-----------....
+horns!                   |                |6               |8
+stomps   6...6...6...6...|%|7...7...7...7...|7...7...7.......
+claps    ................|....6.......6...|..6...6...6...6.|6.6.7.7.8.8.....
+
+# The fan. Nobody. As it was, and she tries her tune in it, and it is sad again. Then a note comes out of the fan that isn't the fan's.
+== hum 1-4
+chords   Bm|Bm|Bm|Bm
+piano    ................|1-------7,1-5,--|--------........|................
+piano!                   |6       3 3 5
+
+# Both tunes, and the note B under them, and the one who was waiting for it.
+# Four bars of him. Nobody gets in his way
+== c3 1-4
+chords   Bm|A|G|D
+lead     1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+lead!    9       7 7 9   |                |9       7 7 9
+bass     r-r-o-r-r-r-o-r-|%|%|r-r-o-r-r-f-o-f-
+piano    1...............|2...............|1...............|1...........1...
+piano!   8               |%|%|8           6
+glow     3---------------|3---------------|2---------------|1---------------
+glow.2   5---------------|5---------------|5---------------|5---------------
+# and then the other one's tune, in the holes, where it always was
+== c3 5-8 like c3 1-4
+squeeze  ..1-2-3---------|..1-2-7,--------|..1-..5-----3---|2---1---------..
+squeeze! ..7.8.9.        |  7 8 8         |  7   9     7   |7   8
+harp     ..1-2-3---------|..1-2-7,--------|..1-..5-----3---|2---1---------..
+strum    D...d.u...u.d.u.|%|%|%
+piano    1.....1...1.....|2.....2...2.....|1.....1...1.....|1.....1...1.....
+piano!   7     5   6     |%|%|%
+claps    ....8.......8...|%|%|%
+# and now their own voices, which nobody had thought of using. He stops, to hear it
+== c3 9-12 like c3 5-8
+lead     off
+crowd    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+horns    1-------------..|2-------1.1.2---|1-------------..|1-------5.5.6-5-
+horns!   7               |7       7 6 8   |7               |7       7 7 9 7
+squeeze  ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
+harp     ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
+# the sigh goes up
+== c3 13-16 like c3 9-12
+chords   Bm|A|G|A
+crowd    1-------7,1-3---|--------........|6,------5,6,1---|2---------......
+lead     1-------7,1-3---|--------........|6,------5,6,1---|2---------......
+lead!    9       8 8 9   |                |9       8 8 9   |9
+horns    1-------------..|2-------------..|1-------------..|2-----2-2-2-....
+squeeze  ..1-2-3---------|..1-2-5---------|..1-..6-----5---|6---6-6-6-......
+harp     ..1-2-3---------|..1-2-5---------|..1-..6-----5---|6---6-6-6-......
+
+# One chord, and doors. The fan goes on. She has it to herself again; and then it is switched off, on the same note as before.
+== home 1-2
+chords   Bm|Bm
+piano    1...............|................
+piano!   8
+left     6,,-------------|----------------
+squeeze  1-......        |................
+horns    1-......        |................
+bass     r-------........|................
+lead     1---------------|----............
+harp     ................|..1-2-3-----....
+harp!                    |  5 5 6
+== home 3-6
+chords   Bm|Bm|G|G
+piano    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+piano!   6       3 4 6   |                |6       3 4 6
+== home 7-8
+chords   D|D
+left     1,----5,--1-3---|----------------
+left!    5     3   3 4
+harp     ................|..1-2-3---------
+harp!                    |  4 4 6
