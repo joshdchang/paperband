@@ -69,9 +69,9 @@ def compare(other, song):
         q = b / p.relative_to(a)
         rows[p.stem if p.parent.name == "parts" else "= " + p.stem] = apart(p, q) if q.exists() else "missing"
     for p in sorted((a / "notes").glob("*.json")):
-        q = b / "notes" / p.name
-        if q.exists() and sorted(json.loads(p.read_text())) != sorted(json.loads(q.read_text())):
-            rows["notes of " + p.stem] = "differ"
+        q, had = b / "notes" / p.name, sorted(json.loads(p.read_text()))
+        if had and (not q.exists() or had != sorted(json.loads(q.read_text()))):  # an empty page there was a player that never wrote its notes down
+            rows["notes of " + p.stem] = "differ" if q.exists() else "missing"
     moved = {k: v for k, v in rows.items() if v is not None}
     bad = sorted(p.stem for r in (a, b) for p in (r / "same").glob("*.failed"))
     print(f"{song:28s} {len(rows) - len(moved)} of {len(rows)} the same" + "".join(f"\n    {k:20s} {v if isinstance(v, str) else f'{v:.0f} dB'}" for k, v in moved.items()) + (f"\n    would not render: {' '.join(bad)}" if bad else ""), flush=True)
