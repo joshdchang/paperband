@@ -78,9 +78,9 @@ def _strikes(who):
 
 
 @lru_cache(None)
-def strike(who, midi, i, seconds=9.):
-    """One blow: (n,). i: which of the recorded blows."""
-    clank, parts = _strikes(who)[i % len(_strikes(who))]
+def strike(who, midi, i, seconds=9., clank=.6):
+    """One blow: (n,). i: which of the recorded blows. clank: how much of the iron is in it; all of it, close by, makes people flinch."""
+    iron, parts = _strikes(who)[i % len(_strikes(who))]
     casting = np.random.default_rng(1000 + round(midi))  # no two bells come out of the ground the same
     f0 = 440 * 2 ** ((midi - 69) / 12)
     slow = who[0][2] / f0  # how much bigger
@@ -102,8 +102,8 @@ def strike(who, midi, i, seconds=9.):
         at, xs = t[:m] * SLOW / slow, np.arange(len(env))
         a = 2 * np.pi * f0 * r * t[:m]
         out[:m] += g * (np.interp(at, xs, env.real) * np.cos(a) - np.interp(at, xs, env.imag) * np.sin(a))
-    m = min(n, round(len(clank) * slow))
-    out[:m] += np.interp(t[:m] * SR / slow, np.arange(len(clank)), clank)
+    m = min(n, round(len(iron) * slow))
+    out[:m] += clank * np.interp(t[:m] * SR / slow, np.arange(len(iron)), iron)
     out[-SR // 2:] *= np.linspace(1, 0, SR // 2)
     return (out * .25).astype("f")
 
@@ -116,7 +116,7 @@ def ring(blows, n, who, seed=0, name="bells", spread=.55, uneven=.007, seconds=9
         blow[m] = blow.get(m, round(m)) + 1
         ledger.note(name, t, m, 1.2)
         where = spread * (((notes.index(m) * 5) % 7) / 3 - 1) if len(notes) > 1 else 0
-        put(out, strike(who, m, blow[m], seconds), t - .012 + rng.normal(0, uneven), rng.normal(0, .5) + 16 * (hard - 1), float(np.clip(where, -.9, .9)))
+        put(out, strike(who, m, blow[m] % sum(len(w) for _, w, _ in who), seconds), t - .012 + rng.normal(0, uneven), rng.normal(0, .5) + 16 * (hard - 1), float(np.clip(where, -.9, .9)))
     return out
 
 

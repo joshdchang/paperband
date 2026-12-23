@@ -8,8 +8,8 @@ from soundings.voice import mouth
 
 mouth.SAID.update(fits="ih", butter="uh", thursday="er", unpack="ae", treble="eh", am="ae", bath="ae", mor="aw", ning="ih", o="uh", **{"she's": "ee", "dy's": "ee", "that's": "ae", "who's": "oo", "i'm": "ai", "i'll": "ai"}, thurs="er", till="ih", ev="eh", er="er", ing="ih", com="uh", ther="er", ly="ee", un="uh", mon="uh", moth="uh", nough="uh", tues="oo", walls="aw", wednes="eh", wi="ih", pack="ae")
 
-# The band's home is F. The bells' home is C: one house to the right of it.
-CHORDS = {"F": (29, [57, 60, 64, 67]), "F/A": (33, [60, 65, 67, 72]), "Bb": (34, [57, 62, 65, 69]), "Dm": (26, [57, 60, 65, 69]), "C": (36, [55, 60, 62, 67]), "Gm": (31, [58, 62, 65, 69])}
+# The band's home is C. The bells' home is G: one house to the right of it.
+CHORDS = {"C": (36, [52, 55, 59, 62]), "C/E": (28, [55, 60, 62, 67]), "F": (29, [52, 57, 60, 64]), "Am": (33, [52, 55, 60, 64]), "G": (31, [50, 55, 57, 62])}
 PAGE = Path(__file__).with_name("song.txt")
 if PAGE.exists() and "PLACEHOLDER" not in PAGE.read_text():
     SHEET = Sheet(PAGE, CHORDS, lead=.15, tail=7.5)

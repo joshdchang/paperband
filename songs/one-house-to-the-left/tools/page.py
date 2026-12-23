@@ -6,18 +6,19 @@ HEAD = """# One House to the Left. A line is thirteen beats, 4 4 5: two rows of 
 # The bells and the two tapped guitars are not on this page. The bells ring one plain course of Plain Bob Minor, a blow a beat, from v1 to the end of c3 (song/method.py), and are home by themselves;
 # the guitars ring plain hunt at twice that speed, and are home every third line (song/band.py).
 bpm 172
-key F
-middle 65
+key C
+middle 60
 beats 4 4 5
 form open 1, rounds 6, v1 9, c1 9, v2 9, c2 9, cross 18, days 12, dodge 9, c3 15, home 6, last 3
 """
 Z4, Z5 = ". . . . . . . .", ". . . . . . . . . ."
 OUT = []
+NAMES = {"F": "C", "F/A": "C/E", "Bb": "F", "Dm": "Am", "C": "G"}  # it was written in F, and is a fourth lower since three listeners heard an owl
 
 
 def say(title, chords, tune="", other="", **players):
     """players: one row a player, bars split by |; a dict value {bar: row} leaves the others empty."""
-    out = [f"\n== {title}", "chords   " + "|".join(chords.split())]
+    out = [f"\n== {title}", "chords   " + "|".join(NAMES[c] for c in chords.split())]
     if tune:
         sing, words = rows(tune, [4, 4, 5])
         out += ["sing     " + sing, "words    " + words]
@@ -83,9 +84,14 @@ YET = ". . 1:is 2:it 5:YOU - 2:yet . . ."  # and time to breathe before the next
 C1 = f"{CALL} | {LOW} | {LIFT} | {UP} | {BOTH} | {YET}"
 C2 = f"{CALL} | {TILL} | {HIGHER} | {UP} | {BOTH} | {YET}"
 say("c1 1-9", CH, C1.replace("yet . . .", "yet . . 1:there's"), **beat(3, **RUN), bass="|".join([B1] * 3), ring="|".join(["8---------------|8---------------|8-----------------.."] * 3))
+def hush(rows, bars):
+    """The first bars without a drummer: the second verse starts with the guitars and the bass by themselves."""
+    return {k: "|".join(["." * len(c) if n < bars and not (n == bars - 1 and k in ("tom1", "floor")) else c for n, c in enumerate(v.split("|"))]) for k, v in rows.items()}
+
+
 say("v2 1-9", "F F Dm Bb F/A C Dm Bb C", f"""3:NO - 2:bo 1:dy 3:PAST - 2:the 1:last | 6,:HOUSE - - . . . 1:you 3:WAIT | - 2:a 3:DAY - . 3:you 5:COME - 3:BACK 5:i |
  1':RAN - 6:all 1':NIGHT - - - . | . . 3:it 2:was 1:ONE - 6,:HOUSE - | - - . . . . . . 1:are 2:they |
- 5:KIND - - 3:to 5:you - . . | . . 1:do 2:they 6:SALT - 5:it 3:e | 2:NOUGH - - . . . . . . .""", **beat(3, **VERSE, last=dict(kick="8.....5.........|8.........6.....|8...................", hat="5.3.4.3.5.3.4.3.|5.3.4.3.5.3.4.3.|5...................", snare="........6.......|........6.......|....................", tom1="................|................|....................", floor="................|................|....................")),
+ 5:KIND - - 3:to 5:you - . . | . . 1:do 2:they 6:SALT - 5:it 3:e | 2:NOUGH - - . . . . . . .""", **hush(beat(3, **VERSE, last=dict(kick="8.....5.........|8.........6.....|8...................", hat="5.3.4.3.5.3.4.3.|5.3.4.3.5.3.4.3.|5...................", snare="........6.......|........6.......|....................", tom1="................|................|....................", floor="................|................|....................")), 3),
     bass="r---------------|r---------------|r---------------....|r---------------|r---------------|r---------------....|r---------------|r---------------|r-------............")
 say("c2 1-9", CH, C2.replace("yet . . .", "yet . . 1:you"), f"{BACK} | {BACK2} | {Z4} | {Z4} | {Z5}", **beat(3, **FAST), bass="|".join([B1] * 3), ring="|".join(["8---------------|8---------------|8-----------------.."] * 3))
 say("cross 1-9", "Dm Dm Bb Bb F/A C Dm Dm Bb", f"""5:WENT - - 3:BY - - 2:in 1:the | 3:NIGHT - - - . . . . | {Z5} |
