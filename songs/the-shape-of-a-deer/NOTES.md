@@ -106,6 +106,22 @@ no acceleration, no wash of voices, one man and then a second by the other door,
 **Seven (`kelp-322`, `pine-970`, the middle; `larch-428`, the return).** Pairs identical. The first middle "circles"; with the climb, "a much clearer destination… the sudden disappearance of everything feels earned… I wouldn't sacrifice that size". The return "a genuine release… that wait is what makes the chorus feel earned". Against: a bright wash over him in the last
 chorus (a ride and a tambourine, since turned down or gone), and a voice that begins, holds and leaves every note the same way.
 
+**Eight (`willow-626`, `quartz-771`, `cedar-750`, `maple-701`, the opening at a steady speed).** Pairs identical every time.
+- The first steady opening lost to the old accelerating one: "dum, bum, ah… a little rhythmic vocal routine. It's quite catchy, but it lets some of the mystery escape." The acceleration stays out all the same: another song of tonight has it.
+- Then a version that lost badly, and why: his notes joined up (nobody could say he was a man), an open "ah" at the drop ("comically grand… an old keyboard choir"), and breath at half the level of the lead ("rough, sweeping, scraping"). All three undone. Air in the lead is .07 to .14 now.
+- Then: "I was hooked around 7–8 s, when something apparently human appeared in that rather inhospitable sound." The answers became one long hum to a bar: "more haunting… the arrival feels more earned". "I want to hear where that new instrument goes."
+- Last asked for and done, **not heard by anybody**: at the drop the bass man breaks his pattern once and holds a note over the next joint.
+
+**Nine (`maple-203`, the return; `pine-666`, the second verse).** The return "the most affecting thing in the excerpt… from someone apparently alone to a room full of sound". The second verse "a man about 35–45, fairly reserved".
+
+**Ten (`kelp-135`, `reed-417`, the ending).** Both would leave the ticks, the wait and the voiced breath alone: "the part where I stopped listening to a song and started worrying about somebody." The half name went unnoticed, so it stays. The falling, ringing road under the brakes was "a little cartoonish", "an electronic notification": now the bass man's
+mouth shuts as the car slows, the opening backwards, and the next listener put that first.
+
+**Eleven (`grove-527`, the whole song).** Would play it again, "for the guitar, the winding vocal melody and the last return of the band. Fairly confident." Best: 2:06 to 2:13. Weakest: the regular grunts at 0:07 (now hums), the ticks (left, on the parent's order), and the second chorus not going anywhere (now the bright guitar and the lamps stop for "I could
+read the map by you", which he nearly says). Its first wish, and everybody's: a lead with "more individual phrasing… I wouldn't confidently identify the lead as a person singing". That is the stand-in.
+
+From other lanes tonight: the verse and first-chorus guitars listen to the singer (`accompany.Part`), and the snare has its body back (`weight=8`).
+
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.

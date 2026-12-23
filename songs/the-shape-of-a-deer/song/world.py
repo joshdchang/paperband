@@ -26,7 +26,7 @@ def sings():
     """The same road ringing on the notes the four men stand on, a long way under them. It comes back when the headlights go off."""
     y = road.rolling(s, fast, 0, STILL, begin=3.0, sings=(53, 60, 65, 69), power=.7, dark=(1200, 5000), q=40)
     p, d, c = (s.at(s.S(k)) for k in ("pre1", "dark", "c3"))
-    return y * np.interp(np.arange(s.N) / SR, [0, 2, p - 1, p, d, d + 1, c - .2, c, FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .28, .22, 0, 0, .6, .6, 0, 0, .9, .8, 0]).astype("f")[:, None]
+    return y * np.interp(np.arange(s.N) / SR, [0, 2, p - 1, p, d, d + 1, c - .2, c, FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .28, .22, 0, 0, .6, .6, 0, 0, .3, .2, 0]).astype("f")[:, None]
 
 
 # seconds after the key, how loud. It cools fast and then slowly: every wait is longer than the last

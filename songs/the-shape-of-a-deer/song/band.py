@@ -10,7 +10,7 @@ def bass():
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live", loose=.35, ghosts=0)
+    return p.drums(s, page.drums(), kit="live", loose=.35, ghosts=0, weight=8, flams=.4)
 
 
 NEAR = {"Dm": [50, 57], "Gm/D": [50, 58], "Am/D": [52, 57], "F": [53, 60], "C/F": [55, 60], "Am/F": [52, 57], "G/F": [50, 55], "C": [55, 60], "Am": [52, 57], "G": [50, 55]}  # two strings for the guitar on the left; in the verses they hardly move
@@ -54,7 +54,7 @@ def right():
             return listens(bar)
         if _in(bar, "pre1"):
             return [(q / 4, PICK[s.bars[bar]], v, .15, .7) for q, v in ((0, .7), (3, .6), (6, .72), (9, .5), (11, .6), (14, .66))]
-        if not _in(bar, "c1", "c2", "clouds", "c3") or bar in range(s.S("clouds"), s.S("clouds") + 4):
+        if not _in(bar, "c1", "c2", "clouds", "c3") or bar in range(s.S("clouds"), s.S("clouds") + 4) or bar in range(s.S("c2") + 8, s.S("c2") + 12):  # not over the map
             return ()
         return [(q / 2, OVER[s.bars[bar]], (.72, .58, .66, .58)[q % 4], .1, .49) for q in range(8)]
     return _air(driven.eighths(s, play, 9, .8, 7, "twin", "both"), -.8)
@@ -63,7 +63,8 @@ def right():
 def cry():
     """One guitar alone over the middle. It asks low, asks higher, and then climbs away from everybody to the highest note in the song and stays on it until the lights go. One long note comes back at each end of the last chorus."""
     c, z = s.S("clouds"), s.S("c3")
-    return driven.lead(s, [(c + 1, 2, [(0, 62), (.5, 64)], 1.9, .65), (c + 2, 0, [(0, 67), (.6, 69)], 4.8, .75), (c + 3, 1, 67, .9, .6), (c + 3, 2, 64, 1.8, .65),
+    m = s.S("c2") + 12
+    return driven.lead(s, [(m + 1, 1.5, [(0, 74), (.5, 76)], 2.4, .75), (m + 3, 2, [(0, 70), (.4, 72)], 1.9, .7), (c + 1, 2, [(0, 62), (.5, 64)], 1.9, .65), (c + 2, 0, [(0, 67), (.6, 69)], 4.8, .75), (c + 3, 1, 67, .9, .6), (c + 3, 2, 64, 1.8, .65),
                            (c + 5, 1, 67, .9, .7), (c + 5, 2, 71, 1.9, .75), (c + 6, 0, [(0, 74), (.7, 76)], 4.8, .85), (c + 7, 1, 74, .9, .75), (c + 7, 2, 71, .9, .75), (c + 7, 3, 74, .9, .8),
                            (c + 8, 0, [(0, 74), (.6, 76)], 2.9, .9), (c + 8, 3, 77, .95, .85), (c + 9, 0, 79, 2.4, .9), (c + 9, 2.5, 81, .7, .9), (c + 9, 3.25, 83, .7, .95), (c + 10, 0, [(0, 81), (.9, 84)], 7.95, 1),
                            (z + 3, 1, [(0, 65), (.5, 67)], 2.8, .8), (z + 5, 2, [(0, 74), (.5, 76)], 1.9, .85), (z + 11, 1, [(0, 65), (.5, 67)], 2.8, .85), (z + 13, 1.5, [(0, 74), (.5, 76)], 2.4, .95)], 4)
@@ -78,7 +79,7 @@ def night():
 
 def lamps():
     """Street lamps going over: one high note to a slab, ringing into the next."""
-    return p.chime(s, [(s.at(b, q), FAR[s.bars[b]][q // 2], 1.5, .55 - .05 * q) for b in range(s.total) if _in(b, "c1", "c2", "c3") for q in (0, 2)], 5, .5, 5)
+    return p.chime(s, [(s.at(b, q), FAR[s.bars[b]][q // 2], 1.5, .55 - .05 * q) for b in range(s.total) if _in(b, "c1", "c2", "c3") and not s.S("c2") + 8 <= b < s.S("c2") + 12 for q in (0, 2)], 5, .5, 5)
 
 
 PLAYERS = dict(bass=bass, drums=drums, left=left, right=right, cry=cry, night=night, lamps=lamps)

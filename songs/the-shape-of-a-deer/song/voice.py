@@ -17,7 +17,7 @@ from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, join
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat). In the verses he is nearly talking: dark, mostly chest
 HOW = dict(v1=(.25, .88, 2.2, .44, .01), pre1=(.27, .89, 2.1, .44, .01), c1=(.56, 1.05, 1.25, .34, 0), v2=(.27, .89, 2.1, .44, .01), c2=(.58, 1.05, 1.2, .34, 0), dark=(.18, .85, 2.6, .5, .014), c3=(.66, 1.08, 1.05, .32, 0))
-HARD = dict(v1=(.72, .76, .86, .76), pre1=(.78, .8), c1=(1.1, .98, 1.1), v2=(.76, .8, .76, .78, .8), c2=(1.1, .98, 1.06, .97, 1, .95, 1.08, 1.08), dark=(.6, .56, .6, .56, .6, .5), c3=(1.15, 1.02, 1.1, 1.04, 1.06, 1.02, 1.14, 1.12))
+HARD = dict(v1=(.72, .76, .86, .76), pre1=(.78, .8), c1=(1.1, .98, 1.1), v2=(.76, .8, .76, .78, .8), c2=(1.1, .92, 1.1, 1, .84, .72, .74, 1.12, 1.12), dark=(.6, .56, .6, .56, .6, .5), c3=(1.15, .98, 1.14, 1.04, 1.1, .96, 1.18, 1.14))
 TALK = dict(v1=.7, pre1=.72, v2=.7, dark=.7)  # how much of a short note he bothers to hold
 
 
@@ -31,7 +31,7 @@ AIR = dict(v1=.12, pre1=.11, c1=.08, v2=.12, c2=.08, dark=.14, c3=.07)  # how mu
 
 
 def lead():
-    y = close.lead(s, [(k, _said(r, k)) for k, r in TUNE], HOW, vary=.45, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
+    y = close.lead(s, [(k, _said(r, k)) for k, r in TUNE], HOW, vary=.6, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
     at = [(s.at(s.S(k)) + o, v) for k, v in sorted(AIR.items(), key=lambda q: s.S(q[0])) for o, v in ((-.4, v), (s.at(s.S(k) + s.form[k][1]) - s.at(s.S(k)) - .5, v))]
     much = np.interp(np.arange(len(y)) / 48000, *zip(*at)).astype("f")[:, None]
     # and a throat is never even: a little grit where a note starts and where it is let go
@@ -42,11 +42,15 @@ def lead():
 
 def road_says():
     """What the bass man sings, as breaths: da-DUM on every joint from the third on, straight from the road's own times."""
-    out, js = [], joints()
+    out, js, drop = [], joints(), s.at(s.S("lock", 2))
     for (t0, v0, a), (t1, v1, b) in zip(js[::2], js[1::2]):
         nxt = 1.6 if t1 >= FOOT + 1.9 else .8 / max(v1, .3)
         i = len(out)
-        if t0 > s.lead + 1.4:  # the first two are only wheels
+        if abs(t1 - drop) < .1:  # once, when the floor drops, he forgets the road and holds on: a little late, and over the next joint
+            out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1 + .045, 41, 1.34, "DUM", 1.12)])
+        elif abs(t1 - drop - .8) < .1:
+            out.append([(t1 + .75 * .8, 41, .13, "da", .35)])
+        elif t0 > s.lead + 1.4:  # the first two are only wheels
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1, 41, min((.42, .48, .4, .56, .45)[i % 5], .7 * nxt), "DUM", 1.0)])
     out.append([(js[-1][0], 41, .2, "da", .6)])  # the last joint: the front wheels go over it and the back ones don't
     return out
@@ -62,18 +66,23 @@ def corner():
     for b in range(a + 3, a + 8):
         soft = .3 + .12 * (b - a - 3)
         rows["two"].append((s.at(b), 48, .4, "hm" if b < a + 6 else "dum", soft))
-        if b >= a + 5:
-            rows["three"].append((s.at(b, 1), 57, .34, "hm", soft))
-    for n in ("lock", "v1", "pre1", "on1", "v2"):
+    # until he talks they answer with one long hum to a bar, not with a stroke to every joint: that was heard as a breathing exercise
+    rows["three"].append((s.at(a + 6, .75), 57, s.long(a + 6, .75, 3.0), "ooh", .5))
+    for b in range(k, k + s.form["lock"][1]):
+        lo, mid, hi = BESIDE[s.bars[b]]
+        rows["two"] += [(s.at(b), lo, .45, "dum", .7), (s.at(b, 2), lo, .6, "dum", .7)]
+        rows["three"].append((s.at(b, .75), mid, s.long(b, .75, 2.8 - .3 * (b % 2)), "ooh", .75))
+        if b > k:
+            rows["four"].append((s.at(b, 1), hi, s.long(b, 1, 2.3 + .3 * (b % 2)), "ooh", .65))
+    for n in ("v1", "pre1", "on1", "v2"):
         for b in range(s.S(n), s.S(n) + s.form[n][1]):
             lo, mid, hi = BESIDE[s.bars[b]]
             for q in (0, 2):
                 last = q == 2 and (b - s.S(n)) % 2 == 1  # every other bar they hold on to the last one
-                says, long = ("hm" if b < k + 2 else "ooh"), .56 if last else .4
-                rows["two"].append((s.at(b, q if n == "lock" else q + 1), lo, long, "dum" if n == "lock" else says, .8))
+                says, long = "ooh", .56 if last else .4
+                rows["two"].append((s.at(b, q + 1), lo, long, says, .8))
                 rows["three"].append((s.at(b, q + 1), mid, long, says, .8))
-                if b > k:
-                    rows["four"].append((s.at(b, q + 1), hi, long, says, .7))
+                rows["four"].append((s.at(b, q + 1), hi, long, says, .7))
     for r in rows.values():
         for t, n, d, *_ in r:
             ledger.note("corner", t, n, d)
@@ -102,8 +111,8 @@ def man():
     rows = road_says()
     *rows, _ = rows
     y = np.repeat(stairwell.doom(s, rows, _held())[:, None], 2, 1)
-    # the back wheel turns out to be a mouth: shut, then humming, then open, over five joints, and never on one of them
-    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 1.4, s.lead + 3.2, s.lead + 5.4], [0, .5, 1]).astype("f")[:, None]
+    # the back wheel turns out to be a mouth: shut, then humming, then open, over five joints, and never on one of them. When the car brakes it shuts again, and he is a road
+    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 1.4, s.lead + 3.2, s.lead + 5.4, FOOT + .1, FOOT + 1.1], [0, .5, 1, 1, .1]).astype("f")[:, None]
     shut, hums, opened = band(y, 45, 150), band(y, 45, 480), band(y, 45, 2400)
     y = band(np.where(lips < .5, shut * (1 - 2 * lips) + hums * 2 * lips, hums * (2 - 2 * lips) + opened * (2 * lips - 1)), 45, 2800).mean(1)  # his oohs have a hiss at 4 to 8 kHz, which was heard as "tss" on every beat
     # the last joint is only gone over by the front wheels, so he gets as far as "da", under his breath. Said out loud it was a punchline
