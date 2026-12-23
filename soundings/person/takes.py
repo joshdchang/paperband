@@ -78,6 +78,8 @@ def sung(lines):
 @lru_cache(1)
 def reader():
     os.environ.setdefault("HF_HOME", str(Path.home() / ".cache/soundings-voices/hf"))
+    if any(Path(os.environ["HF_HOME"]).glob("hub/models--" + READER.replace("/", "--") + "/snapshots/*/config.json")):
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")  # here already: nobody has to be asked for it again
     import torch
     from transformers import AutoModelForCTC, AutoProcessor
     torch.set_num_threads(3)
@@ -177,6 +179,7 @@ def hear(take, lines):
         k = k[(k >= 0) & (k < len(p))]
         q = p[k] - np.array([meant(n, take.start + v / 200) for v in k])
         q = q[np.isfinite(q)]
+        q = q - 12 * np.round(q / 12)  # a pitch follower's octave mistake isn't his
         off = float(np.median(q)) if len(q) > 4 else np.nan
         said.append(Said(n, j, a, z, float(c), off))
         if n.end - n.start > .2 and abs(off) > (.5 if n.bend else .8):  # a word thrown away has no note to miss
