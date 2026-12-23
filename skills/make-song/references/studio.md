@@ -349,7 +349,7 @@ Three blind listens on 23 Dec 2026, in `songs/the-same-tune` with nothing else c
 - **What a real player does at the start of a note** (measured on eighteen recordings of flutes, saxophones and trumpets): into a line from about 70 cents under, there in a tenth of a second; into a leaned word from 25 to 42 under, in 45 to 70 ms; a held
   note more often drifts 5 to 20 cents up than down. The air is there 100 ms before the tone at nearly its full strength, is most as the tone wakes, and goes last. With these every one of them was liked better alone (the saxophone 8 / 7 / 8 to 7 / 6 / 7), at the same amount of air.
 - **A sample library's brass stands still, and that is what says "keyboard".** Let the whole tone lean 1 or 2 dB an octave brighter and darker a few times a second (`Tube.stirs`): 7.5 / 6.5 / 7.5 to 6.5 / 5.5 / 7. Its alto flute is the other way: the player shook every note, all the
-  way through, 16 cents wide, under whatever we wrote. Measure 3.5 to 7 Hz in a recording before you blame the vibrato you added (`Tube.still` takes it out).
+  way through, 16 cents wide, under whatever we wrote. Measure 3.5 to 7 Hz in a recording before you blame the vibrato you added (`Tube.still` takes it out). With six tenths of it out the flute was put first alone and in the band, blind; with nearly all of it out, second: "it settles down a little too completely".
 - **Match notes by ear and not by power** (`Tube.heard`): at equal power the low words of a line are hardly there and the high ones pierce.
 - **A word carried on to a long note lives on that note.** Weighed as a little syllable it was "blank" for every instrument.
 - **Not heard by anybody:** leaned words made heavier against the little ones, a phrase begun more quietly the second time.

@@ -186,8 +186,8 @@ def trumpet(lines, seconds, seed=0, soft=1.):
 
 
 FLUTE = Player(Tube((("altoflute", .6), ("flute", .25), ("bassflute", .15)), "altoflute", colours=((.08, -.3), (.26, .1), (.7, 1), (1.05, 1.7)), front=((200, 0), (1500, 0), (3000, -3), (6000, -9), (12000, -18)), halo=-26, air=-31,
-                    whisper=((90, -40), (250, -12), (600, -3), (1100, 0), (2000, -5), (3500, -15), (6000, -28), (16000, -60)), rises=24), 55, 91,
-               slur=(.008, .018), glide=(.08, .13), speaks=.04, shake=(4.6, 5.3, .05, .1), late=(.55, .7), ahead=.14, drift=.04, tongue=.75, cuts=.4, easy=72, deep=67, moves=0)
+                    whisper=((90, -40), (250, -12), (600, -3), (1100, 0), (2000, -5), (3500, -15), (6000, -28), (16000, -60)), rises=24, still=.6), 55, 91,
+               slur=(.008, .018), glide=(.08, .13), speaks=.04, shake=(4.6, 5.4, .03, .04), late=(.6, .8), ahead=.14, drift=.04, tongue=.75, cuts=.4, easy=72, deep=67, moves=0)
 # mostly the bass one, its boom taken down and its reed let through: the ordinary one down there was "a honk", the two evenly mixed "a ghost", an octave up "a whistle"
 CLARINET = Player(Tube((("bassclarinet", .7), ("clarinet", .3)), "bassclarinet", colours=((.08, -.45), (.5, .1), (1.05, .6)), rises=12, much=.85, heard=.8, wide=5, halo=-29, air=-31, front=((120, -8), (250, -2), (500, 2), (900, 5), (1500, 3), (3000, -5), (6000, -15), (12000, -26))),
                   38, 82, slur=(.006, .014), glide=(.06, .1), under=(.05, .3), scoop=(.04, .2), speaks=.035, shake=(4.5, 5.1, .05, .05), ahead=.09, drift=.04, tongue=.55, easy=66, deep=50)
