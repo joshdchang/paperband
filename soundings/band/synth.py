@@ -64,11 +64,11 @@ PATCHES = {
     # wide and bright: what big trance is made of
     "glitter": Patch((("saw", 0, 0, 7), ("saw", 12, -7, 7), ("saw", -12, -11, 1)), detune=19, wide=1, cutoff=3600, track=.35, env=1.1, touch=1.6, res=.12, drive=.35, poles=2, low=150, amp=(.006, .9, .82, .28), filt=(.004, .5, .45, .3), after="juno", drift=1.5),
     "beam": Patch((("saw", 0, 0, 7), ("saw", 12, -8, 5), ("pulse", -12, -13, 1)), voices=1, detune=15, wide=.8, cutoff=3000, track=.25, env=.8, touch=1.2, res=.15, drive=.45, poles=2, low=180, amp=(.008, .6, .88, .22), filt=(.005, .4, .6, .3), glide=.045, shake=(8, 5.2, .45), drift=1.5, warm=.15),
-    "pluck": Patch((("saw", 0, 0, 5), ("pulse", 12, -8, 1)), detune=12, wide=.7, cutoff=620, track=.5, env=3.6, touch=1.6, res=.32, drive=.6, low=140, amp=(.002, .32, .12, .16), filt=(.001, .15, .04, .12), drift=1.5),
+    "pluck": Patch((("saw", 0, 0, 5), ("pulse", 0, -5, 1), ("pulse", -12, -10, 1)), width=(.3, .1, .3), detune=13, wide=.7, cutoff=440, track=.4, env=3.7, touch=2.2, res=.28, drive=.9, low=140, amp=(.003, .42, .16, .3), filt=(.002, .19, .05, .25), drift=2, loose=1.6, warm=.2),
     "offbeat": Patch((("saw", 0, 0, 1), ("saw", .07, -2, 1), ("pulse", -12, -5, 1)), voices=1, cutoff=620, track=.45, env=3.3, touch=1.2, res=.3, drive=.9, low=32, amp=(.002, .22, .62, .035), filt=(.001, .11, .16, .05), warm=.4, drift=1),
     # cold: 1981
     "sequence": Patch((("saw", 0, 0, 1), ("pulse", 0, -3, 1), ("pulse", -12, -8, 1)), voices=1, width=(.42, .05, .21), cutoff=480, track=.5, env=3.2, touch=1.5, res=.5, drive=.8, low=30, amp=(.002, .3, .5, .05), filt=(.001, .13, .1, .06), warm=.25, drift=1.6),
-    "glass": Patch((("pulse", 0, 0, 1), ("saw", .06, -5, 1), ("sine", 12, -8, 1), ("sine", 24, -19, 1)), voices=1, wide=.5, width=(.42, .06, .23), cutoff=1150, track=.45, env=1.5, touch=1.4, res=.22, drive=.25, low=200, amp=(.009, 1.3, .62, .4), filt=(.006, .55, .28, .4), glide=.045, shake=(5, 4.9, .55), after="juno", drift=2.2),
+    "glass": Patch((("pulse", 0, 0, 1), ("saw", .06, -5, 1), ("sine", 12, -8, 1), ("sine", 24, -19, 1)), voices=1, wide=.5, width=(.42, .06, .23), cutoff=1150, track=.45, env=1.5, touch=1.4, res=.22, drive=.6, low=200, amp=(.009, 1.3, .62, .4), filt=(.006, .55, .28, .4), glide=.045, shake=(5, 4.9, .55), after="juno", drift=2.2),
     "machine": Patch((("saw", 0, 0, 1), ("saw", 12, -4, 1)), voices=49, detune=0, cutoff=3000, track=.25, env=0, touch=.5, res=.05, drive=.2, poles=2, low=230, amp=(.12, .1, 1, .6), filt=(.1, .1, 1, .5), feel=8, loose=.1, drift=.8, after="strings"),
     # warm
     "warm": Patch((("saw", 0, 0, 1), ("pulse", 0, -2, 1), ("pulse", -12, -9, 1)), width=(.5, .16, .37), cutoff=760, track=.5, env=1.5, touch=1.6, res=.24, drive=.6, low=70, amp=(.05, 1.2, .75, .55), filt=(.18, 1.2, .5, .6), after="juno", drift=3, warm=.1),
@@ -373,7 +373,7 @@ def _line(p, line, seed, card, knob, heat, given=None):
             right.append(g[j] * np.sqrt(1 + at))
     k = round(start / TICK)
     hand = np.interp(start + u, *knob) if knob is not None else .5
-    cut = p.cutoff * 2 ** (p.track * (move - 60) / 12 + p.env * env * (.55 + .75 * hard) + p.touch * (hard - .5) + 5 * (hand - .5) + off_cut + .07 * p.loose * roam(rng, m + 2, 1.2) + heat[1](start))
+    cut = p.cutoff * 2 ** (p.track * (move - 60) / 12 + p.env * env * (.55 + .75 * hard) + p.touch * (hard - .5) + 5 * (hand - .5) + off_cut + p.loose * rng.normal(0, .14, len(line))[which] + .07 * p.loose * roam(rng, m + 2, 1.2) + heat[1](start))
     tabs = np.stack([tables("saw"), tables("tri"), tables("sine")])
     # how hard, as loudness: gliding from one note to the next
     loud = db(p.feel * np.log10(np.maximum(hard, .05)) - (4.0 if p.voices == 1 else 2.0) * np.maximum(0, (move - 69) / 12))

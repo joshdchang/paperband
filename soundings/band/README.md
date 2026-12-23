@@ -246,3 +246,32 @@ guitar rolling from bar 6 to the end, and the feet 4 dB lower and farther off, a
 the full band feel earned." One listener each, so a lean and not a proof. Something that keeps moving under the tune counted for more than any single instrument. The shaker was turned down after that.
 
 The lesson under all of it: a tone made of sines is found out at once, however well it is played. Keep a recording underneath and let the hand, the breath or the string move it.
+
+## Round three (23 Dec 2026): a synthesiser, the held note, the snare
+
+**`synth.py`**, asked "a cheap preset or a loved machine?" (0 to 10): chord figure 8, then 7.5; off-beat bass 8, 8; wide pad 8, 8; sequenced bass 7, 7 ("early Depeche Mode"); string machine 6, 7.5; the leads 5 and 6, then 6 and 7 once
+the vibrato only came to notes that last. The high pluck got 5.5 and was made rounder after that.
+
+**`hold.py`**. Sixteen partials of 252 real held notes were followed for half an hour in all. Each moves by 1 to 6 dB, and neighbours have nothing to do with each other: that is what a loop, a filter or a tremolo never does. In real
+phrases half of all notes are loudest in their first tenth and leak away; ours all swelled in the middle. Slow phrases alone, old then new, blind:
+
+| | Believed | Alive inside | What was said |
+| --- | --- | --- | --- |
+| Accordion | 3, **7** | 3, **7** | "Much more continuous, breathing sound", 98% sure |
+| Horns | 5, **7** | 6, **7** | "The clearest preference." The first try lost its swell and had a catch at the start: 5 against 6 |
+| Harmonica | 7, **8** | 7, **8** | "I hear a person varying their effort", 75% sure |
+| Tape strings | 6, **7** | 6, **8** | "A sense of players putting weight into the sound and then letting it relax" |
+| Harmonium | 8, 7; 7, 6 | 8, 7; 8, 6 | Worse, so it is as it was: its recordings are long and move already |
+| `strings` | 5, 4; 6, 6 | 5, 7; 6, 6 | "Watery", then no difference: left as it was |
+
+**The live kit's snare, and three drum parts.** Two recordings of the snare used to be laid whole on each other, so its note cancelled on one stroke and doubled on the next (4 to 6 dB from stroke to stroke, now 2 to 3), and soft
+strokes were a different drum. Now only the rim's crack is added, and a quiet stroke has the shape of a loud one, quieter. Where the left hand lands wanders instead of jumping. Parts in `grooves.py`, 0 a machine to 10 a person, one listener each time:
+
+| | Snare | Hats, cymbals | Kick |
+| --- | --- | --- | --- |
+| headlong | 7, 3, 4, then 6 | 7, 4, 4, then 6 | 6, 4, 5, then 5 |
+| motorik | 5, 6, 6, then 4 | 5, 5, 5, then 5 | 5, 6, 6, then 4 |
+| chopped | 4, 5, 5, then 4 | 6, 4, 5, then 4 | not marked, 5, 6, then 5 |
+
+"Everything tumbling forward" (headlong); "the one I'd most happily nod along to" (motorik). Not there yet: every listener still hears "switching between recorded hits" somewhere. One listener's number moves by two or three from the next one's on much the same sound, so these say where it stands, not that it got better. Old and new snare side by side on the same page, blind: old 7, new **8**, old again 7, and the listener said the two old ones were the same.
+Still wrong: soft strokes in a row have "a remarkably uniform, papery attack".

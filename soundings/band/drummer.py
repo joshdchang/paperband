@@ -50,12 +50,14 @@ def toned(y, which):
 # hands
 
 
-def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None):
+def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None, own=0., push=0.):
     """The same strokes as somebody would play them. events: [(seconds, name, 0-1)]; clock: [(seconds, bar, sixteenth)], every sixteenth of the song (steady() makes a plain one).
-    loose: 0 a machine, 1 as far from the click as that drummer was. ghosts: how much of the left hand's own is added. take: which performance in hands.json."""
+    loose: 0 a machine, 1 as far from the click as that drummer was. ghosts: how much of the left hand's own is added. take: which performance in hands.json.
+    own: how much of the playing is nobody's but the drummer's: a small thing at the end of every fourth bar that is only a repeat, a drag into a backbeat, leaning in as eight bars go by. push: ms ahead of everybody (minus: behind)."""
     rng = np.random.default_rng(seed)
     if not events:
         return []
+    events = liberties(events, clock, own, np.random.default_rng([seed, 5]))
     grid = np.array([r[0] for r in clock])
     step = np.median(np.diff(grid))
     if take is None:  # somebody who usually plays about this fast
@@ -66,7 +68,8 @@ def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None):
     kind = lambda n: "kick" if n.startswith("kick") else "snare" if n in ("snare", "crack", "edge", "snare_low", "rim") else "hat" if n.startswith("hat") or n in ("ride", "bell", "foot") else "tom" if n.startswith(("tom", "floor")) else "other"
     usual = {k: np.median([v for b in one for _, d, _, v in b if d.startswith(k)] or [.6]) for k in ("kick", "snare", "hat", "tom", "other")}
     out, beats, drift, fill = [], defaultdict(set), 0., rolls(events, step, rng)
-    centre = np.median([r[2] for b in one for r in b])
+    centre = np.median([r[2] for b in one for r in b]) + push
+    mood = np.cumsum(rng.normal(0, .35, 999)) * .98 ** np.arange(999)
     for t, name, v in sorted(events):
         q = int(np.argmin(np.abs(grid - t)))
         _, at, s = clock[q]
@@ -77,12 +80,16 @@ def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None):
         late = (near[0][2] - centre if near else drift) * loose
         same = next((r[3] for r in near if r[1].startswith(k)), usual[k])
         lean = np.clip(same / max(usual[k], .1), .6, 1.35) ** (.7 * loose + .1)
-        strength = v * (lean if k in ("hat", "snare", "kick") else 1) * rng.uniform(.93, 1.06)
+        swell = db((1.6 * ((at % 8) / 7) - .8) * own + .5 * own * np.clip(mood[at % 999], -2, 2))
+        strength = v * swell * (lean if k in ("hat", "snare", "kick") else 1) * rng.uniform(.93, 1.06)
         if (t, name) in fill:
             by, late = fill[t, name]
             strength, late = v * by ** (1.3 * loose), late * 1.3 * loose
             if by > 1.15 and rng.uniform() < .3 and name != "kick":  # both sticks, one just before the other
                 out.append((max(0, t + (late - rng.uniform(16, 30)) / 1000), name, float(np.clip(.35 * strength, .04, 1))))
+        if k == "snare" and s in (4, 12) and v > .55 and rng.uniform() < .11 * own * (1 + 2 * (at % 4 == 3)):  # a drag: the left hand falls into it
+            for early in (rng.uniform(62, 80), rng.uniform(28, 40)):
+                out.append((max(0, t + (late - early) / 1000), "ghost", float(rng.uniform(.1, .22))))
         out.append((max(0, t + np.clip(late, -30, 26) / 1000 + rng.normal(0, .0015)), name, float(np.clip(strength, .04, 1))))
     if ghosts:
         place = {(b, s): t for t, b, s in clock}
@@ -93,6 +100,32 @@ def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None):
                         out.append((place[bar, s] + (ms - centre) * loose / 1000, "ghost", float(np.clip(v * .75 * (.6 + ghosts), .06, .3))))
                         has.add((s, "snare"))
     return sorted(out)
+
+
+def liberties(events, clock, own, rng):
+    """What a drummer does with a bar that only says the last one again: opens the hat into the next, puts the foot in early, leaves a stroke out. Only at the end of four, and never where the page has a fill."""
+    if not own:
+        return events
+    grid, bars = np.array([r[0] for r in clock]), defaultdict(dict)
+    for e in events:
+        _, b, s = clock[int(np.argmin(np.abs(grid - e[0])))]
+        bars[b][s, e[1]] = e
+    place, gone, more = {(b, s): t for t, b, s in clock}, set(), []
+    for b, has in bars.items():
+        if b % 4 != 3 or b - 1 not in bars or set(has) != set(bars[b - 1]) or not {(4, "snare"), (12, "snare")} & set(has) or rng.uniform() > .35 + own:
+            continue
+        hats = [k for k in has if k[1].startswith("hat") and k[0] >= 14]
+        do = rng.uniform()
+        if do < .45 and hats:
+            e = has[hats[-1]]
+            gone.add(e)
+            more.append((e[0], "hat_half" if rng.uniform() < .6 else "hat_open", min(1, e[2] * 1.15)))
+        elif do < .75 and (b, 14) in place and not {(14, "kick"), (15, "kick")} & set(has):
+            q = 15 if rng.uniform() < .4 and (b, 15) in place else 14
+            more.append((place[b, q], "kick", .5))
+        elif (b, 15) in place and not any(k[1] == "snare" and k[0] > 12 for k in has):
+            more += [(place[b, 14 if q == 0 else 15], "snare", .26 + .1 * q) for q in ((0, 1) if rng.uniform() < .5 else (1,))]
+    return sorted([e for e in events if e not in gone] + more)
 
 
 def rolls(events, step, rng):
@@ -117,12 +150,12 @@ def steady(beat, bars, start=0.):
 # drums
 
 
-def struck(name, v, rng, used):
-    """[(recording, how much of it)]: a stroke between the two places on the skin that were recorded, chosen from everything about that hard and not lately heard."""
+def struck(name, v, rng, used, rim=.25):
+    """[(recording, how much of it)]: a stroke between the two places on the skin that were recorded, chosen from everything about that hard and not lately heard. rim: how far off the middle the left stick is landing just now."""
     where = {"ghost": [("snare", 1.)], "snare": [("snare", .8), ("crack", .45)], "rim": [("edge", 1.)]}.get(name, [(name, 1.)])
     if name == "snare":  # how far off the middle this one was, and how much rim it caught
-        rim = np.clip(rng.normal(.25 + .5 * (v - .6), .22), 0, .9)
-        where = [("snare", 1 - .6 * rim), ("crack", rim)] if rng.uniform() > .15 else [("snare", .8), ("edge", .5)]
+        rim = np.clip(rim + .5 * (v - .6), 0, 1)
+        where = [("snare", 1 - .5 * rim), ("crack", rim)]
     if name == "hat":
         where = [(("hat", "hat_tight", "hat_loose")[int(rng.choice(3, p=(.6, .28, .12)))], 1.)]
     got = []
@@ -170,17 +203,23 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
     """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     out = {k: np.zeros((n + SR, 2), "f") for k in ("kick", "snare", "toms", "hats", "over")}
-    used = defaultdict(lambda: deque(maxlen=OLD))
+    used, left = defaultdict(lambda: deque(maxlen=OLD)), np.zeros(4)
     events = sorted((t, SMALL.get(k, k), v) for t, k, v in events)
     hats = [t for t, k, _ in events if group(k) == "hat"]
     for t, name, v in events:
         kind = "snare" if name in ("ghost", "rim") else group(name)
-        cents = rng.normal(0, dict(kick=9, snare=16, toms=8).get(kind, 5)) + (25 * (v - .6) if kind in ("snare", "toms") else 0)
-        bright = rng.normal(0, 2.2 if kind == "snare" else 1.4)  # the same stick, a different part of its tip
+        cents = rng.normal(0, dict(kick=9, snare=9, toms=10).get(kind, 5)) + (16 * left[0] if kind == "snare" else 0) + (25 * (v - .6) if kind in ("snare", "toms") else 0)
+        bright = rng.normal(0, .8 if kind == "snare" else 1.4)  # the same stick, a different part of its tip
         stop = next((h for h in hats if h > t + .01), None) if kind == "hat" else None
-        for k, (_, _, key, info), gain in struck(name, v, rng, used):
+        if kind == "snare":  # the left hand never lands twice in one place, but where it lands wanders: one stroke is like the last and unlike the tenth
+            left = np.clip(.86 * left + .8 * rng.normal(size=4), -2.6, 2.6)
+        one = left + .35 * rng.normal(size=4)
+        body, snap, wires = (1.5 * one[0] + 7 * min(0, v - .75), 1.6 * one[1] + 5 * (v - .75), np.exp(.2 * one[2] + .35 * (v - .75))) if kind == "snare" else (0, 0, 1)
+        for k, (_, _, key, info), gain in struck(name, v, rng, used, .28 + .1 * one[3]):
             for mic in info["mics"]:
                 y = tilt(tuned(wave(key, mic), cents), bright, 1200)
+                if name == "snare" and k == "crack":  # only the rim's own crack: two whole recordings of one drum on top of each other put its note out one time and double it the next
+                    y = highpass(y, 700, 1)
                 if stop and (stop - t) * SR < len(y):
                     m = round((stop - t + .012) * SR)
                     y = y[:m].copy()
@@ -193,9 +232,10 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
                     add(out["over"], y, t, gain * (.5 if kind == "kick" else 1))
                 elif kind == "snare":
                     if mic == "btm":  # the wires, stopped
-                        y = y * np.exp(-u / (.045 + .05 * v)) * (.62 if name != "ghost" else .9)
+                        y = y * db(snap) * np.exp(-u / ((.055 + .055 * v) * wires)) * (.62 if name != "ghost" else .9)
                     else:
-                        y = y * np.exp(-np.maximum(0, u - .05) / .11)
+                        low = lowpass(y, 420, 1)
+                        y = (low * db(body) + (y - low) * db(-.4 * body)).astype("f") * np.exp(-np.maximum(0, u - .05) / (.135 * wires ** .5))
                     add(out["snare"], y, t, gain)
                 elif mic == "sn":  # the snare drum answering the foot and the toms
                     add(out["snare"], highpass(y, 300), t, gain * .5)
@@ -206,7 +246,7 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
             y = shell(v, rng, note, long)
             add(out["kick"], np.repeat(y[:, None], 2, 1), t, .075 * db(9 * np.log2(max(.05, v))))
         if kind == "snare" and name != "rim":
-            add(out["snare"], np.repeat(skin(v, rng, tone)[:, None], 2, 1), t, .13 * db(9 * np.log2(max(.05, v)) + rng.normal(0, 2.5)))
+            add(out["snare"], np.repeat(skin(v, rng, tone)[:, None], 2, 1), t, .13 * db(9 * np.log2(max(.05, v)) + body + 6 * min(0, v - .75) + rng.normal(0, 1.5)))
     out = {k: y[:n] for k, y in out.items()}
     out["kick"], out["snare"] = toned(out["kick"], "kick"), toned(out["snare"], "snare")
     out["over"] = highpass(out["over"], 180)

@@ -21,10 +21,26 @@ def test_every_stroke_is_there_and_a_hand_moved_it():
     assert np.std(hats) > .04
 
 
+def test_what_the_drummer_adds_leaves_the_backbeats_alone():
+    bars = [(b * 1.6 + q * .1, k, .7) for b in range(16) for q, k in ((0, "kick"), (4, "snare"), (8, "kick"), (12, "snare"), *((q, "hat") for q in range(0, 16, 2)))]
+    got = drummer.played(bars, drummer.steady(.4, 17), 3, ghosts=0, own=1)
+    assert len(got) > len(bars)
+    for t, k, _ in bars:
+        assert k == "hat" or any(n == k and abs(at - t) < .05 for at, n, _ in got)
+
+
 def test_ghosts_come_between_the_strokes():
     got = drummer.played(BEAT, drummer.steady(.4, 7), 3, ghosts=1)
     soft = [r for r in got if r[1] == "ghost"]
     assert soft and all(v < .35 for *_, v in soft)
+
+
+def test_the_snare_is_one_drum():
+    """A listener heard "a small collection of sounds being alternated": the drum's own note swung 4-6 dB from stroke to stroke when two recordings of it were laid on each other."""
+    st = drummer.play([(.1 + .5 * i, "snare", .8) for i in range(16)], 8.4, 2)
+    y = st["snare"].mean(1)
+    low = [10 * np.log10((np.abs(np.fft.rfft(y[round((.1 + .5 * i) * SR):][: SR // 10]))[13:31] ** 2).sum()) for i in range(16)]
+    assert np.sqrt(np.mean(np.diff(low) ** 2)) < 2.6
 
 
 def test_no_two_backbeats_alike():

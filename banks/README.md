@@ -104,7 +104,7 @@ Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The synthesiser,
 | `flute` | One flute, held notes; the tape keyboard is made from it | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
 | `horns` | A trumpet, a horn and a tenor trombone, held notes, two or three strengths. `soundings/band/horns.py` bends one of them through each breath | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
 | `harmonica` | Two Hohner harmonicas, every reed blown plainly, softly and with vibrato. `soundings/band/harp.py` holds it | https://github.com/sgossner/VCSL | Versilian Studios |
-| `people` | Eight people's feet on wood and ten people's hands, cut into single hits | FSD50K, the USC Red Library on archive.org, https://github.com/sfzinstruments/body_percussion and VCSL; every clip and its maker is in the folder's README | none asked |
+| `guests/people` | Eight people's feet on wood and ten people's hands, cut into single hits | FSD50K, the USC Red Library on archive.org, https://github.com/sfzinstruments/body_percussion and VCSL; every clip and its maker is in the folder's README | none asked |
 
 Looked for and left out, 23 Dec 2026:
 
@@ -112,4 +112,5 @@ Looked for and left out, 23 Dec 2026:
 - Elektrisk Salmesykkel (its recordings are sold separately), Squidpipes and the G-Town Church set (terms that limit what a song may do), a harmonium by Piotr Grabowski (no licence given), and soundfonts of unknown origin.
 
 Measured and never heard, all CC0 from FSD50K: 95 harmonica clips (cbeeching 116869 to 116955 and others), 12 falls and a vibrato by an old trombone (374733 to 375075), a bass riff (104616), five accordions
-(255223, 328870, 368497, 402416, 424598) and two drum loops (431873, 242590). They told us how a breath, a slide or a pair of reeds behaves, and the bass, harmonica and drum clips stood beside ours in blind listening.
+(255223, 328870, 368497, 402416, 424598), two drum loops (431873, 242590), 34 saxophone notes (13402 to 13483, 46686 to 46798)
+and 20 clips of flutes, bowed strings and reeds (639, 17599, 88492, 118612 to 429671), and two accordion reels from the USC Red Library (R05-34, R17-06). They told us how a breath, a slide or a pair of reeds behaves, and the bass, harmonica and drum clips stood beside ours in blind listening.

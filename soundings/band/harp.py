@@ -12,6 +12,7 @@ import numpy as np
 from ..players.tape import passband
 from .bank import SR, add, db, index, lowpass, tail
 from .guests import STEP, bent, chords, grid, held, nearest, smooth, wander
+from .hold import colour, contour, life
 from .keys import RANGE
 
 BLOW = (60, 64, 67, 72, 76, 79, 84, 88, 91, 96)
@@ -76,8 +77,7 @@ def play(notes, seconds, seed=0, key=None, fat=.5, hands=1.0, drive=.5):
                 voices.append((natural[h] + key, -9., -.026 * (abs(hole - last["hole"]) - 1 - j), .03, False))
         u = t - when
         inside = (u > -.1) & (u < long + .3)
-        lean = rng.uniform(.4, .75)
-        swell = np.interp(u[inside], [0, .06, lean * long, long], [.62, .86, 1.06, .5]) * (1 + .1 * wander(rng, inside.sum(), .22)) if long > .45 else np.interp(u[inside], [0, .02, long], [.95, 1, .85])
+        swell = 10 ** (contour("reed", long, rng)(np.clip(u[inside] / long, 0, 1)) / RANGE) if long > .45 else np.interp(u[inside], [0, .02, long], [.95, 1, .85])
         flutter = np.zeros(inside.sum())
         if long > .55 and hands:
             rate = rng.uniform(3.8, 5.4) * np.interp(u[inside], [0, long], [rng.uniform(.7, 1), rng.uniform(.95, 1.3)])
@@ -100,10 +100,12 @@ def play(notes, seconds, seed=0, key=None, fat=.5, hands=1.0, drive=.5):
             speak = rng.uniform(.01, .06) if same else rng.uniform(.025, .1) * (1.25 - .5 * v)
             gone = rng.uniform(.035, .08) if same or rng.uniform() < .4 else rng.uniform(.015, .04) if hold < long * .97 or i + 1 < len(phrases) and phrases[i + 1][0] - end < .09 else rng.uniform(.04, .1)
             here = np.interp(x + late, u[inside], bend) * (1 if is_lead else .5)
-            cents = here - 100 * (down if is_lead else 0) - rng.uniform(6, 55) * np.exp(-np.maximum(x, 0) / rng.uniform(.02, .055)) - 25 * np.clip((x - hold + .02) / .08, 0, 1) + 3 * wander(rng, len(x), .4) + 2 * wander(rng, len(x), .05) + 5 * np.interp(x + late, u[inside], flutter) * (1 if is_lead else .4)
+            cents = here - 100 * (down if is_lead else 0) - rng.uniform(6, 55) * np.exp(-np.maximum(x, 0) / rng.uniform(.02, .055)) - 25 * np.clip((x - hold + .02) / .08, 0, 1) + 5 * np.interp(x + late, u[inside], flutter) * (1 if is_lead else .4)
             level = db(RANGE * np.log10(max(.05, v)) + 20 * np.log10(np.interp(x + late, u[inside], swell)) + less + 1.6 * np.interp(x + late, u[inside], flutter) + 1.1 * wander(rng, len(x), .12) + .5 * wander(rng, len(x), .02) + here / 60)
             level *= np.clip((hold + gone - x) / gone, 0, 1) * (1 - np.exp(-(np.maximum(0, x + lead_in * (not same)) / speak) ** 1.5))
-            add(out, tail(bent(y, cents, level), .01), when + late - lead_in)
+            loud, sway, parts = life("harmonica_vib" if hold > .5 else f"harmonica_{soft}", source, len(x), rng, 1.3)
+            y = colour(y, 440 * 2 ** ((source - 69) / 12), parts, begin=.03, lead=lead_in, stop=lead_in + hold)
+            add(out, tail(bent(y, cents + sway, level * db(loud)), .01), when + late - lead_in)
         if (last is None or when - last["end"] > .16) and rng.uniform() < .7:  # the breath before
             m = int(rng.uniform(.09, .2) * SR)
             puff = passband(rng.normal(size=(m, 1)).astype("f"), 800, 4500, 1) * (np.linspace(0, 1, m) ** 2)[:, None].astype("f")

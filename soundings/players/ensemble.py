@@ -204,7 +204,7 @@ def asked(s, play, seed):
 
 def drums(s, play, seed=5, length=None, kit="big", **drummer):
     """play(bar, H, X): H(beat, name, strength) hits the big kit, X the small one. Returns the stems a desk wants; KIT is their balance.
-    kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, note, tone, long and room."""
+    kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, own and push for the hands, note, tone, long and room for the kit."""
     ev, small = asked(s, play, seed)
     if kit == "live":
         return one_drummer(s, ev, soft_kit.play(small, secs(s), seed=31), seed, **drummer)
@@ -224,9 +224,9 @@ def drums(s, play, seed=5, length=None, kit="big", **drummer):
     return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}  # a floor full of people, for songs that ask
 
 
-def sat(s, events, seed=5, loose=.6, ghosts=.5, take=None):
+def sat(s, events, seed=5, **hands):
     """What the person at the live kit does with a page."""
-    return drummer.played(events, [(s.at(b, q / 4), b, q) for b in range(s.total) for q in range(round(4 * s.meter(b)))], seed, loose, ghosts, take)
+    return drummer.played(events, [(s.at(b, q / 4), b, q) for b in range(s.total) for q in range(round(4 * s.meter(b)))], seed, **hands)
 
 
 def feet(s, play, seed=5, **drummer):
@@ -234,9 +234,10 @@ def feet(s, play, seed=5, **drummer):
     return [t for t, k, _ in sat(s, asked(s, play, seed)[0], seed, **drummer) if k == "kick"]
 
 
-def one_drummer(s, events, little, seed, loose=.6, ghosts=.5, take=None, **sound):
+def one_drummer(s, events, little, seed, **how):
     """The live kit, at levels that make KIT its balance as well."""
-    big = drummer.play(sat(s, events, seed, loose, ghosts, take), secs(s), seed, **sound)
+    hands = {k: how.pop(k) for k in ("loose", "ghosts", "take", "own", "push") if k in how}
+    big = drummer.play(sat(s, events, seed, **hands), secs(s), seed, **how)
 
     def z(k):
         return little[k][: s.N] if k in little else silence(s.N)

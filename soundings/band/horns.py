@@ -9,6 +9,7 @@ import numpy as np
 from ..dsp import room
 from .bank import SR, add, db, highpass, index, lowpass, tail
 from .guests import STEP, bent, chords, held, smooth, wander
+from .hold import colour, contour, life
 
 SEATS = dict(trombone=(34, 65, -.3), horn=(39, 74, .02), trumpet=(54, 86, .32))
 SLIDE = dict(trombone=.055, horn=.03, trumpet=.018)  # seconds from one note to the next without a tongue
@@ -25,9 +26,9 @@ def player(part, line, seconds, rng, fall=.3):
     breaths = [i for i, j in enumerate(joined) if not j] + [len(line)]
     for a, z in zip(breaths, breaths[1:]):
         start, end = line[a][0], line[z - 1][0] + line[z - 1][2]
-        top = start + (end - start) * rng.uniform(.4, .75)
-        low, eased = rng.uniform(.62, .95), rng.uniform(.5, .85)  # nobody swells with anybody else
-        arc = lambda u: np.interp(u, [start, top, end], [low, 1.05, eased] if end - start > .7 else [1, 1, .85])
+        course = contour("blown", end - start, rng)  # what somebody did with a breath that long; nobody does the same as anybody else
+        top, low, eased = start + (end - start) * rng.uniform(.3, .75), rng.uniform(.58, .92), rng.uniform(.45, .8)
+        arc = lambda u: np.interp(u, [start, top, end], [low, 1.08, eased]) * 10 ** (.5 * course(.06 + .88 * (u - start) / (end - start)) / 30) if end - start > .6 else np.interp(u, [start, end], [1, .85])
         for i in range(a, z):
             when, midi, long, v = line[i]
             when += late + rng.normal(0, .013)
@@ -43,8 +44,8 @@ def player(part, line, seconds, rng, fall=.3):
                 noise[on] += .5 * np.exp(-((u - .5 * w) / .02) ** 2)
             else:  # a tongue: the air is behind it and comes all at once
                 rise = rng.uniform(.018, .034) * (1.5 - .6 * v)
-                p = midi - rng.uniform(.2, .9) * (1.1 - .4 * v) * np.exp(-u / rng.uniform(.012, .022)) + .1 * np.exp(-((u - .06) / .02) ** 2)
-                level = (1 - np.exp(-(u / rise) ** 1.4)) * (1 + .22 * v * np.exp(-((u - .06) / .04) ** 2)) * (.88 + .12 * np.exp(-u / .15))
+                p = midi - rng.uniform(.2, .9) * (1.1 - .4 * v) * np.exp(-u / rng.uniform(.012, .022)) + .03 * np.exp(-((u - .06) / .02) ** 2)
+                level = (1 - np.exp(-(u / rise) ** 1.4)) * (1 + .1 * v * np.exp(-((u - .08) / .06) ** 2)) * (.88 + .12 * np.exp(-u / .15))
                 noise[on] += 1.6 * np.exp(-u / .012)
             if last or long > .9:
                 hold = np.clip((u - .35) / .6, 0, 1)
@@ -88,9 +89,12 @@ def player(part, line, seconds, rng, fall=.3):
         y = y.mean(1)
         at = np.clip(np.round((np.arange(len(y) // STEP + 3) * STEP / SR - lead + start) * SR / STEP).astype(int), 0, m - 1)
         bright = smooth(np.clip(.12 + 1.05 * slow[at], 0, 1.25), len(y))[:, 0]
+        n_ = len(y) // STEP + 3
+        loud, sway, parts = life(part, middle, n_, rng, 1.5)
+        y = colour(np.stack([y, y], 1), 440 * 2 ** ((middle - 69) / 12), parts, lead=lead)[:, 0]
         dark = lowpass(y, 1000, 1)
         y = dark + (y - dark) * bright
-        add(out, tail(bent(np.stack([y, y], 1), 100 * (pitch[at] - middle), level[at]), .01)[:, 0], start - lead)
+        add(out, tail(bent(np.stack([y, y], 1), 100 * (pitch[at] - middle) + sway[: len(at)], level[at] * db(loud[: len(at)])), .01)[:, 0], start - lead)
     n = int(seconds * SR)
     x = np.arange(n) / STEP
     puff = lowpass(highpass(rng.normal(0, 1, n).astype("f"), 700), 5200, 1)

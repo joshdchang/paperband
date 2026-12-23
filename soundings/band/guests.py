@@ -16,7 +16,8 @@ from numba import njit
 from ..dsp import render_voice, room
 from ..players.tape import passband
 from .bank import SR, add, db, highpass, index, lowpass, read, tail
-from .keys import FULL, RANGE, _even, _sustain
+from .hold import colour, contour, go_on, life
+from .keys import FULL, RANGE
 
 STEP = 240  # samples between two points of a control: 5 ms
 STRIKE = 0.06  # notes starting closer together than this are one chord
@@ -47,7 +48,7 @@ def chords(notes):
     return [(c[0][0], max(t + d for t, _, d, _ in c), float(np.mean([v for *_, v in c])), c) for c in out]
 
 
-def leaned(notes, t, rng, start=0.62, end=0.72, peak=0.55):
+def leaned(notes, t, rng, start=0.62, end=0.72, peak=0.55, real=0.0):
     """Pressure over time from somebody who phrases: soft into a phrase, leaning somewhere past the middle of its chords, easing before the next, gone when nothing is held.
     A chord that follows another without a gap starts from wherever the last one left off."""
     p, left = np.zeros(len(t)), None
@@ -63,6 +64,11 @@ def leaned(notes, t, rng, start=0.62, end=0.72, peak=0.55):
         left = hi if nxt - z < 0.12 else None
         on = (t >= a) & (t < z)
         p[on] = v * np.interp(t[on], [a, a + 0.6 * (top - a), top, z], [lo, 0.5 * (lo + 1) + 0.12 * lean, 1, hi])
+        if real and long > 0.45:  # what somebody really did with a breath or a bellows that long
+            course = 10 ** (contour("reed", long, rng, real)((t[on] - a) / long) / RANGE)
+            p[on] = p[on] * (1 - real) + v * course * real
+            hi = course[-1] if len(course) else hi
+            left = hi if left is not None else None
         if nxt - z > 0.02:
             late = (t >= z) & (t < min(nxt, z + 0.35))
             p[late] = v * hi * np.exp(-(t[late] - z) / 0.09)
@@ -85,11 +91,11 @@ def nearest(rows, midi, turn=0):
 
 
 def held(folder, row, midi, seconds, pre=0.03):
-    """One recording at this pitch for as long as it is wanted, at the level all instruments share. If it is long enough it is left as it was played; only a loop is evened out first."""
+    """One recording at this pitch for as long as it is wanted, at the level all instruments share. A short one goes on by moving about inside itself (hold.py), never round a loop."""
     y, lead = read(folder, row, 2 ** ((midi - row["midi"] - row["cents"] / 100) / 12), min(seconds, 24.0), pre)
     ease = -3.0 * max(0.0, (midi - 72) / 12)
     n = int(seconds * SR)
-    return (y[:n] if len(y) >= n else _sustain(_even(y), n)) * np.float32(db(FULL + ease - row["level"])), lead
+    return go_on(y, n, np.random.default_rng([row["onset"], int(midi * 100) % 9973, n]), 440 * 2 ** ((midi - 69) / 12)) * np.float32(db(FULL + ease - row["level"])), lead
 
 
 def bent(y, cents, gain):
@@ -110,7 +116,7 @@ def smooth(x, n):
 
 REEDS = dict(
     harmonium=dict(low=36, high=79, speak=0.07, scoop=14, sag=5, pump=1.25, air=-44, off=0.1, spread=0.035, dull=0.15, key=-34),
-    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51, beat=2.8),
+    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51, beat=2.8, alive=1.15),
 )
 
 
@@ -120,7 +126,7 @@ def reeds(name, notes, seconds, seed=0, bellows=None):
     Fingers don't land or leave together, and on a harmonium the ones that two chords share stay down."""
     how, rng = REEDS[name], np.random.default_rng(seed)
     t, n = grid(seconds + 1), int(seconds * SR)
-    p = leaned(notes, t, rng) if bellows is None else drawn(bellows, t) * 0.8
+    p = leaned(notes, t, rng, real=0.0 if how["pump"] else 0.75) if bellows is None else drawn(bellows, t) * 0.8
     p = p * (1 + 0.05 * wander(rng, len(t), 0.5))
     if how["pump"]:
         at, push = 0.0, np.ones(len(t))
@@ -170,6 +176,10 @@ def reeds(name, notes, seconds, seed=0, bellows=None):
         y = lowpass(y, max(500, 2.2 * f0), 1) * (1 - bright) + y * bright
         speak = how["speak"] * (1 + 1.4 * np.clip((60 - midi) / 24, 0, 1)) * (1.6 - soft[min(len(soft) - 1, 8)]) * rng.uniform(0.6, 1.6)
         gain = db(RANGE * np.log10(soft)) * (0.75 + 0.5 * v / max(v, soft.max(), 0.05) * 0.5)
+        if "alive" in how:  # its recordings are short, so they move as a harmonium's long ones do; a harmonium has that already
+            loud, sway, parts = life("harmonium", midi, len(mine), rng, how["alive"])
+            y = colour(y, f0, parts, RANGE * np.log10(soft), begin=0.035, lead=lead, stop=lead + long)
+            cents, gain = cents + sway, gain * db(loud)
         y = bent(y, cents, gain)
         a = max(64, int(speak * SR))
         y[:a] *= np.sin(np.linspace(0, np.pi / 2, a, dtype="f"))[:, None] ** 2
@@ -285,23 +295,23 @@ def strip(name, midi, machine=0):
     n = int((seconds + 0.2) * SR)
     y = np.zeros(n, "f")
     if name == "tape_flutes":
-        takes = [("flute", r, 1.0) for r in sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[machine: machine + 2]]
+        takes = [("flute", r, (1.0, 0.45)[j]) for j, r in enumerate( sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[machine: machine + 2])]
     else:
         part = "cello" if midi < 55 else "viola" if midi < 64 else "violin"
-        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[machine: machine + 3]
-        takes = [("strings", r, 0.8) for r in close]
+        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[machine: machine + 2]
+        takes = [("strings", r, (1.0, 0.5)[j]) for j, r in enumerate(close)]  # three as loud as each other sounded like keys held down
     for folder, row, g in takes:
         speed = 2 ** ((midi - row["midi"] - row["cents"] / 100 + rng.normal(0, 0.06)) / 12)
         x, _ = read(folder, row, speed, seconds + 0.2, 0.05)
-        x = _sustain(x, n) if len(x) < n else x[:n]
+        x = go_on(x, n, rng, 440 * 2 ** ((midi - 69) / 12))
         add_at = int(rng.uniform(0, 0.03) * SR)
         x = x.mean(1) / (10 ** (row["level"] / 20)) * g
         y[add_at:] += x[: n - add_at]
     y = passband(y, 110, TAPES[name]["top"], 1)
     e = np.sqrt(np.convolve(y**2, np.ones(4800, "f") / 4800, "same") + 1e-9)
-    y = y * (e / np.median(e)) ** -0.45  # recorded hot, and levelled as they were
-    y = np.tanh(1.3 * y / (2.6 * y.std())) * db(rng.normal(0, 1.6))
-    return (y / np.sqrt(np.mean(np.tanh(1.3 * np.linspace(-1, 1, 99)) ** 2))).astype("f")
+    y = y * (e / np.median(e)) ** -0.2  # recorded hot, and levelled a little
+    y = y * smooth(db(contour("bowed", seconds, rng)(np.linspace(0, 1, n // STEP + 3)) * .8), n)[:, 0]
+    return (np.tanh(y / (2.6 * y.std())) * db(rng.normal(0, 1.6)) / .62).astype("f")
 
 
 def tape(name, notes, seconds, seed=0, wide=.85, pedal=None):
