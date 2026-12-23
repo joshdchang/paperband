@@ -127,9 +127,9 @@ def cabinet(y, turn, seed=0, apart=1.0):
             at = (1.2 + late - .19 / .343 * np.cos(where)) * SR / 1000  # its mouth is 19 cm from the middle
             near = _read(high, at)
             dull = _read(away, at)
-            out[:, ear] += g * ((.28 + .72 * facing) * near * facing + (1 - facing) * .5 * dull)
+            out[:, ear] += g * ((.45 + .55 * facing) * near * (.35 + .65 * facing) + (1 - facing) * .45 * dull)  # turned away it is duller more than it is quieter: deeper than this, chords were "an engine"
         where = -2 * np.pi * (drum + side * .19 * apart)
-        out[:, ear] += (.80 + .20 * np.cos(where)) * _read(low, (1.4 - .12 / .343 * np.cos(where)) * SR / 1000)
+        out[:, ear] += (.86 + .14 * np.cos(where)) * _read(low, (1.4 - .12 / .343 * np.cos(where)) * SR / 1000)
     return out.astype("f")
 
 
@@ -161,11 +161,11 @@ def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, 
     push = smooth(10 ** (RANGE * .75 * np.log10(np.maximum(foot, .02)) / 20), n)[:, 0]
     y = y / one * push
     y = between(y, None, 6500, 1) * .7 + y * .3  # the pedal and the valve before it lose the top
-    k = .6 + 3 * drive
+    k = .35 + 1.6 * drive  # whole chords go through one valve: pushed harder they are a distorted guitar
     y = (np.tanh(k * y + .1) - np.tanh(.1)) / k
     y = highpass(y, 32)
     x = cabinet(y, turn or lets_go(notes, seconds), seed)
-    x = lowpass(warm(x, .18), 6800, 2)
+    x = lowpass(warm(np.pad(x, ((SR // 2, 0), (0, 0))), .1)[SR // 2:], 6800, 2)
     # FULL is one key as hard as it goes
     return fade((x * np.float32(db(FULL) * 1.25) + near * room(x * np.float32(db(FULL) * 1.25), .6, .4, 4200)).astype("f"), .002, .02)
 

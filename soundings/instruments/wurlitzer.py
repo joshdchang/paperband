@@ -47,7 +47,7 @@ def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, ne
     for when, midi, long, v, *let in rows:
         v = float(np.clip(v * rng.uniform(.95, 1.05), .04, 1))
         until = max([when + long] + [b for a, b in pedal or () if a <= when + long < b])
-        fall = let[0] if let else .11
+        fall = let[0] if let else rng.uniform(.08, .24)  # a finger is not a switch
         y = reed(midi, until - when + fall + .05, v, rng, np.random.default_rng([7, int(midi)]))
         ref = 10 * np.log10(np.mean(y[: int(.4 * SR)] ** 2) + 1e-12)
         y *= np.float32(db(FULL + RANGE * .85 * np.log10(v) - 2.5 * max(0, (midi - 72) / 12) - ref + rng.normal(0, .4)))
