@@ -76,10 +76,13 @@ bass     4--.4-..4---....|1--.1-..1---....|5---------------|2---............
 bend     ................|................|............2...|................
 door     9.....6...6.....|9.....6...6.....|9...............|................
 
+# Twice she leaves the word out, and the whole band lands in the hole. It is what will happen at the end, when nothing lands there.
 == c2 1-4 like c1 1-4
-words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
-crowd    6---5-3-........|1'--6-5-........|..4'--2'1'--6---|................
-crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
+sing     ............2-3-|............5-1'|..4'--2'1'--6---|2'--6-1'--......
+words    don't you don't you MISS ~ ~ me WHO'S it NOW
+crowd    ................|................|..4'--2'1'--6---|................
+crowd:   MISS ~ ~ me
+hands    B.........RLB...|B.........RLB...|B.....O.B.O.R.O.|T.O.R...B.RLB...
 == c2 5-8 like c1 5-8
 sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----............
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM
@@ -130,7 +133,10 @@ bend     ................|................|................|................
 door     9.....7...7.....|9.....7...7.....|9...............|................
 spoon    ..5...5...5...5.|%|................|................
 
-== c3 1-4 like c2 1-4
+== c3 1-4 like c1 1-4
+words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
+crowd    6---5-3-........|1'--6-5-........|..4'--2'1'--6---|................
+crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
 other    ................|................|................|............2---
 other:   YOU
 == c3 5-8 like c2 5-8
@@ -145,16 +151,18 @@ door     9.....7...8...6.|9.....7...8...6.|9.....7...8...6.|9.....7...8...6.
 spoon    5.5.5.5.5.5.5.5.|%|%|%
 == c4 5-8 like c3 5-8
 chords   C|F|Bb|Bb
-sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------......5-1'
-words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM don't YOU
+sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------..5---1'--
+words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't YOU
 hands    B.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|BOROBOLOBOROBOLO
 bass     1-----..1-------|4-----..4---4-..|7b,...1---------|7b,---..7b,-5-6-
 door     9.....7...8...6.|9.....7...8...6.|9...8.....8...6.|9...7...8...8.8.
-crowd    ................|6---5-3-........|4'..4-3---1-2---|------......5-1'
+crowd    ................|6---5-3-........|4'..4-3---1-2---|------..5---1'--
 crowd:   MISS me ~ MISS! you HAVE to SWIM don't YOU
 spoon    5.5.5.5.5.5.5.5.|%|%|%
 
-# Where the word would be, the hands miss. Then one of them goes on. The holes are where the other hand was.
+# Where the word would be, the hands miss. Nothing. Then she asks once more, by herself, slowly, and no hand comes for it.
 == miss 1-3
 chords   Dm|Dm|Dm
-hands    M...............|A...........A...|........A.......
+hands    M...............|................|................
+sing     ................|....1---2-------|..6-----5---3---
+words    don't you / MISS me ~

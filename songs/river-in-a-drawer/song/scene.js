@@ -8,12 +8,17 @@ const scene = (() => {
     while (i0 + 1 < C.claps.length && C.claps[i0 + 1][0] <= t) i0++;
     return [C.claps[i0], C.claps[i0 + 1]];
   }
-  function palm(x, y, s, side, bend, light) { // one open hand seen from its edge, fingers up
-    g.save(); g.translate(x, y); g.scale(side * s, s); g.rotate(-.16 + bend);
-    const k = g.createLinearGradient(-14, 0, 14, 0); k.addColorStop(0, `rgba(58,48,42,1)`); k.addColorStop(1, `rgba(${150 + 90 * light},${118 + 72 * light},${92 + 52 * light},1)`); g.fillStyle = k;
-    g.beginPath(); g.moveTo(-10, 60); g.quadraticCurveTo(-13, 24, -11, 4); g.quadraticCurveTo(-11, -30, -6, -52); g.quadraticCurveTo(-1, -61, 3, -52); g.quadraticCurveTo(7, -26, 9, -4); g.quadraticCurveTo(12, 14, 8, 30); g.quadraticCurveTo(7, 46, 9, 60); g.fill();
-    g.beginPath(); g.moveTo(6, 22); g.quadraticCurveTo(17, 8, 15, -10); g.quadraticCurveTo(12, -17, 8, -9); g.lineTo(5, 6); g.fill();
-    g.fillRect(-10, 58, 19, 150); g.restore();
+  function palm(x, y, s, side, bend, light) { // one open hand seen from its edge, and the arm it comes in on, from low down at her side of the table
+    g.save(); g.translate(x, y); g.scale(side * s, s);
+    const lit = 118 + 100 * light, k = g.createLinearGradient(-22, 0, 12, 0); k.addColorStop(0, '#1d1815'); k.addColorStop(1, `rgb(${lit + 40},${lit},${lit * .76})`);
+    const a = g.createLinearGradient(-130, 120, 0, 40); a.addColorStop(0, '#0d0e10'); a.addColorStop(.55, '#2a221d'); a.addColorStop(1, `rgb(${lit * .95},${lit * .7},${lit * .53})`);
+    g.fillStyle = a; g.beginPath(); g.moveTo(-9, 38); g.bezierCurveTo(-24, 66, -70, 118, -190, 215); g.lineTo(-150, 262); g.bezierCurveTo(-52, 150, -8, 100, 9, 44); g.fill(); // forearm
+    g.fillStyle = '#14181c'; g.beginPath(); g.moveTo(-62, 106); g.quadraticCurveTo(-40, 122, -32, 142); g.lineTo(-170, 290); g.lineTo(-230, 236); g.fill(); // sleeve
+    g.rotate(-.05 + bend); g.fillStyle = k;
+    g.beginPath(); g.moveTo(-10, 42); g.bezierCurveTo(-16, 24, -13, 8, -11, -6); g.bezierCurveTo(-11, -26, -8, -42, -4, -56); g.quadraticCurveTo(0, -64, 3, -55); g.bezierCurveTo(6, -36, 6, -20, 6, -6); g.bezierCurveTo(12, 6, 13, 24, 9, 44); g.quadraticCurveTo(2, 60, -10, 42); g.fill(); // heel to fingertips
+    g.beginPath(); g.moveTo(-3, 24); g.bezierCurveTo(6, 10, 9, -4, 13, -17); g.quadraticCurveTo(18, -22, 19, -14); g.bezierCurveTo(18, 4, 14, 20, 6, 32); g.fill(); // thumb
+    g.strokeStyle = 'rgba(12,9,8,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-6, -48); g.quadraticCurveTo(-8, -26, -6, -4); g.moveTo(-1, -50); g.quadraticCurveTo(0, -28, -1, -6); g.stroke();
+    g.restore();
   }
   function drawer(t, beat) {
     const w = Math.min(W * .8, H * 1.05), x = W / 2, y = H * .6, h = H * .15, inn = w * .42, u = clamp((t - C.fall) / (C.miss - C.fall)), open = ease((t - C.fall + .25) / .6);
@@ -33,13 +38,13 @@ const scene = (() => {
     g.fillStyle = '#0b0d10'; g.fillRect(0, 0, W, H);
     const [a, b] = last(t), since = t - a[0], till = b ? b[0] - t : 9, gap = b ? b[0] - a[0] : 1, hit = t >= a[0] ? Math.exp(-since * 11) : 0;
     const k = g.createRadialGradient(W / 2, H * .3, 0, W / 2, H * .3, H * .6); k.addColorStop(0, `rgba(216,185,138,${.13 + (calm ? 0 : .16 * hit)})`); k.addColorStop(1, 'rgba(216,185,138,0)'); g.fillStyle = k; g.fillRect(0, 0, W, H);
-    drawer(t, beat);
     const y = H * .36, s = Math.min(H / 520, W / 420) * 1.1, near = calm ? .5 : Math.max(t >= a[0] ? 1 - ease(since / Math.min(.3, gap * .5)) : 0, b ? 1 - ease(till / Math.min(.24, gap * .45)) : 0);
     const kind = since < gap / 2 && t >= a[0] ? a[1] : b ? b[1] : a[1], gone = t >= C.miss, own = 'OA'.includes(kind) || gone, apart = 92 * s;
     const hand = (cx, half, bend) => { palm(cx - half, y, s, 1, bend, hit); palm(cx + half, y, s, -1, bend, hit) };
     if (own) { hand(W / 2 - apart, mix(30, 9, near) * s, 0); if (!gone) hand(W / 2 + apart, mix(30, 9, near) * s, 0) }
     else { const low = kind === 'T' ? 50 * s * near : 0, d = kind === 'T' ? apart : mix(apart, 9 * s, near), two = kind === 'B'; g.save(); g.translate(0, low);
       palm(W / 2 - d, y, s, 1, 0, hit); palm(W / 2 + d, y, s, -1, 0, hit); palm(W / 2 - (two ? d + 24 * s : apart + 34 * s), y + 14 * s, s, 1, 0, hit * .5); palm(W / 2 + (two ? d + 24 * s : apart + 34 * s), y + 14 * s, s, -1, 0, hit * .5); g.restore() }
+    drawer(t, beat);
     const e = g.createLinearGradient(0, H * .78, 0, H); e.addColorStop(0, 'rgba(11,13,16,0)'); e.addColorStop(.7, '#0b0d10'); g.fillStyle = e; g.fillRect(0, H * .78, W, H * .22);
   };
 })();

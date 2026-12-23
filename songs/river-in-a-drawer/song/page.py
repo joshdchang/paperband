@@ -9,13 +9,13 @@ RULE = [CALL, CALL, LATE, ASK, THEN, CALL, MISS, SWIM]
 TEXT = dict(
     v1=["My mo-ther had a riv-er and she kept it in a drawer,", "she fed it with a tea-spoon and the riv-er wan-ted more.", "One for the salt and one for the door,", "and you nev-er put your hand in to see what it's for."],
     c1=RULE,
-    v2=["My sis-ter had a but-ton", "off a drowned man's coat,", "she kept it in her cheek and it went down her throat.", "Two for the fer-ry and none for the boat,", "and ev-ery time she laughs you can hear some-thing float."],
-    c2=RULE,
+    v2=["My sis-ter had a but-ton", "off a drowned man's coat,", "she kept it in her cheek and it went down her throat.", "Two for the fer-ry and none for the boat,", "and ev-ery time she laughs you can hear some-thing float.", "Don't you"],
+    c2=["Don't you", *RULE[2:]],
     who=["Say it with your hands shut.", "Say it with your mouth full.", "My hand,", "your hand,", "noth-ing be-tween.", "Who's it now?", "Who was it then?"],
     v3=["I had a sis-ter and my sis-ter had one too,", "One for the tea-spoon,", "one for the shoe,", "I put up my hand and your hand goes through."],
-    c3=RULE, c4=[*RULE, "Don't you"])
+    c3=RULE, c4=[*RULE, "Don't you"], miss=["Don't you", "miss me."])
 MOMENTS = [("open", 0, 0, "Two pairs of hands and nothing else. Each clap comes a little sooner than the last, until it can't."), ("fall", 0, 0, "The floor goes, and the game starts again, slowly."), ("c1", 2, 0, "The hands meet on the word. Her voice is late for them."),
-           ("who", 4, 3, "Her sister says her first word."), ("miss", 0, 0, "The word is missing. So is a hand.")]
+           ("who", 4, 3, "Her sister says her first word."), ("miss", 0, 0, "The word is missing. Then she asks once more, and no hand comes.")]
 LOOK = dict(ground="#0b0d10", line="#2a3036", dim="#8b949b", text="#d9dcd8", bright="#ffffff", light="#d8b98a", title="'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")
 _claps = GAME + [(MISSED, "M", 1)] + [(s.at(e.bar, e.beat), e.what, .7) for e in SHEET.events("hands")]
 CUE = dict(claps=[[round(t, 2), w] for t, w, _ in _claps], notes=[[round(t, 2), round(d, 2), p] for _, r in TUNE for t, p, d, *_ in r], fall=round(s.at(2), 2), miss=round(s.at(s.S("miss")), 2), end=round(s.at(s.total), 2))

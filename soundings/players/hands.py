@@ -50,7 +50,7 @@ def takes(who):
     return out
 
 
-def ring(y, hz, amount, fall=.016):
+def ring(y, hz, amount, fall=.009):
     """The air between two palms: the clap's own blow, heard through a bottle of that size."""
     r = np.exp(-1 / (fall * SR))
     w = 2 * np.pi * hz / SR
@@ -70,8 +70,8 @@ class Hands:
         self.last[who] = k
         y, own, _ = rows[k]
         up = semis + SIZE.get(who, 0) + self.rng.normal(0, .35)
-        if hz:  # shape the hands until they ring where they should, but never by more than a fourth
-            up = float(np.clip(12 * np.log2(hz / own), -5, 5)) + self.rng.normal(0, .12)
+        if hz:  # shape the hands until they ring where they should, but never by more than two and a half semitones: further, and a listener hears wood
+            up = float(np.clip(12 * np.log2(hz / own), -2.5, 2.5)) + self.rng.normal(0, .12)
         q = np.arange(0, len(y) - 1, 2 ** (up / 12))
         y = np.interp(q, np.arange(len(y)), y).astype("f")
         if hz and amount:
@@ -86,12 +86,12 @@ class Hands:
         g = .5 * v ** 1.35 * (.62 + .38 * tight)
         if what in "OAZ":
             who = dict(O=("left", "right"), A=("left",), Z=("right",))[what]
-            return [("own", self.one(w, 0, hz("O"), .3, dark), PLACE[w] + n(0, .03), n(0, loose), g * (1 if w == "left" else .9)) for w in who]
+            return [("own", self.one(w, 0, hz("O"), .15, dark), PLACE[w] + n(0, .03), n(0, loose), g * (1 if w == "left" else .9)) for w in who]
         if what in "RL":
             side = -.16 if what == "L" else .16
-            return [("meet", self.one("flat", -1, None, 0, dark, 300), side, n(0, .0012), .72 * g), ("meet", self.one("left", 0, hz(what), .4, .6 * dark), side + n(0, .02), .0014 + abs(n(0, .001)), 1.0 * g)]
+            return [("meet", self.one("flat", -1, None, 0, dark, 300), side, n(0, .0012), .72 * g), ("meet", self.one("left", 0, hz(what), .22, .8 * dark), side + n(0, .02), .0014 + abs(n(0, .001)), 1.0 * g)]
         if what == "B":
-            return [("meet", self.one("flat", -2, None, 0, dark, 260), -.26, n(0, .001), .8 * g), ("meet", self.one("right", -2, None, 0, dark), .26, .003 + abs(n(0, .002)), .7 * g), ("meet", self.one("left", 0, hz("B"), .45, .7 * dark), n(0, .03), .001, 1.35 * g)]
+            return [("meet", self.one("flat", -2, None, 0, dark, 260), -.26, n(0, .001), .8 * g), ("meet", self.one("right", -2, None, 0, dark), .26, .003 + abs(n(0, .002)), .7 * g), ("meet", self.one("left", 0, hz("B"), .25, .85 * dark), n(0, .03), .001, 1.35 * g)]
         if what == "K":
             return [("meet", self.one("soft", 5, None, 0, 5200, 700), n(0, .1), n(0, .001), .42 * g), ("meet", self.one("soft", 7, None, 0, 6000, 900), n(0, .1), .006 + abs(n(0, .003)), .3 * g)]
         if what in "TX":
