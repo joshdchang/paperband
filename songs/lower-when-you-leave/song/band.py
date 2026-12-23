@@ -37,7 +37,7 @@ def held(x, a):
     i = round(road.T * SR)
     y = x.copy()
     y[:i] = 0
-    return arm.swell(y, s, road.T, 5, -1)
+    return band(arm.swell(y, s, road.T, 5, 1), 60, 3000)  # a rush, not a grinder
 
 
 def hands(name, book, tuned, seed, deep, side, howls=(), **sound):
@@ -72,7 +72,9 @@ def wash():
         if s.section(b)[0] in loud and page.by_bar("wall").get(b):
             play.append((s.at(b), [m for m in RIGHT[s.bars[b].rstrip("^")] if m], .8, s.long(b, 0, 4), True))
     a = arm.lean(s, [(r[0], .8) for r in play], 31, .5) + road.lean(arm.STEP)[: s.N // arm.STEP + 2] + ups()
-    return arm.guitar(s, play, a, 31, 0, 6, "warm", 1.0, .1, .34)
+    y, when = arm.guitar(s, play, a, 31, 0, 6, "warm", 1.0, .1, .34), np.arange(s.N) / SR
+    first = np.interp(when, [road.T, road.T + 1.2, road.T + 4.5], [11, 9, 0])  # the van going by is the one time it is in front: all of the weight, and then out of the way of the picking
+    return y * (10 ** (first / 20)).astype("f")[:, None]
 
 
 def tune():
