@@ -97,11 +97,12 @@ def struck(notes, seconds, rng, pedal=(), close=1.0, cloth=1.0):
 
 
 @sings("piano_felt")
-def near(lines, seconds, seed=0, graces=2, close=1.0, weight=1.2, cloth=.35):
+def near(lines, seconds, seed=0, graces=2, close=1.0, weight=1.2, cloth=.35, apart=.35, bright=2.0):
     """The tune with one finger, close to the microphone. The hand is the one in piano.py; nothing is doubled.
     The cloth is thinner than for chords: low down and alone, a thick one was taken for a jazz guitar with the treble off."""
-    from .piano import answered, pressed, sung
+    from .piano import answered, pressed, sung, tilt
     rng = np.random.default_rng([seed, 3])
     rows, feet = sung(lines, rng, False, False, graces, weight)
     y = struck([(a, m, b - a, v, fall) for a, m, b, v, fall in rows], seconds, rng, [], close, cloth)
+    y = tilt((1 - apart) * y.mean(1, keepdims=True) + apart * y, bright, 1500)  # the tune stands where one man will
     return fade(answered(y, pressed(feet, seconds), .05), 0, .02)

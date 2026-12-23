@@ -72,7 +72,7 @@ def answered(y, foot, much):
     return y + wet * down * np.float32(much)
 
 
-def sounded(notes, seconds, rng, bank=KNIGHT, foot=None, bright=0.0, near=.16, answer=.05, hands=1.0):
+def sounded(notes, seconds, rng, bank=KNIGHT, foot=None, bright=0.0, near=.16, answer=.05, hands=1.0, apart=.45):
     """notes: (when, midi, until, how hard, seconds to die in once it is let go)."""
     n = round(seconds * SR)
     out, rows, noise = silence(n), index(bank), index("piano_noise")
@@ -105,7 +105,7 @@ def sounded(notes, seconds, rng, bank=KNIGHT, foot=None, bright=0.0, near=.16, a
         for k in np.flatnonzero(np.diff(down.astype(int))):
             hear(kept["on" if down[k + 1] else "off"][int(rng.integers(4))], k * STEP / SR, -37)
     out = tilt(out, bright, 1500)
-    out = .55 * out.mean(1, keepdims=True) + .45 * out  # one pair of ears, not one at each end of the keyboard
+    out = (1 - apart) * out.mean(1, keepdims=True) + apart * out  # one pair of ears, not one at each end of the keyboard
     if foot is not None and answer:
         out = answered(out, foot, answer)
     return out + near * room(out, .45, .32, 5200)
@@ -186,7 +186,7 @@ def said(line, rng, opens, octave, graces, weight=1.0, again=False, first=False)
             until, fall = after.at + .11, .3
         else:
             shut = 1 - after.shut
-            until = after.at + (.07 - .15 * shut if shut > .5 else .07 - .05 * shut) * min(1, w.long / .35)
+            until = after.at + (.07 - .15 * shut if shut > .5 else (.12 if opens else .08) - .1 * shut) * min(1, w.long / .35)
             until, fall = max(at + .09, until - (.03 if w.stops else 0) - (.035 if i + 1 == about else 0)), .2 if shut > .6 else .3
         v = weight * 10 ** (loud / RANGE)
         low = octave and w.lean and w.long > .4 and opens
@@ -202,7 +202,7 @@ def said(line, rng, opens, octave, graces, weight=1.0, again=False, first=False)
         if w.long > .5 or after is None:
             foot.append((at + rng.uniform(.09, .16), until + (.05 if after and w.rest < .1 else .1 if w.stops else min(.9, max(.1, w.rest - .15))), 1.0))
         elif after and not w.stops and after.shut > .3:
-            foot.append((at + .08, until, .4))
+            foot.append((at + .08, until, .55 if opens else .4))
         was = (at, loud, w.key)
     return out, foot
 
@@ -227,8 +227,8 @@ def pressed(feet, seconds):
 
 
 @sings(OPEN)
-def open_(lines, seconds, seed=0, octave=12, graces=2, bright=-1.0, near=.2, bank=KNIGHT, weight=.92):
-    """At the pitch on the page: an octave up it was heard as another instrument walking in, glassy at the top; here it is the felt piano's own hand with the lid opened. octave: a leaned word that lasts has the note this far away too, lighter; 0 never. graces: a grace note into the word that matters, every so many lines; 0 never."""
+def open_(lines, seconds, seed=0, octave=12, graces=2, bright=4.0, near=.22, bank=KNIGHT, weight=.8, apart=.15):
+    """At the pitch on the page: an octave up it was heard as another instrument walking in, glassy at the top; here it is the felt piano's own hand with the lid opened. octave: a leaned word that lasts has the note this far away too, lighter; 0 never. apart: how far across the room the keyboard reaches; the tune stands where one man will. graces: a grace note into the word that matters, every so many lines; 0 never."""
     rng = np.random.default_rng([seed, 3])
     rows, feet = sung(lines, rng, True, octave, graces, weight)
-    return fade(sounded(rows, seconds, rng, bank, pressed(feet, seconds), bright, near), 0, .02)
+    return fade(sounded(rows, seconds, rng, bank, pressed(feet, seconds), bright, near, apart=apart), 0, .02)

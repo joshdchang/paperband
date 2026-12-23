@@ -7,6 +7,8 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | Who | Alone | In the band | What gave it away | 
 | --- | --- | --- | --- |
 | **Piano** (`piano_felt` for the verse and the end, `piano_open` for the chorus) | 7 for a person playing, where a real pianist's recording got 8 | 8 telling, 7 a person, 8.5 beauty; against "The blended singer 2" from the chorus on 7.5 / 7 / 8 to 7 / 4 / 5.5 | Low notes alone are taken for a mellow guitar; last notes ring too evenly; the ending is "put away" more than said |
+| **Synth** (`synth`, a tune and its octave through one valve and one loudspeaker) | not asked | 8 telling, 6 a person, 8 beauty before its last changes; with them, against "The blended singer 2" from the chorus on, 7.5 / 6 / 8 to 6 / 5 / 6 | The held last note is still too smooth; low down "a little woolly", "a faint lounge quality" once the band is gone |
+| **Piano 2**: the tune nearer the middle, a little more top, softer hammers, notes more joined | not asked | A listener could not tell it from the first: 7 / 6 / 7.5 for both | The fronts of the loud notes are too alike |
 
 ## What he said
 
