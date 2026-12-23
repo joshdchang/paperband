@@ -1,0 +1,5 @@
+#!/bin/sh
+# everything that goes by, three at a time:  ./outside.sh      (what is there already is kept)
+cd "$(dirname "$0")"; mkdir -p out/raw; printf '%s\n' "house 0 36" "house 36 72" "house 72 108" "house 108 144" "house 144 180" "house 180 216" "other 0 36" "other 36 72" "other 72 108" "other 108 144" "other 144 180" "other 180 216" "woods 0 36" "woods 36 72" "woods 72 108" "woods 108 144" "woods 192 228" "woods 228 264" "river 0 36" "river 36 72" "river 72 108" "river 108 144" "river 144 180" "dawn 0 36" "dawn 36 72" "dawn 72 108" "dawn 144 180" "dawn 180 216" "dawn 216 252" "dawn 252 288" "dawn 288 324" "dawn 324 360" "dawn 360 396" "dawn 396 432" "dawn 432 468" "dawn 468 504" "fields 0 36" "fields 36 72" "fields 72 108" "fields 108 144" "fields 144 180" "fields 240 276" "fields 276 312" "fields 312 348" "fields 348 384" "fields 420 456" "fields 456 492" |
+xargs -P ${P:-6} -L 1 sh -c 'TH=3 SM=5 LONG=3000 ./blend.sh world.py $0 out/raw $1 $2 2>&1 | grep -E "DREW|Error|error" | grep -v CUEW' >> out/raw/log.txt
+echo ALL DRAWN >> out/raw/log.txt
