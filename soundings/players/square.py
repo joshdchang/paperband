@@ -24,7 +24,7 @@ from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
-CUSHION, VERSION = .5, 5  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 7  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -96,6 +96,7 @@ class Seat:
     hard: float
     mouth: tuple = ()  # ((Hz, dB), ..): what this mouth does to every vowel
     front: bool = False  # the one you can follow
+    rough: float = 0.  # every second beat of the cords comes out harder, as it does when somebody pushes
 
 
 def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
@@ -109,11 +110,11 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
         first = i == 0 and n > 2
         mouth = tuple((float(f * rng.uniform(.75, 1.3)), float(rng.uniform(-8, 8))) for f in (480, 1100, 2600))
         late = float(np.clip(rng.normal(.008, .034), -.05, .085)) * loose
-        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .14) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first))
+        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .14) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first, float(rng.uniform(.18, .5)) if i % 3 == 1 else 0.))
     return out
 
 
-def sung(u, target, long, rng, scoop=0., size=1., cents=0.):
+def sung(u, target, long, rng, scoop=0., size=1., cents=0., rough=0.):
     """One syllable from the bank on another note, for another length. The front is left as it was; only the vowel is stretched."""
     fr = u.on + .13
     end = len(u.y) / SR - .16
@@ -137,8 +138,12 @@ def sung(u, target, long, rng, scoop=0., size=1., cents=0.):
     y = desk.move(u.y, u.p, want - p, when, size, u.m)
     e = np.ones(len(y), "f")
     s = np.arange(len(y)) / SR
+    if rough:
+        f = 440 * 2 ** ((np.interp(s, t, want) - 69) / 12)
+        push = rough * np.interp(s, [0, u.on + .05, u.on + .15, u.on + .6 * long, u.on + long], [0, .2, 1, rng.uniform(.3, 1), rng.uniform(.2, 1.2)])
+        y = (y * (1 + push * np.sin(np.pi * np.cumsum(f) / SR + rng.uniform(0, 6)))).astype("f")
     stop = u.on + long
-    front = .4 if u.syl in ("sol", "sha") else .8  # thirty people's s is a spray
+    front = .22 if u.syl in ("sol", "sha") else .8  # thirty people's s is a spray
     swell = rng.uniform(.7, 1.15, 3)  # nobody leans on a note in the same place as his neighbour
     e *= np.interp(s, [0, .01, u.on - .02, u.on + .02, u.on + .35 * long, stop - .03, stop + tail * .7, stop + tail], [0, front, front, *swell, .12, 0]).astype("f")
     return y * e
@@ -174,7 +179,7 @@ def _line(job):
             elif d > .6 and odd < .4:  # was still breathing, and comes in on the same vowel after the others
                 wait = d * rng.uniform(.15, .35)
                 long -= wait
-            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size * rng.uniform(.96, 1.04), seat.cents)
+            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size * rng.uniform(.96, 1.04), seat.cents, seat.rough)
             if seat.mouth:
                 y = fx(np.repeat(y[:, None], 2, 1).astype("f"), *(bell(f, g, 1.1) for f, g in seat.mouth))[:, 0]
             when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .011) - u.on + .006 * seat.far + wait
@@ -188,7 +193,7 @@ def _line(job):
     return out
 
 
-def side(s, rows, people, about=(), name=None, vol=-20, bright=10., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
+def side(s, rows, people, about=(), name=None, vol=-20, bright=10., rt=.95, dark=6200, scoop=.5, crew=3, walls=-7.):
     """(near, walls). walls: how loud the room is against the people, dB. about: what to hand bank()."""
     folder = Path(about[0]) if about else PEOPLE
     known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
