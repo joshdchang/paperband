@@ -86,8 +86,9 @@ def drums():
     for b, q, n, d, v in page.notes("tom", 50, .7):
         row.append((s.at(b, q), "tom", v, n, 60 + 40 * d, np.clip((n - 50) / 14, -.7, .7)))
     for b, q, n, d, v in page.notes("pew", 50, .7):
-        row.append((s.at(b, q), "pew", v, n, 420, (-.7, .7, -.4, .5)[b % 4]))
-    ice.KIT["pew"] = dict(metres=420, note=50, ring=.5, long=.05, body=.6, thick=.3, wide=1.2)
+        far = 1000 if b < s.S("cabin") else 420  # before there is a song they come from the other shore, and take their time falling
+        row.append((s.at(b, q), "pew", v, n, far, (-.6, .7, -.4, .5)[b % 4]))
+    ice.KIT["pew"] = dict(metres=420, note=50, ring=.7, long=.13, body=.75, thick=.3, wide=1.4, many=26, press=2.)
     got = ice.drums(s, row, real=REAL | dict(pew=([_mono("crack1", .0, .3)], .5)))
     return {f"{k}": got.get(k, silence(s.N)) for k in ("kick", "snare", "tick", "split", "tom", "pew")}
 

@@ -33,13 +33,15 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 
 - Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/players/ice.py`).
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
-- After SINGS! she is cut off and the machines with her: for a bar nothing holds. It is the ending, in small, in every chorus.
+- SINGS rings, then the band stops for two beats before "when it's holding": a small hole in every chorus. Only in the last chorus is SING! cut short, and the bar after it is empty of band and voice. It is the ending, in small.
 - The last chorus says "I only sing when I'm holding". Then he stops singing.
 - The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the first one, a step on snow: somebody has stood up.
 
+- On the bottom of the lake there was a car with its lights still on. Another of the night's songs has lights left on in a car, so it is a horse, still standing up, which is better: standing is what you must not do here. "You're not cold, you're counting" became "you're holding your breath. That's its job" for the same reason, and because holding is the hook's word.
+
 ## The hook
 
-Eleven, then six, then four (`song/hooks/`). Round one: listeners kept a bare fall with silence after it, and an upward flick; nobody kept "when it's holding". Round two: "hole" first, "High. I can hear the opening and the answer independently… the only one where I felt the distance between the two people". Its one change: give HOLDing the two notes of LIE DOWN.
+Eleven, then six, then four (`song/hooks/`). Round one: listeners kept a bare fall with silence after it, and an upward flick; nobody kept "when it's holding". Round two: "hole" first, "High. I can hear the opening and the answer independently… the only one where I felt the distance between the two people". Its one change: give HOLDing the two notes of LIE DOWN. Round three (four hooks and a hidden duplicate): "high", which does that, and its duplicate came first with moderate confidence; "hole" was very close: "Its ending is the most emotionally convincing of the five". So chorus one keeps "hole"'s low, calming ending, and two and three go high. Taken from the same listener: let SINGS ring through beat 2, then two beats empty. Not solved: "I don't think any of the five has an unforgettable second half yet".
 
 ## Verdicts
 

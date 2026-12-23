@@ -6,7 +6,7 @@ from pathlib import Path
 from soundings.sheet import Sheet
 from soundings.voice import mouth
 
-mouth.SAID.update({"n't": "uh", "bod": "ah", "is": "ih",
+mouth.SAID.update({"horse": "aw", "breath": "eh", "job": "ah", "up": "uh","n't": "uh", "bod": "ah", "is": "ih",
     "lie": "ai", "down": "au", "put": "uu", "your": "aw", "ear": "ee", "on": "ah", "it": "ih", "ly": "ee", "sings": "ih", "sing": "ih", "when": "eh", "hold": "oh",
     "ing": "ih", "stay": "ei", "ten": "eh", "feet": "ee", "off": "aw", "me": "ee", "isn't": "ih", "that": "ae", "two": "oo", "of": "uh", "us": "uh", "stand": "ae",
     "is": "ih", "one": "uh", "too": "oo", "man": "eh", "y": "ee", "walk": "aw", "like": "ai", "you've": "oo", "al": "uh", "rea": "eh", "dy": "ee", "left": "eh",

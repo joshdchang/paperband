@@ -64,13 +64,15 @@ def snap(rng, long=.02, many=9, body=.5):
     return y[: round((long + .05) * SR)] * np.minimum(1, np.arange(round((long + .05) * SR)) / lead)  # nothing before the break, and nothing wrapped round from the end
 
 
-def crack(metres, note=None, seed=0, thick=.25, ring=.25, long=.02, body=.5, wide=.5, loss=1., keep=2.5, real=None):
-    """Stereo: the two ears stand a little apart on the ice, so each hears its own fall. real: a recorded crack (mono) to break it with, instead of made ones."""
+def crack(metres, note=None, seed=0, thick=.25, ring=.25, long=.02, body=.5, wide=.5, loss=1., keep=2.5, real=None, many=9, press=0.):
+    """Stereo: the two ears stand a little apart on the ice, so each hears its own fall. many: how many breaks there are in it; press: how hard it is leaned on afterwards, which brings up what comes behind the snap. real: a recorded crack (mono) to break it with, instead of made ones."""
     rng = np.random.default_rng(seed)
-    x = snap(rng, long, body=body) if real is None else real
+    x = snap(rng, long, many, body) if real is None else real
     ears = [through(x, metres * (1 + wide * e * .06), thick * (1 + .02 * e), note, ring, loss=loss, keep=keep) for e in (-1, 1)]
     n = min(map(len, ears))
     y = np.stack([e[:n] for e in ears], 1)
+    if press:
+        y = np.tanh(y / np.abs(y).max() * (1 + press))
     last = np.flatnonzero(np.abs(y).max(1) > 1e-4 * np.abs(y).max())[-1]
     y = y[: last + 1]
     return trim((y / np.abs(y).max()).astype("f"), .0005, .02)
@@ -81,7 +83,9 @@ def run(seed=0, seconds=1.5, width=900., near=22., thick=.35, shore=1500., echo=
     rng = np.random.default_rng(seed)
     n = int((seconds + keep) * SR)
     n = int(2 ** np.ceil(np.log2(n)))
+    whole = n // 2 + 1
     f = np.fft.rfftfreq(n, 1 / SR)
+    f = f[f < 11000]  # ice eats the rest long before it gets here
     out = np.zeros((2, len(f)), complex)
     place = np.sort(rng.uniform(-1, 1, bits))
     when = (place + 1) / 2 * seconds
@@ -96,7 +100,7 @@ def run(seed=0, seconds=1.5, width=900., near=22., thick=.35, shore=1500., echo=
         src = tilt
         if real is not None:
             k = rng.integers(0, max(1, len(real) - 2000))
-            src = tilt * (.45 + .55 * np.fft.rfft(real[k:k + 2000] * np.hanning(2000), n) / 6)
+            src = tilt * (.45 + .55 * np.fft.rfft(real[k:k + 2000] * np.hanning(2000), n)[: len(f)] / 6)
         for back in (0, 1):
             d = far if not back else shore + p * 120
             gain = a / np.sqrt(d / near) if not back else a * 10 ** (echo / 20) / 4
@@ -104,15 +108,15 @@ def run(seed=0, seconds=1.5, width=900., near=22., thick=.35, shore=1500., echo=
             H = src * np.exp(-1j * (_turn(f, d, thick) + 2 * np.pi * f * t)) * np.exp(-d * f / (4.5e6 if not back else 2.2e6))
             for e, s in enumerate((-1, 1)):
                 out[e] += gain * np.sqrt(max(0, 1 + s * pan) / 2) * H * np.exp(-1j * 2 * np.pi * f * .0005 * max(0, -s * pan))
-    y = np.fft.irfft(out, n).T
+    y = np.fft.irfft(np.pad(out, ((0, 0), (0, whole - len(f)))), n).T
     return trim((y / np.abs(y).max()).astype("f"), .001, .5)
 
 
 # the drum machine: metres away, the note it lands on, how long it rings there, how spread the snap is, how much weight, how thick
-KIT = dict(kick=dict(metres=11, note=31, ring=.17, long=.002, body=.75, thick=.3, wide=.0),
-           snare=dict(metres=16, note=55, ring=.07, long=.05, body=.12, thick=.12, wide=.9),
+KIT = dict(kick=dict(metres=11, note=31, ring=.34, long=.002, body=.75, thick=.3, wide=.0),
+           snare=dict(metres=20, note=55, ring=.11, long=.17, body=.42, thick=.14, wide=.9, many=110, press=5.),
            tom=dict(metres=95, note=50, ring=.2, long=.008, body=.62, thick=.3, wide=.6),
-           split=dict(metres=5, note=67, ring=.03, long=.03, body=.0, thick=.1, wide=1.5),
+           split=dict(metres=7, note=67, ring=.05, long=.07, body=.15, thick=.1, wide=1.5, many=30, press=3.),
            tick=dict(metres=2.5, note=96, ring=.01, long=.003, body=-.3, thick=.05, wide=1.))
 
 
@@ -132,7 +136,7 @@ _MADE = {}
 def _real(what, k, metres, own):
     d = KIT[what]["metres"] if metres is None else metres
     if (key := (what, k, d, id(own))) not in _MADE:
-        _MADE[key] = crack(d, thick=KIT[what]["thick"], wide=KIT[what]["wide"], real=own[k], keep=1.0)
+        _MADE[key] = crack(d, press=KIT[what].get("press", 0) * .5, thick=KIT[what]["thick"], wide=KIT[what]["wide"], real=own[k], keep=1.0)
     return _MADE[key]
 
 
