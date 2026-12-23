@@ -7,7 +7,9 @@ LOW = {"D": "4", "D/F#": "6", "G": "6", "Em": "6", "Gm": "6"}
 
 
 def pick():
-    return p.pick(s, SHAPE, page.pick("pick", LOW, .6), 0, 4, body="measured", sway=.02)
+    """The same part played twice, one on each side of whoever sings."""
+    one, two = (p.pick(s, SHAPE, page.pick("pick", LOW, .6), 0, seed, "picked", body="measured", sway=.02).mean(1, keepdims=True) for seed in (4, 15))
+    return p.side(one, -.8) + p.side(two, .8)
 
 
 def strum():
