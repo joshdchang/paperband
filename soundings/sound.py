@@ -29,15 +29,16 @@ def both(y):
 INSTRUMENTS = _keys.INSTRUMENTS
 
 
-def keys(name, notes, seconds, seed=0, who=None):
+def keys(name, notes, seconds, seed=0, who=None, **how):
     """Recorded instruments. notes: [(seconds, midi, seconds long, how hard 0-1)].
     bass_electric 26-72, bass_upright 24-55, piano_soft, piano_upright, rhodes (needs credit), vibraphone, marimba, glockenspiel,
-    strings, pad; sub_synth is the only one that is not a recording."""
+    strings, pad; sub_synth is the only one of these that is not a recording. And the players in band/guests.py, who take one thing more, `how`:
+    harmonium, accordion (bellows), piano_felt (pedal), tape_flutes, tape_strings, synth_bass, synth_poly (filter)."""
     for t, p, d, _ in notes:
         ledger.note(who or name, t, p, d)
     bad = [n for n in notes if name == "bass_electric" and n[1] < 30]  # its two lowest recordings click: play them from two frets up, slowed
     if not bad:
-        return _keys.play(name, notes, seconds, seed=seed)
+        return _keys.play(name, notes, seconds, seed=seed, **how)
     out = _keys.play(name, [n for n in notes if n not in bad] or [(0, 40, .1, 0)], seconds, seed=seed)
     r = 2 ** (-2 / 12)
     for i, (t, p, d, v) in enumerate(bad):

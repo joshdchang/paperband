@@ -127,7 +127,11 @@ def play(events, seconds, seed=0):
     recent = defaultdict(lambda: deque(maxlen=2))
     n = int(round(seconds * SR))
     stems = {}
-    events = sorted((t, ALIASES.get(k, k), v) for t, k, v in events)
+    for name in ("stomps", "claps_all"):  # a roomful of people, in guests.py: a stem each
+        if some := [(t, v) for t, k, v in events if k == name]:
+            from . import guests
+            stems[name] = guests.crowd(name, some, seconds, seed)
+    events = sorted((t, ALIASES.get(k, k), v) for t, k, v in events if k not in stems)
     for i, (when, name, velocity) in enumerate(events):
         y = hit(name, velocity, rng, recent)
         if name in CHOKES:

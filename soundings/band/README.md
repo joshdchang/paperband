@@ -61,6 +61,11 @@ Microphones keep their recorded time offsets.
 | `pad` | 36-88 | the same sections layered (cello centre, violas right, violins left), soft layer only, 0.9 s rise, low-passed, 2 s release. Real recordings made soft, not a synth | 1 |
 | `sub_synth` (`sub`) | any | **synthesized**: sine with tanh saturation, every note folded into 30-60 Hz | - |
 
+Seven more answer to the same call and are played by `guests.py`, which says what each takes besides notes: `harmonium` and `accordion` (`bellows`), `piano_felt` (`pedal`), `tape_flutes`,
+`tape_strings`, `synth_bass` and `synth_poly` (`filter`). `kit.play` also knows `stomps` and `claps_all`, a stem each. Their recordings are the bank `guests`.
+`python -m soundings.band.show FOLDER [NAME ..] [solo]` renders each of them in a small band; `python -m soundings.listen.blind players a.wav ..` prepares that for somebody who can hear.
+What blind listeners said is at the end of this page.
+
 How a note is made:
 
 - **Choosing a recording.** The nearest recorded note is used, never more than 3 semitones away. If a velocity layer has none that close, the next layer is used.
@@ -205,3 +210,19 @@ Then:
 
 - `python -m tools.band.check` re-runs the pitch, click, level and drum measurements above.
 - `python -m tools.band.feel_fit <groove folder>` re-derives `feel.json`. It needs `mido`, which is in `lab/band-deps`.
+
+## The guests: what blind listeners said (23 Dec 2026)
+
+Each listener was new, was told nothing, and marked every instrument in a short piece by a small band from 0 (certainly a machine) to 10 (certainly a person). In the same clips our guitar got 6 or 7, the bass 5 or 6
+and the drums 3 to 5, so that is the bar. A listening model said these things; nobody in the project has heard them.
+
+| | Marks, first version to last | What gave it away, or didn't |
+| --- | --- | --- |
+| `harmonium` | 4, 6, 3, **7** (the same notes from the bare recordings: 3) | "I can much more readily imagine someone working bellows." What fixed it: uneven strokes, and a phrase that runs across chords instead of a swell on each |
+| `accordion` | 5, 5, 6, **6** (bare: 4) | Its long notes: every recording is under two seconds and has to be looped. High and alone over a band it is taken for a fiddle; with thirds under it, for an accordion |
+| `piano_felt` | 7, then 6 to **8** | "Believable differences in emphasis, soft attacks and overlapping ringing notes" |
+| `stomps`, `claps_all` | 7 and 6; 8 and 7; **7 and 6** alone, 3 to 6 under a full kit | "People dancing on a wooden floor in a crowded pub." Too loud, they are "somebody moving furniture" |
+| `tape_flutes`, `tape_strings` | 3, **3** | "Several keys being held down together", which is what it is. Not a stand-in for flutes or strings |
+| `synth_bass`, `synth_poly` | 2, **2** | Heard as a synth, and meant to be: "as a deliberate synthesizer sound, it works" |
+
+The horns and the harmonica were tried and dropped: see the end of `banks/README.md`.

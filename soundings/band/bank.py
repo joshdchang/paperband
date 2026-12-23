@@ -11,7 +11,7 @@ from scipy import signal
 
 from .. import BANKS, SR
 
-BANK = BANKS / "band"
+BANK, GUESTS = BANKS / "band", BANKS / "guests"
 PRE = 0.004  # seconds kept ahead of the measured onset, under a fade-in
 
 
@@ -19,11 +19,15 @@ def db(x):
     return 10.0 ** (x / 20.0)
 
 
+def home(folder):
+    return BANK / folder if (BANK / folder).is_dir() else GUESTS / folder
+
+
 @lru_cache(maxsize=None)
 def index(folder):
-    path = BANK / folder / "index.json"
+    path = home(folder) / "index.json"
     if not path.is_file():
-        raise FileNotFoundError(f"{path} is missing; run: soundings banks get band")
+        raise FileNotFoundError(f"{path} is missing; run: soundings banks get band guests")
     return json.loads(path.read_text())
 
 
@@ -32,7 +36,7 @@ def _read(folder, file, sr, first, speed, chunks):
     """Stereo 48 kHz audio from source frame `first`, `chunks` x 2 s long, played
     `speed` times as fast. Changing pitch and changing sample rate are one step."""
     want = int(chunks * 2 * speed * sr) + 64
-    x, _ = sf.read(BANK / folder / file, start=first, frames=want, dtype="float32", always_2d=True)
+    x, _ = sf.read(home(folder) / file, start=first, frames=want, dtype="float32", always_2d=True)
     if x.shape[1] == 1:
         x = np.repeat(x, 2, axis=1)
     r = Fraction(SR / (sr * speed)).limit_denominator(600)

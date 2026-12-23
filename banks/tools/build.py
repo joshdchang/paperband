@@ -1,8 +1,8 @@
-"""Turn downloaded recordings into assets/band/<instrument>/ + index.json.
+"""Turn downloaded recordings into banks/band/<instrument>/ or banks/guests/<instrument>/ + index.json.
 
-Recordings are copied unmodified. Everything the player needs to know about them
-(true pitch, onset, level, layer, take) is measured here and written to index.json.
-    python -m tools.band.build <folder of downloads> [instrument ...]
+Recordings are copied unmodified (wav is packed as flac, sample for sample; `people` is cut into its single hits).
+Everything the player needs to know about them (true pitch, onset, level, layer, take) is measured here and written to index.json.
+    python -m banks.tools.build <folder of downloads> [instrument ...]
 """
 
 import json
@@ -17,8 +17,7 @@ from scipy import signal
 
 from .measure import cents_off, onset, unsteady
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets" / "band"
+HOME = Path(__file__).resolve().parents[1]
 STEP = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 GH = "https://github.com/"
 
@@ -46,6 +45,12 @@ SOURCES = {
     "vibraphone": ("sgossner/VCSL", "Idiophones/Struck Idiophones/Vibraphone", CC0, "vibraphone, soft and hard mallets, 2 layers each", "Versilian Community Sample Library, Versilian Studios"),
     "marimba": ("sgossner/VCSL", "Idiophones/Struck Idiophones/Marimba", CC0, "marimba, 3 layers", "Versilian Community Sample Library, Versilian Studios"),
     "glockenspiel": ("sgossner/VCSL", "Idiophones/Struck Idiophones/Glockenspiel", CC0, "glockenspiel, 3 layers (the nearest thing to a celesta found under an open license)", "Versilian Community Sample Library, Versilian Studios"),
+    # banks/guests: fetched 23 Dec 2026
+    "harmonium": ("evanyerburgh/euterpea-harmonium", "euterpea harmonium/Samples", CC0, "hand-pumped harmonium, every key alone for 7 to 12 seconds, two reeds a note, its air and keys left in", "Recorded by Donya Quick in the Euterpea Studio, Yale University; published as CC0 by Evan Yerburgh, whose page names the original as Freesound 330410, under a Creative Commons licence"),
+    "accordion": ("freepats/button-accordion-HN", "", CC0, "button accordion, seventeen keys, and the sound of each being let go", "Button Accordion HN, FreePats project"),
+    "piano_felt": ("sfzinstruments/Osiris_Piano", "UC-noisy/A, UC-Sus-noisy/A", CC0, "worn Yamaha C2 with the soft pedal down, played very quietly, microphones inside it, nothing cleaned; one set with the dampers down and one with them up", "Osiris Piano, Versilian Studios and Karoryfer Samples"),
+    "piano_noise": ("sgossner/VCSL", "Chordophones/Zithers/Upright Piano, Knight/{Pedal,Releases}", CC0, "a piano's pedal going down and coming up, and its keys being let go", "Versilian Community Sample Library, Versilian Studios"),
+    "flute": ("sgossner/VSCO-2-CE", "Woodwinds/Flute/susvib", CC0, "one flute, held notes with vibrato", "VSCO 2: Community Edition, Versilian Studios / Sam Gossner"),
     "strings": ("sgossner/VSCO-2-CE", "Strings/{Violin,Viola,Cello} Section (susvib)", CC0, "violin, viola and cello sections, sustained with vibrato, 2 layers", "VSCO 2: Community Edition, Versilian Studios / Sam Gossner"),
 }
 
@@ -71,6 +76,11 @@ def tonal(folder, name):
         "vibraphone": (r"Vibes_(soft|hard)_([A-G]\d)_v(\d)", lambda m: (label(m[2]) + 12, (0 if m[1] == "soft" else 1) + int(m[3]) - 1, 1, "")),
         "marimba": (r"Outrigger_([A-G]\d)_(soft|med|loud)_0(\d)", lambda m: (label(m[1]) + 12, ["soft", "med", "loud"].index(m[2]), int(m[3]), "")),
         "glockenspiel": (r"glock_(soft|medium|loud)_([A-G]#?\d)_0(\d)", lambda m: (label(m[2]) + 12, ["soft", "medium", "loud"].index(m[1]), int(m[3]), "")),
+        "harmonium": (r"Harmonium_([A-G]#?\d)", lambda m: (label(m[1]) + 12, 0, 1, "")),
+        "accordion": (r"HN ([A-G]#?\d)(_rel)?", lambda m: (label(m[1]) - 12, 0, 1, "off" if m[2] else "")),
+        "piano_felt": (r"UC(-Sus)?_MicA_([A-G]-?\d)_vl(\d)", lambda m: (label(m[2]) + 12, int(m[3]) - 1, 1, "up" if m[1] else "down")),
+        "piano_noise": (r"Ped(On|Off)_00(\d)|rel_rr1_([A-G]#?\d)", lambda m: (0, 0, int(m[2]), m[1].lower()) if m[1] else (label(m[3]) + 12, 0, 1, "key")),
+        "flute": (r"susvib_([A-G]#?\d)_v1_(\d)", lambda m: (label(m[1]) + 12, 0, int(m[2]), "")),
         "strings": (r"(?:(Vln|Viola)Ens_)?sus[vV]ib_([A-G]#?\d)_v(\d)(?:_(\d))?", lambda m: (label(m[2]) + 12, int(m[3] != "1"), int(m[4] or 1), {"Vln": "violin", "Viola": "viola", None: "cello"}[m[1]])),
     }
     rx, fn = r[folder]
@@ -121,32 +131,123 @@ def level(x, sr, start, seconds=0.4):
     return float(10 * np.log10(np.mean(np.square(seg)) + 1e-12))
 
 
+# banks/guests/people: name of the recording: (stomp or clap, who published it). Each file is one person, so each is one member of the crowd.
+CROWD = {
+    "boots": "stomp", "heavyboots": "stomp", "walkboots": "stomp", "womanshoes": "stomp", "barefoot": "stomp", "socksjump": "stomp", "woodstep": "stomp", "sneakrun": "stomp",
+    "clapA": "clap", "clapB": "clap", "clapC": "clap", "clapD": "clap", "clapE": "clap", "clapF": "clap", "clapH": "clap", "clapI": "clap", "clapL": "clap",
+}
+
+
+def people(raw):
+    """A folder of single stomps and claps, each filed under the person who made it."""
+    out = HOME / "guests/people"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    rows, book = [], json.loads((raw / "people/found/SOURCES.json").read_text())
+
+    def keep(x, sr, on, end, sound, who):
+        k = sum(r["who"] == who and r["sound"] == sound for r in rows) + 1
+        a = max(0, on - int(0.01 * sr))
+        y = x[a:end].copy()
+        n = min(len(y) // 3, int(0.04 * sr))
+        y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n))[:, None] ** 2
+        name = f"{sound}_{who}_{k:02d}.flac"
+        sf.write(out / name, y, sr, subtype="PCM_24")
+        rows.append({"file": name, "sr": sr, "sound": sound, "who": who, "take": k, "onset": on - a, "level": round(level(y, sr, on - a, 0.12), 2)})
+
+    for who, sound in CROWD.items():
+        x, sr = sf.read(next((raw / "people/found").glob(who + ".*")), always_2d=True)
+        m = signal.sosfiltfilt(signal.butter(2, 40, "high", fs=sr, output="sos"), x.mean(1))
+        hop = int(0.004 * sr)
+        e = 10 * np.log10((m[: len(m) // hop * hop].reshape(-1, hop) ** 2).mean(1) + 1e-10)
+        top = np.percentile(e, 99.7)
+        near = int(0.16 / 0.004)
+        peaks = [i for i in range(len(e)) if e[i] > top - 16 and e[i] == e[max(0, i - near) : i + near].max()]
+        for j, i in enumerate(peaks):
+            before = e[max(0, i - 25) : max(1, i - 6)]
+            if len(before) and before.max() > e[i] - 12:  # still ringing from the one before, or a scuff
+                continue
+            start = i
+            while start > 0 and e[start - 1] > e[i] - 30 and i - start < 12:
+                start -= 1
+            stop = (peaks[j + 1] - 8 if j + 1 < len(peaks) else len(e)) * hop
+            stop = min(stop, i * hop + int(0.55 * sr))
+            if stop - i * hop > 0.12 * sr:
+                keep(x, sr, start * hop, stop, sound, who)
+    for f in sorted((raw / "body").glob("*.wav")) + sorted((raw / "vclaps").glob("*Solo*.wav")):
+        m = re.search(r"body__(stomp|handclap)_|(SoloClap)", f.name)
+        if m:
+            x, sr = sf.read(f, always_2d=True)
+            on = onset(x, sr)
+            keep(x, sr, on, min(len(x), on + int(0.7 * sr)), "stomp" if m[1] == "stomp" else "clap", "solo" if m[2] else "body")
+    (out / "index.json").write_text(json.dumps(rows, indent=0) + "\n")
+    text = "# people\n\nPeople stamping on wooden floors and clapping, one person a recording, cut into single hits.\n\nAll CC0 1.0. Fetched 23 Dec 2026.\n\n"
+    text += "".join(f"- `{w}`: {book[w]['title']}, by {book[w]['by']}, {book[w]['page']}\n" for w in CROWD)
+    text += f"- `body`: Body Percussion, {GH}sfzinstruments/body_percussion\n- `solo`: SoloClap, Versilian Community Sample Library, {GH}sgossner/VCSL\n"
+    (out / "README.md").write_text(text)
+    print("people", {(r["sound"], r["who"]): sum(q["who"] == r["who"] and q["sound"] == r["sound"] for q in rows) for r in rows})
+
+
+def between(x, sr, midi):
+    """Cents from midi of two reeds sounding together: the middle of whatever is within 60 cents of the first four overtones."""
+    seg = x.mean(1)[int(0.2 * sr) :][: int(1.2 * sr)]
+    p, got = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 2**19)) ** 2, []
+    for k in range(1, 5):
+        c = np.linspace(-60, 60, 241)
+        w = p[(k * 440 * 2 ** ((midi - 69) / 12 + c / 1200) / sr * 2**19).astype(int)]
+        c = c[w > w.max() * 0.05]
+        got.append((c.min() + c.max()) / 2)
+    return float(np.median(got))
+
+
+def store(x, sr, f, to):
+    """The same samples, as flac."""
+    if f.suffix == ".flac":
+        shutil.copyfile(f, to)
+    else:
+        sf.write(to.with_suffix(".flac"), x, sr, subtype="PCM_16" if sf.info(f).subtype == "PCM_16" else "PCM_24")
+
+
 def build(raw, folder):
     repo, inside, lic, what, credit = SOURCES[folder]
-    out = OUT / folder
+    guest = folder in GUESTS
+    out = HOME / ("guests" if guest else "band") / folder
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
     rows = []
-    pitched = folder in TONAL
+    pitched = folder in TONAL or guest
     for f in sorted((raw / folder).iterdir()):
         if f.suffix not in (".wav", ".flac"):
             continue
         key = tonal(folder, f.name) if pitched else drum(folder, f)
         if key is None:
             continue
-        x, sr = sf.read(f, always_2d=True)
+        try:
+            x, sr = sf.read(f, always_2d=True)
+        except sf.LibsndfileError:
+            print("  not a sound file, left out:", f.name)
+            continue
         name = f.name.replace("Samples__", "")
         row = {"file": name, "sr": sr}
         if pitched:
             midi, layer, take, part = key
+            if part in ("off", "on", "key"):  # a noise: nothing to tune
+                row |= {"midi": midi, "layer": 0, "take": take, "part": part, "cents": 0, "onset": onset(x, sr), "level": round(level(x, sr, 0, 0.3), 2)}
+                store(x, sr, f, out / name)
+                rows.append(row | {"file": Path(name).with_suffix(".flac").name})
+                continue
             low = 440 * 2 ** ((midi - 69) / 12) * 0.6
             y = signal.sosfiltfilt(signal.butter(2, low, "high", fs=sr, output="sos"), x, axis=0)
             on = onset(y, sr)
             if folder == "bass_upright" and unsteady(y[on:], sr, midi, start=0.06, length=1.0) > 10:
                 print("  partials disagree about the pitch, left out:", f.name)
                 continue
-            slow = folder == "strings"
+            slow = folder in SLOW
             c = cents_off(y[on:], sr, midi, bar=folder in BARS, start=0.8 if slow else 0.06, length=4.0 if slow else 1.0)
+            if folder == "accordion":  # two reeds a key, a quarter of a semitone apart on purpose: the note is the middle of them
+                c = between(y[on:], sr, midi)
+            if folder == "piano_felt":  # the hammer starts moving before the string does
+                on = max(0, on - int(0.045 * sr))
             if c is None or abs(c) > 60:
                 print("  pitch not confirmed, left out:", f.name, c)
                 continue
@@ -154,22 +255,28 @@ def build(raw, folder):
         else:
             sound, take, mic = key
             row |= {"sound": sound, "take": take, "mic": mic, "onset": onset(x, sr)}
-        shutil.copyfile(f, out / name)
+        if guest:
+            store(x, sr, f, out / name)
+            row["file"] = Path(name).with_suffix(".flac").name
+        else:
+            shutil.copyfile(f, out / name)
         rows.append(row)
     (out / "index.json").write_text(json.dumps(rows, indent=0) + "\n")
-    text = f"# {folder}\n\n{what[0].upper() + what[1:]}.\n\n- Source: {GH}{repo} ({inside})\n- License: {lic}\n- Credit: {credit}\n"
+    text = f"# {folder}\n\n{what[0].upper() + what[1:]}.\n\n- Source: {GH}{repo}{f' ({inside})' if inside else ''}\n- License: {lic}\n- Credit: {credit}\n"
     text += "- Credit required: " + ("yes, the line above\n" if lic.startswith("CC BY") else "no; given as a courtesy\n")
     if folder == "strings":
         text += "- The library's Readme also asks (does not require) that the raw samples not be sold.\n"
-    text += "- Fetched 21 Dec 2026. Files are unmodified copies, some renamed with their folder.\n- `index.json` holds this project's own measurements of each file (pitch, onset, level).\n"
+    text += f"- Fetched {23 if guest else 21} Dec 2026. Files are unmodified copies, some renamed with their folder{' and packed as flac' if guest else ''}.\n- `index.json` holds this project's own measurements of each file (pitch, onset, level).\n"
     (out / "README.md").write_text(text)
     print(folder, len(rows), "files")
 
 
 TONAL = ["bass_electric", "bass_upright", "piano_soft", "piano_upright", "rhodes", "vibraphone", "marimba", "glockenspiel", "strings"]
+GUESTS = ["harmonium", "accordion", "piano_felt", "piano_noise", "flute"]
+SLOW = {"strings", "harmonium", "flute"}
 BARS = {"vibraphone", "marimba", "glockenspiel"}
 
 if __name__ == "__main__":
     raw = Path(sys.argv[1])
-    for folder in sys.argv[2:] or SOURCES:
-        build(raw, folder)
+    for folder in sys.argv[2:] or [*SOURCES, "people"]:
+        people(raw) if folder == "people" else build(raw, folder)

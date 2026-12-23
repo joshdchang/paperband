@@ -200,10 +200,12 @@ def drums(s, play, seed=5, length=None):
     hats = fx(band(z(big, "hat") + z(big, "cymbals"), 400, 14000), comp(-24, 2, 3, 80))
     clap = fx(band(z(little, "clap") + z(little, "snare"), 180, 9000))
     air = fx(room(band(z(big, "snare") + .8 * z(big, "toms") + .5 * clap, 160, 7500), 1.2, 1.0, 5000), comp(-30, 5, 4, 120))
-    return dict(kick=kick, foot=foot, snare=snare, toms=toms, over=over, hats=hats, clap=clap, air=air, shakes=fx(z(little, "shaker") + .8 * z(little, "tambourine"), comp(-36, 3, 1, 60)))
+    out = dict(kick=kick, foot=foot, snare=snare, toms=toms, over=over, hats=hats, clap=clap, air=air, shakes=fx(z(little, "shaker") + .8 * z(little, "tambourine"), comp(-36, 3, 1, 60)))
+    return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}  # a floor full of people, for songs that ask
 
 
 KIT = dict(kick=6.5, foot=2, snare=6, toms=4.5, over=-5.5, hats=-9.5, clap=0, air=3, shakes=1)
+PEOPLE = dict(stomps=-8, claps_all=-10)  # for a song whose drums ask for them: drums=KIT | PEOPLE
 
 
 # out of doors

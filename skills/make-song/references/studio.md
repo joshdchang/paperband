@@ -97,6 +97,11 @@ used in `NOTES.md`.
 | Sound | Call | Licence |
 | --- | --- | --- |
 | Pianos (soft, upright), vibraphone, marimba, glockenspiel, string section, pad | `keys("piano_soft", notes, seconds)` | CC0 |
+| **Harmonium** (36–79), **accordion** (45–81): held chords that breathe. Use one where you would have reached for `pad` | `keys("harmonium", notes, seconds, bellows=[(0, .2), (8, 1)])`; without `bellows` the player leans into each chord and eases off. Give the inner voices something to do. The accordion is best in short notes and in thirds | CC0 |
+| **A felt piano**, close enough to hear hammers and pedal (24–100). `piano_soft` is the same piano from its edge, cleaned: not a felt piano | `keys("piano_felt", ..., pedal=[(down, up)], close=1)`; without `pedal` the foot follows the left hand | CC0 |
+| **A tape keyboard**: flutes (55–91), strings (43–88). Eight seconds a key, then nothing | `keys("tape_flutes", ...)`, `keys("tape_strings", ...)` | CC0, tape ours |
+| **An old synth**: a bass (24–60) that growls as it is leaned on, and a soft poly for underneath | `keys("synth_bass", ...)`, `keys("synth_poly", ..., filter=[(0, .3), (8, .7)])` | ours |
+| **People**: eight pairs of feet on a wooden floor, ten pairs of hands | `X(0, "stomps", .8)`, `X(1, "claps_all", .7)` in `ensemble.drums`, and `drums=KIT | PEOPLE` in the mix. Keep them under the tune | CC0 |
 | Electric bass (26–72), upright bass (24–55) | `keys("bass_electric", ...)` | CC0 |
 | Electric piano | `keys("rhodes", ...)` | CC BY 4.0: credit "jRhodes3d by Jeffrey Learman" |
 | Studio kit: soft and tight kicks, snares, rim, hats, shaker, tambourine, claps, snaps, brushes, mallets | `ensemble.drums`, or `drums.play(events, seconds)` | CC0 |
