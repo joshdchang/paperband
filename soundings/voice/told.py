@@ -21,15 +21,16 @@ from .telling import Teller, closed, joined, step
 BASE = dict(
     breath="cello", play={}, weight=.7,  # who has the breath, what they are asked for besides, and how hard they lean on it: soft is where the air is
     finger="clean_guitar", touch=.7, body=.5, drive=16,  # who begins the words, how plainly, how much of them stays in a word that is leaned on (1: as much as the bow), and how hard their amplifier is pushed
+    air="saxophone", airy=0.0,  # who breathes under the bow, and how much: their reed and their air, on her pitch, mostly over the first few overtones, so that it is never a horn
     hair=.8,  # how much rougher the bow is as a word that matters begins: its own hair, inside the note
     sung=.5, bends=1.0, life=1.0,  # 0 said to somebody near, 1 sung out; how much of a voice's slides there is; how much goes on inside a long note. bends=0 leaves the player alone, for a piano
     vowel=.15, edge=.3,  # how far the words colour it, a dB or so; how hot the little amplifier is that all of it goes through
     beside=None,  # dB of another take at each side, far back
     octave=0, late=0.0, seed=2)
 SINGERS = dict(low=dict(sung=.2, weight=.58),  # near you: a verse
-               still=dict(sung=0, weight=.4, bends=.6),  # hardly said: the quietest place
+               still=dict(sung=0, weight=.4, bends=.6, touch=.6, body=.35, edge=.2),  # hardly said: the quietest place, where a guitar in a low note is a buzz and every slide is noticed
                open=dict(sung=1.0, weight=.8),  # over a whole band: a chorus
-               blown=dict(breath="saxophone", sung=.2, weight=.58, bends=.5, touch=.4, body=.15, edge=.1), blown_open=dict(breath="saxophone", sung=1.0, weight=.8, bends=.7, touch=.6, body=.4, edge=.25),  # the same two with somebody blowing. A trumpet or a flute can have the breath as well: breath="trumpet"
+               blown=dict(breath="saxophone", sung=.2, weight=.58, bends=.5, touch=.4, body=.15, edge=.1, seed=5), blown_open=dict(breath="saxophone", sung=1.0, weight=.8, bends=.7, touch=.6, body=.4, edge=.25),  # the same two with somebody blowing. A trumpet or a flute can have the breath as well: breath="trumpet"
                keys=dict(breath="piano_felt", bends=0, touch=0, body=0, vowel=0, edge=0, octave=-12))  # a piano with a cloth over its strings, by itself
 
 
@@ -63,6 +64,18 @@ class Finger:
 LEAD = .012
 
 
+def breathed(way, asked, about, n, seed, E, key):
+    """The same line by somebody blowing, taken apart along their own pitch, to be laid into hers."""
+    y = played(way | dict(breath=way["air"], play={}), asked, n / RATE, seed + 1)
+    B = along(y, followed(y, about, n), n)[: len(E)]
+    B = np.pad(B, ((0, len(E) - len(B)), (0, 0)))
+    B = B + 2 * (B - smooth(B.real, 31) - 1j * smooth(B.imag, 31))  # what isn't steady in it is the air
+    size = lambda X: smooth(np.sqrt((np.abs(X) ** 2).sum(0)), 49)
+    a, b = size(E), size(B)
+    f = np.arange(1, len(E) + 1)[:, None] * hz(key)
+    return way["airy"] * B * np.minimum(a / (b + .05 * b.max() + 1e-9), 4 * a.max() / (b.max() + 1e-9)) * (.25 + 1.5 / (1 + (900 / f) ** 2))
+
+
 def arm(loud, line, t):
     """dB: what is missing where two words touch. One arm draws a whole breath, and a word in it is a ripple: a player's notes, each borrowed from another moment, sank 7 dB at every join, and "pulsey" is what that was called.
     So between two that touch it may sink a dB and a half, or as far as the consonant shuts, and no more."""
@@ -74,7 +87,7 @@ def arm(loud, line, t):
             k = (t >= a) & (t <= z)
             if k.sum() > 8:
                 over = np.interp(t[k], [a, z], [loud[k][0], loud[k][-1]]) - 1.5 - 4 * closed(q.word)
-                out[k] = np.maximum(out[k], np.clip(over - loud[k], 0, 12))
+                out[k] = np.maximum(out[k], np.clip(over - loud[k], 0, 6))  # more than that lifts the little sounds a player makes between two notes
     return smooth(out, 17)
 
 
@@ -93,6 +106,8 @@ def take(line, way, teller, seed, finger, first):
         about += (q.key - was.key) * step(t, q.at - .012, .034)
     key = followed(y, about, n)
     E = along(y, key, n)
+    if way["airy"]:
+        E = E + breathed(way, asked, about, n, seed, E, key) * teller.air(line, t)
     E = E * 10 ** (arm(20 * np.log10(np.sqrt((np.abs(E) ** 2).sum(0)) + 1e-9), line, t) / 20)
     if way["hair"]:
         E = E + way["hair"] * teller.hair(line, t) * (E - smooth(E.real, 31) - 1j * smooth(E.imag, 31))
@@ -106,10 +121,11 @@ def take(line, way, teller, seed, finger, first):
             if b < 0 or z - b < 40:
                 continue
             u, many = np.arange(z - b) / RATE - LEAD, min(len(E), len(finger.parts[first + i]))
-            # high up a guitar's body is thin, and with a bow it was heard as "pinched": less of it there
-            much = way["body"] * (1 if q.big else .75 if q.word.lean else .3) * np.clip(q.hard, .3, 1) * np.interp(q.key, [64, 76], [1, .5]) + way["touch"] * q.touch * np.exp(-np.clip(u, 0, None) / .09)
+            # low down a guitar is a buzz at the front of a small word, and high up it is thin, "pinched": it belongs in the middle, and in the words that matter
+            much = way["body"] * (1 if q.big else .75 if q.word.lean else .3) * np.clip(q.hard, .3, 1) * np.interp(q.key, [50, 58, 64, 76], [.35, 1, 1, .5]) + way["touch"] * q.touch * np.interp(q.key, [50, 58], [.45, 1]) * np.exp(-np.clip(u, 0, None) / .09)
             much = much * np.clip((u + LEAD) / .004, 0, 1) * (np.clip((u[-1] - u) / .025, 0, 1) if i + 1 < len(line) else 1)  # the next word stops the string
-            G[:many, b:z] += finger.note(first + i, z - b)[:many] * much * size[b:z]
+            wool = 1 / (1 + (np.arange(1, many + 1) * hz(q.key) / 3200) ** 2)[:, None]  # its brightest part stood in front of her as somebody else
+            G[:many, b:z] += finger.note(first + i, z - b)[:many] * wool * much * size[b:z]
         E = E + G
     E = E * 10 ** (teller.leans(line, t) / 20)
     vowel = teller.vowels(line, t)

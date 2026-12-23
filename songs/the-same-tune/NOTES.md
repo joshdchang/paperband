@@ -49,3 +49,29 @@ Both asked for the same thing next: not more effects, but which word matters. "L
 ## Somebody blowing inside `told`
 
 Four holders of the words, each heard twice by one listener: a saxophone 8 / 6.5 / 8.5, a flute and a trumpet 7.5 / 6 / 8 each, the steel it has now 7 / 5 / 7.5 ("harder, more metallic", "one note at a time"). `how="blown"`, and `"blown_open"` for the big part; nothing that was there has changed.
+
+## The singer rebuilt: one player's bow, bent, with a guitar's finger in it (23 Dec 2026)
+
+Blind, one listener a row, every version heard twice and always scored the same both times. Out of ten for "is somebody telling you something".
+
+| Asked | Said |
+| --- | --- |
+| In the band, first half: the rebuilt singer with a lot of guitar / the plain new cello / version 2 | 8 / 7 / 5.5 |
+| The same, second half | 8.5 / 7 / 4.5 |
+| With the harder band: a lot of guitar and every slide wide / a gentle draft / the plain cello | 7 / 8 / 6.5, second half 7.5 / 8 / 6.5 |
+| Wide slides only for the word a line is for: **half the guitar** / a lot of it / the gentle draft | **8.5** / 7.5 / 7, second half **8.5** / 8 / 7 |
+| The same made smoother where notes touch (sinks 2.6 dB, was 3.7) | no listener of two could tell them apart, 7 and 7 |
+| Alone, no band: ours / the plain cello | 6.5 / 8: "the changes between soft and hard sounds draw attention to how it's put together" |
+| Glitter's choruses: the new singer (a lot of guitar) / the one it had | 7.5 / 6 and 8 / 6 |
+
+What they agree on, whoever is asked: the wide reach into one high word is what they would come back for; a second and third like it is "a device", "a trick". One word of a line should matter much more than its neighbours. The guitar is the edge, and as soon as it can be heard by itself there are two players.
+
+Next round, less guitar in the lowest and highest notes, its brightest part taken off, fewer line ends that drop away:
+
+| Asked | Said |
+| --- | --- |
+| Alone: this one / the plain cello | 8 / 7 |
+| In the band, first half: this one / the one before / the plain cello | 8 / 7.5 / 6 |
+| Second half | 8 / **8.5** / 6: the quiet ending had been calmed too much, so half of that was given back |
+| Glitter's choruses again: new / old | 7.5 / 5.5 |
+| The practice song: the saxophone it had / `low` / `blown` | 8 / 6 / 7.5, and second listener 7 / 6 / 8, a third 7 / not asked / 8. A low man's line wants somebody blowing in it |

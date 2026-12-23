@@ -86,7 +86,7 @@ class Teller:
         self.rng, self.sung, self.life = np.random.default_rng([*np.atleast_1d(seed), 77]), sung, life
         self.lives = np.random.default_rng([*np.atleast_1d(seed), 78])  # for what goes on inside a held note, so that the rest of the take stays as it is
         self.reaches = dict(big=Cards(self.rng, last=3, on=1, under=3, over=1, climb=2), other=Cards(self.rng, on=4, last=2, under=3, over=1))
-        self.leaves = Cards(self.rng, away=1, fall=3, sink=2, lift=1)
+        self.leaves = Cards(self.rng, away=2, fall=1, sink=3, lift=1)  # a line that drops away is lovely once; every other time it is "a device"
         self.insides = Cards(self.lives, sags=3, creeps=2, shakes=2, gives=2)
         self.used = np.zeros(len(held()["long"]))
         self.opened = False
@@ -207,7 +207,7 @@ class Teller:
                 out += 1.9 * np.exp(-np.abs((v - q.long * rng.uniform(.3, .45)) / .05) ** 2.4)
         q = line[-1]
         v = np.clip(t - q.at - q.long * .76, 0, None) / (q.long * .24 + .1)  # quicker as it lets go, and still going when it can't be heard any more
-        return out + {"fall": -rng.uniform(1.0, 2.4), "sink": -rng.uniform(.35, .8), "lift": rng.uniform(.25, .6)}.get(q.leave, -.1) * 3 * (np.sqrt(1 + v ** 2 / 1.5) - 1)
+        return out + {"fall": -rng.uniform(.8, 1.8), "sink": -rng.uniform(.35, .8), "lift": rng.uniform(.25, .6)}.get(q.leave, -.1) * 3 * (np.sqrt(1 + v ** 2 / 1.5) - 1)
 
     def leans(self, line, t):
         """dB over what the player's arm does by itself: a long note has the shape of a word. She comes to it not quite sure, leans on one moment of it and lets it go."""
@@ -233,6 +233,18 @@ class Teller:
                 out += (1 if q.big else .5) * np.clip((u + .04) / .03, 0, 1) * np.exp(-np.clip(u, 0, None) / .09)
         q = line[-1]
         return out + .6 * np.clip((t - q.at - .5 * q.long) / (.5 * q.long), 0, 1)
+
+    def air(self, line, t):
+        """How much breath there is in it, 1 on the whole: most as a long word lets go, some as one that matters begins, and hardly any while she holds it."""
+        out = np.full(len(t), .5)
+        for i, q in enumerate(line):
+            v = t - q.at
+            if q.word.lean and not q.word.more:
+                out += np.clip((v + .05) / .05, 0, 1) * np.exp(-np.clip(v, 0, None) / .12)
+            if q.long > .45 or i == len(line) - 1:
+                out += 1.6 * np.clip((v / q.long - .5) / .5, 0, 1) * (v < q.long + (.02 if i + 1 < len(line) else 9))
+        k = np.hanning(33)
+        return np.convolve(np.pad(out, 16, "edge"), k / k.sum(), "valid")
 
     def vowels(self, line, t):
         """Where the mouth resonates: [moments, 2], Hz."""
