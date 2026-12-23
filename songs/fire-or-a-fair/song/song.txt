@@ -1,0 +1,73 @@
+# Fire or a Fair. The first warm night of the year, flat country, every window down. At the end of a dead straight road there is a glow. One of them asks the other: is that a fire or a fair? And answers it: either way, drive.
+#
+# ONE FIGURE: 3 2 1 and then a leap. The guitar has it in the first bar (3-2-1-3-2-1-5---), it runs under everything, and it is the hook: "ei-ther WAY" is 3 2 1 and "DRIVE" is the leap. Every time the leap is wider: 5, 6, 1'.
+# The question is the same three notes and goes DOWN. The answer goes UP.
+# The last leap goes to 2', which hurts, over the one chord that has gone dark (Em/G). It isn't moved. The ground moves under it until it belongs.
+# Everybody else plays the figure in their own octave, or holds the chord. The steel has one thing to say: the leap.
+bpm 124
+key B
+form open 6, v1 8, pre 4, c1 16, go 4
+
+== open 1-6
+chords   B|B/D#|E|G#m|F#sus|F#
+figure   3-2-1-3-2-1-5---|%|3-2-1-3-2-1-6---|3-2-1-3-2-1-1'--|3-2-1-3-2-1-5---|3-2-5,3-2-5,5---
+kick     ................|................|5...5...5...5...|6...6...6...6...|%|6...6...6.......
+upright  r---------------|%|%|%|%|%
+hold     C---------------|%|%|%|%|%
+
+# Said, not sung: to one person, a yard away. One word in each line is meant.
+== v1 1-4
+chords   B|B/D#|E|E
+sing     ..5-6---3-2-1---|--............1-|6-------5-3---1-|3---2-..........
+words    LET GO of the WHEEL the ROAD won't E ven NO tice
+kick     7...7...7...7...|%|%|%
+snare    ................|........3.......|................|........3.......
+upright  r-------r-----r-|%|%|%
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-6---
+hold     C---------------|%|%|%
+== v1 5-8 like v1 1-4
+chords   G#m|F#sus|E|F#
+sing     ..5-6---5-3---..|..2-5---3-2-5,--|....6---5-3-----|--..............
+words    the WHEAT leans IN to SEE who it IS ROLL yours DOWN_
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-5,3-2-5,5---
+
+== pre 1-4
+chords   C#m|B/D#|E|F#sus
+sing     ..1-2-4-----3-2-|5---3-------121-|3---2-1-6,------|........3-2-1---
+words    there's a LIGHT where there's NO TOWN is that a FIRE or a FAIR EI ther WAY
+kick     7...7...7...7...|%|7...7...7...7...|7...............
+snare    ................|........3.......|................|................
+upright  r-------r-----r-|%|r---------------|r-------........
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|........3-2-1---
+hold     C---------------|%|%|%
+
+== c1 1-8
+chords   B|E|G#m|E|B/D#|A|E/G#|Em/G
+sing     5---------..121-|3---2-1-6,------|--......3-2-1-6-|--------..1-2-1-|3---2-3-5-------|--......3-2-1---|1'--------------|------........5-
+words    DRIVE is that a FIRE or a FAIR EI ther WAY DRIVE is that a FAIR or a FIRE EI ther WAY DRIVE there's
+kick     9...8...9...8...|%|%|%|%|%|%|%
+snare    ........6.......|%|%|%|%|%|%|%
+floor    ................|..............4.|................|............3.4.|................|..............4.|................|........3.4.5.6.
+upright  r---r---r---r-r-|%|%|%|%|%|%|%
+strum    D.duD.duD.duD.du|%|%|%|%|%|%|%
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-1'--|3b2-1-3b2-1-1'--
+hold     C---------------|%|%|%|%|%|%|%
+all      5---------------|................|........3-2-1-6-|------------....|................|........3-2-1---|1'--------------|------..........
+all:     OH EI ther WAY OH EI ther WAY OH
+== c1 9-16 like c1 1-8
+chords   B|E|C#m|F#sus|B|E|Em/G|F#
+sing     1'--7-5-3---5---|6---------------|--------........|........3-2-1---|5-----..3-2-1-6-|------..3-2-1-..|..2'------------|--------........
+words    NOTH ing from HERE to THERE EI ther WAY DRIVE EI ther WAY DRIVE EI ther WAY DRIVE
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-5---|3-2-5,3-2-5,5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3b2-1-3b2-1-1'--|3-2-5,3-2-5,5---
+all      ................|................|1'--7-5-6-------|........3-2-1---|5-----..3-2-1-6-|------..3-2-1-..|..2'------------|--------........
+everybody~ 0|0|7|0|0|0|0|0
+all:     OH OH OH OH EI ther WAY OH EI ther WAY OH EI ther WAY OH
+
+== go 1-4
+chords   B|E|G#m|E
+kick     9...8...9...8...|%|%|9...............
+snare    ........6.......|%|%|................
+upright  r---r---r---r-r-|%|%|r---------------
+strum    D.duD.duD.duD.du|%|%|D---------------
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-1'--|3-2-1-6---------
+hold     C---------------|%|%|%

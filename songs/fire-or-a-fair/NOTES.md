@@ -1,0 +1,48 @@
+# Fire or a Fair
+
+**The idea:** the first warm night of the year in flat country, every window down, and a glow at the far end of a dead straight road. "Is that a fire or a fair?" The question is three notes going down. "Either way, drive" is the same three notes, and then a leap.
+
+**He asked for** (23 Dec 2026, by way of the morning's brief): "They should still sound full and beautiful." Of Glitter in the Milk: "directionally better but still not inspired". Then "also i want you to make them way more folksy", and "It's also just sort of feel scattered and noisy."
+
+**References and what was measured in them:** no recording was used for this one. The mix was put beside four records he sent with `soundings records`.
+
+**What is withheld, and when it arrives:** the widest leap. "Drive" goes up to 5, then 6, then 1', and the last time to 2', over a chord that has gone dark (E minor over G). The note stays where it is and the ground moves until it belongs.
+
+## What decides everything
+
+- **One figure.** 3 2 1 3 2 1 and a leap, on a guitar in G shapes with a capo on the fourth fret, so that 1 and 3 are open strings. It is the opening, it runs under the verse, and in the chorus the twelve-string, mandolin, banjo and piano all play it in their own octave. It is in threes over a kick in fours: that is the banjo roll and the dance floor being the same thing.
+- **The steel has one thing to say:** the leap. It leaves her last small note and arrives where she does.
+- Nobody plays anything that is not the figure, the leap, the chord or the kick. No found sounds, no effects, no fills but four soft notes on the floor tom.
+- The synthesiser is a held chord 11 dB down under the harmonium, from the pre-chorus on.
+- What was kept from Glitter: the kick on every beat, the steel, the open sky. Not its tune, barn, machines, singer or words.
+
+## The hook
+
+Nine tunes, eight bars each, over the same small band (`song/hooks.txt`). Mine was "leap" before anybody heard it.
+
+| Round | Listener | Order | What was said, and what I did |
+| --- | --- | --- | --- |
+| Nine tunes | quartz-414 | leap, moon, climb, still, roll, here, wheel, between, far; every pair of copies side by side | "That last high 'drive' made the road open up", "the ending makes you want to start singing the beginning again". Slack where the second question sinks: it rises now. "Take the last 'drive' away for half a beat … I want the listener to sing that high note just before the singer does": done, at the end of the chorus |
+
+## Listeners
+
+Every listener is a model that had `taste/card.md` in front of the brief. Nobody has heard this with ears.
+
+| Version | Who | What they heard | What I changed |
+| --- | --- | --- | --- |
+| v1 | reed-657 | The guitar figure loved, chorus lift 7 of 10, folksy "yes". The steel's slides of an octave: "like somebody demonstrating how far they can bend a note", "a cartoon". The hum "slippery", "nasal" up high. The first bars small | The steel comes up to her note from next door, in her octave. Fuller chord from the first bar. A verse line left out |
+| voice, four ways | pine-808 | The plain hum in Static's own colours first, both copies: "closest to somebody quietly meaning the tune". The two with his gestures second, brighter third | Static's colours, no gestures |
+| v2, with Static hidden beside it | delta-955 | This first, about 80% sure: "the beat carries the tune, the chorus gives me something I can sing, and the whole thing belongs to one recognizable place". Lift 7 of 10. Weakest: 0:16 to 0:26, the first lines of the verse; the second half of the chorus curls once too often | A verse line that begins high and lands, with a bar for the guitar after it; the twelve-string only in her holes; a chorus line left out |
+| v3 against v2, and v3 alone | slate-123, pine-422 | The new verse first in both its copies: "leaves just enough room to hear the guitar answer". Alone 7 of 10, lift 8. The guitar lost in the chorus, "a blanket of sustained strings", the hum alike from note to note at 0:24 to 0:34 | Guitars up 3 dB in the chorus, held strings and harmonium down as it goes; one verse line broken in two; soft voices answer "from here to there" with her own notes |
+| v5 against v4, and v5 alone | umber-773, umber-702 | v5 first in both its copies. Alone 7.5, lift 7, "stays well clear of a hoedown", "it never feels scattered". The opening goes round once too often; more weight under the beat; the answering voices not noticed | Six bars before she comes in, not eight; the beat from the third bar; more low end; the answer 7 dB louder |
+| v6 alone | nettle-908 | 7.5 of 10, lift 7: "I would play this again". 0:46 to 0:51 "is genuinely beautiful". Weakest 0:20 to 0:30, the low hum: "more played than sung", "slightly hollow, synthetic". Wants the high tune sooner and more weight under the chorus | The low end is already at the top of what his records have, so it stayed. Tried the hum below |
+| v6 against a hum with the small words 4 dB down, the ends falling off and one word a line 55 ms late | cedar-992 | v6 first in both its copies, a slight preference, low confidence. Only the verse was played | **Went back to v6**, though the other measured closer to his records (8.3 dB of movement in a line, theirs 7.8 to 14.2). The trouble is the colour of the hum, not its loudness |
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+
+## Sounds used
+
+Only the shared banks (`banks/README.md` has each source and licence) and instruments made here: pedal steel, twelve-string, picked guitar, mandolin, banjo, synthesiser, voice. No recording was added.
