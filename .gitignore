@@ -29,3 +29,5 @@ __pycache__/
 *.mp3
 *.flac
 *.ogg
+# a film that is not a song's: its frames
+/films/**/out/
