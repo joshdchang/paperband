@@ -54,7 +54,8 @@ def lead():
         for r in rows:
             for t, p, d, *_ in r:
                 ledger.note("lead", t, p, d)
-        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.4)
+        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.4 if name[0] == "c" else .2, reach=.02)
+        b = replace(b, airy=b.airy * .3)
         b, swell, high = alive(b, rows, a)
         y = singer.sing(rounder(b, high, 1.4), 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
         c = rounder(b, high, 2.1)

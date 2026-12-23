@@ -7,30 +7,26 @@ import numpy as np
 from soundings import ensemble as p
 from soundings import instruments
 from soundings.sound import bell, fx, room, shelf
+from . import hand
 from .score import SCORE as s, SHEET as page
 
 CAPO = 2  # shapes in G
 SHAPE = {"A": "320033", "A/C#": "x20033", "D": "x32033", "Dadd9": "x32033", "D/F#": "x32033", "F#m": "022033", "E": "xx0232", "E/G#": "200232", "Esus": "xx0233", "Bm": "x02210", "B/D#": "x42220", "F": "x65343", "G": "133211", "Dm": "x35543", "A/E": "xx0033"}  # low string to high
 LOW = {"A": "6", "F#m": "6", "E": "4", "Esus": "4", "E/G#": "6", "A/E": "4"}
-HEARS = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .7) for _, r in page.tune]
-
-
-def _figure(row, body, seed, thumb, **k):
-    return p.pick(s, SHAPE, page.pick(thumb, LOW, .55), CAPO, seed, row, tune=[(b, q or .03, *r) for b, q, *r in page.notes(row, 57, .62)], body=body, **k)
 
 
 def figure():
     """The one who starts it. Close, wooden, fingers."""
-    return _figure("figure", "measured", 4, "thumb", hears=HEARS, sway=.02)
+    return hand.guitar("figure", "figure", "thumb", SHAPE, LOW, CAPO, 57, 4)
 
 
 def twelve():
-    """The next row: the same notes on twelve strings, whose thin pairs are an octave up."""
-    return _figure("twelve", "twelve", 9, "none", uneven=.8)
+    """The next row: the same hand on twelve strings, whose thin pairs are an octave up."""
+    return hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 57, 9, twelve=True)
 
 
 def mando():
-    return p.on(s, "mandolin", [(b, q, m, d, v) for b, q, m, d, v in page.notes("mando", 69, .55)], 6, hand=.3)
+    return p.on(s, "mandolin", hand.together(page.notes("mando", 69, .55)), 6, hand=.1)
 
 
 def banjo():
