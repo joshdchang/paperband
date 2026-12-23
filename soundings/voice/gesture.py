@@ -135,9 +135,9 @@ class Gestures:
                 mine = (u >= (-.12 if not j else 0)) & (u < (d if j + 1 < len(row) else d + .12))
                 v = _warp(u[mine], d, ds)
                 x = np.clip(v * FINE + PRE, 0, len(away) - 1)
-                if j and p - row[j - 1][1] > 2.5:  # over a band a slow climb onto a high note is heard as a slide, not as wanting to get there: twice as quick, same path
-                    far = x - PRE
-                    x = np.where(far > 0, PRE + np.interp(far, [0, .07 * FINE, .2 * FINE], [0, .14 * FINE, .2 * FINE], right=0) + np.maximum(far - .2 * FINE, 0) + (far > .2 * FINE) * .2 * FINE, x)
+                if j and abs(p - row[j - 1][1]) > 1.2:  # he takes a quarter of a second from one note to another. Into a phone that is charming; over a band the climb is a scoop and the fall a sag, and a listener laughed
+                    far = (x - PRE) / FINE
+                    x = PRE + FINE * np.where(far < .2, np.interp(far, [0, .04, .2], [.07, .15, .2]), far)
                 bend = np.interp(x, np.arange(len(away)), away)
                 come, go = (p - row[j - 1][1] if j else np.nan), (row[j + 1][1] - p if j + 1 < len(row) else np.nan)
                 bend = bend * _scale(come, self.come[i], v, 0) * _scale(go, self.go[i], ds - v, 1)
@@ -180,10 +180,10 @@ def _scale(want, have, v, end):
 def _near(bend, since, left, come, go):
     """Between two notes he may be anywhere on the way. Once he is there he stays near it, and past it he never goes far: a phone hides how far a hum has slid, a band doesn't."""
     ease = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
-    arriving, leaving = 1 - ease(since, .06, .17), 1 - ease(left, .03, .11)
+    arriving, leaving = 1 - ease(since, .02, .09), 1 - ease(left, .01, .07)
     out = np.zeros(len(bend))
     for sign in (1, -1):  # how far above the note he may be, then how far below
-        free = np.maximum(arriving * (np.isnan(come) or come * sign < -.5), leaving * (np.isnan(go) or go * sign > .5))
+        free = np.maximum(arriving * (np.isnan(come) or come * sign < -.5), leaving * (go * sign > .5))  # letting go of the last note he often curls up a whole tone: once is a person, every time is a habit
         most = .35 + 12 * free ** 2
         out += sign * most * np.tanh(np.maximum(bend * sign, 0) / most)
     return out

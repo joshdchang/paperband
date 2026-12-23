@@ -28,7 +28,7 @@ def motor():
 def hum():
     x, out = motor(), silence(s.N)
 
-    def play(a, z, up, down):
+    def play(a, z, up, down, gain=0):
         """From a to z. up: it starts from E and climbs. down: the switch at z, and it runs down to E and stops."""
         long = z - a + (1.75 if down else .2)
         knots, semis = [0], [-3.0 if up else 0]
@@ -44,11 +44,11 @@ def hum():
             y = y * np.interp(t, [0, z - a, z - a + .9, long - .1], [1, 1, .62, 0]).astype("f")[:, None]
         if up:
             y = y * np.interp(t, [0, .05, .4], [0, .5, 1]).astype("f")[:, None]
-        put(out, trim(y.astype("f"), .02 if up else .004, .1), a)
+        put(out, trim(y.astype("f"), .02 if up else .004, .1), a, gain)
     play(0, OUT[0], False, True)
-    play(BACK[0], OUT[1], True, True)
+    play(BACK[0], OUT[1], True, True, 3)
     end = s.at(s.total) + 3.6
-    play(BACK[1], end, True, False)
+    play(BACK[1], end, True, False, 4.5)  # it has her last word
     a, z = round((end - 3.6) * SR), round(end * SR)
     out[a:z] *= (np.linspace(1, 0, z - a, dtype="f") ** 1.5)[:, None]
     out[z:] = 0

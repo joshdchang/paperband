@@ -12,7 +12,7 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 - *The opening.* She hums along with the fridge. The switch goes on the note where the word "lights" will be, the motor runs down from G to E, and a guitar is standing on E.
 - *The harmony.* The fridge is real and hums a G chord. Nobody else is ever home on G: the band goes round it (C, D, E minor) all song. Home is where the lights are on.
 - *The hook.* Two calls on one note, then LIGHTS flies up, then a hole.
-- *The second tune.* A quick line the guitar plays in the dark at 0:04. The street gets words for it at 0:51, it goes into the hole in the hook at 2:06, and she takes it from them at 2:16.
+- *The second tune.* A quick line the guitar plays in the dark at 0:04. The street gets words for it at 0:51 and it goes into the hole in the hook from the second chorus on. At 2:08 it is all there is under the street, who sing her own tune to her until she takes it back.
 - *The end.* She never sings the last word. The switch does.
 - *Why it is fast.* It has to be said before the power is back.
 
@@ -21,7 +21,7 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 **The singing.** 57 takes he hummed on another day were measured, 469 notes: how he gets onto a note, what he does on it, how he lets go, how late he is. For every note here the nearest of those moments is found and she does what he did (`soundings/voice/gesture.py`). No sound of his is in the song.
 
 **How the hook was chosen.** Twelve, then nine more made from the best two, blind (`song/hooks/`). Two listeners put "long" first in round one; in round two "hold", which was there twice, came first and level with itself. "skip" was "the most distinctive", so it became the street's tune.
-"long" is what she sings over the street at 1:32.
+"long" is what she sings over the street at 1:28.
 
 ## Versions
 
@@ -29,6 +29,9 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 | --- | --- | --- |
 | The same tune sung by the rules and by his gestures, two listeners, five clips | Both sorted them correctly without being told, and both preferred his: "playful, impatient, already pulling me along. I believe her" | She moves his way. The climb onto a high note is twice as quick as he does it, because over a band it was heard as a slide |
 | First mix, whole, beside Honey and Static | "The most memorable hook, the most satisfying guitar playing, and an ending that makes the opening more interesting." Second of three, close behind Static. Against it: the crowd at 1:59 "startlingly loud", a rubbery run at 1:01, high notes like a muted horn, talk in the background it kept trying to make out, less surprise each time the last chorus came round | Crowd down 11 dB. The second verse has fewer, longer notes. High notes darker, "on" with a rounder mouth, an L made with the tongue ("lights" was "waah"). The street too dark to have words. In the last chorus the band drops out and she and the street change places |
+
+| Second mix, whole, beside Stay Till the Static and Running Out of Land v6 | "The most immediately identifiable sung hook of the three", best from 1:56 to 2:05. Second of three, close behind Running Out of Land. Against it: the jump to LIGHTS was a comic "mwah-WAAH" (she scooped into it and sagged after), 0:50 and 1:26 drifted, the quick run at 2:16 sounded made by a machine, a hard edge at 2:26, the ends of lines curled, the first guitar note startled. It wanted one chorus held back | Any step wider than a tone and a bit now lands fast, and no line ends in a curl: what is kept of his humming is when and how strongly, not how slowly he slides. First chorus alone, no doubles. Both street sections cut to two bars. The street sings the first half of the last chorus. Softer first guitar. The street's part had failed to render in the mix that was heard, so its old one was playing in the last chorus |
+| **v3: the first he was given**, 22 Dec 2026 | Not heard by anybody when he got it | |
 
 ## Verdicts
 

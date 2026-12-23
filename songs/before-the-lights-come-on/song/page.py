@@ -11,10 +11,11 @@ TEXT = dict(
     v2=["It turns out you can hear", "the riv-er from here.", "The moon had to do the whole town on its own.", "The ice cream was cold", "and it tast-ed of blue."],
     pre2=["Ev-ery clock in the house", "let go."],
     bridge=["To-mor-row we'll go round the house", "and set all the clocks.", "You'll be late and you'll be some-one else.", "But lis-ten,", "what I mean is"],
-    after2=["Come on,", "come on,", "come on,", "come on."],
+    after2=["Come on,", "come on."],
     last=["Come on,", "come on,", "be-fore the lights", "come"],
-    h4=["Come on, come on, be-fore the lights", "come on.", "Come on, come on, be-fore the lights", "come on.", COME, "come on,", LIGHTS, "come on."],
-    **{k: HOOK for k in ("h1", "h2", "h3")})
+    h4=[COME, "come on,", LIGHTS, "come on."],
+    h3=HOOK + ["come"],
+    **{k: HOOK for k in ("h1", "h2")})
 MOMENTS = [
     ("kitchen", 0, 0, "A fridge hums and she hums along with it. The light goes on the note where the word \"lights\" will be."),
     ("dark", 0, 0, "The motor runs down to one low note and a guitar is standing on it."),
@@ -26,7 +27,7 @@ MOMENTS = [
     ("bridge", 6, 2, "She is about to say it."),
     ("flicker", 0, 0, "The kitchens come back on, and everybody stops."),
     ("h3", 0, 0, "And it goes again."),
-    ("h4", 0, 0, "They change places: the street has her tune and she has theirs."),
+    ("h4", 0, 0, "She gets as far as \"come\" and the street sings the rest of it to her."),
     ("h4", 6, 0, "The last \"on\" goes up to the note the fridge was humming, and stays there."),
     ("home", 0, 0, "She never gets to the last word. The lights say it for her."),
 ]

@@ -8,11 +8,11 @@ from soundings.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = {"v1": (.26, .9, 2.4, .16, .004), "pre1": (.34, .93, 2.0, .18, .002), "h1": (.44, .95, 1.7, .2, .002), "v2": (.3, .91, 2.2, .16, .002), "pre2": (.4, .95, 1.8, .2, 0), "h2": (.46, .96, 1.6, .24, -.002), "after2": (.36, .95, 2.0, .22, 0),
+HOW = {"v1": (.26, .9, 2.4, .16, .004), "pre1": (.34, .93, 2.0, .18, .002), "h1": (.36, .94, 2.0, .2, .002), "v2": (.3, .91, 2.2, .16, .002), "pre2": (.4, .95, 1.8, .2, 0), "h2": (.46, .96, 1.6, .24, -.002), "after2": (.36, .95, 2.0, .22, 0),
        "bridge": (.18, .87, 2.8, .16, .01), "flicker": (.4, .95, 1.8, .2, 0), "h3": (.48, .97, 1.6, .26, -.003), "h4": (.46, .96, 1.7, .28, -.004), "last": (.24, .9, 2.5, .16, .006)}
 # How hard, line by line: 1 is singing out, .5 is saying it to herself. The first chorus dares, the second can't wait, the last one doesn't care who hears.
-HARD = dict(v1=(.72, .78, .84, .7), pre1=(.8, .9), h1=(.82, .84, .95, .8, .84, 1, .8), v2=(.78, .8, .86, .8, .84, .76), pre2=(.86, .95), h2=(.95, .95, 1.02, .9, .98, 1.05, 1), after2=(.9, .82, .92, .94), bridge=(.6, .62, .66, .7, .74, .84),
-            h3=(1, 1, 1.05, .95, 1, 1.06, 1.02), h4=(.96, .92, 1, .92, 1.02, 1.04, 1.06, .98), last=(.62, .6, .66))
+HARD = dict(v1=(.72, .78, .84, .7), pre1=(.8, .9), h1=(.7, .72, .8, .68, .74, .84, .68), v2=(.78, .8, .86, .82, .78), pre2=(.86, .95), h2=(.95, .95, 1.02, .9, .98, 1.05, 1), after2=(.92, .84), bridge=(.6, .62, .66, .7, .74, .84),
+            h3=(1, 1, 1.05, .95, 1, 1.06, 1.02), h4=(1.02, 1.0, 1.04, .94), last=(.62, .6, .66))
 STREET = close.CROWD + [(77, .25, .045, 1.08, -12), (78, -.25, .035, .9, 0), (79, .95, .06, 1.12, -12), (80, -.95, .05, .97, 0)]
 
 
@@ -23,7 +23,7 @@ def lead():
 def doubles():
     """Herself twice more, one each side, when it is too big for one of her. Other takes of his, so they never move quite together."""
     rows = [(k, [(t + (.012 if j % 2 else -.004), *r) for j, (t, *r) in enumerate(row)]) for k, row in TUNE]
-    keep = [(k, r) for k, r in rows if k in ("h1", "h2", "after2", "h3", "h4")]
+    keep = [(k, r) for k, r in rows if k in ("h2", "after2", "h3", "h4")]
     how = {k: (HOW[k][0] + .1, HOW[k][1], 1.1, .1, HOW[k][4] + .012) for k in dict(keep)}
     out = 0
     for seed, side in ((907, -.85), (1311, .85)):
@@ -50,7 +50,7 @@ def street():
 
 def joiners():
     """Two of them are already holding her note when she lets go of it."""
-    want = {"v1": (0, 3), "v2": (3,), "pre1": (0,), "pre2": (1,), "h1": (6,), "bridge": (1, 3), "h4": (7,)}
+    want = {"v1": (0, 3), "v2": (2,), "pre1": (0,), "pre2": (1,), "h1": (6,), "bridge": (1, 3), "h4": (3,)}
     return close.joiners(s, TUNE, lambda name, k: k in want.get(name, ()), 2.0)
 
 

@@ -136,7 +136,9 @@ only measured. It never goes into a song, to a listener or into git.
 **Hummed or not, let her move the way he does:** `close.lead(..., gestures=Gestures())`, from
 `soundings/voice/gesture.py`. For every note of any tune it finds a moment in his takes most like
 it and does what he did there. Two listeners told it from the rules without being asked and both
-preferred it, which nothing done to the voice before had managed. `soundings gestures` measures
+preferred it, which nothing done to the voice before had managed. His slides are the exception: over a
+band a slow climb was heard as "mwah-WAAH", so steps wider than a tone and a bit land fast and only his timing
+and strength are kept. `soundings gestures` measures
 again when he has hummed more.
 
 **With no hum, hold a contest for the hook before anything else.** Write ten or more in

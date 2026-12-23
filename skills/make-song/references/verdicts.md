@@ -170,7 +170,8 @@ notes came out "hollow, flute-like". One old line he didn't like, so it says not
   Tried on Running Out of Land: brighter, doubled a few cents apart, struck harder, or with a mouth that wanders and talks: "brass", "an accordion", "mechanical".
   The hum from Static, unchanged, beat all of them. What did help was in the writing: held high notes that curl, and lines that fall with their words, became straight notes.
   Tried on Before the Lights Come On, and the first thing that worked: his own humming, measured note by note and borrowed for a tune he never hummed (`voice/gesture.py`). Two listeners of two preferred it and called it
-  the most like a person. What was left was the mouth: an L made with the lips turns "lights" into "waah", a trombone. He hasn't heard it yet.
+  the most like a person. What was left was the mouth: an L made with the lips turns "lights" into "waah", a trombone. The next listener, hearing the whole song, called the climb into the
+  hook comic: his glides suit a hum alone in a room and are too slow over a band. He was given v3, with that fixed, on 22 Dec 2026.
   Tried on Look, No Hands: notes hit, slid into or set apart at random, and lines that stop, fall or fade, by pitch and strength
   alone. Over a band nobody could hear it (tied in a blind test). What did help was fewer words: a line left empty for the birds
   beat a full verse. A hook dropped an octave and left exposed was "a comic imitation of singing"; a crowd singing it that low, "growling".

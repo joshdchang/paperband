@@ -6,7 +6,7 @@
 # The quick line is everybody's: a guitar has it in the dark first, then the street sings it, then it goes into the hole in the hook. The last ON goes higher each time: E, G, B.
 bpm 122
 key G
-form kitchen 2, dark 4, v1 8, pre1 4, h1 8, after1 4, v2 6, pre2 3, h2 8, after2 4
+form kitchen 2, dark 4, v1 8, pre1 4, h1 8, after1 2, v2 6, pre2 3, h2 8, after2 2
 form , bridge 8, flicker 2, h3 8, h4 8, last 4, home 3
 
 # Mid-hum when it starts. The switch goes on the second beat of the second bar, and the note goes down with the motor to E, where the guitar is.
@@ -20,9 +20,9 @@ riff     ................|..............5-
 == dark 1-4
 chords   Em|G/B|C|D
 riff     6-5-6-5-1'6-5---|..5-3-------..5-|6-5-6-5-1'6-5---|..5-3---2-------
-riff!    7 5 6 4 8 6 5   |  5 6       4   |7 5 6 4 9 6 5   |  5 6   5
+riff!    6 4 5 4 7 5 5   |  5 6       4   |7 5 6 4 9 6 5   |  5 6   5
 fingers  l...4.3.l...4.3.|l...4.3.l.343...|l...4.3.l...4.3.|l...4.3.l.343.4.
-fingers! 6   3 3 5   3 3 |6   3 3 5 343   |6   3 3 5   3 3 |6   3 3 5 343 4
+fingers! 5   3 3 4   3 3 |5   3 3 5 343   |6   3 3 5   3 3 |6   3 3 5 343 4
 foot     ................|................|6...4...5...4...|6...4...5...4.3.
 far      ................|................|................|........5-3-2-..
 far!     ................|................|                |        4 5 4
@@ -104,26 +104,26 @@ street   ................|................|................|..............5-
 street:  come
 
 # The guitar's line has words now.
-== after1 1-4
-chords   C|Em|C|D
-street   6-5-6-5-1'6-5---|..5-3-------..5-|6-5-6-5-1'6-5---|..5-2-----......
-street:  ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON
-riff     6-5-6-5-1'6-5---|..5-3-------..5-|6-5-6-5-1'6-5---|..5-2-----......
-riff!    7 5 6 4 8 6 5   |  5 6       4   |7 5 6 4 8 6 5   |  5 6
-kick     8...6...8...6...|%|%|8...6...8...6.5.
-snare    ........7.......|%|%|%
-hat      4.3.5.3.4.3.5.3.|%|%|4.3.5.3.4.3.....
-shaker   5.3.5.3.5.3.5.3.|%|%|5.3.5.3.5.3.....
-bass     r-----r-r-------|r-----r-r---r---|r-----r-r-------|r-----r-r---....
-fingers  l...4.3.l...4.3.|%|%|%
-strum    D...d.u.d.u.d.u.|D...d.u.d.u.d.u.|D...d.u.d.u.d.u.|D...d.u.H-......
-strum!   6   4 3 4 3 4 3 |6   4 3 4 3 4 3 |6   4 3 4 3 4 3 |6   4 3 5
+== after1 1-2
+chords   C|D
+street   6-5-6-5-1'6-5---|..5-2-----......
+street:  ON come ON be FORE the LIGHTS come ON
+riff     6-5-6-5-1'6-5---|..5-2-----......
+riff!    7 5 6 4 8 6 5   |  5 6
+kick     8...6...8...6...|8...6...8...6.5.
+snare    ........7.......|%
+hat      4.3.5.3.4.3.5.3.|4.3.5.3.4.3.....
+shaker   5.3.5.3.5.3.5.3.|5.3.5.3.5.3.....
+bass     r-----r-r-------|r-----r-r---....
+fingers  l...4.3.l...4.3.|%
+strum    D...d.u.d.u.d.u.|D...d.u.H-......
+strum!   6   4 3 4 3 4 3 |6   4 3 5
 
 # It keeps its legs. The bass steps out again and somebody has opened a window with a piano behind it.
 == v2 1-6
 chords   Em|C|G/B|Em|Am|D
 sing     ..333---335-----|..33-336------3-|6-----335-----33|6---335-------.2|5--225------225-|323---------....
-words    it turns OUT you can HEAR the RIV er from HERE the MOON had to DO the whole TOWN on its OWN the ICE cream was COLD and it TAST ed of BLUE
+words    it turns OUT you can HEAR the RIV er from HERE / the MOON had to DO the whole TOWN on its OWN / the ICE cream was COLD / and it TAST ed of BLUE
 foot     7...5...7...5...|7...5...7...5.4.|7...5...7...5...|7...5...7...5.4.|7...5...7...5...|7...5...7...5...
 low      ................|................|........4.......|%|%|%
 shaker   ................|........3.2.4.2.|4.3.5.3.4.3.5.3.|%|%|4.3.5.3.4.4.5.5.
@@ -177,17 +177,27 @@ violin!  5               |6               |6               |5
 crash    6...............|................|6...............|................
 
 # Two tunes at once: she calls it long and the street says it quick.
-== after2 1-4 like after1 1-4
-chords   C|Em|C|D
-sing     1'--------....5-|6---------....5-|1'--------....5-|2'---------.....
-words    OHN come OHN come OHN come OHN
-kick     9.....6.8.....6.|9.....6.8...6...|9.....6.8.....6.|9...7...8.......
-snare    ........8.......|%|%|%
-tamb     ....4.......4...|%|%|....4...........
-piano    C---------------|C---------------|C---------------|C---------......
-piano!   6               |5               |6               |5
-cello    6---------------|1'--------------|6---------------|7---------......
-cello!   6               |6               |6               |7
+== after2 1-2
+chords   C|Em
+sing     1'--------....5-|6---------......
+words    OHN come OHN
+street   6-5-6-5-1'6-5---|..5-3-----......
+street:  ON come ON be FORE the LIGHTS come ON
+riff     6-5-6-5-1'6-5---|..5-3-----......
+riff!    7 5 6 4 8 6 5   |  5 6
+kick     9.....6.8.....6.|9...7...8.......
+snare    ........8.......|%
+hat      4.3.5.3.4.3.5.3.|4.3.5.3.4.......
+shaker   5.3.5.3.5.3.5.3.|5.3.5.3.5.......
+tamb     ....4.......4...|....4...........
+bass     r-----r-r-------|r-----r-r---....
+fingers  l...4.3.l...4.3.|%
+strum    D...d.u.d.u.d.u.|D...d.u.H-......
+strum!   6   4 3 4 3 4 3 |6   4 3 5
+piano    C---------------|C---------......
+piano!   6               |5
+cello    6---------------|1'--------......
+cello!   6               |6
 
 # Low, near, slow: the only place she says something that isn't a dare. She starts to say it, and she is interrupted.
 == bridge 1-4
@@ -246,11 +256,11 @@ violin   3'--------------|2'--------------|3'--------------|2'--------------
 violin!  6               |7               |6               |6
 floor    ................|....7...........|................|........5.5.6.7.
 
-# They change places. The band drops out from under it, the street has her tune, and she has their quick one. Then she takes hers back, and the last ON goes up to the note the kitchen was humming, and stays.
+# The band drops out, and the street sings it to her, all of it, with the guitar's quick line under them. She lets them. Then she takes it back, and the last ON goes up to the note the kitchen was humming, and stays.
 == h4 1-4 like h3 1-4
 chords   Am|D|Em|Bm
-sing     6-5-6-5-1'6-5---|..5-3-------..5-|6-5-6-5-1'6-5---|..5-3-------..5-
-words    ON come ON be FORE the LIGHTS come ON come ON come ON be FORE the LIGHTS come ON come
+sing     ................|................|................|..............5-
+words    come
 snare    ................|................|........9.......|........8.......
 crash    ................|....8...........|................|................
 cello    ................|....7-----------|1'--------------|7---------------
@@ -285,7 +295,8 @@ piano    C-----c-C-----c-|c---C-----------|C-----c-C-------|C-------........
 
 # One guitar again, and she nearly gets there.
 violin   3'--------------|2'--------------|5'--------------|--------........
-street   ................|................|................|................
+street   5---..5-5---..5-|5-5-1'------....|................|................
+street:  ON come ON be FORE the LIGHTS
 == last 1-4
 chords   C|Em|C|Dsus
 riff     6-5-6-5-1'6-5---|..5-3-------....|................|................
