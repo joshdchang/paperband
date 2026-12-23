@@ -128,12 +128,31 @@ def strummed(s, play, bar, tuning, seed, pickup="both", who="wall"):
     for r, long in zip(play, ends):
         for m in r[3] if r[6] != "x" else ():
             if m is not None:
-                ledger.note(who, r[0], m, long)
+                ledger.note(who, r[0], m + float(np.round(bar[min(len(bar) - 1, int((r[0] + .02) * SR / STEP))] * 2) / 2), long)  # where the arm has it
     rows = solid.strummed([(t, b, q, notes, v, long, how in "Dd") for (t, b, q, notes, v, _, how), long in zip(play, ends) if how != "x"], seed, .8)
+    rng, lean_, was = np.random.default_rng(seed + 9), 2.5, -1.
+    for i, r in enumerate(rows):  # no two strokes dig into the same strings
+        if r[0] - was > .05:
+            lean_ = float(np.clip(.35 * lean_ + .65 * rng.uniform(-.5, 5.5), 0, 5))
+        was = r[0]
+        rows[i] = (*r[:3], r[3] * (.62 + .6 * np.exp(-((r[4] - lean_) / 1.5) ** 2)), *r[4:])
     for (t, _, _, notes, v, _, how) in play:
         if how == "x":
             rows += [(t + .006 * j, m, .05, v, k, "pick", .95) for j, (k, m) in enumerate((k, m) for k, m in enumerate(notes) if m is not None)]
-    return solid.played(s.N, rows, seed, tuning=tuning, pickup=pickup, bar=bar, span=None, uneven=.6, late=.002)
+    # a stretch at a time, from one silence to the next: it costs far less than one string five minutes long
+    rows.sort(key=lambda r: r[0])
+    out, i = np.zeros(s.N, "f"), 0
+    while i < len(rows):
+        j, end = i, 0.
+        while j < len(rows) and (j == i or rows[j][0] < end + .9):
+            end = max(end, rows[j][0] + rows[j][2])
+            j += 1
+        a = max(0, int((rows[i][0] - .1) * SR / STEP))
+        n = min(s.N - a * STEP, round((end + .8) * SR) - a * STEP)
+        y = solid.played(n, [(r[0] - a * STEP / SR, *r[1:]) for r in rows[i:j]], seed, tuning=tuning, pickup=pickup, bar=bar[a:a + n // STEP + 2], span=None, uneven=.6, late=.002)
+        out[a * STEP:a * STEP + n] += y
+        i = j
+    return out
 
 
 def howl(s, notes, seed, rate=5.2):

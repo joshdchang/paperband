@@ -10,7 +10,7 @@ from soundings.sound import SR, band, bell, fx, put, room, silence, trim
 from . import road
 from .score import SCORE as s, SHEET as page
 
-S = s.S
+S, V = s.S, van.SEMITONE
 ONE = 74  # an octave over her
 
 
@@ -61,6 +61,13 @@ def chime():
     t, p = road.away()
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("after", "after")]
     out += 1.1 * van.drive(play(rows, t[0], t[-1] - t[0]), t, p, s.N, near=3.2, power=.72, hidden=1e6, wet=1.2)
+    # and it answers her: what do you want for it?
+    a = s.at(S("v2"))
+    t, p = van.track([(a - 4, 30, 34), (a + 26, 30 - 26 * V, 34)])
+    rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("v2", "v2")]
+    if rows:
+        x = van.horn(van.comb([(q - t[0], m, v) for q, m, v, _ in rows], t[-1] - t[0]), 2.4)
+        out += 1.3 * van.drive(x, t, p, s.N, near=3.2, power=.72, hidden=1e6, wet=1.2)
     # coming back, and stopping
     t, p = road.coming_back()
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("back", "stop") if b < S("stop", 5)]
@@ -76,6 +83,17 @@ def chime():
 
 
 OFF = (S("stop", 4), 2.0)  # somebody, or nobody, turns the key
+
+
+def above():
+    """For the length of the half there is no street: the comb is as big as the band and in tune with it."""
+    rows = [(s.at(b, q), m, v) for b, q, m, v in tune("half", "half")]
+    x = van.horn(van.comb(rows, s.N / SR, seed=5, wear=3), 1.6)
+    y = np.stack([x, x], 1).astype("f") * .5 + .5 * room(band(np.stack([x, x], 1).astype("f"), 300, 8000), 2.4, 1.2, 6000)
+    z = np.zeros_like(y)
+    a, b = round((rows[0][0] - .05) * SR), round((rows[-1][0] + 1.5) * SR)
+    z[a:b] = y[a:b]
+    return z
 
 
 def c3_tune():
@@ -169,4 +187,4 @@ def night():
     return out
 
 
-PLAYERS = dict(night=night, chime=chime, engine=engine, tyres=tyres, brake=brake, comb=comb)
+PLAYERS = dict(night=night, above=above, chime=chime, engine=engine, tyres=tyres, brake=brake, comb=comb)

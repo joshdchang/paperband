@@ -4,7 +4,7 @@ from . import road
 from .score import SCORE as s
 
 IDEA = "An ice-cream van goes round and round the block at night in the snow with nobody driving, and somebody on the kerb can only tell if it is coming or going by its tune: anything that passes you at 34 kilometres an hour sounds a semitone lower when it leaves. The voice is a stand-in that hums the vowels, so sing it over the top."
-NAMES = dict(come="Coming", **{"pass": "Going by"}, v1="A pound says", c1="Left and left", after="Round the back", v2="What do you want for it", c2="Left and left", wheel="Lower", bridge="The half", back="Streets away", c3="Here you are", bet="The bet", stop="What it plays")
+NAMES = dict(come="Coming", **{"pass": "Going by"}, v1="A pound says", c1="Left and left", after="Round the back", v2="What do you want for it", c2="Left and left", wheel="Lower", bridge="The one tune", half="The other half", again="Leave", back="Streets away", c3="Here you are", bet="The bet", stop="What it plays")
 LEFTS = ["You left and left and left and left", "and here you are.", "You sound low-er when you leave."]
 TURN = ["Low-er when you leave.", "Low-er when you leave.", "You sound low-er, low-er when you leave."]
 TEXT = dict(
@@ -13,7 +13,8 @@ TEXT = dict(
     v2=["What do you want for it?", "What did you have?", "One glove and the door key,", "the plug from the bath.", "The snow came in,", "sat on the stairs.", "It won't say whose it is."],
     c2=LEFTS + LEFTS[:2] + TURN[2:],
     wheel=TURN + TURN[:2],
-    bridge=["It on-ly knows the one tune.", "I've on-ly heard the half.", "Go round a-gain,", "go round a-gain.", "I'll move the kerb."],
+    bridge=["It on-ly knows the one tune.", "I've on-ly heard the half."],
+    again=["Leave.", "Go round a-gain,", "go round a-gain.", "I'll move the kerb."],
     c3=LEFTS + LEFTS[:2] + TURN[2:] + TURN + TURN[:2],
     bet=["A pound says you stop.", "Two says you", "won't."],
     stop=["Is that how you sound?"])
@@ -22,6 +23,8 @@ MOMENTS = [
     ("pass", 0, 0, "It goes by your face. The tune falls a semitone into the band's key, which is what sound does at 34 kilometres an hour, and everybody falls with it."),
     ("v1", 4, 0, "The bet. Remember it."),
     ("c1", 0, 0, "Four lefts is once round the block."),
+    ("half", 0, 0, "The other half of the van's tune, once. It is the first half turned over, and nobody has words for it."),
+    ("again", 0, 0, "She finishes it."),
     ("back", 0, 0, "Streets away, in the wrong key. That means it is coming."),
     ("c3", 0, 0, "So this one is a semitone higher."),
     ("bet", 1, 0, "Everybody stops to see who wins."),

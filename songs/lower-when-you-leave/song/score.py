@@ -9,10 +9,10 @@ from pathlib import Path
 from soundings.sheet import Sheet
 from soundings.voice import mouth
 
-mouth.SAID.update({"low": "oh", "er": "er", "sound": "au", "leave": "ee", "bare": "eh", "foot": "uu", "owe": "oh", "left": "eh", "driv": "ai", "bod": "ah", "y's": "ee", "knows": "oh", "here": "ih", "pound": "au", "stop": "ah", "two": "oo", "since": "ih", "tues": "oo", "day": "ei", "coat": "oh", "driving": "ai", "dug": "uh", "space": "ei", "spoon": "oo", "want": "ah", "have": "ae", "glove": "uh", "door": "aw", "key": "ee", "plug": "uh", "bath": "ae", "snow": "oh", "stairs": "eh", "whose": "oo", "tune": "oo", "half": "ae", "kerb": "er", "move": "oo", "won": "oh", "says": "eh", "i've": "ai", "i'll": "ai", "had": "ae", "heard": "er", "won't": "oh", "round": "au", "gain": "eh", "an": "ah", "sat": "ae", "came": "ei"})
+mouth.SAID.update({"low": "oh", "er": "er", "sound": "au", "leave": "ee", "bare": "eh", "foot": "uu", "owe": "oh", "left": "eh", "driv": "ai", "bod": "ah", "y's": "ee", "knows": "oh", "here": "ih", "pound": "au", "stop": "ah", "two": "oo", "since": "ih", "tues": "oo", "day": "ei", "coat": "oh", "driving": "ai", "ah": "ah", "dug": "uh", "space": "ei", "spoon": "oo", "want": "ah", "have": "ae", "glove": "uh", "door": "aw", "key": "ee", "plug": "uh", "bath": "ae", "snow": "oh", "stairs": "eh", "whose": "oo", "tune": "oo", "half": "ae", "kerb": "er", "move": "oo", "won": "oh", "says": "eh", "i've": "ai", "i'll": "ai", "had": "ae", "heard": "er", "won't": "oh", "round": "au", "gain": "eh", "an": "ah", "sat": "ae", "came": "ei"})
 
 # name: (lowest note, as a bass plays it; [the chord, low to high]). D and A ring through nearly all of them: the guitars are tuned to that
-CHORDS = {"D": (38, [57, 62, 64, 66]), "Bm7": (35, [57, 59, 62, 66]), "G": (31, [59, 62, 66, 69]), "Asus": (33, [57, 62, 64, 69]), "A": (33, [57, 61, 64, 69]), "Em7": (28, [55, 59, 62, 66])}
+CHORDS = {"D": (38, [57, 62, 64, 66]), "Bm7": (35, [57, 59, 62, 66]), "G": (31, [59, 62, 66, 69]), "Asus": (33, [57, 62, 64, 69]), "D/F#": (30, [57, 62, 64, 66]), "A": (33, [57, 61, 64, 69]), "Em7": (28, [55, 59, 62, 66])}
 COMING = ("c3", "bet")  # the van is coming back, so everybody is a semitone up
 STOPPED = ("stop",)  # and here is what it really plays, halfway
 
