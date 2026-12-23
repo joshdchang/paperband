@@ -25,8 +25,11 @@ async function openTape(ctx, phones, hear) {
     await ctx.audioWorklet.addModule('data:text/javascript;base64,' + btoa(code))
     recorders.add(ctx)
   }
-  const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, 'tape', { channelCount: 1, channelCountMode: 'explicit' }), mute = ctx.createGain()
+  let src = ctx.createMediaStreamSource(stream)
+  const node = new AudioWorkletNode(ctx, 'tape', { channelCount: 1, channelCountMode: 'explicit' }), mute = ctx.createGain()
   let open = true
+  // The microphone and the headphones each keep their own time. Joined for about five minutes, one has run far enough from the other that a sliver of every block is scrambled, and it gets worse: join them anew for every line
+  const fresh = () => { if (open) { src.disconnect(); src = ctx.createMediaStreamSource(stream); src.connect(node) } }
   const close = () => {
     if (!open) return
     open = false
@@ -37,7 +40,7 @@ async function openTape(ctx, phones, hear) {
   mute.gain.value = 0
   src.connect(node).connect(mute).connect(ctx.destination)
   node.port.onmessage = ({ data: [t, x, last] }) => { if (open) { hear(t, x, false); if (last) close() } }
-  return { label: stream.getAudioTracks()[0].label || 'on', rate: ctx.sampleRate, late: (ctx.outputLatency || 0) + (ctx.baseLatency || 0), stop() { node.port.postMessage(0); setTimeout(close, 400) } }
+  return { fresh, label: stream.getAudioTracks()[0].label || 'on', rate: ctx.sampleRate, late: (ctx.outputLatency || 0) + (ctx.baseLatency || 0), stop() { node.port.postMessage(0); setTimeout(close, 400) } }
 }
 
 const micTrouble = e => e.say || (e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page, then tap again.' : `The microphone didn’t open: ${e.message}`)

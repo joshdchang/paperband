@@ -4,6 +4,8 @@ soundings blind [other.mp3 ...]                 all of this song in 29-second pi
 soundings audition FROM LONG a.wav b.wav ...    the same passage of several versions, evened in loudness, one of them hidden twice
 soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
 python -m soundings.listen.blind players a.wav ...   different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
+soundings audition singing FROM LONG a.wav ...  the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
+python -m soundings.listen.blind flaws FROM TO a.wav   one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
 import os
@@ -69,6 +71,32 @@ Then rank them from the one you would most want to hear again to the least, sayi
 a great record of a great player? Name the one thing that matters most.
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+SINGING = LISTEN + """They are versions of the same line, sung by a man alone. Some may be identical. The words are real. Don't judge whether he sings well; judge the SOUND of the voice.
+
+Listen once through each before you compare. Then for each one, in plain words and with times:
+1. Is there anything crinkly, crackly, papery, watery, warbling, metallic or digital in the voice? From 0 (none at all, as from a good microphone) to 10 (ruined by it). Say what it is like, whether
+   it is there all the time or on certain words, and whether it sits in the low, middle or high part of the voice. Keep it apart from ordinary breath or rasp in a throat, which is fine: say if that is there too.
+2. Does the voice ever drop out, get chopped, duck suddenly or start or stop too abruptly? Give each place to a tenth of a second and the word it is on.
+3. Is it a real person in a room? From 0 (certainly a machine) to 10 (certainly a person), and what gives it away.
+4. Is the voice full or thin, bright or dull, close or far?
+
+Then rank them twice: by how clean and natural the voice sounds, and by which you would most want in a finished record. Say how sure you are of each step, and name any that sound the same to you.
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+FLAWS = LISTEN + """It is one man singing, alone, taken out of a song and cut into pieces in order. A file's name is the place in the song where it begins (0m26s is twenty-six seconds in). Give all times as places in the
+whole song, to a tenth of a second if you can. Silence between lines is meant. Don't judge the song or his singing; find what is WRONG WITH THE SOUND.
+
+Somebody heard it and said: "there are weird cutouts of the voice at weird moments and it still has this weird crinkly quality to it".
+
+1. Go through piece by piece, slowly; load a piece again if you need to. List EVERY place where the voice drops out, ducks, is chopped, is clipped at the start or end of a word, or jumps: time, the word, what
+   happens, how bad from 1 to 10.
+2. List every place that is crinkly, crackly, papery, watery, metallic, doubled or digital: time, the word, what it is like, how bad from 1 to 10. If it is there all the time, say so and say where it is worst and least.
+3. Which of the two would you repair first? Which three places are the worst of all?
+4. Where does it sound most like a real person close to a good microphone? What is different there?
+
+Say it when you are unsure, and say it if you don't hear what they heard.
 """
 PLAYERS = LISTEN + """Each is a different short piece by a small band. Nobody sings. For each one, in plain words and with times:
 
@@ -177,6 +205,14 @@ def audition(a, long, paths, brief=None):
     finish(d, key, (brief or PICK).format(files=listed(d)))
 
 
+def flaws(a, b, path):
+    """One voice by itself from A to B seconds, in pieces short enough to point at. Its quiet places stay quiet: one gain for all of it."""
+    d, y = place(), even(hear(path)[int(float(a) * SR): int(float(b) * SR)])
+    for k in np.arange(0, len(y) / SR, 12):
+        write(d / f"{clock(float(a) + k)}.wav", y[int(k * SR): int((k + 12.5) * SR)])
+    finish(d, [f"{path} from {a} to {b}"], FLAWS.format(files=listed(d)))
+
+
 def players(paths):
     """Different pieces, each heard once: nothing to rank, only whether each instrument is believed."""
     d, key = place(), []
@@ -229,4 +265,6 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], PLAYING) if rest[0] == "playing" else audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()
+    asks = dict(playing=PLAYING, singing=SINGING)
+    dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
+         flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()

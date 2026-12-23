@@ -5,8 +5,8 @@ import pytest
 
 from soundings import SR
 from soundings.person import Line, Note
-from soundings.person.himself import READER, _late, _octave, above, alone, as_sung, chords, firm, his_tune, likeness, only, steady, whole
-from soundings.person.takes import pitch
+from soundings.person.himself import READER, _late, _octave, above, alone, as_sung, chords, his_tune, let_go, likeness, only, ready, rounder, steady, turns, within
+from soundings.person.takes import loud, pitch
 from soundings.person.takes import Heard, Said, Take
 
 LINE = [Line("Verse", 0, (Note(11.0, 11.4, 50, "at", False), Note(11.4, 12.2, 53, "six", True), Note(12.6, 13.4, 48, "o", True)))]
@@ -51,13 +51,16 @@ def test_the_others_sing_when_he_sang_and_not_when_the_page_says():
     assert all(a.end <= b.start + 1e-6 for a, b in zip(notes, notes[1:])) and all(n.end > n.start for n in notes)
 
 
-def test_nothing_is_left_before_his_first_word_or_after_his_last():
+def test_the_room_sinks_away_behind_him_and_what_is_not_his_goes():
     h = _read()
     h.take.y[int(4.6 * SR)] = h.take.y[int(.2 * SR)] = .9  # his finger on the button
     y = alone(h).take.y
-    assert np.abs(y[: int(.5 * SR)]).max() == 0 and np.abs(y[int(4.2 * SR):]).max() == 0
-    inside = slice(int(1 * SR), int(3.4 * SR))
-    assert np.array_equal(y[inside], h.take.y[inside])
+    assert np.abs(y[: int(.35 * SR)]).max() == 0 and np.abs(y[int(4. * SR):]).max() == 0
+    sung = slice(int(1.05 * SR), int(2.1 * SR))
+    assert np.allclose(y[sung], h.take.y[sung], rtol=.02, atol=1e-4)
+    size = lambda a, z: np.std(y[int(a * SR): int(z * SR)]) / np.std(h.take.y[int(a * SR): int(z * SR)])
+    fading = [size(a, a + .05) for a in (3.4, 3.45, 3.5, 3.55, 3.6)]
+    assert fading == sorted(fading, reverse=True) and fading[0] > .6 and fading[-1] < .2
 
 
 @pytest.mark.parametrize("name, up, want", [("Fmaj7", 0, {6, 10, 1}), ("C/E", 0, {1, 5, 8}), ("Fm/Ab", 0, {6, 9, 1}), ("Gsus4", 5, {1, 6, 8})])
@@ -84,31 +87,82 @@ def test_a_note_that_wanders_is_steadied_and_a_slide_between_notes_is_not():
     m = np.interp(c, [10.5, 11.44, 11.56, 12.5], [50, 50, 55, 55]) + .5 * np.sin(2 * np.pi * 1.6 * c)
     y = sum(np.sin(2 * np.pi * k * np.cumsum(440 * 2 ** ((m - 69) / 12)) / SR) / k for k in range(1, 9)) * .1 * ((c > 10.5) & (c < 12.5))
     h = Heard(Take("a", y.astype("f"), 10.0), [Said(q, 0, q.start - READER, q.end, .9, 0.) for q in n], "")
-    before, after = pitch(h.take.y), pitch(steady(h).take.y)
+    before = pitch(h.take.y)
+    after = before + steady(h, before)
     held = slice(int(.75 * 200), int(1.35 * 200))
     assert np.nanstd(after[held]) < .6 * np.nanstd(before[held])
     slide = int(1.5 * 200)
     assert abs(after[slide] - before[slide]) < .35
 
 
-def test_his_voice_for_the_model_is_only_him(tmp_path):
+def test_the_model_copies_him_at_his_firmest_and_it_is_made_once(tmp_path):
     import soundfile as sf
-    y, r = sf.read(likeness([_read(), _read(), _read(), _read(), _read(), _read()], tmp_path / "himself.wav"))
-    assert r == SR and 2 < len(y) / SR < 12.5
+    quiet, firmly = _read(), _read()
+    quiet = Heard(Take("quiet", quiet.take.y * .2, 10.0), quiet.said, "")
+    path = likeness([quiet, firmly], tmp_path / "voice" / "himself.wav", most=3.)
+    y, r = sf.read(path)
+    assert r == SR and 2 < len(y) / SR < 3.2
+    want = firmly.take.y[round(.87 * SR): round(.87 * SR) + len(y)]
+    assert np.corrcoef(y[:SR], want[:SR])[0, 1] > .99
+    assert likeness([], path) == path
 
 
-def test_sung_again_the_note_is_the_models_and_the_breath_is_his():
-    t = np.arange(2 * SR) / SR
-    tone = lambda a: a * sum(np.sin(2 * np.pi * 150 * k * t) / k for k in range(1, 30))
-    hiss = np.random.default_rng(2).normal(0, .02, len(t))
-    own, again = (tone(.1) + hiss).astype("f"), tone(.2).astype("f")
-    own[: SR // 2] = hiss[: SR // 2]  # an s before it
-    again[: SR // 2] = 0
-    y = firm(own, again)
-    s, v = slice(SR // 8, 3 * SR // 8), slice(SR, 3 * SR // 2)
-    assert np.std(y[s]) == pytest.approx(np.std(own[s]), rel=.05)
-    noise = lambda x: np.std(x[v] - tone(np.std(x[v]) / np.std(tone(1.)[v]))[v])
-    assert .1 * noise(own) < noise(y) < .75 * noise(own)
+def test_the_creak_goes_out_of_a_held_note_and_the_note_and_the_s_stay():
+    t, rng = np.arange(2 * SR) / SR, np.random.default_rng(3)
+    hz = 150 * 2 ** (.3 * np.sin(2 * np.pi * 1.1 * t) / 12)  # nobody holds it perfectly still
+    turn = np.cumsum(hz) / SR
+    note = .1 * sum(np.sin(2 * np.pi * k * turn) / k for k in range(1, 27))
+    air = rng.normal(0, .012, len(t))
+    note[: SR // 2] = 0
+    y = rounder((note + air).astype("f"), much=1.)
+    s, held = slice(SR // 10, 4 * SR // 10), slice(SR, 7 * SR // 4)
+    assert np.array_equal(y[s], (note + air).astype("f")[s])
+    assert np.std((y - note)[held]) < .62 * np.std(air[held])
+    assert np.dot(y[held], note[held]) / np.dot(note[held], note[held]) == pytest.approx(1, abs=.06)
+
+
+def test_a_short_word_that_jumps_is_a_crack_and_not_his_choice():
+    n = Note(11.0, 11.2, 50, "the")
+    h = his_tune(Heard(Take("a", np.zeros(9, "f"), 10.0), [Said(n, 0, 11.0, 11.2, .9, -3.2)], ""), scale=set(range(12)))
+    assert h.said[0].note.pitch == 50 and h.wrong[0][0] == 0
+
+
+def test_one_turn_goes_out_as_the_next_comes_in_and_leaves_no_hole():
+    a, b = _read(), _read()
+    b = Heard(Take("b", b.take.y, 12.6), [Said(s.note, 0, s.start + 2.6, s.end + 2.6, s.clear, s.off) for s in b.said], "")
+    span = turns({11.0: a, 13.6: b})
+    assert span[11.0][1] == span[13.6][0] and a.said[-1].end < span[11.0][1] < b.said[0].start
+    flat = lambda h: Heard(Take("f", np.ones(len(h.take.y), "f"), h.take.start), h.said, "")
+    x, y = within(flat(a), *span[11.0]).take, within(flat(b), *span[13.6]).take
+    both = lambda s: x.y[round((s - x.start) * SR)] ** 2 + y.y[round((s - y.start) * SR)] ** 2
+    at = span[11.0][1]
+    assert all(both(at + d) == pytest.approx(1, abs=.01) for d in (-.2, -.03, 0, .02, .2))
+    assert x.y[round((at + .1 - x.start) * SR):].max() == pytest.approx(0, abs=1e-6) and y.y[: round((at - .1 - y.start) * SR)].max() == 0
+
+
+def test_a_last_word_lasts_as_long_as_he_holds_it():
+    """The reader said "snow" was over a third of a second before he stopped, and everything after that was cut off."""
+    h = _read()
+    early = Heard(h.take, [*h.said[:2], Said(h.said[2].note, 0, h.said[2].start, 12.8, .9, 0.)], "")
+    p, e = pitch(h.take.y), loud(h.take.y, 5)
+    n = min(len(p), len(e))
+    got = let_go(early, p[:n], e[:n])
+    assert got.said[-1].end == pytest.approx(13.36, abs=.05)
+    assert got.said[0].end <= got.said[1].start + 1e-6 and got.said[1].end < 12.4
+
+
+def test_a_try_is_put_right_in_one_go_and_the_sound_of_it_is_left_alone(monkeypatch):
+    from soundings.person import desk
+    h, moves, real = _read(), [], desk.move
+    h.said[1] = Said(h.said[1].note, 0, h.said[1].start, h.said[1].end, .9, 0.)
+    monkeypatch.setattr(desk, "move", lambda *a, **k: moves.append(1) or real(*a, **k))
+    got = ready(h, {0, 2, 4, 5, 7, 9, 11})
+    assert len(moves) == 1
+    p = pitch(got.take.y)
+    c = np.arange(len(p)) / 200 + got.take.start
+    for s in got.said:
+        assert abs(np.nanmedian(p[(c > s.start + .1) & (c < s.end - .05)]) - s.note.pitch) < .15
+    assert np.abs(got.take.y[: int(.4 * SR)]).max() == 0
 
 
 def test_a_harmony_is_another_try_on_other_notes_at_his_times():

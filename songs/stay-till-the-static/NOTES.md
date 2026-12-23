@@ -126,7 +126,31 @@ He sings it a line at a time on the singing page; `soundings sung stay-till-the-
 | climb into a note out of silence, semitones | .08 | .08 | .48 |
 | one note to the next | 4.4 dB | 3.8 | 2.3 |
 
-So he is in tune and steady; what is missing is a firm tone, and an equaliser can't give it because it brings the breath up too. Each line is comped and tuned, then sung again by the voice-conversion half of SoulX-Singer with himself as the example
-(the timing and the pitch come back to the hundredth), and his own breath, rasp and consonants are laid over it (`himself.firm`): 9.9 dB on the line it was tried on. The harmonies are his other tries moved to the notes and sung again the same way.
+The first answer to that was wrong. Every line was sung again by the voice-conversion half of SoulX-Singer with himself, made firmer, as the example, and his breath and consonants were laid over it. The numbers came out like Hix's and it was
+sent half finished. He said:
+
+- "In that example you just gave me, there are weird cutouts of the voice at weird moments and it still has this weird crinkly quality to it that I don't hear in Elias Six's recording, for instance."
+- "Use the listener model." / "I mean Codex." So a listener may hear his voice.
+
+**What a listener who wasn't told heard**, one line of his at every stage (crackle, 0 to 10; a real person, 0 to 10):
+
+| | crackle | person |
+| --- | --- | --- |
+| off the microphone, or only moved | 1 | 9.5 |
+| sung again, himself as he is for the example | 2 | 9 |
+| sung again, the firm example | 4, "metallic, nasal, thin" | 6.5 |
+| what was sent | 6, "papery, watery" | 7 |
+| off the microphone and brightened, nothing else | 2 | 9.5 |
+| the same with the hiss taken down first | 3 | 8.5 |
+| then moved, ridden, softened, compressed | 3.5 | 8 |
+
+**And then the crackle was found in the recording itself.** On other lines ("gone", "new name now") the listener gave 8 straight off the microphone. Drawn out, there is a kink every 512 samples, one sound card block: about 40 samples in each
+are scrambled, 94 times a second. It begins some five minutes after the singing page opens its microphone and widens from there (nothing at 0:18 past, 7 clicks a second at 0:21, 34 at 0:24), most likely because the laptop's microphone and wireless
+headphones each keep their own time. His first lines were whole, which is why the verse was always the clean part. `person/clicks.py` finds the place in the block and fills it from both sides; the page joins the microphone anew for every line.
+The same line again, blind: as recorded 7 and 7 (crackle, person), filled in 4 and 8, filled in and with every turn of a held note mixed with the ones beside it (`himself.rounder`) 2 and 9: "rounded, warm, close". Before the filling in,
+that last step made no difference anybody could hear. The table of measurements above was made partly on scrambled recordings, so its "note over breath" says less about his throat than it seemed to.
+
+So his own voice is the lead, off the microphone, with no hiss reduction and everything that is moved moved once (`himself.ready`). The model sings only the harmonies he never sang, from him as he is. The cutouts were ours: a word was over when the reader had read its letters, and the held end of "snow", "to", "song" and "now" was cut by up to 1.1 seconds; other holes were 10 to 14 dB deep where it
+went over from the model to him and back. A word now lasts as long as there is a voice (`himself.let_go`), and one line goes out while the next comes in (`himself.within`).
 Another fault of the first pass: he sings straight through from the line before, and the reader took those words for the line's own ("stay" two seconds long). Every try is cut to its own line now (`himself.only`).
 

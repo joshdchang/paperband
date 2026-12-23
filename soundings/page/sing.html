@@ -185,6 +185,7 @@ function hush() {
 }
 function begin(i) {
   show(i, true)
+  tape.fresh()
   blocks = []
   turns = []
   add(ctx.currentTime + .25, 0)

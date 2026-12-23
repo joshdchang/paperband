@@ -137,6 +137,7 @@ def tries(paths, about, up=0, page=None):
     import json
     from pathlib import Path
 
+    from .clicks import mended
     from .takes import Take
     page = page or lines_of(about, 12 - up)
     units, found = [u for _, some in about["parts"] for u in some], {}
@@ -146,7 +147,7 @@ def tries(paths, about, up=0, page=None):
             continue
         u = units[note["unit"]]
         lines = [l for l in page if u["lines"][0][0][0] - .05 <= l.notes[0].start <= u["lines"][-1][0][0] + .05]
-        whole = Take.read(path, 0).y
+        whole = mended(Take.read(path, 0).y)
         for i, (at, where, long) in enumerate(note["turns"]):  # what he sings on the song's clock arrives late by what the phone adds; Followed finds the rest
             a, z = round((at + note["late"]) * SR), round((at + note["late"] + long + (.8 if note["late"] < .3 else .3)) * SR)  # a last word arrives late too, and is still his
             if lines and np.abs(whole[a:z]).max(initial=0) > .003:
