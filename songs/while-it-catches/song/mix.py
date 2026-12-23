@@ -8,18 +8,18 @@ from .score import SCORE as s, SHEET as page, STOPS
 BUS = dict(drums=KIT | dict(kick=6.5, snare=4, hats=-14, over=-9, air=2), low=dict(upright=0), one=dict(figure=0), rows=dict(twelve=0, mando=-3, banjo=-6), hands=dict(strum=0), keys=dict(keys=0), bows=dict(cello=0, fiddle=0), ground=dict(reeds=0, glow=-2),
            after=dict(joiners=0), valley=dict(crowd=0), voice=dict(lead=0))
 PLAN = dict(
-    drums=dict(v1=(-4, -2), pre=(-1, 1), c1=(3.5, 4), go=(3, -2)),
+    drums=dict(v1=(-4, -2), pre=(-1, 1), c1=(3.5, 4), go=(3, 1.5)),
     low=dict(open=-1, v1=-1, pre=0, c1=3, go=3),
-    one=dict(open=2, v1=-5.5, pre=-5, c1=(-3, -2), go=(1, 2)),
+    one=dict(open=2, v1=-5.5, pre=-5, c1=(-3, -.5), go=(1, 2)),
     rows=dict(open=(-4, -1), v1=(-11, -9.5), pre=-8.5, c1=(-5.5, -4.5), go=-2),
     hands=dict(c1=(-3, -2), go=-3),
     keys=dict(c1=-8, go=-4),
-    bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-8, -8.5), go=-6),
-    ground=dict(pre=(-14, -7), c1=(-9, -10), go=-9),
+    bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-9, -11.5), go=-7),
+    ground=dict(pre=(-14, -7), c1=(-10, -13), go=-9),
     after=dict(c1=(-8, -10)), valley=dict(c1=-8, go=-4))
 SING = dict(v1=1.5, pre=2.2, c1=4)
 FADE = dict(open=-1.5, v1=-1)
-TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(330, -2, .7), bell(1500, 2.5, .8), bell(2900, 4, .8)), figure=lambda y: fx(y, bell(240, -2), shelf(5000, 3)), twelve=lambda y: fx(y, bell(260, -3), bell(3200, -2, .8), shelf(5000, -.5)), mando=lambda y: fx(y, bell(3200, -4, .8), shelf(5500, -4)), banjo=lambda y: fx(y, bell(900, -2), shelf(4000, -4)),
+TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(330, -2, .7), bell(1200, -1.5, .9), bell(1700, 1.5, .8), bell(2900, 4, .8)), figure=lambda y: fx(y, bell(240, -2), shelf(5000, 3)), twelve=lambda y: fx(y, bell(260, -3), bell(3200, -2, .8), shelf(5000, -.5)), mando=lambda y: fx(y, bell(3200, -4, .8), shelf(5500, -4)), banjo=lambda y: fx(y, bell(900, -2), shelf(4000, -4)),
                             strum=lambda y: fx(y, bell(260, -3), bell(2700, -1.5, .7), shelf(4500, 5)), fiddle=lambda y: fx(y, bell(2800, -2, .8)), reeds=lambda y: fx(band(y, 110, 3500), bell(420, -3)), glow=lambda y: band(y, 180, 4500), crowd=lambda y: fx(y, bell(420, -3, .7)))
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=dict(figure=-.1, twelve=.45, mando=-.5, banjo=.4, keys=.2, cello=-.15), yields=USUAL["yields"] | dict(figure=6, twelve=6, mando=4, banjo=4, strum=7, keys=5, fiddle=3, reeds=4, glow=4, crowd=3),
             hall=USUAL["hall"] | dict(figure=.08, twelve=.12, mando=.14, banjo=.12, fiddle=.1, crowd=.26), near=USUAL["near"] | dict(figure=.1, twelve=.12, mando=.12, upright=.05), stops=STOPS, loud="c1", asis=("drums",), crew=("after", "valley"), throw=-19,
