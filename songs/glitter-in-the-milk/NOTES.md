@@ -129,6 +129,13 @@ So one singer has every word, and it is **A**, for every song: `from soundings.v
 | The low way of telling the tune (piano start, cello) | "Comic", "cartoon", "a trombone" to every one of the last five. Out of every verse |
 | The whole song | 8 for beauty, 7 to play again; the return 8 for size, 8.5 for happiness; the still middle "does move me", "the most human moment". It levels out after the return: so now everybody steps back there and one phrase stands up out of it |
 
+| Chorus and landing led by a guitar with bow and steel only behind it, against the bowed blend | The guitar all three times (8, 8.5, 8 against 8, 7, 6) |
+| Who has the tune, three whole mixes, each twice, two listeners, after Josh turned the blend down ("a whiny voice cracking up") and liked the whispered saxophone | Saxophone low in the verses with a guitar over it in the choruses: first on the verse (8, 8, 8.5), level with the guitar alone on the landing. Saxophone high in the choruses: last both times, "whiny", "a kitten calling" |
+
+**Where it stands, 23 Dec 2026, stopped on request.** The last whole mix is `build/try/s-both.wav`, with `build/try/s-both-band.wav` to sing over: 3:46, the saxophone and guitar as above. Nobody has heard that mix from end to end; the listeners above had the verse and the landing of it.
+After it, the page in `tries/again/song` was read for "scattered" and changed, and that has only been checked on paper, never rendered: the picked figure goes under every chorus, the beat no longer stops in verse two, the second climb and the refrain, the verse
+lines are joined into sentences, and the saxophone has everything but the first half of the still middle, never above the octave under the page. The main `song/` is still the version Josh has. The table below is the plan of the form; who has the tune in it is from before the saxophone.
+
 **Every section.**
 
 | Section | Its job, in a line | Best moment | Who has the tune | New | What was wrong |
