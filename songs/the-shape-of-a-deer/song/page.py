@@ -1,6 +1,6 @@
 """The listening page: the road through the windscreen. Every joint in the concrete reaches the car when you hear it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import FOOT, LAST, SCORE as s, SLABS, STILL, TUNE, joints
+from .score import FOOT, LAST, SCORE as s, STILL, TUNE, joints
 
 IDEA = "The joints in a concrete road go da-DUM under the wheels, and the driver has worked out that it is saying the name of whoever used to sit in the passenger seat. The voices saying da and DUM are people who don't exist; the driver is a stand-in humming the vowels."
 NAMES = dict(away="Pulling away", lock="The road is a man", v1="Verse", pre1="The hole", c1="Who left the lights on", on1="On", v2="The toll booth", c2="Who left the lights on", clouds="Clouds", dark="Lights off", c3="Who left the lights on", brake="The deer", off="Engine off")
@@ -14,12 +14,16 @@ TEXT = dict(
     dark=["Turn your lights off.", "See if it's still there.", "There's a lamp in the car.", "Is it yours?", "There's a hole in the road", "the shape of a"],
     c3=[Q, Q, "Moon in the seat,", Q, Q, Q, "Deer in the road,", "Who left the lights on in"])
 MOMENTS = [
-    ("away", 0, 0, "Tyres on the joints of a concrete road. The front wheels, then the back ones."),
-    ("lock", 0, 0, "The car gets up to speed, and the road has been a man singing. The others open above him."),
+    ("away", 0, 0, "Tyres on the joints of a concrete road. The front wheels, then the back ones. Listen to the back ones."),
+    ("lock", 0, 0, "Four of them now, in the car with him."),
+    ("v1", 0, 0, "The road is the drum."),
     ("v1", 6, 0, "The only clue to what he is saying."),
-    ("c1", 4, 0, "Somebody breaks in on the question. It happens every time, and it is a different thing every time."),
-    ("clouds", 0, 0, "The bass has stood on one note since the car got up to speed. Now it moves."),
-    ("dark", 0, 0, "Headlights off."),
+    ("c1", 0, 0, "The first bright chord of the song."),
+    ("c1", 4, 0, "Something breaks in on the question. It happens every time, and it is a different thing every time."),
+    ("clouds", 0, 0, "The bass has only ever stood still. Now it moves."),
+    ("dark", 0, 0, "Lights off."),
+    ("dark", 6, 2, "He asks whose it is, and the road answers."),
+    ("c3", 0, 0, "Everybody."),
     ("c3", 12, 0, "This time it is real."),
     ("brake", 0, 0, "The tempo is the speed of the car, down to nothing. The front wheels go over the last joint and the back ones don't, so he only says half."),
     ("off", 0, 0, "Wait."),
