@@ -16,7 +16,7 @@ def bed():
 
 def night():
     """The air of the valley, so the town has somewhere to be."""
-    x = found("night", 5.7, 5.6, rms=.05)
+    x = found("night", 1.2, 25, rms=.05)  # all of it: a dog that barks the same bark every five seconds is a tape
     out, n = silence(s.N), len(x)
     f = round(1.2 * 48000)
     x = trim(x, 1.2, 1.2)

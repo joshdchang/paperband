@@ -8,9 +8,8 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
 from soundings import BUILD
-from soundings.sound import bell, comp, fx, put, silence, trim
-from soundings.voice import hum, people, singer, whisper
-from soundings.voice.throat import RATE
+from soundings.sound import bell, comp, fx, put, shelf, silence, trim
+from soundings.voice import people, whisper
 from .score import SCORE as s, SHEET as page, TUNE
 
 DOWN = -12
@@ -34,70 +33,72 @@ def words(row):
 
 
 # Lines that are only said, all in one breath, the way people talk when they have stopped performing. No voice under them.
-SAID = {"who told them where we sleep": "hˌu tˈOld ðɛm wˌɛɹ wi slˈip?", "dont turn over": "dˌOnt tɜɹn ˈOvəɹ.", "theyll take it for a yes": "ðAl tˌAk ɪt fɔɹ ə jˈɛs.", "say something": "sˌA sˈʌmθɪŋ.", "or say nothing": "ɔɹ sˌA nˈʌθɪŋ.", "you come an inch": "jˈu kˌʌm ɐn ˈɪnʧ."}
+SAID = {"that wasnt me": "ðæt wˈʌznt mˌi.", "who told them where we sleep": "hˌu tˈOld ðɛm wˌɛɹ wi slˈip?", "dont turn over": "dˌOnt tɜɹn ˈOvəɹ.", "theyll take it for a yes": "ðAl tˌAk ɪt fɔɹ ə jˈɛs.", "say something": "sˌA sˈʌmθɪŋ.", "or say nothing": "ɔɹ sˌA nˈʌθɪŋ.", "you come an inch": "jˈu kˌʌm ɐn ˈɪnʧ."}
 line = lambda row: " ".join(w for *_, w in words(row))
 
 
 @lru_cache(None)
 def said(word, long):
-    """One whispered word about that long, and where in it the voice would have begun. Kept in build/said."""
-    kept = BUILD / f"said/{word}-{long}.npz"
+    """One word about that long, said to one person, and where in it the vowel begins. Kept in build/words; nobody hears this voice, only what its mouth does."""
+    kept = BUILD / f"words/{word}-{long}.npz"
     if kept.exists():
         z = np.load(kept)
-        return z["y"], float(z["vowel"])
+        return z["x"], float(z["vowel"])
+    w, level = 240, lambda x: np.sqrt((x[: len(x) // 240 * 240].reshape(-1, 240) ** 2).mean(1))
     x = whisper.spoken(SAYS[word] + ".", 1.0)
-    w = 240
-    e = np.sqrt((x[: len(x) // w * w].reshape(-1, w) ** 2).mean(1))
+    e = level(x)
     on = np.flatnonzero(e > e.max() * .06)
-    real = (on[-1] - on[0]) * w / 48000
-    speed = float(np.clip(round(real / max(long, .1), 1), .6, 1.7))
+    speed = float(np.clip(round((on[-1] - on[0]) * w / 48000 / max(long, .1), 1), .5, 1.7))
     if abs(speed - 1) > .05:
         x = whisper.spoken(SAYS[word] + ".", speed)
-        e = np.sqrt((x[: len(x) // w * w].reshape(-1, w) ** 2).mean(1))
+        e = level(x)
         on = np.flatnonzero(e > e.max() * .06)
-    low = sosfiltfilt(butter(2, [150, 900], fs=48000, btype="bandpass", output="sos"), x)
-    v = np.sqrt((low[: len(low) // w * w].reshape(-1, w) ** 2).mean(1))
+    v = level(sosfiltfilt(butter(2, [150, 900], fs=48000, btype="bandpass", output="sos"), x))
     vowel = int(np.argmax(v > v.max() * .5)) * w / 48000
-    y = whisper.breathed(x, seed=len(word))
-    a, z = max(0, on[0] * w - 720), min(len(y), on[-1] * w + 2400)
-    y = trim(y[a:z].copy(), .006, .04)
-    y, vowel = y / (np.sqrt((y ** 2).mean()) + 1e-9) * .06, vowel - a / 48000
+    a, z = max(0, on[0] * w - 720), min(len(x), on[-1] * w + 2400)
+    x, vowel = trim(x[a:z].copy(), .006, .04), vowel - a / 48000
     kept.parent.mkdir(exist_ok=True)
-    np.savez(kept, y=y, vowel=vowel)
-    return y, vowel
+    np.savez(kept, x=x, vowel=vowel)
+    return x, vowel
+
+
+def each(tune=TUNE):
+    """Every word she says herself: (section, seconds, how long, leaned on, word, [(seconds after its vowel, note)])."""
+    for section, row in tune:
+        if line(row) in SAID or section == "c3" and row[0][0] > THEIRS:
+            continue
+        for a, z, word in words(row):
+            t, lean = row[a][0], max(q[4] for q in row[a:z + 1])
+            long, most = row[z][0] + row[z][2] - t, (.9 if section in ("c1", "c2") else .62) if lean else .4
+            yield section, t, round(min(long * .92, most), 1), lean, word, [(q[0] - t, q[1] + DOWN) for q in row[a:z + 1]]
+
+
+THEIRS = s.at(s.S("c3", 1), 3.9)  # from here on in the last chorus the tune is the town's
+power = lambda y: np.sqrt((y ** 2).mean()) + 1e-9
 
 
 def breathed(tune=TUNE):
-    """Every word of the song, whispered on its note."""
+    """Every word of the song, whispered."""
     out = silence(s.N)
     for section, row in tune:
         if letters := SAID.get(line(row)):
             y = whisper.say(letters, .9)
-            put(out, y / (np.sqrt((y ** 2).mean()) + 1e-9) * .06, row[0][0] - .06, 0)
-            continue
-        for a, z, word in words(row):
-            t, long, lean = row[a][0], row[z][0] + row[z][2] - row[a][0], max(q[4] for q in row[a:z + 1])
-            y, vowel = said(word, round(min(long * .92, .62 if lean else .4), 1))
-            put(out, y, t - vowel, (0 if lean else -5) + (2 if section == "stairs" else 0), 0)
+            put(out, y / power(y) * .06, row[0][0] - .06, 0)
+    for section, t, long, lean, word, notes in each(tune):
+        x, vowel = said(word, long)
+        y = whisper.breathed(x, seed=len(word))
+        put(out, y / power(y) * .06, t - vowel, (0 if lean else -5) + (2 if section == "stairs" else 0), 0)
     return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90))
 
 
-def plain(tune=TUNE, down=DOWN):
-    """The voice under it."""
+def lead(tune=TUNE):
+    """The little voice there is in it, out of the same mouth at the same moment."""
     out = silence(s.N)
-    for section in dict.fromkeys(k for k, _ in tune):
-        rows, big = [], section in ("c1", "c2")
-        for k, row in tune:
-            if k == section and line(row) not in SAID:
-                rows.append([(t, p + down, min(d * .86, (.62 if lean else .34) if not big else (.85 if lean else .45)), w + ("=" if w.strip(".,").upper() == "NINE" and d > .5 else ""), lean) for t, p, d, w, lean in row])
-        if section == "c3" or not rows:
-            continue
-        a, z = max(0, rows[0][0][0] - .4), rows[-1][-1][0] + rows[-1][-1][2] + .7
-        b = singer.performance(rows, a, z - a, 77, .004, gentle=.25, mouth=.95, clean=1.0, vary=.12, reach=.03)
-        y = hum.sing(b, 341, size=1.04, wide=.75 if not big else .85, clear=.5 if not big else .75, edge=.05, air=0)  # no breath of its own: that was heard as a second whisper, late
-        y = np.stack([y, y], 1)
-        put(out, fx(y / (y.std() + 1e-9) * .07, comp(-24, 2.5, 6, 90)), a)
-    return fx(out, bell(170, 2, .8), bell(420, -2, .8))
+    for section, t, long, lean, word, notes in each(tune):
+        x, vowel = said(word, long)
+        y = whisper.voiced(x, [(q + vowel, p) for q, p in notes])
+        put(out, np.stack([y, y], 1) / power(y) * .07, t - vowel, 0 if lean else -4, 0)
+    return fx(out, bell(190, 2, .8), bell(2800, -3, .8), shelf(4500, -5), comp(-24, 2.5, 6, 90)) + sung()
 
 
 OPEN = dict(knock="ah", twice="la", inch="la", nine="la", miles="ah", dark="ah", wake="la", sleep="la", came="la", ah="ah", ee="la", oh="oh", learned="oh", name="la", vowels="ah", a="oh", once="ah")
@@ -116,25 +117,10 @@ def outloud(rows, hard=1.0):
 
 def sung():
     """The one time she sings: the whole town is in the room and nobody could be woken by it. A made-up young woman, and under her a made-up man."""
-    rows = outloud([r for k, r in TUNE if k == "c3"])
+    rows = outloud([r for k, r in TUNE if k == "c3" and r[0][0] > THEIRS])
     who = (people.Who("treble", 1.0, -.08, 0, .004, 0, .8, 1.5, "she"), people.Who("tenor", 1.0, .2, .1, .014, -4, .8, -2, "he"))
     y = people.sing(s.N, dict(she=rows, he=[(t, p - 12, *q) for t, p, *q in rows]), who, wet=-20, seed=6)
     return fx(y, bell(2900, 2, .8), comp(-22, 2.5, 6, 90)) * .9
 
 
-def lead():
-    return plain() + sung()
-
-
-def high():
-    """The harmony, as loud as the tune: one person on each side of your head."""
-    rows = [[(t, p + DOWN, d * .85, w, k) for t, p, d, w, k in r] for r in page.sings("high")]
-    out = silence(s.N)
-    a, z = rows[0][0][0] - .4, rows[-1][-1][0] + 1.5
-    for seed, pan, late, size in ((211, .8, .010, .98), (212, -.8, .018, 1.08)):
-        y = hum.sing(singer.performance(rows, a, z - a, seed, late, gentle=.3, vary=.12, reach=.03), seed, size=size, wide=.85, clear=.7, edge=.05, air=0)
-        put(out, np.stack([y, y], 1) / y.std() * .05, a, 0, pan)
-    return out
-
-
-PLAYERS = dict(lead=lead, words=breathed, high=high)
+PLAYERS = dict(lead=lead, words=breathed)

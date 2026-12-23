@@ -56,6 +56,28 @@ def breathed(x, seed=1):
     return np.stack([y[:n] for y in out], 1).astype("f")
 
 
+def voiced(x, notes):
+    """The same mouth with a little voice in it, on our notes: what is under a whisper when somebody nearly sings. notes: [(second in x, midi)], straight from one to the next.
+    Laid under breathed(x) it is one person. A second singer under a whisper, however quiet, was heard as a second person."""
+    f, _, Z = stft(x, SR, nperseg=WIN, noverlap=WIN - HOP)
+    c = np.fft.irfft(np.log(np.abs(Z) + 1e-7), axis=0)
+    q = np.arange(len(c))
+    c *= np.clip((130 - np.minimum(q, len(c) - q)) / 50, 0, 1)[:, None]
+    mouth, loud = np.exp(np.fft.rfft(c, axis=0).real), np.abs(Z) ** 2
+    open_ = np.clip((loud[f < 900].sum(0) / (loud.sum(0) + 1e-9) - .35) / .3, 0, 1) * np.clip(loud.sum(0) / loud.sum(0).max() / .01, 0, 1)
+    rng, t = np.random.default_rng(len(x)), np.arange(len(x)) / SR
+    knots = np.arange(0, t[-1] + .2, .05)
+    pitch = np.full(len(t), float(notes[0][1])) + np.interp(t, knots, np.cumsum(rng.normal(0, .05, len(knots))) * np.exp(-knots) + rng.normal(0, .06, len(knots)))
+    for (_, a), (when, b) in zip(notes, notes[1:]):
+        pitch += (b - a) * np.clip((t - when + .025) / .05, 0, 1)
+    pitch -= .5 * np.exp(-t / .05) + .6 * np.clip((t - t[-1] + .16) / .16, 0, 1)
+    hz = 440 * 2 ** ((pitch - 69) / 12)
+    turn = 2 * np.pi * np.cumsum(hz) / SR
+    pulse = sum(np.cos(h * turn) * np.clip((6000 - h * hz) / 1500, 0, 1) for h in range(1, int(6000 / hz.min()) + 1)) / np.sqrt(SR / 2 / hz.mean())
+    y = istft(stft(pulse, SR, nperseg=WIN, noverlap=WIN - HOP)[2] * mouth * open_, SR, nperseg=WIN, noverlap=WIN - HOP)[1][: len(x)]
+    return np.pad(y, (0, len(x) - len(y))).astype("f")
+
+
 @lru_cache(None)
 def say(letters, speed=.85, seed=1, who="af_nicole"):
     y = breathed(spoken(letters, speed, who), seed)
