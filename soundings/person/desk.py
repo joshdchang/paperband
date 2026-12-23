@@ -30,6 +30,9 @@ import pedalboard as pb
 GRID = 200  # every curve here has a point each 5 ms
 PLACES = dict(left=(-.9, -6.5, .25), right=(.9, -6.5, .25), up=(-.62, -9.5, .5), up2=(.62, -9.5, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
 
+LATE = dict(left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
+LOOSE = .3  # how much of his own timing a layer keeps
+
 
 # moving a voice without changing whose it is
 
@@ -80,15 +83,16 @@ def move(y, p, semis=None, when=None):
         if v and not singing:  # a note begins where it really begins, not on our own grid
             t = max(t - 200, t + (a - src))
         singing = v
-        if i + 1 < len(m) and m[i + 1][2] == v and at[i + 1] - a < 1.5 * T:
+        if i + 1 < len(m) and at[i + 1] - a < 1.6 * T:
             T = int(at[i + 1] - a)
         step = T * 2 ** (-(np.interp(k, np.arange(len(semis)), semis) if semis is not None else 0) / 12) if v else T
-        r = min(T, 2000)
-        w = np.hanning(2 * r + 1)
-        g = x[a + pad - r: a + pad + r + 1] * w
+        near = lambda j: abs(at[j] - a) if 0 <= j < len(m) and abs(at[j] - a) < 1.6 * m[i][1] + 1 else m[i][1]
+        r, q = int(min(near(i - 1), 2000)), int(min(near(i + 1), 2000))  # from the opening before to the one after, so pieces left alone add up to exactly what was there
+        w = np.concatenate([.5 - .5 * np.cos(np.pi * np.arange(r) / r), .5 + .5 * np.cos(np.pi * np.arange(q + 1) / q)])
+        g = x[a + pad - r: a + pad + q + 1] * w
         o = int(round(t))
         lo = max(0, r - o)
-        hi = min(2 * r + 1, len(out) - o + r)
+        hi = min(len(w), len(out) - o + r)
         out[o - r + lo: o - r + hi] += g[lo:hi]
         sure[o - r + lo: o - r + hi] += w[lo:hi]
         t += max(step, 24)
@@ -224,7 +228,13 @@ def ride(y, at, said, strength=.65, breath=-21.):
     """A hand on the fader, before anything automatic: every syllable goes most of the way to where the line is, a breath sits where it is heard and not noticed."""
     e, c = power(y, 80, 6000, .02), np.arange(len(y) // 240) / GRID + at
     whole = held(y)
-    t, g = [], []
+    t, g, mine = [], [], {}
+    for j in {s.line for s in said}:  # a line that steps back behind the guitar is brought up as a line, before its words are looked at
+        k = np.zeros(len(c), bool)
+        for s in said:
+            if s.line == j:
+                k |= (c > s.start - .02) & (c < max(s.end, s.start + .06))
+        mine[j] = .8 * (whole - dB(np.sqrt((e[k] ** 2).mean()))) if k.any() else 0
     for s, n in zip(said, [*said[1:], None]):
         a, z = s.start - .02, min(max(s.end, s.note.end), n.start - .02 if n else 1e9)
         k = (c >= a) & (c <= max(z, a + .05))
@@ -233,7 +243,7 @@ def ride(y, at, said, strength=.65, breath=-21.):
         h = dB(np.sqrt((e[k] ** 2).mean()))
         want = whole + (.8 if s.note.lean else -1.2) + 8 * (min(s.note.hard, 1.4) - 1) * .5
         t += [a + .03, max(z - .04, a + .04)]
-        g += [float(np.clip((want - h) * strength, -7, 7))] * 2
+        g += [float(np.clip(mine[s.line] + (want - h - mine[s.line]) * strength, -9, 9))] * 2
     curve = np.interp(c, t, g)
     sung = np.zeros(len(c), bool)
     for s in said:
@@ -308,7 +318,9 @@ class Vocal:
         y = np.pad(y, (0, max(0, len(lead) - len(y))))[: len(lead)]
         p = pitch(y)
         if np.isfinite(p).any():
-            y = move(y, p, when=lined_up(y, lead))
+            when = lined_up(y, lead)
+            own = np.arange(len(when)) / GRID
+            y = move(y, p, when=when + LOOSE * np.clip(own - when, -.06, .06) - LATE.get(name, 0))
             p = pitch(y)
             y = move(y, p, tune(y, at, lines, .9, p))
         y = np.pad(y, (0, max(0, len(lead) - len(y))))[: len(lead)]
@@ -344,7 +356,7 @@ class Vocal:
         hard = fx(x, comp(-38, 6, 2, 70))
         x = x + hard * db(-9 + 3 * full)  # what is quiet comes up, what is loud stays
         x = fx(x, bell(3000, 1. + 1.5 * full, .7), shelf(8000, 1 + 1.5 * full), comp(-20, 1.6, 30, 200))
-        y = air(soften(x[:, 0], .6))
+        y = air(soften(x[:, 0], .75, -11))
         y = y * db(-22 - held(y))
         self.put("dry", y, at)
         c = np.arange(len(y) // 240) / GRID + at

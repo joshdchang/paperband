@@ -3,7 +3,7 @@
     have = [Take.read(path, start) ...]             start: where the file's first sample is on the song's clock
     h = hear(take, lines), or hear_all(paths, start, lines)   what was sung: each syllable's place, how clearly it was said, how far off its note, and what is wrong
     one = comp([h, ...], order, want, used)          one take out of them, and which syllable came from which. The order is a listener's, best first
-    brief({line: [h, ...]}, band, folder)            the clips and the question for that listener
+    ask([wav, ...], CHOOSE)                          the clips and the question for that listener, one of them hidden twice
 
 It throws out what is wrong and never says which of the good ones is better: what listeners choose is not in these numbers (person.md, "Takes and finish")."""
 import os
@@ -416,3 +416,25 @@ def comp(heard, order=(), want=None, used=None):
         for l, w in words.items():
             used.setdefault(" ".join(w), []).extend({names[path[i]] for i in range(n) if lines[i] == l})
     return Take("+".join(dict.fromkeys(names[p] for p in path)), (y * gain).sum(0), a0), cuts
+
+
+CHOOSE = """Each is another take of the same line by the same singer, over the same band. A producer has to keep one.
+1. Listen to each once, in order. One line each: does he mean it, and where does something happen to you, if anywhere?
+2. Which would you keep, and which would you throw away first? Rank them all, saying how sure you are of each step.
+3. For the best three: is there a word in it that another take does better? Name the word and the take.
+4. Anything wrong in any of them: a word you can't make out, a sour note, a click, an s or a t that has come loose, a stray noise."""
+
+
+def ask(paths, question=CHOOSE, words="", twice=None):
+    """Clips and a brief for one blind listener, any question about any clips. twice: which one is hidden a second time (any, if left out). See references/listening.md."""
+    import random
+    from ..listen import blind as b
+    paths = [str(p) for p in paths]
+    d, clips = b.place(), [*paths, str(twice) if twice else random.choice(paths)]
+    key = []
+    for letter, i in zip("abcdefghijklmnopqrstuvwxyz", random.sample(range(len(clips)), len(clips))):
+        b.write(d / f"{letter}.wav", b.even(b.hear(clips[i])[: b.LONG * b.SR]))
+        key.append(f"{letter} = {clips[i]}")
+    said = f'The words are "{words}".\n\n' if words else ""
+    b.finish(d, key, b.LISTEN.format(files=b.listed(d)) + said + question.strip() + "\n\nSome may be identical. Say it when you are unsure; if two sound the same to you, say so. Describe what you hear before what you would do about it. Answer in plain words, with times.\n")
+    return d
