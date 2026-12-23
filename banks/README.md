@@ -131,3 +131,8 @@ No sound of either is in a song or in a bank. Licences read on the sources' own 
 
 - **How a great player weighs a tune** (`soundings/instruments/piano.py`): numbers from 55 quiet pieces in GiantMIDI-Piano, ByteDance, https://github.com/bytedance/GiantMIDI-Piano, CC BY 4.0.
 - **The Wurlitzer** (`soundings/instruments/wurlitzer.py`): its reeds are fitted to the overtones of a real EP200 in Greg Sullivan E-Pianos, https://github.com/sfzinstruments/GregSullivan.E-Pianos, CC BY 3.0. Credit: Greg Sullivan.
+
+## What the dobro is measured from
+
+No sound of it is in a song or in a bank. The cone's curve (`soundings/instruments/guitar/cone.npz`, made by `banks/tools/cone.py`) is fitted to the overtones of a man playing "Red Wing" on a Beard Radio dobro: "Red Wing played on a dobro" by
+Ragesoss, Wikimedia Commons, CC BY-SA 4.0, read on its own page 23 Dec 2026. Credit where credits are given: Ragesoss. It stood beside ours in two blind listens and is kept in `private/`.
