@@ -206,11 +206,11 @@ def drums(kit="live"):
     return s, parts["kit"][0], parts
 
 
-def parts():
+def parts(only=None):
     """The three long drum parts, eight bars each, with a guitar and a bass that leave them room."""
     from .grooves import HANDS, groove
     out = []
-    for name, bpm, chords in (("motorik", 148, "Bm Bm G G D D A A"), ("headlong", 176, "Bm G D A Bm G D A"), ("chopped", 98, "Bm G D A")):
+    for name, bpm, chords in (r for r in (("motorik", 148, "Bm Bm G G D D A A"), ("headlong", 176, "Bm G D A Bm G D A"), ("chopped", 98, "Bm G D A")) if only in (None, r[0])):
         s = score(bpm, chords, tail=1.2)
         way = dict(motorik="D.d.D.d.D.d.D.d.", headlong="D.D.D.DuD.D.D.Du", chopped="D.....d...u.d...")[name]
         kit = p.drums(s, groove(name, s, seed=3), kit="live", seed=7, **HANDS[name])
@@ -318,11 +318,11 @@ def together():
     floor += [(36, 0, "stomps", 1), (36, 0, "claps_all", .9)]
     from .small_kit import play
     crowd_ = sum(play([(s.at(b, q), n, v) for b, q, n, v in floor], T, 6).values())
-    fast = dict(KICK="x..x..x.x.....x.|x..x..x...x.x...", SNARE="....x.......x...")
+    fast = dict(KICK="x..x..x.x.....x.|x..x..x...x.x...", SNARE="....x..-.-..x..-|.-..x..-.o..x.-o")
     rows = [(14, 15, dict(FLOOR="o.o.o.o.x.x.x.x.", SNARE="........o.o.xxxx")), (15, 16, dict(KICK="x...............", CRASH="x...............")), (16, 23, fast | dict(HAT="x.o.x.o.x.o.x.o.")), (23, 24, dict(KICK="x..x..x.........", SNARE="....x...o.xoxxxx", HAT="x.o.x.o.........")), (16, 17, dict(CRASH="x...............")),
             (20, 21, dict(CRASH2="x...............")), (24, 25, dict(KICK="x...............", CRASH="x...............")), (27, 28, dict(KICK="x...............", CRASH="x...............", SNARE="............xoxx")), (28, 35, fast | dict(RIDE="x.o.x.o.x.o.x.o.")), (28, 29, dict(CRASH="x...............")), (32, 33, dict(CRASH2="x...............")),
             (34, 35, dict(CRASH="x...............")), (35, 36, dict(KICK="x.....x.........", SNARE="....x...x.x.xxxx", TOM1="......xx........", FLOOR=".........x.x....", CRASH="x...............")), (36, 37, dict(KICK="x...............", SNARE="x...............", CRASH="x..............."))]
-    small = [(8, 12, dict(shaker="o-.-o-o-|o-o-.-o-")), (16, 24, dict(tambourine="..o...x...o...x.")), (28, 36, dict(tambourine="o.-.x.-.o.-.x.-."))]
+    small = [(8, 12, dict(shaker="o-.-o-o-|o-o-.-o-")), (16, 20, dict(tambourine="..o...x...o...x.")), (20, 24, dict(tambourine="..o.-.x...o.-.x.")), (28, 32, dict(tambourine="o.-.x.-.o.-.x.-.")), (32, 36, dict(tambourine="o.-.x.-.o.-.x.--"))]
     root = lambda b: up + ROOT[s.bars[b]] + 12 * (ROOT[s.bars[b]] < 28)
 
     def growl(b):
@@ -346,7 +346,7 @@ def together():
         return [(q, .72 if c == "D" else .5 if c == "d" else .34, "u3" if c == "u" else "d", 1) for q, c in enumerate(way) if c != "."]
     strum = p.strum(s, dict(SHAPE), hand, up, body="wood")
     glow = [(b, 0, [m + 12 for m in air[s.bars[b]][:2]], 3.95, .6) for b in [*range(16, 24), *range(28, 36)]]
-    parts = dict(solo=(solo, -19.5, .12), reeds=(lines("harmonium", reed, 2, bellows=lungs), -22, .14), squeeze=(p.side(lines("accordion", squeeze, 5), .25), -20.5, .12), harp=(p.side(lines("harmonica", harp, 4), -.3), -23, .2), brass=(lines("horns", brass, 6), -19.5, .14),
+    parts = dict(solo=(solo, -19.5, .12), reeds=(lines("harmonium", reed, 2, bellows=lungs), -22, .14), squeeze=(p.side(lines("accordion", squeeze, 5), .25), -20.5, .12), harp=(p.side(lines("harmonica", harp, 4), -.3), -23, .2), brass=(lines("horns", brass, 6, apart=1.6), -19.5, .14),
                  floor=(crowd_, -25, .1), growl=(p.bass(s, growl, player="fingers", kick=p.feet(s, page(rows)), dirt=.35, sub=.25), -19, 0), glow=(lines("tape_strings", glow, 2), -27, .12),
                  roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live", own=.5), -17.5, .05), small=(beat(s, small, kit="live"), -31, .1))
     return s, solo, parts

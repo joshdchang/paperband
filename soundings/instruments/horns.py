@@ -118,8 +118,31 @@ def player(part, line, seconds, rng, fall=.3):
     return out[:n] + (puff * np.interp(np.arange(n) / STEP, np.arange(m), (noise * .7 + air) * air * db(-45))).astype("f")
 
 
+def three(lines, apart, rng):
+    """Three people and not one: somebody always leads and it isn't always the trumpet, somebody runs out of air first, and they don't lean on the same note. apart: 0 as written, 1.6 three people. Blind, on the same eight bars: 0 got 5 and 5, .8 got 7, 1.6 got 8, and nobody heard it as late."""
+    starts = sorted({r[0] for line in lines.values() for r in line})
+    phrase, k = {}, 0
+    for a, b in zip([-9.] + starts, starts):
+        k += b - a > 1.1
+        phrase[b] = k
+    who = list(lines)
+    order = {k: rng.permutation(len(who)) for k in set(phrase.values())}
+    short = {k: int(rng.integers(len(who))) for k in order}
+    out = {}
+    for j, part in enumerate(who):
+        line, lean, got = lines[part], 0., []
+        for i, (t, m, d, v) in enumerate(line):
+            k, lean = phrase[t], .6 * lean + rng.normal(0, .08)
+            last = i + 1 == len(line) or phrase[line[i + 1][0]] != k
+            late = (-.022, .006, .034)[min(2, order[k][j])] * apart * (1 if d > .3 else .5) + rng.normal(0, .007) * apart
+            end = d * (1 - apart * (rng.uniform(.1, .28) if last and short[k] == j else rng.uniform(-.03, .1)) * (last or rng.uniform() < .3))
+            got.append((max(0., t + late), m, max(.09, end), float(np.clip(v * np.exp(lean * apart), .05, 1))))
+        out[part] = got
+    return out
+
+
 @instrument("horns", 34, 86)
-def play(notes, seconds, seed=0, fall=.3):
+def play(notes, seconds, seed=0, fall=.3, apart=0.):
     rng, out = np.random.default_rng(seed), np.zeros((int(seconds * SR), 2), "f")
     lines = {k: [] for k in SEATS}
     for _, _, _, chord in chords(notes):
@@ -137,6 +160,8 @@ def play(notes, seconds, seed=0, fall=.3):
             for k in who:
                 lines[k].append(one)
                 free = [f for f in free if f != k]
+    if apart:
+        lines = three({k: v for k, v in lines.items() if v}, apart, np.random.default_rng([seed, 77]))
     for part, line in lines.items():
         if line:
             line = [(a[0], a[1], min(a[2], b[0] - a[0]), a[3]) for a, b in zip(line, line[1:] + [(1e9,)])]

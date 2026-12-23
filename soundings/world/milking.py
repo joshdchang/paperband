@@ -58,9 +58,10 @@ def _stroke(note, hard, back, wood, rng, air=.3, bar=.12, iron=1.0, tone=1.0, bo
     return trim(y.astype("f"), .0008, .05) * .1 * hard
 
 
-def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=-9.0, lean=None, far=1.0, loose=.0025, each=0, **stroke):
+def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=-9.0, lean=None, far=1.0, loose=.0025, each=0, free=None, **stroke):
     """notes: one for each stall, nearest first. on, off: beats from the start of the song at which each is switched on and off. woods, knocks: a recording of knocks on wood and the seconds they
-    fall at. every: beats a pulsation takes. apart: beats each is behind its neighbour. back: dB of the valve sliding home, half a pulsation later. lean: {stall: dB}. far: how fast the row walks away. each: every machine has so many of the knocks for its own, 0 is all of them."""
+    fall at. every: beats a pulsation takes. apart: beats each is behind its neighbour. back: dB of the valve sliding home, half a pulsation later. lean: {stall: dB}. far: how fast the row walks away. each: every machine has so many of the knocks for its own, 0 is all of them.
+    free: (beat, [beats a pulsation takes, for each]): until that beat each keeps its own pace from the moment it is switched on and nobody is in step; then all of them fall into the figure at once."""
     rng, raw = np.random.default_rng(seed), mono(str(woods))
     wood = [_speed(raw[round(a * SR): round((a + .2) * SR)], r) for a in knocks for r in (.94, 1.0, 1.07, 1.14)]
     out = silence(s.N)
@@ -68,20 +69,23 @@ def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=
         dry = np.zeros(s.N, "f")
         own = [wood[(4 * (j * each + i) + q) % len(wood)] for i in range(each) for q in range(4)] or wood
         takes = {b: [_stroke(m if not b else m - 12, v, b, own, rng, **stroke) for v in (.72, .8, .86, .92, .97, 1.0)] for b in (0, 1)}
-        k = int(np.ceil((on[j] - j * apart) / every - 1e-6))
+        start, beats = on[j], []
+        if free and on[j] < free[0]:
+            start, pace = free[0], free[1][j]
+            beats += [(on[j] + i * pace / 2, i % 2, i == 0) for i in range(int((start - .4 - on[j]) / (pace / 2)) + 1)]
+        k = int(np.ceil((start - j * apart) / every - 1e-6))
         while (q := k * every + j * apart) < off[j] - 1e-6:
-            for b in (0, 1):
-                beat = q + b * every / 2
-                if beat >= off[j] - 1e-6:
-                    continue
+            beats += [(q + b * every / 2, b, k * every <= start) for b in (0, 1) if q + b * every / 2 < off[j] - 1e-6]
+            k += 1
+        if beats:
+            for beat, b, first in beats:
                 t = s.at(0, beat) + rng.normal(0, loose)
                 y = takes[b][int(rng.integers(6))]
                 if not b:
                     ledger.note("stalls", t, m, .15)
                 i = round(t * SR)
                 if 0 <= i < s.N - len(y):
-                    dry[i: i + len(y)] += y * db(back * b + (lean or {}).get(j, 0) + rng.normal(0, .8) + (1 if k * every <= on[j] else 0))
-            k += 1
+                    dry[i: i + len(y)] += y * db(back * b + (lean or {}).get(j, 0) + rng.normal(0, .8) + (1 if first else 0))
         away = far * j
         y = both(band(dry, 180, max(1800, 11000 * .8 ** away)))
         side = (-1) ** (j + 1) * .75 * .9 ** away
@@ -127,6 +131,30 @@ def pump(s, hum, start, cut, note=36, up=2.4, down=4.2, chug=.3, seed=1, hz=49.4
     out = silence(s.N)
     put(out, trim(fx(both(y), bell(130, 2), shelf(600, -9)), .02, .3), start)
     return out + .2 * room(out, 1.4, 1.0, 900)
+
+
+def setdown(s, t, bottles, knocks, floor, note=82, air=60, loud=.2, wet=.5, pan=0.0):
+    """An empty bottle of thick glass put down on concrete by somebody who has not let go of it yet: its edge, then its whole foot, then it is still. No ring: the floor and the hand stop it. What says
+    glass is the first fiftieth of a second; what says empty is the air in it, one low short note (air), after the knock. note: what the glass itself gives, low because it is thick. floor: (a recording, seconds) of a dull knock."""
+    raw, n = mono(str(bottles)), round(.7 * SR)
+    u, y = np.arange(n) / SR, np.zeros(n, "f")
+    f = lambda m: 440 * 2 ** ((m - 69) / 12)
+    stone = band(mono(str(floor[0]))[round(floor[1] * SR): round((floor[1] + .25) * SR)].copy(), 60, 1100)
+    stone /= np.abs(stone).max() + 1e-9
+    for late, hard, a in ((0, .55, knocks[0]), (.052, 1.0, knocks[1 % len(knocks)]), (.118, .16, knocks[0])):
+        real = _speed(raw[round((a - .003) * SR): round((a + .1) * SR)], 2 ** ((note - 94.2) / 12 * .55))
+        real = real / (np.abs(real).max() + 1e-9) * np.exp(-np.arange(len(real)) / SR / .035).astype("f")
+        wall = sum(level * np.sin(2 * np.pi * f(note) * r * u) * np.exp(-u / dies) for r, level, dies in ((1, .5, .05), (1.52, .4, .04), (2.31, .3, .028), (3.72, .2, .016)))
+        hit = (.35 * wall * np.clip(u / .0008, 0, 1)).astype("f")
+        hit[: min(n, len(real))] += .6 * real[:n]
+        hit[: min(n, len(stone))] += .75 * (stone * np.exp(-np.arange(len(stone)) / SR / .045).astype("f"))[:n]
+        i = round(late * SR)
+        y[i:] += hard * hit[: n - i]
+    y += (.22 * np.sin(2 * np.pi * f(air) * u + .4) * np.exp(-np.maximum(0, u - .06) / .11) * np.clip((u - .05) / .02, 0, 1)).astype("f")
+    out = silence(s.N)
+    put(out, trim(fx(both(y), shelf(5000, -5)), .0004, .15) * loud, t, 0, pan)
+    ledger.note("glass", t, note, .2)
+    return out + wet * room(out, 1.5, .9, 3000)
 
 
 def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5, soft=0.0):

@@ -11,12 +11,15 @@ partials   the forty strongest are followed one at a time, each with its own rea
 tuning     TRUE: each of the five that matter is moved to where an English tuner puts it (hum an octave down, prime on the note, tierce a minor third, nominal an octave up)
 size       a lower bell is the same bell, bigger: slower as well as lower, so it lasts longer
 clank      what is left when the partials are taken out: the clapper, the first third of a second only"""
+import hashlib
+import inspect
+import os
 from functools import lru_cache
 
 import numpy as np
 from scipy.signal import find_peaks, oaconvolve
 
-from .. import SR, ledger
+from .. import BUILD, SR, ledger
 from ..sound import band, comp, filtered_noise, fx, put, room
 
 TRUE = (.5, 1., 1.189, 1.498, 2.)
@@ -79,6 +82,18 @@ def _strikes(who):
 
 @lru_cache(None)
 def strike(who, midi, i, seconds=9., clank=.6):
+    """cast(), kept in this song's build folder: a bell is made once."""
+    made = hashlib.sha1(repr((who, midi, i, seconds, clank, inspect.getsource(cast), inspect.getsource(_strikes))).encode()).hexdigest()[:16]
+    kept = BUILD / "bells" / f"{midi}-{i}-{made}.npy"
+    if not kept.exists():
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        part = kept.with_name(f"{kept.stem}-{os.getpid()}.tmp.npy")
+        np.save(part, cast(who, midi, i, seconds, clank))
+        part.replace(kept)
+    return np.load(kept)
+
+
+def cast(who, midi, i, seconds, clank):
     """One blow: (n,). i: which of the recorded blows. clank: how much of the iron is in it; all of it, close by, makes people flinch."""
     iron, parts = _strikes(who)[i % len(_strikes(who))]
     casting = np.random.default_rng(1000 + round(midi))  # no two bells come out of the ground the same
@@ -104,7 +119,8 @@ def strike(who, midi, i, seconds=9., clank=.6):
         out[:m] += g * (np.interp(at, xs, env.real) * np.cos(a) - np.interp(at, xs, env.imag) * np.sin(a))
     m = min(n, round(len(iron) * slow))
     out[:m] += clank * np.interp(t[:m] * SR / slow, np.arange(len(iron)), iron)
-    out[-SR // 2:] *= np.linspace(1, 0, SR // 2)
+    m = min(n, round(seconds * .3 * SR))
+    out[n - m:] *= np.linspace(1, 0, m) ** 1.5
     return (out * .25).astype("f")
 
 

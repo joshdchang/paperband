@@ -5,7 +5,7 @@ from .method import AT, ROUNDS
 from .score import SCORE
 
 IDEA = "Everybody on the street wakes up one house further along, every day. English church bells ring the pattern it follows, a Midwest emo band lives in it, and once in the whole song the two of them are next door. The voice is a stand-in humming the vowels."
-NAMES = dict(open="Look to", rounds="Rounds", v1="Monday", c1="Don't unpack", v2="The last house", c2="Don't unpack", cross="Passing", days="Counting walls", dodge="Next door", c3="Don't unpack", home="That's all", last="Stand")
+NAMES = dict(open="Look to", rounds="Rounds", v1="Monday", c1="Don't unpack", v2="The last house", c2="Don't unpack", cross="Passing", days="Counting walls", dodge="One wall", unpack="Next door", still="Unpack", part="They part", c3="Don't unpack", home="That's all", last="Stand")
 TEXT = dict(
     v1=["I woke up one house to the left.", "Whose coat is this?", "It fits.", "The dog looked up and let me.", "Your knife is still in the but-ter.", "Mon-day I was some-bo-dy's moth-er.", "I was good at it."],
     c1=["Don't un-pack.", "I'm one house to the left.", "Don't un-pack.", "I'm one house to the left.", "Don't un-pack. Don't un-pack.", "Is it you yet?"],
@@ -13,19 +13,21 @@ TEXT = dict(
     c2=["Don't un-pack.", "You're on-ly there till Thurs-day.", "Don't un-pack.", "I'm one house to the left.", "Don't un-pack. Don't un-pack.", "Is it you yet?"],
     cross=["You went by in the night.", "I had my hand up.", "I said your name", "and the dog came."],
     days=["Tues-day I bake the bread.", "Wednes-day I'm a wi-dow.", "It's qui-et.", "I leave the key in the door", "for who-ev-er I am.", "Three walls.", "Two walls."],
-    dodge=["It's Thurs-day.", "One wall.", "I can hear you run the bath.", "Un-pack."],
+    dodge=["It's Thurs-day.", "One wall.", "I can hear you run the bath."],
+    unpack=["Un-pack."],
+    still=["Un-pack."],
     c3=["Don't un-pack.", "You're on-ly there till Thurs-day.", "Don't un-pack.", "I'm one house to the left.", "That was you.", "That was you.", "Don't un-pack. Don't un-pack.", "I'm one house to the left."],
     home=["That's all.", "There's one house be-tween us."],
     last=["Whose coat is this"])
-MOMENTS = [("rounds", 0, 0, "Six bells come down the scale; one guitar says the same six notes back."), ("c1", 0, 0, "Every line is two rows of six bells and the breath the ringers leave after them: thirteen beats."),
-           ("dodge", 1, 2, "The one place in the whole pattern where the two of them are side by side: they cross, step back, and cross."), ("home", 0, 0, "The bells have come back into order by themselves. She is not next door.")]
+MOMENTS = [("rounds", 0, 0, "Six bells come down the scale. One guitar says the same six notes back; the other says the note each bell hides inside its own, a minor third over it, and is not home yet."), ("c1", 0, 0, "Every line is two rows of six bells and the breath the ringers leave after them: thirteen beats."),
+           ("unpack", 0, 0, "The one place in the whole pattern where the two of them are side by side. It stops for them. All six bells are struck together, the two voices sing the same thing, and for four bars the song has a one."), ("home", 0, 0, "The bells have come back into order by themselves. She is not next door.")]
 LOOK = dict(ground="#1a1d1f", line="#3a4144", dim="#98a19f", text="#e6e4da", bright="#ffffff", light="#f3c969", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
 
 
 def _rows():
     """Every row the tower rings: when it starts, and who is in which house."""
     out = []
-    for name, rows in dict(rounds=[ROUNDS, None, ROUNDS, ROUNDS], **AT, home=[ROUNDS] * 3).items():
+    for name, rows in dict(rounds=[ROUNDS, None, ROUNDS, None], **AT, home=[ROUNDS] * 3).items():
         for r, row in enumerate(rows):
             if row:
                 bar, beat = where(lines(name)[r // 2], 6 * (r % 2))
@@ -33,4 +35,4 @@ def _rows():
     return out
 
 
-CUE = dict(first=SCORE.at(SCORE.S("v1")), beat=60 / 172, rows=_rows(), near=[SCORE.at(SCORE.S("dodge")), SCORE.at(SCORE.S("dodge") + 7)])
+CUE = dict(first=SCORE.at(SCORE.S("v1")), beat=60 / 172, rows=_rows(), near=[SCORE.at(SCORE.S("dodge")) + 2, SCORE.at(SCORE.S("part"), 6)], fire=[SCORE.at(SCORE.S(k, b)) for k in ("unpack", "still") for b in (0, 1)])

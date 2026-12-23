@@ -27,7 +27,7 @@ PLAN = dict(
     after=dict(c1=-6, c2=-6, c3=-3, c4=-2),
     other=dict(c2=1, hum=1, rise=-2),
     glass=dict(off=-11),
-    barn=dict(row=(-3, -2), lean=(-6, -11), floor=-11, v1=-10, pre1=-8, c1=-9, go=-8, v2=-9, pre2=-9, c2=-9, ask=(-13, -18), hum=-17, open=-20, rise=(-14, -11), bed=-13, c3=-7, sky=-6, c4=(-8, -3), off=(-4, -5)))
+    barn=dict(row=(-3, -2), lean=(-6, -11), floor=-11, v1=-10, pre1=-8, c1=-9, go=-8, v2=-9, pre2=-9, c2=-9, ask=(-13, -18), hum=-17, open=-20, rise=(-14, -11), bed=-16, c3=-7, sky=-6, c4=(-8, -3), off=(-4, -5)))
 SING = dict(v1=3.2, pre1=2.6, c1=5, v2=2.4, pre2=3, c2=5.5, ask=0, hum=-3, open=2, bed=2, c3=6, sky=6, c4=6, off=-1.5)
 FADE = dict(row=-1, lean=-.5, off=(-1, -2))
 TONE = USUAL["tone"] | dict(row=lambda y: fx(y, bell(400, -3, .8), bell(2800, -3, .7)), pad=lambda y: fx(y, bell(350, -3, .7), shelf(6000, 1)), steel=lambda y: fx(y, bell(2300, -3.5, .9), bell(220, 1.5, .8)), strum=lambda y: fx(y, bell(220, -3), shelf(6000, 2)), fingers=lambda y: fx(y, bell(250, -3), bell(2600, 1, .7), shelf(5500, 2.5)),

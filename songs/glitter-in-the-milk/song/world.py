@@ -40,16 +40,20 @@ LATCHES = (.62, 4.06, 4.885, 6.295, 6.8, 7.145, 9.06, 12.635, 14.295, 17.16, 22.
 HOW = dict(air=.6, bar=0, iron=1.0, tone=.6, body=.4, dry=1.0, sung=.7)
 
 
+LOCK, PACE = 12, (2.0, 2.52, 1.78, 2.86, 2.24, 1.62, 2.66, 2.0)  # beats
+ON = [0, 1.7, 3.4, 5.1, 6.8, 8.5, 10.2, LOCK]
+
+
 def stalls():
-    """Switched on slowly at first and then as fast as you can walk. Off again so that she can hear what is being hummed; on again behind the two of them."""
-    on, low = [0, 2, 4, 6, 7, 8, 9, 10], [m - 12 for m in ROW]
-    play = lambda a, z, seed: milking.stalls(s, low, a, z, path("latches"), LATCHES, seed, each=2, lean={0: -2, 1: -.5, 3: 1.5, 6: 1.5}, far=.8, **HOW)
+    """One every step and a half, each at its own steady speed, none of them in step and none of them hurrying; the eighth is switched on and all of them lock. Off again so that she can hear what is being hummed; on again behind the two of them."""
+    on, low = ON, [m - 12 for m in ROW]
+    play = lambda a, z, seed, **k: milking.stalls(s, low, a, z, path("latches"), LATCHES, seed, each=2, lean={0: -2, 1: -.5, 3: 1.5, 6: 1.5}, far=.8, **HOW, **k)
     end = S("off") if "off" in s.form else s.total
     last = [BEAT(end + 3, 2), BEAT(end + 3), BEAT(end + 2, 2), BEAT(end + 2), BEAT(end + 1, 2), BEAT(end + 1), BEAT(end, 2), BEAT(end)]
     if "ask" not in s.form:
-        return play(on, last, 3)
+        return play(on, last, 3, free=(LOCK, PACE))
     quiet, again = BEAT(S("ask"), 0), BEAT(S("rise"))
-    return play(on, [quiet + (7 - j) + 1 for j in range(8)], 3) + play([again + 2 * j for j in range(8)], last, 4)
+    return play(on, [quiet + (7 - j) + 1 for j in range(8)], 3, free=(LOCK, PACE)) + play([again + 2 * j for j in range(8)], last, 4)
 
 
 def hurry():
@@ -67,17 +71,17 @@ def hurry():
 
 def pump():
     """It starts with the switch and it stops in the last bars, and what it does to the ear when it stops is the point of it."""
-    cut = s.at(S("off") + 3, 2) if "off" in s.form else s.N / SR - 1
+    cut = s.at(S("off") + 4, 2) if "off" in s.form else s.N / SR - 1
     return milking.pump(s, path("fridge"), s.at(0, 0), cut, note=36, up=2.0, down=2.6, rev=REV)
 
 
 def bottle():
-    """One milk bottle on a plank. Full, it is low and short: she hands it over. Empty, it rings, and it is the note the question has been waiting for."""
+    """One milk bottle on a plank. Full, it is low and short: she hands it over. Empty, it is put down on the concrete, and that is the answer."""
     if "off" not in s.form:
         return silence(s.N)
     b = S("off")
     plank = (milking.mono(str(path("knocks"))), WOOD)
-    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 6, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75)
+    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75) + milking.setdown(s, s.at(b + 6, 1), path("milkbottles"), (2.51, 1.375), (path("knocks"), WOOD), pan=.1)
 
 
 PLAYERS = dict(hurry=hurry, bottle=bottle, door=door, stalls=stalls, pump=pump)

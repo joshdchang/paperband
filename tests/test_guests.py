@@ -57,3 +57,12 @@ def test_people_come_back_on_their_own_and_never_the_same():
     a, b = (got["stomps"][round(t * SR): round((t + .4) * SR)].mean(1) for t in (.2, 1.2))
     assert np.abs(a - b).max() > .2 * np.abs(a).max()
     assert crowd.crowd("stomps", [(.2, .8)], 1, 3).shape == (SR, 2)
+
+
+def test_three_horns_are_three_people():
+    from soundings.instruments.horns import three
+    chord = {k: [(i * .8, m, .6, .8) for i in range(8)] for k, m in dict(one=62, two=65, three=69).items()}
+    assert three(chord, 0, np.random.default_rng(1))["one"] == [(i * .8, 62, .6, .8) for i in range(8)]
+    got = three(chord, 1.6, np.random.default_rng(1))
+    spread = [max(t) - min(t) for t in zip(*[[r[0] for r in line] for line in got.values()])]
+    assert .02 < np.mean(spread) < .13 and max(spread) < .16

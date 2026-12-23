@@ -1,4 +1,5 @@
 """Who plays. Two bands: the bed (an inch away) and the town (sixty people, never far enough). What they play is on the page, song.txt; how far off the town is, is in mix.py."""
+from dataclasses import replace
 
 import numpy as np
 
@@ -70,6 +71,18 @@ def knuckle():
         return y
     x = near("knuckle", one, -.12, 3)
     return fx(band(x, 130, 11000), comp(-18, 2, 6, 80)) + .16 * room(band(x, 300, 7000), .22, .3, 6000)
+
+
+def doors():
+    """Sixty people knocking on whatever is nearest: doors, the bed's end, the wall. Nobody quite together."""
+    out, rng = silence(s.N), np.random.default_rng(61)
+    for j in range(34):
+        pan, late, size, far, k = rng.uniform(-1, 1), rng.normal(.006, .016), float(rng.normal(-3, 3)), rng.uniform(-7, 0), rng.integers(3)
+        hit = cut(("sp1", "sp2", "sp3")[k], *((.02, .2), (.015, .2), (.0, .2))[k], size, (.001, .08))
+        for e in page.events("doors"):
+            put(out, hit * int(e.what) / 9 * rng.uniform(.6, 1), s.at(e.bar, e.beat) + late + rng.normal(0, .006), far, pan)
+    out = fx(band(out, 70, 9000), bell(160, 5, .9), bell(2200, 2, .8), comp(-20, 2.5, 6, 90)) / np.sqrt(34) * 2
+    return out + .3 * room(band(out, 150, 6000), .5, .6, 5000)
 
 
 def nail():
@@ -157,7 +170,7 @@ def cymbals():
 
 
 def tune():
-    return m.brass(s, page.notes("tune", 65, .72), dict(trumpet=3, trombone=5, old=6, horn=2), up=dict(trombone=-12, old=-12, horn=-12), who="tune", tight=.014)
+    return m.brass(s, page.notes("tune", 65, .72), dict(trombone=5, old=7, horn=2), up=dict(trombone=-12, old=-12, horn=-12), who="tune", tight=.014)
 
 
 def low():
@@ -169,8 +182,13 @@ def feet():
 
 
 def crowd():
-    """The town sings the only part of the name it caught: sixteen made-up people, on open syllables, each in the octave they can reach."""
-    return people.sing(s.N, dict(all=voice.outloud(page.sings("crowd"))), people.crowd(16, seed=5), room="crowd", wet=-12, seed=8)
+    """The town sings the only part of the name it caught. Thirty people who don't sing for a living: no two on the same vowel at the same moment, late, off, some shouting, some of them still in the garden."""
+    rows, out, rng = voice.outloud(page.sings("crowd"), 1.15), silence(s.N), np.random.default_rng(15)
+    for k, turn in enumerate((dict(la="ah", ah="la"), dict(la="fa", oh="ah"), dict(ah="oh", oh="la"))):
+        who = [replace(w, late=float(rng.normal(.012, .034)), off=float(rng.normal(-6, 17)), loose=float(rng.uniform(1.5, 2.6)), far=float(rng.choice([.05, .3, .8, 1.3])), loud=float(rng.normal(0, 2.5))) for w in people.crowd(10, seed=20 + k)]
+        out += people.sing(s.N, dict(all=[(t, n, d * .9, turn.get(q, q), h) for t, n, d, q, h in rows]), who, room="crowd", wet=-9, seed=30 + k)
+    rough = np.tanh(out * 5) / 5  # throats that have been out in the cold
+    return .55 * out + .6 * band(rough, 250, 9000)
 
 
 def other():
@@ -182,11 +200,24 @@ def other():
     return fx(band(out, 180, 7000), bell(900, 2, .7))
 
 
+def air(at, long, into, together, seed, people=60):
+    """Sixty people taking one breath, or letting it go. Only air: no throats in it, nothing below 400, or it is an animal. together: how many seconds apart they are."""
+    out, rng = silence(s.N), np.random.default_rng(seed)
+    for j in range(people):
+        pan, size, far, d = rng.uniform(-1, 1), rng.uniform(.88, 1.15), rng.uniform(-9, 0), long * rng.uniform(.8, 1.15)
+        n = round(d * 48000)
+        u, x = np.linspace(0, 1, n), rng.standard_normal((n, 1)).astype("f").repeat(2, 1)
+        y = sum(g * band(x, f / size * .8, f / size * 1.25) for f, g in (((900, .8), (1900, 1.), (3600, .5)) if into else ((620, .9), (1350, 1.), (2700, .3))))
+        shape = np.sin(np.pi * u ** (1.5 if into else .55)) ** 1.6
+        put(out, y / y.std() * .05 * shape[:, None].astype("f"), at + rng.normal(0, together) - (d - long) / 2, far, pan)
+    return band(out, 400, 6500) / np.sqrt(people) * 2
+
+
 def breath():
-    """In the room there are sixty of them: they breathe in where the hole after ASLEEP is, and when the wall stops they breathe in and don't let go until they lean over."""
+    """They have come nine miles. At first each breathes for himself; then it is one breath, as when many people sleep in a room; then they take one in and hold it. The knock has said it: nobody hears them let go."""
     a, d = s.at(s.S("stay")), 4 * s.U
-    hole, stop, lean = s.at(s.S("c3", 1), 2.6), s.at(s.S("wall", 1), 2.4), s.at(s.S("lean"), 0)
-    return m.breathing(s.N, [], hold=(hole, hole + 1.1), seed=31) + m.breathing(s.N, [], hold=(stop, lean + .1), seed=33) + m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .55))
+    out = air(a + .4, 1.5, True, .35, 1) + air(a + 2.0, 1.9, False, .35, 2) + air(a + 3.9, 1.3, True, .16, 3) + air(a + 5.2, 2.2, False, .14, 4) + air(a + 3 * d + 2.6 * s.U, 1.3, True, .08, 5)
+    return out + air(s.at(s.S("c3", 1), 2.5), .9, True, .08, 6) + air(s.at(s.S("wall"), 3.2), 1.2, True, .08, 7)
 
 
-PLAYERS = dict(tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)
+PLAYERS = dict(doors=doors, tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)

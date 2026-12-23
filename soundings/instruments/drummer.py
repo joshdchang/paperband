@@ -209,17 +209,18 @@ def shell(v, rng, note, long):
     return (y * (1 - np.exp(-t / .004)) * np.exp(-(t / fall) ** 1.35)).astype("f")
 
 
-def skin(v, rng, note):
+def skin(v, rng, note, cloth=0.):
     """The snare's own two notes. Ours were recorded with a cloth on the skin; on those records it is let ring for about a tenth of a second."""
     t = np.arange(round(.4 * SR)) / SR
     f = note * 2 ** (rng.normal(0, 22) / 1200) * (1 + (.05 + .1 * v) * np.exp(-t / .02))
-    y = sum(g * rng.uniform(.75, 1.2) * np.sin(2 * np.pi * np.cumsum(f * r) / SR + rng.uniform(-.4, .4)) * np.exp(-t / (d * rng.uniform(.8, 1.2))) for r, g, d in ((1, 1., .07), (1.6, .35, .035), (2.14, .2, .03)))
+    y = sum(g * rng.uniform(.75, 1.2) * np.sin(2 * np.pi * np.cumsum(f * r) / SR + rng.uniform(-.4, .4)) * np.exp(-t / (d * (1 - .75 * cloth) * rng.uniform(.8, 1.2))) for r, g, d in ((1, 1., .07), (1.6, .35, .035), (2.14, .2, .03)))
     return (y * (1 - np.exp(-t / .0015))).astype("f")
 
 
 @instrument("live_kit", struck=(*NAMES, "ghost", "rim", *(k for k in SMALL if k not in ("tom", "rim"))))
-def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
-    """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1."""
+def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6, beater=0.):
+    """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1.
+    cloth: how far the snare is damped, 0 to 1. At 1 it dies as fast as a real one measured alone, whose note is 16 dB down after a thirtieth of a second; at 0 the hollow note comes and goes from stroke to stroke, and a listener called it switching between hits. beater: dB more of the beater's knock, for a foot that has to be heard through a loud bass."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     out = {k: np.zeros((n + SR, 2), "f") for k in ("kick", "snare", "toms", "hats", "over")}
     used, left = defaultdict(lambda: deque(maxlen=OLD)), np.zeros(4)
@@ -247,14 +248,14 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
                 u = (np.arange(len(y), dtype="f") / SR)[:, None]
                 if mic == "oh":
                     if kind == "snare":
-                        y = y * np.exp(-np.maximum(0, u - .03) / .07)
+                        y = y * np.exp(-np.maximum(0, u - .03) / (.07 - .035 * cloth))
                     add(out["over"], y, t, gain * (.5 if kind == "kick" else 1))
                 elif kind == "snare":
                     if mic == "btm":  # the wires, stopped
-                        y = y * db(snap) * np.exp(-u / ((.07 + .06 * v) * wires)) * (.62 if name != "ghost" else .9)
+                        y = y * db(snap) * np.exp(-u / ((.07 + .06 * v) * wires * (1 - .5 * cloth))) * (.62 if name != "ghost" else .9)
                     else:
                         low = lowpass(y, 420, 1)
-                        y = (low * db(body) + (y - low) * db(-.4 * body)).astype("f") * np.exp(-np.maximum(0, u - .05) / (.17 * wires ** .5))
+                        y = (low * db(body) + (y - low) * db(-.4 * body)).astype("f") * np.exp(-np.maximum(0, u - .05 + .035 * cloth) / (.17 * wires ** .5 * (1 - .75 * cloth)))
                     add(out["snare"], y, t, gain)
                 elif mic == "sn":  # the snare drum answering the foot and the toms
                     add(out["snare"], highpass(y, 300), t, gain * .5)
@@ -265,9 +266,11 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
             y = shell(v, rng, note, long)
             add(out["kick"], np.repeat(y[:, None], 2, 1), t, .075 * db(9 * np.log2(max(.05, v))))
         if kind == "snare" and name != "rim":
-            add(out["snare"], np.repeat(skin(v, rng, tone)[:, None], 2, 1), t, .13 * db(9 * np.log2(max(.05, v)) + body + 6 * min(0, v - .75) + rng.normal(0, 1.5)))
+            add(out["snare"], np.repeat(skin(v, rng, tone, cloth)[:, None], 2, 1), t, (.13 - .05 * cloth) * db(9 * np.log2(max(.05, v)) + body + 6 * min(0, v - .75) + rng.normal(0, 1.5)))
     out = {k: y[:n] for k, y in out.items()}
     out["kick"], out["snare"] = toned(out["kick"], "kick"), toned(out["snare"], "snare")
+    if beater:
+        out["kick"] = out["kick"] + highpass(out["kick"], 1500, 1) * np.float32(db(beater) - 1)
     out["over"] = highpass(out["over"], 180)
     out["air"] = walls(sum(out[k] * g for k, g in dict(kick=.25, snare=.8, toms=.7, hats=.25, over=.9).items()), room, seed)
     for k, g in MIX.items():

@@ -27,15 +27,17 @@ def strum():
     return p.strum(s, SHAPE, page.strum("strum"), CAPO, body="wood")
 
 
-def call(bar, hard=1.0, answer=True, up=0):
-    """The refrain on a pedal steel. Three strings under one bar: picked together a little under the note, and then one of them is pulled up while the others stay. The bar line is always there first."""
+def call(bar, hard=1.0, answer=True, up=0, lean=False):
+    """The refrain on a pedal steel. Three strings under one bar: picked together a little under the note, and then one of them is pulled up while the others stay. The bar line is always there first.
+    lean: it only leans into the note, from the one next door; the whole pull is kept for when there is a floor to jump on."""
+    a, b, c = (71, 72, 69) if lean else (69, 69, 67)
     out = grip(bar - 1, 3.0, [[(0, 67), (.5, 69)]], 1.0, .6 * hard)
-    out += grip(bar, 0.0, [[(0, 57)], [(0, 64)], [(0, 69), (.6, 72)]], 3.0, .85 * hard)
+    out += grip(bar, 0.0, [[(0, 57)], [(0, 64)], [(0, a), (.6, 72)]], 3.0, .85 * hard)
     out += grip(bar, 3.0, [[(0, 67), (.5, 69)]], 1.0, .6 * hard)
-    out += grip(bar + 1, 0.0, [[(0, 57), (.8, 60)], [(0, 65)], [(0, 69), (.8, 74)]], 4.0, .95 * hard)
+    out += grip(bar + 1, 0.0, [[(0, 57), (.8, 60)], [(0, 65)], [(0, b), (.8, 74)]], 4.0, .95 * hard)
     if answer:
         out += grip(bar + 2, .5, [[(0, 67)], [(0, 74), (.7, 76)]], 1.5, .8 * hard) + grip(bar + 2, 2.0, [[(0, 65), (.6, 64)], [(0, 74), (.6, 72)]], 1.5, .7 * hard)
-        out += grip(bar + 2, 3.5, [[(0, 62)], [(0, 69), (.7, 67)]], 1.4, .7 * hard) + grip(bar + 3, 1.0, [[(0, 55)], [(0, 60), (1, 62)], [(0, 67), (1.0, 71)]], 2.9, .8 * hard)
+        out += grip(bar + 2, 3.5, [[(0, 62)], [(0, 69), (.7, 67)]], 1.4, .7 * hard) + grip(bar + 3, 1.0, [[(0, 55)], [(0, 60), (1, 62)], [(0, c), (1.0, 71)]], 2.9, .8 * hard)
     return [(k, b, q, [(u, m + up) for u, m in path], d, v) for k, b, q, path, d, v in out]
 
 
@@ -92,12 +94,12 @@ def over(b, hard=1.0):
 
 
 def steel():
-    """It has the tune before she does, because it is what the one who came in was humming. In the first chorus it asks the question she leaves out. In the last bars it starts to, and lets go."""
+    """It has the tune before she does, because it is what the one who came in was humming. In the first chorus it asks the question she leaves out. In the last bars it asks once more, for her."""
     form, r = s.form, fills()
     if "lean" in form:
-        r += call(S("lean"))
+        r += call(S("lean"), lean=True)
     if "floor" in form:
-        r += call(S("floor"), .95)
+        r += call(S("floor"), .95, lean=True)
     if "c1" in form:
         r += asks(S("c1") + 5)
     if "go" in form:
@@ -106,7 +108,7 @@ def steel():
         r += grip(S("ask") + 3, 1.0, [[(0, 55)], [(0, 62)], [(0, 67), (.6, 69)]], 2.8, .4)
     if "open" in form:
         b = S("open")
-        r += call(b, .9)[:-3] + grip(b + 3, 0.5, [[(0, 55)], [(0, 60), (.9, 62)], [(0, 67), (.9, 71)]], 2.6, .6)
+        r += call(b, .9, lean=True)[:-3] + grip(b + 3, 0.5, [[(0, 55)], [(0, 60), (.9, 62)], [(0, 67), (.9, 71)]], 2.6, .6)
         r += grip(b + 5, 2.0, [[(0, 60)], [(0, 64)], [(0, 72), (.6, 76)]], 2.0, .65) + grip(b + 6, 1.0, [[(0, 56), (.8, 60)], [(0, 65)], [(0, 76), (.9, 80)]], 2.9, .75)
         r += grip(b + 7, 0.0, [[(0, 60)], [(0, 65), (.8, 64)], [(0, 80), (.8, 79)]], 4.0, .7)
     if "rise" in form:
@@ -119,7 +121,8 @@ def steel():
         r += call(b, 1.0) + over(b + 4)
     if "off" in form:
         b = S("off")
-        r += grip(b + 1, 2.0, [[(0, 55)], [(0, 60)], [(0, 67), (.7, 69)]], 2.2, .5) + grip(b + 2, .2, [[(0, 57), (1.4, 55)], [(0, 64)], [(0, 69), (1.4, 72)]], 6.5, .55)
+        r += grip(b + 1, 2.0, [[(0, 55)], [(0, 60)], [(0, 76), (.7, 74)]], 1.9, .5) + grip(b + 2, 0, [[(0, 57)], [(0, 64)], [(0, 74), (.7, 72)]], 2.4, .5) + grip(b + 2, 2.5, [[(0, 55)], [(0, 60)], [(0, 69), (.7, 67)]], 4.0, .45)
+        r += grip(b + 3, 3.0, [[(0, 67)]], .48, .35) + grip(b + 3, 3.5, [[(0, 69)]], .48, .38) + grip(b + 4, 0, [[(0, 57)], [(0, 65)], [(0, 71), (.5, 72)]], 5.0, .5)
     strings = [[(s.at(b, q), [(s.long(b, q, u) if u else 0, m) for u, m in path], s.long(b, q, d), min(1, v)) for k, b, q, path, d, v in r if k == n] for n in range(3)]
     return p.side(pedalsteel.play(s.N, strings, 5, **HANDS), .1)
 
