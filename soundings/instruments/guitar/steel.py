@@ -188,7 +188,7 @@ def shift(dst, move, rng):
     z = (rub + 0.91 * np.sin(phase) + 0.35 * np.sin(phase * 2)) * np.sin(
         np.pi * u / dur
     ) ** 2
-    add(dst, t, z, 0.00204 * v * rng.uniform(0.47, 1.21))
+    add(dst, z, t, 0.00204 * v * rng.uniform(0.47, 1.21))
 
 
 @lru_cache(2)
