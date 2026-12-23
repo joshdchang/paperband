@@ -41,7 +41,9 @@ def test_who_is_not_in_the_plan_is_gone(mix):
     d = mix()
     a = round((SONG.edges("v2")[0] + .4) * SR)
     assert not d.x["bass"][a:].any()  # and stays gone from one section to the next
-    assert not d.x["bells"][round(.8 * SR): round((SONG.edges("c1")[0] - .05) * SR)].any()
+    comes = SONG.edges("c1")[0]
+    assert not d.x["bells"][round(.8 * SR): round((comes - .15) * SR)].any()
+    assert d.x["bells"][round((comes - .06) * SR): round(comes * SR)].any()  # back in time for a hit that is a little early
     just_after = d.x["bass"][round(SONG.edges("v2")[0] * SR): a - round(.1 * SR)]
     assert just_after.any()
 

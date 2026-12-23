@@ -3,7 +3,7 @@ import numpy as np
 
 from soundings import SR
 from soundings import instruments
-from soundings.instruments import small_kit
+from soundings.instruments import keys, small_kit
 from soundings.instruments import oscillator
 from soundings.instruments.guitar import acoustic
 from soundings.world import clicks
@@ -137,7 +137,7 @@ def bass():
             elif k == 9:
                 for q in range(4):
                     note(i, q / 2, r, .42, .66, q == 0)
-    a = instruments.play("bass_electric", main, N / SR, seed=5)
+    a = keys.recorded("bass_electric", main, N / SR, seed=5)
     b = instruments.play("sub_synth", sub, N / SR, seed=5)
     a = fx(band(a, 36, 5200), bell(250, -2.0), bell(820, 2.2), comp(-22, 3.0, 20, 130))
     return dict(bass=np.tanh(a * 3) / 3, sub=b)

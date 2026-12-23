@@ -2,7 +2,7 @@
 import numpy as np
 
 from soundings import instruments
-from soundings.instruments import small_kit
+from soundings.instruments import keys, small_kit
 from soundings.instruments import bowed
 from soundings.instruments.guitar import acoustic
 from soundings import SR
@@ -192,7 +192,7 @@ def bass():
             full = name in ("c3", "c4")
             for q, n, d, v in [(0, r, 1.4, .76), (1.5, r, .45, .6), (2, r, .46, .62), (2.5, r, .9, .7), (3.5, near, .45, .62)] if not full else [(j / 2, near if j == 7 else r, .46, .76 if j in (0, 5) else .62) for j in range(8)]:
                 note(bar, q, n, d, v)
-    y = instruments.play("bass_electric", rows, N / SR, seed=2)
+    y = keys.recorded("bass_electric", rows, N / SR, seed=2)
     return fx(y, bell(85, 1.5), bell(230, -1.5), bell(800, 1.5), comp(-24, 3, 18, 120))
 
 

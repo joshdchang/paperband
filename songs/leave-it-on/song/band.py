@@ -3,7 +3,7 @@ import numpy as np
 
 from soundings import SR
 from soundings import instruments
-from soundings.instruments import small_kit
+from soundings.instruments import keys, small_kit
 from soundings.instruments.guitar import acoustic
 from soundings.instruments.guitar.wall import wall as amplifiers
 from soundings.sound import band, bell, comp, fx, put, shelf, trim
@@ -164,7 +164,7 @@ def bass():
         else:
             continue
         rows += [(at(bar, q) + .003, n, d * U, v) for q, n, d, v in plan]
-    y = instruments.play("bass_electric", rows, N / SR, seed=2)
+    y = keys.recorded("bass_electric", rows, N / SR, seed=2)
     return fx(y, bell(70, 2), bell(230, -2), bell(800, 1), shelf(2000, -4), comp(-24, 3.5, 14, 110))
 
 
