@@ -1,0 +1,90 @@
+scene It is the first cold night of October. The one who was on the dock has jumped in as well, and now both of them are in the warm lake. The one who called is asking the other to stay, and that nobody be told.
+bpm 84
+key C
+middle 48
+# Twelve endings for the last line of the last chorus. Version 3 went round between 1 and flat 7 and stopped on 5. Judged against what he has said, 23 Dec 2026; the reason is over each.
+form over 5, steps 5, one-note 5, past 5, home 5, leap 5, open 5, upside-down 5, sunny 5, unsaid 5, low 5, slow 5
+
+# Each call opens wider: 5, flat 7, the 1 above. Then tell stays up there, dips once and comes back to hold. KEPT
+== over 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-1'----------..|1'-7b5-7b---7b1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# Up the stairs to it. You hear it coming four notes away
+== steps 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-7b----------..|6b-5-6b-7b--7b1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# The whole line said on the top note, like a dare. Nothing for the held note to arrive from
+== one-note 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-1'----------..|1'-1'1'1'---1'1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# Looks over the top first. That D is a note he has never sung
+== past 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-1'----------..|1'-7b5-7b--2'-1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# All the way up and then all the way down again. The song has come down four times already
+== home 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-1'----------..|1'-7b6b5-----3b1|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# Low and level, and only the last word jumps. Surprising, but told and tell come out alike
+== leap 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-7b----------..|1-1-1-1---1-1'--|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# Stops a step short, for ever. That is what version 3 did, and it was heard as a promise not kept
+== open 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-7b----------..|6b--5-6b-5-6b7b-|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# The call turned over. It stops being the call
+== upside-down 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1'-5----------..|1'-7b---------..|1'--5-1'--5-5-1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# The same climb in major. A hymn
+== sunny 1-5
+chords   Am|Bb|F|G|C
+sing     1-5-----------..|1-1'----------..|6--5-6--7---7-1'|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# The last word is never sung. Clever, and he would only miss it
+== unsaid 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-7b----------..|6b--5-3b--5-3b--|................|................
+words    stay IN stay IN NO bo dy TELL the
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# Said to nobody, at the bottom. An ending for a sadder song
+== low 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-7b----------..|5-3-5-6b----5-1-|----------------|------..........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%
+
+# One syllable to a beat. A finale: stage musical
+== slow 1-5
+chords   Am|Bb|Fm|Bb|C
+sing     1-5-----------..|1-1'----------..|6b--7b--1'----..|7b-----7b--1'---|--------........
+words    stay IN stay IN NO bo dy TELL the LAKE
+strum    D...d...D...d.u.|%|%|H...............|%

@@ -3,25 +3,26 @@
 # UP is October: one low guitar, close, and her, in the air. UNDER is August: deeper, wider, warmer, and everybody is down there.
 # THE BOARDS are the drum. Bare feet on them are the first thing heard, and the same boards carry every verse and every chorus: long, long, short (3 3 2), and from the second verse a low drum runs the way they ran.
 # THE ANSWER falls where the call climbs: "water" is 5 down to 1, and before it "August" leaps to flat 7, with the boards.
-# THE LAKE is a step higher every time it is reached: 2, 3, 4, and at the last 5, and held.
+# THE LAKE is higher every time it is reached: 2, 4, 5, and at the last the 1 above, and held.
 # THE CALL is "come in": 1 up to 5, then 1 up to flat 7, over a chord from next door. It is the first thing heard under the water, and what she sings when she wants something.
 bpm 84
-key Bb
-middle 58
+key C
+# His own takes: he holds 48 to 61 and has never sung above that. So her 1 is the C he sits on, and the C over it is the top of what he has.
+middle 48
 form run 1, under 2, v1 6, c1 9, up 1, v2 4, c2 8, down 4, again 1, c3 12, end 3
 
 == run 1
-chords   Bb
+chords   C
 
 # The most beautiful thing in the song: the call, slow, with nobody's name on it.
 == under 1-2
-chords   Bb|Ab
+chords   C|Bb
 call     1---5-----------|1---7b----------
 boards   ................|........4.....3.
 
 # From the water, up to the dock. Said to one person.
 == v1 1-6
-chords   Bb|F/A|Gm|Eb|Cm|Fsus
+chords   C|G/B|Am|F|Dm|Gsus
 sing     ..5-6-5-3-------|..5-6-5-2-------|..2-3-5---6-5---|3-1-..3-6-5-3---|....5---3-2-3---|----............
 words    KEYS in your SHOE SHOES on the DOCK I can SEE your BREATH from HERE it's SAY ing NO DON'T count to THREE
 boards   8.....5...6...4.|%|8.....5...6...43|8.....5...6...4.|8.....5...6...43|8.....5.........
@@ -32,7 +33,7 @@ kick     ................|................|6.....4...5.....|%|%|6.....4...5.....
 
 # She is only calling, but this is where it goes under: the floor of the lake is there, and everybody. Once, in the middle, they all stop to hear what the answer is.
 == c1 1-9
-chords   Bb|Ab|Eb|Bb/D|Bb|Ab|Ebm|Fsus|Bb
+chords   C|Bb|F|C/E|C|Bb|Fm|Gsus|C
 sing     1-5-----------..|1-7b--------..5-|6-7b4-3-4-5---1-|---------.......|1-5-----------..|1-7b------......|6b--5-3b--5-3b2-|------1---------|------------....
 words    come IN come IN it's STILL AU gust in the WA ter come IN come IN NO bo dy's TOLD the LAKE ~
 call     ................|................|................|........5--1----|................|................|................|................|................
@@ -48,18 +49,18 @@ floor    6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2
 # Up for air. The guitar's own bar, and no more than that.
 
 == up 1
-chords   Eb
+chords   F
 thumb    p..4.3..2.3.4.3.
 boards   8.....5...6...43
 kick     7.....5...6.....
 shaker   2.3.2.3.2.3.2.3.
 upright  r-----r---------
 
-# Even the trees have undressed.
+# Even the trees have undressed. That is said as fast as talking, over the shoulder; then what matters, slow, and at the bottom of the voice.
 == v2 1-4
-chords   Gm|Eb|Bb/D|Fsus
-sing     ..1-5---3-5-3-2-|1---......1-2-3-|5---3---2-------|....5---3-2-3---
-words    the TREES took EV ery thing OFF and they STILL WON'T come IN I'm WARM as BREAD
+chords   Am|F|C/E|F
+sing     ....56-56535--33|5-321---........|....2-3---------|2-1---------....
+words    the TREES took EV ery thing OFF and they STILL won't come IN I'm WARM as BREAD
 thumb    p..4.3..2.3.4...|p..4.3..2.3.2.1.|p..4.3..2.3.4...|p..4.3..2.......
 boards   8.....6...7...4.|8.....6...7...43|8.....6...7...4.|8.6.8.6.8.8.8.8.
 kick     8.....6...7.....|%|%|8.....6...7...7.
@@ -67,12 +68,12 @@ snare    ................|................|........4.......|........5.......
 shaker   3.4.3.4.3.4.3.4.|%|%|%
 upright  r-----r---r---r-|%|%|%
 strum    ................|................|d-----d---d-----|d-----d---d-d-u-
-floor    ................|4.2.2.3.2.3.2.3.|4.2.2.3.2.3.2.3.|5.3.3.5.3.6.5.7.
+floor    5.3.3.5.3.5.3.4.|5.3.3.5.3.5.3.4.|6.3.3.5.3.5.3.5.|6.3.3.6.3.7.6.8.
 
 # The others ask as well now, a bar behind her, and nobody stops this time. She leaves the last "come in" to them.
 
 == c2 1-8 like c1 1-8
-sing     1-5-----------..|1-7b--------..5-|6-7b4-3-4-5---1-|---------.......|1-5-------------|--..............|6b--5-3b--5-3b3-|--------------..
+sing     1-5-----------..|1-7b--------..5-|6-7b4-3-4-5---1-|---------.......|1-5-------------|--..............|6b--5-3b--5-3b4-|--------------..
 words    come IN come IN it's STILL AU gust in the WA ter come IN NO bo dy's TOLD the LAKE
 all      ................|................|................|........1-5-----|--..............|1-7b----------..|................|................
 all:     come IN come IN
@@ -89,7 +90,7 @@ floor    7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3
 # Right down. Nothing stops, and this is the one line that climbs all the way: every piece is warm.
 
 == down 1-4
-chords   Eb|Bb/D|Ab|Fsus
+chords   F|C/E|Bb|Gsus
 sing     ..3-6---5-3-5---|5---2-........1-|5-6-7b----6-5---|....5---4-2-1---
 words    down HERE the MOON'S IN PIE ces and EV ery PIECE is WARM DON'T count to THREE
 call     ................|........5--1----|................|................
@@ -103,12 +104,12 @@ shaker   2.3.2.3.2.3.2.3.|%|3.4.3.4.3.4.3.4.|2.3.2.3.2.......
 
 # Bare feet on the boards again, and this time we are in the water, listening.
 == again 1
-chords   Fsus
+chords   Gsus
 
 == c3 1-8 like c2 1-8
 words    you're IN you're IN it's STILL AU gust in the WA ter stay IN stay IN NO bo dy's TOLD the LAKE
-sing     1-5-----------..|1-7b--------..5-|6-7b4-3-4-5---1-|---------.......|1-5-----------..|1-7b----------..|6b--5-3b--5-3b4-|------------....
-chords   Bb|Ab|Eb|Bb/D|Gm|Ab|Ebm|F
+sing     1-5-----------..|1-7b--------..5-|6-7b4-3-4-5---1-|---------.......|1-5-----------..|1-7b----------..|6b--5-3b--5-3b--|5-----------....
+chords   C|Bb|F|C/E|Am|Bb|Fm|G
 all      ......5-3-------|......4-2-------|................|........5--1----|......5-3-------|......4-2-------|................|........5---4---
 all:     come IN come IN WA ter come IN come IN the LAKE
 kick     9.....7.9.8...6.|%|%|%|%|%|%|%
@@ -118,20 +119,30 @@ hat_half ..3...3...3...3.|%|%|%|%|%|%|%
 strum    D---d-d-D-d-d-u-|%|%|%|%|%|%|%
 floor    8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.6.8.
 
-# The last time it doesn't come down: she gets all the way up to the lake, holds it, and lands when the band has gone.
+# Every call has opened wider than the one before: to 5, to flat 7. This one goes all the way over, to the 1 above, where the tune has never been; tell, not told, stays up there,
+# and she holds the lake while the band goes away under her and comes home to C without her moving.
 
 == c3 9-12 like c3 5-8
-chords   Gm|Ab|Ebm|F
-sing     1-5-----------..|1-7b----------..|6b--5-3b--5-3b5-|----------------
-words    stay IN stay IN NO bo dy TELL the LAKE
+chords   Am|Bb|Fm|Bb
+sing     1-5-----------..|1-1'----------..|1'-7b5-7b---7b1'|----------------
+words    stay IN stay ^IN NO bo dy TELL the LAKE
 all      ......5-3-------|......4-2-------|................|................
 all:     come IN come IN
+kick     9.....7.9.8...6.|%|9.....7.9.8...9.|................
+snare    ........7.......|%|%|................
+hat_half ..3...3...3...3.|%|%|................
+strum    D---d-d-D-d-d-u-|%|D---d-d-D-d-d-D-|--..............
+floor    8.4.4.7.4.8.4.6.|%|8.4.4.7.4.8.6.8.|................
+boards   9.....7...8...5.|%|9.....7...8...9.|................
+thumb    p..4.3..2.3.4...|%|%|................
+upright  r-----r---r---f-|%|r-----r---r---r-|--..............
+shaker   3.4.3.4.3.4.3.4.|%|%|................
 
 # They stay down there. Only the boards are left, a long way over their heads, and then not even that.
 == end 1-3
-chords   Bb|Ab|Bb
-sing     1-----------....|................|................
-words    ~
+chords   C|Bb|C
+sing     ----............|................|................
+words    
 call     1---5-----------|1---7b----------|1---------------
 boards   7.....4...5.....|6.....3.........|4...............
 upright  r---------------|%|................

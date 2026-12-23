@@ -1,6 +1,6 @@
 """One low guitar in the air, and everything else is under the water.
 
-The guitar's strings are let down six frets, shapes in E, the two top strings open and ringing in every chord (F and B flat). DEEP is what is heard from below: a felt piano and a little harmonium saying the call, cellos and strings holding
+The guitar's strings are let down four frets, shapes in E, the two top strings open and ringing in every chord (G and C). DEEP is what is heard from below: a felt piano and a little harmonium saying the call, cellos and strings holding
 its chord, all of it through song/water.py. Nobody doubles anybody loosely: a line has one player, or a section that was recorded as one."""
 import numpy as np
 
@@ -11,9 +11,9 @@ from soundings.instruments.guitar import pedalsteel
 from . import water
 from .score import SCORE as s, SHEET as page
 
-CAPO = -6
-SHAPE = {"Bb": "022100", "Bb/D": "4x2100", "Eb": "x02200", "Ebm": "x02210", "Gm": "x46600", "F": "x24442", "Fsus": "x24400", "Dm": "466444", "Cm": "244200", "F/A": "x6444x", "Ab": "x00232", "Gb": "x32010", "C": "244300", "Eb/F": "x22200"}
-LOW = {"Bb": "6", "Bb/D": "6", "Dm": "6", "Cm": "6", "C": "6", "Ab": "4"}
+CAPO = -4
+SHAPE = {"C": "022100", "C/E": "4x2100", "F": "x02200", "Fm": "x02210", "Am": "x46600", "G": "x24442", "Gsus": "x24400", "Dm": "244x00", "G/B": "x6444x", "Bb": "x00232"}
+LOW = {"C": "6", "C/E": "6", "Dm": "6", "Bb": "4"}
 T, S = (s.N + .25) / SR, s.S
 WET = [k for k in ("under", "c1", "c2", "down", "c3", "end") if k in s.form]
 
@@ -53,7 +53,7 @@ def play(name, rows, **k):
 
 def dry(where):
     """Everybody who is under the water, before the water: (the call on a felt piano, the reeds, the held chord)."""
-    call = [r for r in page.notes("call", 58) if r[0] in where]
+    call = [r for r in page.notes("call", 60) if r[0] in where]
     keys = [(b, q + (.03 if up else 0), m + up, min(d + 1, 4 - q), v) for b, q, m, d, _ in call for up, v in ((0, .62), (12, .5))]
     keys += [(b, 0, s.chord(b)[0] + (12 if s.chord(b)[0] < 34 else 0), 4, .5) for b in where]
     keys += [(b, q, s.chord(b)[1][j], 4 - q, .34) for b in where for q, j in ((1, 1), (1.5, 2), (2.5, 3), (3, 2))]
@@ -70,7 +70,7 @@ def dry(where):
     # the same low guitar, down there with them: every chord rolled and left to ring
     hand = {b: [(0, 40, "654", 0), (1, 34, "3", 0), (2, 34, "2", 0), (3, 36, "1", 0), (6, 28, "4", 0), (8, 30, "3", 0), (10, 30, "2", 0), (12, 30, "1", 0), (14, 24, "3", 0)] for b in where}
     guitar = p.pick(s, SHAPE, lambda b: hand.get(b, []), CAPO, 11, "drowned", body="measured", sway=.02)
-    still = lambda b: (72, 77, 72, 77, 84) if s.bars[b] in ("F", "F/A") else (70, 77, 82, 77, 77 if b + 1 < s.total and s.bars[b + 1] in ("F", "F/A", "Fsus") else 70)  # the two open strings of the guitar, in bells: they stay where they are while the chords go by under them
+    still = lambda b: (74, 79, 74, 79, 86) if s.bars[b] in ("G", "G/B") else (72, 79, 84, 79, 79 if b + 1 < s.total and s.bars[b + 1] in ("G", "G/B", "Gsus") else 72)  # the two open strings of the guitar, in bells: they stay where they are while the chords go by under them
     bars_of_wood = p.vibes(s, [(b, q, m, .3 - .03 * i) for b in where for i, (q, m) in enumerate(zip((.5, 1.5, 2, 3, 3.5), still(b)))])
     return play("piano_felt", keys), reeds, chord, low, guitar, bars_of_wood
 
@@ -94,7 +94,7 @@ def deep():
         put(out, trim(back * (.03 + .97 * t ** 3), .3, .03), a - len(back) / SR - .02, -1)
     t = np.arange(s.N) / SR
     for a in (s.at(S("under")), s.at(S("c3"))):  # the water is heard first, for as long as it takes to be under it
-        y *= np.interp(t, [a - .05, a, a + .3, a + .9], [1, .1, .2, 1]).astype("f")[:, None]
+        y *= np.interp(t, [a - .05, a, a + .45, a + 1.3], [1, .06, .3, 1]).astype("f")[:, None]
     return out + y
 
 
@@ -116,8 +116,8 @@ def steel():
     def says(b, path, long, hard=.55):
         rows.append((s.at(b, path[0][0]), [(s.long(b, path[0][0], q - path[0][0]), m) for q, m in path], s.long(b, path[0][0], long), hard))
     u, v = S("up"), S("v1")
-    says(u, [(0, 67), (.8, 70)], 3.6)
-    says(S("c1", 8), [(0, 65), (.7, 67), (2.2, 70)], 4, .5)
+    says(u, [(0, 69), (.8, 72)], 3.6)
+    says(S("c1", 8), [(0, 67), (.7, 69), (2.2, 72)], 4, .5)
     return p.side(pedalsteel.play(s.N, [rows], 5, bright=.7, rock=.12), .25)
 
 
@@ -133,7 +133,7 @@ def piano():
     for c in ("c2", "c3"):
         for b in bars(c):
             ch = s.chord(b)[1]
-            rows += [(b, 1, ch[2] + 12, 2.5, .5), (b, 1.5, ch[3] + 12, 2, .55)] + [(b, 3, ch[1] + 12, 1.5, .42)] * (s.bars[b] != "Ebm")  # there the lake comes early, and it is hers
+            rows += [(b, 1, ch[2] + 12, 2.5, .5), (b, 1.5, ch[3] + 12, 2, .55)] + [(b, 3, ch[1] + 12, 1.5, .42)] * (s.bars[b] != "Fm")  # there the lake comes early, and it is hers
     return play("piano_felt", rows)
 
 

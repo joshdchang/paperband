@@ -56,30 +56,42 @@ def boards():
     return out + .22 * room(band(out, 200, 5000), .5, .5, 5000)
 
 
+BLUBS = (2.60, 5.10, 6.55, 9.18)  # where single big bubbles go up, in the recording made at the bottom of a pool
+
+
 def splash():
-    """Half a second of it as anybody on the dock would hear it, or nobody knows what it is (without its top it was an explosion), and then we are the one who jumped: the top goes, and what is left is the weight of it and the bubbles."""
+    """Somebody's whole body goes in. In the order it happens: the slap; the deep gulp a third of a second later, when the water shuts over the hole they made; spray up and falling back for as long as we are still on the dock.
+    Then we are the one who jumped: the top closes over us, and big bubbles go up past our ears, one, another, a handful."""
+    n = round(2.6 * SR)
+    t = np.arange(n) / SR
+    line = lambda x, y: np.interp(t, x, y).astype("f")[:, None]
+    body = band(found("637823", .45, 2.6), 70, 14000)  # one recording, hardly touched: two at once, squeezed, with more bottom, were an explosion
+    body /= np.abs(body).max()
+    deep = band(found("637823", .50, 1.2, semis=-17), 35, 260)[:n]  # the gulp: the same water, slower, and only the bottom of it
+    deep = np.pad(deep / np.abs(deep).max(), ((round(.16 * SR), n - len(deep)), (0, 0)))[:n]
+    soft = fx(body, comp(-20, 4, .5, 60), shelf(3000, -3))  # the slap itself is a crack; the spray after it is what says water
+    body = soft / np.abs(soft).max()
+    y = body * line([0, .9, 1.6], [1, .85, 0]) + 1.5 * band(body, 40, 420) * line([0, 1.1, 1.8, 2.6], [0, 0, 1, 0]) + .35 * deep * line([0, .16, .3, 1.5, 2.2], [0, 0, 1, .5, 0])
+    blubs = silence(round(5 * SR))
+    for k, (at, when, g, side) in enumerate(zip(BLUBS, (1.25, 1.95, 2.75, 3.7), (0, -2, -5, -9), (-.25, .3, -.1, .35))):
+        b = found("209459", at, .62, peak=.8, semis=(0, 3, -2, 5)[k])
+        put(blubs, trim(fx(band(b, 110, 3500), bell(450, 3, .8)), .02, .15), when, g, side)
     out = silence(s.N)
-    y = fx(band(found("jumpB", .22, 2.6, peak=.8), 110, 13000), shelf(1200, 3))
-    t = np.arange(len(y)) / SR
-    shut = np.interp(t, [0, .55, 1.25, 2.4], [0, 0, 1, 1]).astype("f")[:, None]
-    y = y * (1 - shut) * np.interp(t, [0, .55, 1.3], [1, .9, .3]).astype("f")[:, None] + 1.3 * band(y, 40, 520) * shut
-    bub = found("209459", 2.05, 5.6, peak=.6)
-    b = trim(fx(band(bub, 160, 3000), bell(300, 2)), .02, 1.0)
     for at in DIVES:
-        put(out, trim(y, .002, 1.2), at - .08, -2)
-        put(out, trim(b[: round(4.6 * SR)], .02, 1.5), at + .12, -7, -.15)
+        put(out, trim(y.astype("f"), .001, .5), at - .06, -1 if at == DIVES[0] else -1)
+        put(out, blubs, at, -7)
     return out
 
 
 def drop():
-    """The floor going out from under it: a low note that falls into B flat and stays a while."""
+    """The floor going out from under it: a low note that falls into C and stays a while."""
     n = round(3.2 * SR)
     t = np.arange(n) / SR
-    f = 58.27 * (1 + .5 * np.exp(-t / .12))
-    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 1.1) * np.minimum(1, t / .05)
+    f = 65.41 * (1 + .5 * np.exp(-t / .12))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 1.3) * np.minimum(1, t / .45) ** 1.5
     out = silence(s.N)
     for at in DIVES:
-        put(out, trim(mono2(y * .5), .004, .5), at)
+        put(out, trim(mono2(y * .4), .004, .5), at + .2)
     return out
 
 
@@ -95,8 +107,8 @@ def drips():
 
 
 def air():
-    """The bubbles off the dive, in B flat."""
-    y = sum(water.bubbles(s.N, [58, 65, 70, 74, 77, 82, 86], at) for at in DIVES)
+    """The bubbles off the dive, in C."""
+    y = sum(water.bubbles(s.N, [60, 67, 72, 76, 79, 84, 88], at) for at in DIVES)
     return .8 * y + .7 * room(y, 3.5, 1.3, 6000) + .5 * room(water.octave(y), 4, 1.3, 7000)
 
 

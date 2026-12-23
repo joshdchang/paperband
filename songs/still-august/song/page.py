@@ -2,7 +2,7 @@
 from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE
 
-IDEA = "The first cold night of autumn, and the lake is still warm. One of them has jumped in; the other is on the dock with their shoes on. The voice is a stand-in humming the vowels."
+IDEA = "The first cold night of autumn, and the lake is still warm. One of them has jumped in; the other is on the dock with their shoes on. A saxophone at a whisper has the words until he sings them."
 NAMES = dict(run="Run", under="Under", v1="Verse 1", c1="Come in", up="Up for air", v2="Verse 2", c2="Come in", down="Right down", again="Again", c3="You're in", end="End")
 # The words as a person reads them, one string per breath, in the order she sings them. "gar-den" marks the syllables of one word.
 LAKE = ["Come in, come in,", "it's still Au-gust in the wa-ter.", "Come in, come in,", "no-bo-dy's told the lake."]

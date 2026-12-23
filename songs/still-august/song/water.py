@@ -39,7 +39,7 @@ def bubbles(n, notes, at, count=30, long=2.4, seed=7):
     rng, out = np.random.default_rng(seed), np.zeros((n, 2), "f")
     for i in range(count):
         u = (i / count) ** 1.7
-        t0 = at + .10 + u * long + rng.uniform(0, .03)
+        t0 = at + .7 + u * long + rng.uniform(0, .03)
         m = notes[min(len(notes) - 1, int((u * .7 + rng.uniform(0, .45)) * len(notes)))]
         d = rng.uniform(.10, .26)
         t = np.arange(round(4 * d * SR)) / SR

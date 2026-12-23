@@ -12,8 +12,8 @@ mouth.SAID.update({"o": "oh", "come": "uh", "in": "ih", "still": "ih", "august":
                    "warm": "aw", "bread": "eh", "frost": "aw", "rope": "oh", "stay": "ei", "you're": "aw", "count": "au", "three": "ee", "don't": "oh", "wet": "eh", "hair": "eh", "moon": "oo", "piece": "ee", "pie": "ee", "ces": "ih", "one": "uh", "moon's": "oo", "either": "ee", "won't": "oh", "my": "ai", "i'm": "ai", "as": "ae", "cold": "oh", "late": "ei", "nobody": "oh"})
 
 # name: (lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60.
-CHORDS = {"Bb": (34, [50, 53, 58, 62]), "Bb/D": (38, [50, 53, 58, 65]), "Eb": (27, [51, 55, 58, 65]), "Ebm": (27, [51, 54, 58, 61]), "Gm": (31, [50, 53, 55, 58]), "F": (29, [48, 53, 57, 60]), "Fsus": (29, [48, 53, 58, 60]), "Dm": (26, [50, 53, 57, 62]),
-          "Cm": (36, [51, 55, 58, 60]), "F/A": (33, [48, 53, 57, 60]), "Ab": (32, [51, 56, 60, 63]), "Gb": (30, [49, 54, 58, 61]), "C": (36, [52, 55, 58, 60]), "Eb/F": (29, [51, 55, 58, 60])}
+CHORDS = {"C": (36, [52, 55, 60, 64]), "C/E": (40, [52, 55, 60, 67]), "F": (29, [55, 57, 60, 67]), "Fm": (29, [53, 56, 60, 63]), "Am": (33, [52, 55, 57, 60]), "G": (31, [50, 55, 59, 62]), "Gsus": (31, [50, 55, 60, 62]),
+          "Dm": (38, [50, 57, 60, 62]), "G/B": (35, [50, 55, 59, 62]), "Bb": (34, [53, 58, 62, 65])}
 SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.95, tail=5.0)
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []
