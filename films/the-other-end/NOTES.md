@@ -46,3 +46,4 @@ Free clips from Mixkit, each page read as free for commercial use on 23 Dec 2026
 
 ## Versions
 - First full cut, 23 Dec 2026: 2:59, 99 shots, 2,138 drawings, to "While It Catches". He asked: "Okay make the full cut. Make sure the thread is super realistic." and "and nicely stylized". Checked in stills and by measurement only: nobody has watched it play yet.
+- Josh on the first full cut, 23 Dec 2026, after asking how it was made ("how did you do this? custom renderer or in blender?"): "I frankly don't love this. What's another concept?" He did not say why. My guess, not his words: a technique came first and people from stock clips were put into it, so nobody in it was anybody.
