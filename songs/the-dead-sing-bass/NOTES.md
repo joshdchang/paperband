@@ -12,7 +12,7 @@
 
 - Four sides facing each other, nobody listening; the leader stands in the middle facing the tenors, who have the tune, women and men an octave apart ([Wikipedia](https://en.wikipedia.org/wiki/Sacred_Harp), [fasola.org](https://fasola.org/hollowsquare/)).
 - No instrument. The keyer sings the note, each side answers with its own first note, and it starts at once (Wikipedia). The keynote of a minor tune is la ([Ginnie Ely's guide](https://home.olemiss.edu/~mudws/ely/)).
-- The shapes come first, then the words. Fa sol la fa sol la mi. A minor tune ends on la, so ours is written in A flat and comes home to 6: what the square sings here are the right names for the notes.
+- The shapes come first, then the words. Fa sol la fa sol la mi. A minor tune ends on la, so ours is written in the major key above it (D flat now, A flat at first) and comes home to 6: what the square sings here are the right names for the notes.
 - Down on one, up on three, forearm and feet; "Songs are generally sung in strict time, without pauses at the ends of phrases"; downbeats are louder.
 - Full voice, hardly any vibrato, "The goal is not delicacy but presence" ([Tom Daniel](https://drtomdaniel.substack.com/p/why-is-sacred-harp-so-loud)). Fourths and fifths before thirds. "the sound comes back at you."
 - A room tapping its feet together is normal; one person stamping is frowned on ([USM capstone](https://aquila.usm.edu/cgi/viewcontent.cgi?article=1284&context=dnp_capstone)). "a half-hundred people stomped their feet."
@@ -95,6 +95,24 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 
 - The last chorus before and after that move (amber-290, with a duplicate, heard in mono, so not where they sit): no difference, 8 and 8 and 7 of 10 for following both tunes. Kept, because the right is where their chairs are.
 
+### Round three: her words, and nine people in the square
+
+- Four women, the hum and a hidden duplicate over a verse and a chorus (willow-681): the words 6 of 10 to play again, the hum 3. The four women were called one singer: who she is didn't matter. Where she sang did: at the top she was "a different, much smaller person".
+- How high (umber-864, everything twice, there and back): where it was written 4.5, three semitones down 6.75, five down 8. Then five against seven (juniper-378): 7 and 8, one person all through 6 and 8. "The first makes me miss somebody." So the song is in B flat minor and she
+  sings F3 to B flat 4. What was named each time was "I kept the low one warm".
+- The square down there with her was duller and more comic, 6/4/4 against 7/5/6 where it was (reed-730). In the new key it can go up five instead of down seven, the same notes: 8/6/7 against 6/5/6, thrilling 8, "somebody trying to outsing everybody else" (fjord-839). The dead went up with it,
+  two of every six of them an octave under. The sub plays an octave over what is written, 58 Hz for home.
+- The bigger choir apart from her words: the old five people against the nine, same key, same hum (juniper-834, there and back): 6/5/4 and 7/6/6, 85% sure, "how the low men belong to the crowd". The old one was "frightening" and the new one "thrilling"; the bellow that made people smile is gone. An earlier
+  listen said the same by more, but its files were called "old" and "people", so it doesn't count. A rough man among the dead, and looser starts: 7 against 6 (cedar-531, not there and back).
+- Words against hum in the real mix, same square (juniper-938, there and back): play again 8 and 6, a living person 6 and 4. For the hum: it blends better.
+- Her rhythm is written for words: nearly a note to a line, "dead" shut before "sing", a hole after "note". A word reader (whisper) still writes "dancing bass" for the first "the dead sing bass"; the listeners who heard it wrote it down right.
+- Whole song (quartz-866): 7, "haunted", nearly every word written down. Weakest was the second chorus, "I know what comes into them", and the low men sat on the wedding line. So in the second chorus she sings "the dead sing" and leaves them the word, and they are alone on it; they are
+  3.5 dB further back in that verse; the breath on the empty side at 0:21 is quieter.
+- That second chorus against the one before it (willow-120, there and back): 9 and 8 to play again. "The biggest surprise in the four listens. It's funny for an instant and then quite creepy."
+- Whole song, pine-487: 8, "haunted". "I put my foot down and somebody put it back" is the line it kept; best 1:56 to 2:06, "an actual event happens in the music". Still said against it: 1:23 to 1:43 is the weakest stretch even now (it heard the men on "the dead sing" as an enlargement, not an event);
+  the crowd 5 of 10, "the same jaw"; she 6.5, "thin, slightly pinched" on the high "come in"; "tune" at 1:14 is lost under the low men; the first man's answer is near a comedy bass. The ending has a long tail.
+- Her hum is kept for whoever sings it: `soundings render hummed`, mixed in her place.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
@@ -107,5 +125,6 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 | The break, kick, snare | the live kit, `banks/drums`; hands from the Groove MIDI Dataset | CC0; CC BY 4.0 (credit in banks/README.md) |
 | Feet | `banks/guests/people` | CC0 |
 | Chair, breath, a step | FSD50K, see `found/SOURCES.json` | CC0 |
-| The square | people who don't exist, made in the voices lane from VCTK talkers | CC BY 4.0 (VCTK) |
+| The square | people who don't exist, `banks/people`, nine of them, made from VCTK talkers | CC BY 4.0, credit as below |
+| Her | a made-up woman, `voice/worded.py`, from the talkers in `banks/people` | CC BY 4.0. Print: Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower or faster, and sung anew by a model as other people) |
 | Sub | ours, `players/floor.py` | ours |

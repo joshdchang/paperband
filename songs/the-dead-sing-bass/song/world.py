@@ -4,7 +4,7 @@ import soundfile as sf
 import soxr
 
 from soundings.sound import SR, band, bell, fx, put, room, shelf, silence, trim
-from .score import FOUND, SCORE as s, SHEET as page
+from .score import FOUND, ONE, SCORE as s, SHEET as page
 
 
 def cut(name, a, z, lo=60, hi=12000):
@@ -40,10 +40,10 @@ def breath():
             put(out, z, when + rng.uniform(-.05, .06), 20 * np.log10(g * rng.uniform(.5, 1.1)), np.clip(pan + rng.uniform(-.4, .4), -.9, .9))
     z = np.interp(np.arange(0, len(y) - 1, .62), np.arange(len(y)), y[:, 0]).astype("f")  # one man fills his chest on the empty side after "nobody in it", and thinks better of it
     z = trim(z * np.linspace(.12, 1, len(z), dtype="f") ** 1.5, .06, .02)
-    put(out, z, s.at(s.S("v1", 3), 3.6), 20 * np.log10(.16), .6)
+    put(out, z, s.at(s.S("v1", 3), 3.6), 20 * np.log10(.06), .6)
     for name, pan in (("dead", .4),):  # and only the empty side, before it comes in: everybody else has feet
         last = -9
-        for row in page.sings(name, 56):
+        for row in page.sings(name, ONE):
             t = row[0][0]
             if t - last > .9:
                 for i in range(3):

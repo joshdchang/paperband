@@ -5,7 +5,7 @@ from soundings.band import drummer
 from soundings.players import breakbeat, floor
 from soundings.players.square import seats, side
 from soundings.sound import SR, band, bell, comp, fx, put, room, shelf, silence, trim
-from .score import SCORE as s, SHAPE, SHEET as page  # noqa: F401
+from .score import DOWN, HIGH, ONE, SCORE as s, SHAPE, SHEET as page  # noqa: F401
 
 CAPO = 1
 # two bars, played once at 138 and heard at 170. The first is plain; in the second the last snare comes a sixteenth late twice over, and that is the one people remember
@@ -13,7 +13,7 @@ PLAYED = dict(kick="9.....7...8.....|9.6.......7.....", snare="....9..2.2..9..3|
 SNARE = dict(cloth=.6, weight=8)  # damped, with its body forward: first of four in a blind listen to the drop, "weighty, cracking, carries well"
 BREAK = dict(ring=(1612, 1188, 6135, 3220)) | SNARE
 # who sits where, from the middle, facing the tenors: trebles left, altos behind, and nobody on the right
-SIDES = dict(treble=dict(who=("treble", "alto"), n=5, pan=-.6, wide=.3, seed=3, down=(0,)), alto=dict(who=("alto", "treble", "tenor"), n=5, pan=-.05, wide=.6, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "uncle", "alto", "tenor", "deep", "treble"), n=8, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, -12, 0)))
+SIDES = dict(treble=dict(who=("treble", "alto", "girl", "gran"), n=5, pan=-.6, wide=.3, seed=3, down=(0,)), alto=dict(who=("alto", "high", "treble", "gran", "tenor"), n=5, pan=-.05, wide=.6, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "rough", "alto", "uncle", "high", "treble"), n=8, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, -12, 0)))
 
 
 def hits(name):
@@ -23,7 +23,7 @@ def hits(name):
 def bench(name):
     """The first two times there is no break to hide in, and more of them, and they are frighteningly ready: everybody on the note at once. After that they are people."""
     how = SIDES[name]
-    rows, z = page.sings(name, 56), s.at(s.S("break")) - .1
+    rows, z = page.sings(name, HIGH), s.at(s.S("break")) - .1
     y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how | dict(loose=1.7)), name=name)
     y1, wet1 = side(s, [r for r in rows if r[0][0] < z], seats(**how | dict(n=how["n"] + 3, wide=how["wide"] * 1.25, seed=how["seed"] + 50, loose=.6)), name=name, walls=-3, rt=1.5)
     return y + y1, wet + wet1
@@ -37,14 +37,14 @@ def square():
 
 def keyer():
     """One man gives the note, low and sure, to people who have been doing this for fifty years."""
-    y, wet = side(s, page.sings("keyer", 56), seats("uncle", 1, .12, 0, seed=2, size=1.08, down=(-12,), loose=.3, roam=.6), name="keyer", bright=0, walls=-6, rt=1.5)
+    y, wet = side(s, page.sings("keyer", ONE), seats("uncle", 1, .12, 0, seed=2, size=1.08, down=(-12,), loose=.3, roam=.6), name="keyer", bright=0, walls=-6, rt=1.5)
     return y + wet
 
 
 def bass_side():
     """The side nobody has heard: many, soft, near. Three pairs stay on her first note when the rest go up, so that it is an open fifth and plainly more than one man. They go up as one, and hold it as one long breath each; the ones who run short come back on a closed mouth, where you can't hear them start. Every start in here
     that could be heard made it "several fellows trying to get a phrase started"."""
-    (a, p, d, *_), (b, q, e, *_) = page.sings("basses", 56)[0]
+    (a, p, d, *_), (b, q, e, *_) = page.sings("basses", ONE)[0]
     y, rng = silence(s.N), np.random.default_rng(77)
     for i in range(10):
         long = e * (1 if i < 2 else rng.uniform(.5, .97))
@@ -63,13 +63,13 @@ def bass_side():
 
 def dead():
     """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
-    y, wet = side(s, page.sings("dead", 56), seats(("deep", "uncle", "deep", "tenor"), 12, .5, .45, seed=31, size=1.05, down=(-12, -12, -24, -12), loose=1.9), name="dead", bright=5, walls=-3)
+    y, wet = side(s, page.sings("dead", HIGH), seats(("deep", "uncle", "rough", "tenor", "deep", "uncle"), 12, .5, .5, seed=31, size=1.05, down=(-24, -12, -12, -12, -24, -12), loose=2.4), name="dead", bright=5, walls=-3)
     return fx(y + wet, bell(180, 3, .8))
 
 
 def early():
     """One man, on the right, who can't wait. He is why she says it. When she says there is nobody at the window he is an arm's length away, and hardly singing."""
-    rows, (a, z) = page.sings("early", 56), s.edges("window")
+    rows, (a, z) = page.sings("early", HIGH), s.edges("window")
     who = seats("uncle", 1, .5, 0, seed=41, size=1.03, down=(-12,), loose=.5)
     y, wet = side(s, [r for r in rows if not a <= r[0][0] < z], who, name="early", bright=5, walls=-5)
     by, hall = side(s, [[(*n[:4], 0) for n in r] for r in rows if a <= r[0][0] < z], seats("uncle", 1, .62, 0, seed=43, size=1.05, down=(-12,), loose=.4), name="early", vol=-21, bright=-2, walls=-19)
@@ -79,7 +79,7 @@ def early():
 def lows():
     """The sub's own tune, sung an octave over it by people you can't quite find. It is hardly there at first and more there every chorus."""
     rows, now, end = [], [], None
-    for b, q, p, d, v in page.notes("sub", 44):
+    for b, q, p, d, v in page.notes("sub", 44 - DOWN):
         t = s.at(b, q)
         if now and t - end > .05:
             rows.append(now)
@@ -97,13 +97,13 @@ def stab():
     class T:
         N = len(one)
     for who, p, pan, seed in (("treble", 72, -.4, 21), ("treble", 77, .4, 22), ("tenor", 65, .1, 23), ("tenor", 60, -.2, 24), ("tenor", 53, 0, 25)):
-        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=8)
+        y, wet = side(T, [[(.1, p - DOWN + 12, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=8)
         one = one + y + .8 * wet
     one = fx(band(one, 190, 8000), comp(-24, 5, 2, 80))[round(.045 * SR):]
     one = np.tanh(one * 2.2 / np.abs(one).max()).astype("f") * .3
     out = silence(s.N)
     for e in page.events("stab"):
-        r = 2 ** ((s.chord(e.bar)[0] - 29 - (12 if s.chord(e.bar)[0] > 35 else 0)) / 12)
+        r = 2 ** ((s.chord(e.bar)[0] + DOWN - 29 - (12 if s.chord(e.bar)[0] + DOWN > 35 else 0)) / 12)
         k = np.arange(0, len(one) - 1, r)
         y = np.stack([np.interp(k, np.arange(len(one)), c) for c in one.T], 1).astype("f")
         y = trim(y[: round(.34 * SR)], .002, .12)
@@ -128,7 +128,7 @@ def cellar():
 
 
 def sub():
-    return floor.sub(s, page.notes("sub", 32, .9))
+    return floor.sub(s, page.notes("sub", 44 - DOWN, .9))
 
 
 def feet():
