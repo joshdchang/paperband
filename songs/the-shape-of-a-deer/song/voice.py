@@ -53,10 +53,10 @@ def man():
     rows = road_says()
     *rows, _ = rows
     y = band(band(np.repeat(stairwell.doom(s, rows, _held())[:, None], 2, 1), 45, 2400), 45, 2800).mean(1)  # his oohs have a hiss at 4 to 8 kHz, which was heard as "tss" on every beat
-    # the last joint is only gone over by the front wheels, so he gets as far as "da": said, not sung, and shut off where the other half should be
-    da = whole("deepdum")[round(.33 * SR): round(.6 * SR)]
+    # the last joint is only gone over by the front wheels, so he gets as far as "da", under his breath. Said out loud it was a punchline
+    da = stairwell.doom(s, [[(joints()[-1][0], 41, .17, "", .4)]], _held(), 21)
+    y = y + band(np.repeat(da[:, None], 2, 1), 45, 900).mean(1)
     y = np.stack([y, y], 1)
-    put(y, trim(da * .16 / np.abs(da).max(), .01, .06).astype("f"), joints()[-1][0] - .02)
     return y
 
 

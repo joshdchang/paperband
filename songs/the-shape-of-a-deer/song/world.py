@@ -24,11 +24,11 @@ def tyres():
 
 
 def sings():
-    """The same road through the notes the stairwell is about to open on. Nobody should be able to say when it stops being tyres."""
+    """The same road through the notes the stairwell is about to open on. Nobody should be able to say when it stops being tyres. It goes on under the first verse, and comes back when the headlights go off."""
     y = road.rolling(s, fast, 0, STILL, begin=3.0, sings=(53, 60, 65, 69), power=.7, dark=(1200, 5000), q=40)
     t = np.arange(s.N) / SR
     lock = s.at(s.S("lock"))
-    return y * np.interp(t, [0, .6, lock, lock + .5, lock + 2.5, FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .5, 1, .5, 0, 0, .9, .8, 0]).astype("f")[:, None]
+    return y * np.interp(t, [0, .6, lock, lock + .5, s.at(s.S("pre1")) - 1, s.at(s.S("pre1")), s.at(s.S("dark")), s.at(s.S("dark")) + 1, s.at(s.S("c3")) - .2, s.at(s.S("c3")), FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .5, 1, .55, .4, 0, 0, .6, .6, 0, 0, .9, .8, 0]).astype("f")[:, None]
 
 
 # seconds after the key, how loud. It cools fast and then slowly: every wait is longer than the last

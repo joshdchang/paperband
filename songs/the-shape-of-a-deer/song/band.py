@@ -32,7 +32,7 @@ def _air(y, over):
 def left():
     """Eighths under the palm, one note to a bar. The palm lifts a little in the choruses; nothing else about it ever changes."""
     def play(bar):
-        if _in(bar, "away", "lock", "dark", "brake", "off"):
+        if _in(bar, "away", "lock", "v1", "dark", "brake", "off"):
             return ()
         big = _in(bar, "c1", "c2", "clouds", "c3")
         return [(q / 2, NEAR[s.bars[bar]], (.8, .5, .62, .5)[q % 4] * (1.1 if big else .9), .15 if big else .6, .48 if big else .4) for q in range(8)]  # in beats
@@ -42,7 +42,7 @@ def left():
 def right():
     """The other hand of it: only between the left one's notes, three and three and two."""
     def play(bar):
-        if not _in(bar, "pre1", "c1", "c2", "clouds", "c3", "v2") and not (_in(bar, "v1") and bar >= s.S("v1", 4)):
+        if not _in(bar, "pre1", "c1", "c2", "clouds", "c3", "v2"):
             return ()
         return [(q / 4, OVER[s.bars[bar]], v, .15, .7) for q, v in ((0, .7), (3, .6), (6, .72), (9, .5), (11, .6), (14, .66))]
     return _air(driven.eighths(s, play, 9, .8, 7, "twin", "both"), -.8)

@@ -73,6 +73,18 @@ addressing somebody else… the return means something different because of what
 - The opening: the hummed one was preferred, because of a "tss, dss" on every beat of the new one. That was a fault, not a choice: rubbish above 10 kHz on the bass man, now filtered out. "I wanted the sound to continue expanding for another few seconds": the four now climb and grow through the whole lock.
 - The lead again: "rather cute, almost like a little creature calling", from the swoops. "By twenty-two seconds I felt I could predict the next sound." Now "LAMP" hangs on the seventh, which nothing under it explains, and a plainer way of singing is on trial.
 
+**Three (`thistle-433`, the opening, two ways of singing the lead; `slate-650`, the ending, new against round two).** Both hidden pairs were called identical.
+- The ending: the new one first. "The little second breath is what stays with me… Those are what made me stop listening to the arrangement and start worrying about the person." "The quiet was right." It pictured "somebody sitting stunned in a car that had just come to a stop". Against it: the lone last joint was "a little nasal toot" (now a spoken "da", shut off), and the hum was too round to be the same throat (now the breath runs through it).
+- The opening: "I start hearing a mouth… the engine is becoming music." The moving lead was preferred to the plain one, "someone absorbed in singing the tune", with little confidence. The people above were still "a bank of horns". From 15 seconds it turns "cute", "jaunty", "a cheerful little song".
+- "Let the low, mysterious voice from the beginning come back underneath and sing a short descending reply." Done: he answers the lamp, and in the second verse the belt light (`reply`).
+- So the verse now starts on the shadow side (Dm over F, and C over F under the long note), the people on the stairs are the voices lane's tenor and treble, and the guitars are on the beat: they had been written in sixteenths for a tool that counts beats, which the guitar lane noticed.
+- "Tss": the bass man's oohs carry a hiss at 4 to 8 kHz. The first filter was above it; now it is gone (measured).
+
+**Four (`inlet-825`, the opening; `ember-687`, the ending; new against round three).** Both hidden pairs were called identical, and the new version came first both times.
+- The opening: "suddenly a great open ahhh. I realise the engine was a musical build-up… several voices apparently singing together". The old one was still "warm brass". "Those first eight seconds are the strongest part for me." Against: "the danger seems to disappear almost completely when the cheerful tune arrives", around 14 seconds; the high calls "cute, almost comical".
+- The ending: "This landed the hardest for me… it sounds like one person struggling to get a breath out." "The quiet made me hold my own breath a little… the length felt right." Against: the spoken half of the name, "that's the most accidentally funny moment… remove the little dop".
+- Done since, and **not heard by anybody yet**: the half is under the wheel and hardly there; the people on the stairs and the ringing road go on under the first verse; the guitars wait for the pre-chorus.
+
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.
