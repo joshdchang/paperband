@@ -8,6 +8,7 @@ python -m soundings.person.who              make him again from the free recordi
 python -m soundings.person.who far [a.wav]  how like he is to each man he was made from, next to how like two strangers are
 
 His manners are one man because both are the same two, in the same order. Only what they were doing differs: belting for `full`, breathing for `quiet`."""
+import hashlib
 import io
 import json
 import re
@@ -29,7 +30,7 @@ SEED, STEPS = 7, 24
 
 # What he sings. Words and tune were written for this and are nobody's song: "*" is a rest, otherwise sounds, note, seconds.
 FULL = """* 0 .35 OW1 62 .5 AH0-N-D 62 .2 DH-AH0 62 .18 R-IH1 64 .3 V-ER0 62 .25 K-EY1-M 66 .55 AH1-P 64 .28 T-IH0 62 .18 DH-AH0 62 .18 D-AO1-R 69 1.05 * 0 .3 AH0-N-D 66 .2 AY1 66 .26 S-T-UH1-D 67 .5
- DH-EH1-R 66 .32 K-AO1-L 64 .4 IH0-NG 62 .22 Y-AO1-R 62 .24 N-EY1-M 66 1.1 * 0 .35 AH0-N-D 62 .2 N-OW1 64 .36 B-AA2 64 .22 D-IY0 62 .2 K-EY1-M 57 .9 * 0 .35"""  # oh and the river came up to the door, and I stood there calling your name, and nobody came
+ DH-EH1-R 66 .32 K-AO1-L 64 .4 IH0-NG 62 .22 Y-AO1-R 62 .24 N-EY1-M 66 1.1 * 0 .35 AH0-N-D 62 .2 N-OW1 64 .36 B-AA2 64 .22 D-IY0 62 .2 K-EY1-M 57 .9 * 0 .33"""  # oh and the river came up to the door, and I stood there calling your name, and nobody came
 QUIET = """* 0 .35 AY1 48 .25 L-EH1-F-T 50 .25 DH-AH0 48 .17 T-R-AH1-K 50 .25 B-AY1 48 .17 DH-AH0 47 .17 S-AY1-D 48 .42 AH1-V 47 .17 DH-AH0 45 .17 R-OW1-D 43 .55 * 0 .5 AH0-N-D 45 .17 AY1 47 .25 W-AO1-K-T 48 .34
  AA1-N 47 .25 HH-OW1-M 50 .6 * 0 .35 IH0-N 48 .17 DH-AH0 47 .17 M-AO1-R 47 .2 N-IH0-NG-Z 47 .24 R-EY1-N 45 .95 * 0 .45 N-OW1 48 .24 B-AA2 48 .17 D-IY0 47 .15 AE1-S-K-T 50 .34 M-IY1 48 .25 W-EH1-R 47 .32
  AY1-D 45 .25 B-IH1-N 43 .5 * 0 .35"""  # I left the truck by the side of the road and I walked on home in the morning's rain, nobody asked me where I'd been
@@ -176,11 +177,13 @@ def vowels(how, seconds=4.2):
 
 def sung(name, text, example, seed=SEED, steps=STEPS):
     """The page sung from an example, through the one queue."""
-    out = HIS / "sung" / f"{name}.wav"
-    if not out.exists() or out.stat().st_mtime < example.wav.stat().st_mtime:
+    sheet = json.dumps([page(name, text)])
+    key = hashlib.sha256(example.wav.read_bytes() + example.notes.read_bytes() + f"{sheet} {seed} {steps}".encode()).hexdigest()[:12]
+    out = HIS / "sung" / f"{name}-{key}.wav"
+    if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
         meta, part, log = out.with_suffix(".json"), out.with_suffix(".part.wav"), out.with_suffix(".log")
-        meta.write_text(json.dumps([page(name, text)]))
+        meta.write_text(sheet)
         ask = [f"reference_metadata_file={example.notes}", f"target_metadata_file={meta}", "control=score", f"seed={seed}", f"num_steps={steps}"]
         if engine.run(engine.command("--voice-ref", example.wav, *(x for o in ask for x in ("--request-option", o)), "--out", part), log, 7200):
             raise SystemExit(f"{name} was not sung: {log.read_text(errors='replace')[-600:]}")
