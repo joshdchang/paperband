@@ -75,20 +75,40 @@ def test_a_cloth_stops_the_note_and_not_the_crack():
     assert ring - dead > 6 and abs(crack - same) < 4
 
 
+def test_weight_is_in_the_body_of_the_snare():
+    page = [(.1 + .5 * i, "snare", .9) for i in range(4)]
+    plain, heavy = (drummer.play(page, 2.2, 2, weight=w) for w in (0, 12))
+    part = lambda y, a, z: 10 * np.log10((sosfilt(butter(4, [a, z], "bandpass", fs=SR, output="sos"), y["snare"].mean(1)) ** 2).mean())
+    assert part(heavy, 180, 700) - part(plain, 180, 700) > 8 and part(heavy, 4000, 9000) - part(plain, 4000, 9000) < 3
+    assert np.array_equal(plain["kick"], heavy["kick"]) and np.array_equal(plain["over"], heavy["over"])
+
+
 def test_shaped_parts_hold_a_figure_and_stop_together():
     s = show.score(158, "D " * 16, tail=.5)
     part = grooves.shaped("racing", s, [("verse", 0, 4), ("lift", 4, 8), ("chorus", 8, 16)])
 
-    def bar(b):
-        got = []
-        part(b, lambda q, k, v, late=0.: got.append((q, k)), lambda *a: None)
-        return got
-    for a, b in ((8, 10), (12, 14)):  # the same two bars come round again, as on the records
+    def bar(b, small=0):
+        got = [], []
+        part(b, lambda q, k, v, late=0.: got[0].append((q, k)), lambda q, k, v, late=0.: got[1].append((q, k)))
+        return got[small]
+    for a, b in ((8, 10), (8, 12), (9, 13)):  # the same two bars come round again, as on the records
         assert {h for h in bar(a) if h[1] == "kick"} == {h for h in bar(b) if h[1] == "kick"}
     assert all({(1., "snare"), (3., "snare")} <= set(bar(b)) for b in (8, 9, 12, 13))
-    assert len(bar(13)) > len(bar(9)) - 4 and sum(k == "kick" for _, k in bar(13)) > sum(k == "kick" for _, k in bar(9)) > sum(k == "kick" for _, k in bar(8))
+    for b in [*range(7), *range(8, 15)]:  # and it carries: the foot and the backbeat never stop, whatever is going on above them
+        assert {(0., "kick"), (1., "kick"), (2., "kick"), (3., "kick"), (1., "snare"), (3., "snare")} <= set(bar(b))
+    small = lambda b: [k for _, k in bar(b, 1)]
+    assert "clap" in small(13) and "clap" not in small(9)  # the second half of a chorus goes up a gear
     stops = grooves.holes("racing", [("lift", 4, 8), ("chorus", 8, 16)])
-    assert [b for b, _, _ in stops] == [7, 11]
+    assert [b for b, _, _ in stops] == [7]
+
+
+def test_a_flam_is_two_sticks_and_never_twice_running():
+    clock, page = drummer.steady(.4, 40), [(.4 * i + .4, "snare", .8) for i in range(60)]
+    plain, both = (drummer.played(page, clock, 3, ghosts=0, flams=f) for f in (0, .4))
+    soft = [i for i, r in enumerate(both) if r not in plain]
+    assert set(plain) <= set(both) and 8 < len(soft) < 30
+    assert all(.015 < both[i + 1][0] - both[i][0] < .037 and both[i][2] < .5 * both[i + 1][2] for i in soft)
+    assert min(b - a for a, b in zip(soft, soft[1:])) > 2
 
 
 def test_a_page_plays_on_either_kit():

@@ -237,7 +237,7 @@ def feet(s, play, seed=5, **drummer):
 
 def one_drummer(s, events, little, seed, **how):
     """The live kit, at levels that make KIT its balance as well."""
-    hands = {k: how.pop(k) for k in ("loose", "ghosts", "take", "own", "push") if k in how}
+    hands = {k: how.pop(k) for k in ("loose", "ghosts", "take", "own", "push", "flams") if k in how}
     big = drummer.play(sat(s, events, seed, **hands), secs(s), seed, **how)
 
     def z(k):
