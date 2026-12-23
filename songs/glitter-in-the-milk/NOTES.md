@@ -8,7 +8,7 @@ Two people, ten minutes, one barn. The one who sings is milking. She never got t
 
 **References and what was measured in them:** no commercial recording was used or measured for this one. What is here comes from reading (below), and from the rate of the real machine.
 
-**What is withheld, and when it arrives:** the last "was it loud?". In the first chorus she leaves it out and the steel asks it. In the second the one who was there hums it. In the last bars she asks it herself, in a silent barn, and one empty bottle answers.
+**What is withheld, and when it arrives:** the last "was it loud?". In the first chorus she leaves it out and the steel asks it. In the second the one who was there hums it. In the last bars the steel asks it for her, in a barn going silent, and one empty bottle put down answers.
 
 ## World A: a barn at half past four
 
@@ -34,16 +34,16 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 - C, 137. One page of music for both worlds; there is no "country bit" and "trance bit".
 - The synthesiser plays only what the machines play, and opens over three minutes.
 - No cow, no rooster, no hay, no dialect.
-- A full bottle rings low and short, an empty one high and long. She hands over the full one at "Drink that". The empty one is the last sound.
+- She hands over the full bottle at "Drink that". The empty one, put down on concrete, is the last sound.
 
 - "Whose coat is that" went, because One House to the Left owns that line; "Those are not boots" is what somebody in a barn says to dancing shoes. "Put your ear on her side" became "Lay your head on her side", which is how people milk.
 - The machines are switched off, one at a time, while she asks what was playing, and on again behind the two of them.
 
-- Turn two. The rise is made of the barn, not of a synthesiser's noise: the machines come back one stall at a time, somebody opens up the pump so that the note it has hummed all night climbs from C to G, one valve is worked by hand faster and faster (the roll), and then two bars of nearly nothing: "Go to bed." "No." The floor lands on LOUD at 2:27.3.
+- Turn two. The rise is made of the barn, not of a synthesiser's noise: the machines come back one stall at a time, somebody opens up the pump so that the note it has hummed all night climbs from C to G, one valve is worked by hand faster and faster (the roll), and then two bars of nearly nothing: "Go to bed." "No." The floor lands on LOUD at 2:29.1.
 - Whole supersaw chords are nowhere before that second. Eight bars of nobody talking after it ("sky"): the beam plays the tune and the steel goes a third over it like a second singer.
 - The steel fills the holes she leaves and is never under a word.
 - She is dry until "still last night on you": notes clipped, hit straight. From there she holds them.
-- The last question rises, an open one. I had it falling ("she already knows"); two listeners in a row preferred it going up.
+- The last question belongs to the steel, as it does in every chorus: she has stopped asking.
 
 ## The hook
 
@@ -69,8 +69,10 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 | Both ends, with quartz's hidden | kelp-297 | Would keep listening "at about 7 seconds". "Leave alone: the gradual discovery that the apparently ordinary physical noises are becoming the beat." The new ending, "more earned"; no static. Against: her first words fight the steel and the strings; the closest knocks go on too loud once the tune is in; "bring the isolated final note closer to the dying chord" | Her first verse 1 dB up, the steel 2 dB down in it, the machines 2 dB down from the tune on; the pump stops two beats earlier and the last question comes a bar earlier |
 | The rise with nothing hidden against it, the first chorus new and old, the steel's half of the floor | grove-988 | "One gave me the strongest rush": landing 9 and 9, "Definitely" again, the second in a row. "The little rising pickup immediately before the bass comes back makes it work." The floor 8 and 8, but "a little shrill", many bright things at once. The first chorus 8 and 8, replay, but "I needed a little more separation between the before and after". Couldn't tell its two versions apart | The two beats before the first two choruses are cleared of everybody but her and the machines; supersaws and glitter 1 to 2 dB down under the steel |
 | The start, and the end new and old | maple-275 | Yes, decided "at about 7 to 8 s". "An ordinary physical activity has turned into a song." "Protect: the quiet gap and the final clink": "the detail I remember most clearly after the music stops". No hiss or static. Against: the hum's "little-horn quality", the clink "made me sit up", the clacks "a little comic as they multiply" | The last question 1.5 dB and the glass 2 dB softer. The horn in the hum is the stand-in voice; his own will not have it |
+| The first chorus with and without the clearing, not told which; the rise; the ending | inlet-446 | The clearing before the first chorus wins, 70 of 100 sure. The landing 9 and 9 and "Definitely", the third in a row: "You can feel the space that the returning beat is going to occupy before it gets there." The knocks in that gap "a small object bouncing down stairs" | The knocks 3 dB lower in the gap |
+| All eight songs' beginnings and endings side by side (the parent's listener) | | Fourth of nine for needing to hear what comes next; "that wonderfully swooping tune"; "turn it up". But the beginning is built like River in a Drawer's (blows closer and closer until they are music), the ending like The Dead Sing Bass's (gap, one small voice, one sharp sound), "the ding sounds like a lift has arrived", and the steel's first bend is "almost cartoonish" | Nothing hurries now: every stall runs at its own steady speed and none agree, until the eighth is switched on and all of them lock. The steel leans into its first notes from next door and keeps the whole pull for the floor. It asks the last question itself, straight off its last phrase; no hum. The bottle is thick, empty, put down on concrete by a hand that hasn't let go: it doesn't ring |
 
-What is still weak: the stand-in voice where it is alone (person-like 3 to 5 of 10 with every listener) and the steel's highest bends, which some hear as a fiddle or a sax. The changes made after grove-988 and maple-275 were measured, not listened to.
+What is still weak: the stand-in voice where it is alone (person-like 3 to 5 of 10 with every listener) and the steel's highest bends, which some hear as a fiddle or a sax. 
 
 ## Verdicts
 

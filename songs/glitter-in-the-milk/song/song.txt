@@ -3,14 +3,14 @@
 # The row of machines is the sequencer: eight pulsators, a sixteenth apart, one pulse each two beats (68 a minute, what real ones do). The steel leans into the tune before anybody sings it,
 # because it is what the dancer came in humming: the last record of the night. She only asks for it in the breakdown.
 # "Was it loud?" she asks twice, says why she is asking, and the third time she can't: the steel asks it, then the one who hums, then everybody, and she only gets the last word out. At the end the machines are
-# off for the first time in the song, and she asks it once more, in the quiet. A bottle set down is the answer. It is empty.
+# off for the first time in the song, and the steel asks it once more, in the quiet. A bottle set down is the answer. It is empty.
 bpm 137
 key C
-form row 3, lean 4, floor 4, v1 8, pre1 4, c1 8, go 4, v2 8, pre2 4, c2 8
-form , ask 4, hum 6, open 8, rise 8, bed 2, c3 8, sky 8, c4 8, off 8
+form row 4, lean 4, floor 4, v1 8, pre1 4, c1 8, go 4, v2 8, pre2 4, c2 8
+form , ask 4, hum 6, open 8, rise 8, bed 2, c3 8, sky 8, c4 8, off 7
 
-== row 1-3
-chords   C|C|C
+== row 1-4
+chords   C|C|C|C
 == lean 1-4
 chords   Am|F|C|G
 == floor 1-4
@@ -81,7 +81,7 @@ fingers  l...............|................|................|............4.2.
 
 == pre2 1-4 like pre1 1-4
 sing     3'----2'1'6-----|--............5-|6---5-3-1'----7-|5-------....5-6-
-words    TRUCK comes at SIX by NOON it's in EV ry ONE was it
+words    TRUCK comes at SIX by NOON it's in EV ery ONE was it
 
 # The one who came in hums the question she has left out. They don't know they are doing it.
 == c2 1-8 like c1 1-8
@@ -142,10 +142,10 @@ words    STILL last NIGHT on YOU there's GLIT ter in the MILK was it LOUD was it
 tamb     3.7.2.7.3.7.2.7.|%|%|%|%|%|3.5.2.5.3.5.2.5.|3.4.2.3.2.......
 strum    D...d.u.D...d.u.|%|%|%|%|%|D---------------|................
 
-# The machines go off, furthest first, coming back towards you; then the pump. It has been there since the first second, so what is left is the first silence in the song.
+# The machines go off, furthest first, coming back towards you. The steel asks it once more, for her; the pump stops under it. It has been there since the first second, so what is left is the first
+# silence in the song, and an empty bottle put down in it.
 
-== off 1-8
-chords   C|C|C|C|C|C|C|C
-sing     ....5---3---....|................|................|................|................|......1-2-3-----|--..............|................
-words    DRINK that was it LOUD
-
+== off 1-7
+chords   C|C|C|C|C|C|C
+sing     ....5---3---....|................|................|................|................|................|................
+words    DRINK that
