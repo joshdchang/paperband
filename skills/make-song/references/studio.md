@@ -123,7 +123,10 @@ used in `NOTES.md`.
 | Electric piano | `keys("rhodes", ...)` | CC BY 4.0: credit "jRhodes3d by Jeffrey Learman" |
 | Studio kit: soft and tight kicks, snares, rim, hats, shaker, tambourine, claps, snaps, brushes, mallets | `ensemble.drums`, or `drums.play(events, seconds)` | CC0 |
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
-| Electric guitar and picked bass with amplifiers | `electric.strings` then `electric.amp` | CC0 |
+| **An electric guitar somebody is playing** (a string model on a plank, `guitar/solid.py`). Tapped and picked clean, in F A C G C E or any tuning | `clean.tapped(s.N, notes, seed, pickup="middle")`; a second guitar gets another pickup | ours |
+| the same, pushing a song along in eighths, and singing over it with bends | `driven.eighths(s, play, seed, pan)`, twice, a side each, `driven.lead(s, line, seed)` | ours |
+| the same, strummed through fuzz with the arm in the hand: the wall | `arm.dips`, `arm.strummed`, `arm.stack` | ours |
+| The older electric guitar, and a picked bass, with amplifiers | `electric.strings` then `electric.amp` (also inside `ensemble.ring`, `mutes`, `chime`); for songs already made with it | CC0 |
 | **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
 | **The acoustic, strummed** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
 | **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
@@ -227,6 +230,15 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
 - **Its relatives.** `ensemble.pick(..., body="twelve")` is a 12-string, 7 alone and in a band; leave holes, every note is two. `folk.banjo` is a soft one, 6 to 7, though a listener who isn't told says nylon guitar:
   let the short string and the rolls say what it is, and don't lean on it hard. `folk.mandolin` is not ready to lead: 4 to 6. The tremolo gives it away every time, short ones too ("someone holding down a tremolo
   setting on a keyboard"). Single notes behind something, if at all.
+  Real notes and real tremolos of an orchestra's player (Philharmonia) were tried in its place: 4 against 3 and liked less, the real tremolo "very mechanical". Don't build that again.
+- **The electric is its hands, not its amplifier.** Blind, out of 10 for a person playing, the string model against the older one: tapped alone 8 to 3, the wall 5 to 3, the lead 9 to 2, eighths and
+  lead 7 to 3; with bass and drums 5 to 3, 6 to 4 and 6 to 2. On records four guitarists alone were 2 to 7 dB from one note to the next, ours had been under 1. What moved it, in this order: notes that
+  differ, a thump of the finger under each, bends that start late and miss a little, an amplifier that is hard over 3.5 kHz. What did not: a phrase shaped by hand, notes a few cents out, more brightness when hit hard.
+- **Its page still has to be written by somebody.** Every listener's last word on the electric was the accompaniment: "the lead has personality, but the backing keeps hammering out a fixed pulse". A part that
+  goes round without a breath, every eighth or a ring of six notes, stays at 4 or 5 with any guitar. Leave notes out, lean on different ones each bar, ease off under the lead.
+- **`play` takes beats** in `ensemble.mutes` and `driven.eighths`, and sixteenths in `ensemble.pick` and `strum`. The wrong one doesn't fail, it stacks bars on each other.
+- **The steel's high notes** go still: "an almost electrically pure tone". The same hand on the strings of `guitar/solid.py` (`played(..., bar=)` from `electric.travel`, hardly any loss) was liked more twice, but by a
+  point at most, 5 to 6 and 5 to 4 for a person playing, so it is not in. `pedalsteel` on the same high phrase had 3 to 4: piercing. What is missing is the string changing while it slides.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
