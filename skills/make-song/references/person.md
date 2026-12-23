@@ -43,6 +43,10 @@ interest in that word halfway through singing it". `m1b` is as offhand but swall
 **What he said of that winner, 22 Dec 2026:** "much better, but this is maybe too subtle and kinda breaks weirdly. i want it to feel more full and less amateur, like elias hix on a chorus or noah kahan or such". And a few minutes later: "this one sounds like he is just basically talking". The listeners called the same thing cool, so "cool" was the wrong question on its own: ask next time whether he is *singing*. So the quiet man is right for a verse and wrong as a chorus. A chorus opens: higher, in full chest voice, words held into each other and not chopped, the same
 man stacked beside and above himself, and finished like a record. "Breaks weirdly" is to be found and fixed (the silences between cut words and where the voice cracks), not covered with reverb. The records to measure for how a chorus is sung full are the isolated voices of the songs he loves, as before; nobody's voice is copied.
 
+**The man for a chorus, 22 Dec 2026** (`amber-341`: nine men, one folk line, full voice, no band; asked whether he is singing out, from the chest, and makes records). The hidden pair tied, so it can be believed. First `m4p`: "a strong, rounded oh...
+real weight behind calling your name", "a little roughness and urgency". Second `m11p`: "full and quite direct, with a good earthy opening". `m6`, who won when he was quiet, is seventh when he is loud: "gets quite narrow when it should be filling out". `m10p` is theatre. What the best one still gets wrong: "brighter and narrower as he climbs",
+and the last line "feels like he's neatly finishing an exercise when it ought to feel like the emotional payoff".
+
 ## Who makes what
 
 | Part | Files | What it has to do |
