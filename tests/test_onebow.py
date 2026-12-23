@@ -39,3 +39,28 @@ def test_the_words_are_in_tune_and_come_out_the_same_twice(name, keys):
 def test_every_recorded_bow_is_listed_once(name):
     files = [r["file"] for r in onebow.takes(name)]
     assert len(files) == len(set(files)) > 100
+
+
+@pytest.mark.parametrize("name, low", [("cello", 50), ("viola", 62), ("violin", 62)])
+def test_words_meant_alike_come_out_alike(name, low):
+    keys = [low + k for k in (0, 2, 4, 7, 9, 12, 7, 4)]
+    line = [word(.2 + .5 * i, k, .5, lean=True) for i, k in enumerate(keys)]
+    y = onebow.tell(name, [line], 5.0, np.random.default_rng(2), 1.0, 1.0)[:, 0]
+    loud = [10 * np.log10(np.mean(y[round((.25 + .5 * i) * SR): round((.6 + .5 * i) * SR)] ** 2)) for i in range(len(keys))]
+    assert np.std(loud) < 3, np.round(loud, 1)  # 6.6 before a player listened to themselves
+
+
+def test_a_bow_made_to_last_does_not_sink_where_it_is_joined():
+    row = min(onebow.takes("viola"), key=lambda r: r["seconds"])
+    y = onebow.string("viola", row["file"])
+    long = onebow.longer(y, 6 * SR, 440 * 2 ** ((row["midi"] - 69) / 12))
+    loud = [10 * np.log10(np.mean(long[i: i + 2400] ** 2)) for i in range(SR // 2, 6 * SR - 4800, 2400)]
+    assert len(long) >= 6 * SR and np.median(loud) - min(loud) < 4
+
+
+def test_a_folk_hand_plays_the_open_string_for_a_whole_bow_and_brushes_a_cut():
+    line = [word(0, 74, .3, lean=True)._replace(word="+drone"), word(.3, 76, .3)]
+    under = onebow.drones("violin", onebow.strokes(line, True)[0], 0, np.random.default_rng(0))
+    assert [(w.key, round(w.long, 2)) for w in under] in ([(69, .58)], [(62, .58)])
+    cut, tune = onebow.graced([word(0, 71, .3)._replace(word="+cut")], np.random.default_rng(0), 0)
+    assert cut.key > tune.key and cut.long < .06 and cut.hard < tune.hard and tune.more

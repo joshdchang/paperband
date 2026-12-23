@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.fft import next_fast_len
-from scipy.ndimage import uniform_filter1d
+from scipy.ndimage import gaussian_filter1d, uniform_filter1d
 from scipy.signal import fftconvolve
 
 from .. import BANKS, SR
@@ -24,11 +24,21 @@ STEP, LAYERS = 48, 4
 
 
 @lru_cache(None)
+def wood(name, most=4.5):
+    """(Hz, dB): the box a note is heard through, its hills and holes held to about 4.5 dB either side of its broad shape. As measured, one overtone stood 30 dB over its neighbour on one note and under it
+    on the next: true of that cello, and heard as a honk and a saxophone when the notes are words of one line."""
+    z = np.load(Path(__file__).with_name("boxes.npz"))
+    broad = gaussian_filter1d(z[name], 12, mode="nearest")
+    return z["hz"], broad + most * np.tanh((z[name] - broad) / most)
+
+
+@lru_cache(None)
 def box(name, inside=1):
-    """The box as a short sound to be heard through; inside=-1 takes it away again."""
-    z, size = np.load(Path(__file__).with_name("boxes.npz")), 16384
+    """The box as a short sound to be heard through; inside=-1 takes the whole of the measured one away from a recording."""
+    size = 16384
+    hz, curve = wood(name) if inside > 0 else (lambda z: (z["hz"], z[name]))(np.load(Path(__file__).with_name("boxes.npz")))
     f = np.fft.rfftfreq(size, 1 / SR)
-    g = np.interp(np.log(np.maximum(f, 1)), np.log(z["hz"]), z[name]) * inside * np.log(10) / 20
+    g = np.interp(np.log(np.maximum(f, 1)), np.log(hz), curve) * inside * np.log(10) / 20
     c = np.fft.irfft(g)  # everything as early as it can be
     c[1: size // 2] *= 2
     c[size // 2 + 1:] = 0
@@ -39,12 +49,12 @@ def box(name, inside=1):
 @lru_cache(None)
 def arm(name, much=.85):
     """What the box makes of each note, and the arm that evens most of it out: dB for midi 30 to 100, and the same for how bright it is."""
-    z, k = np.load(Path(__file__).with_name("boxes.npz")), np.arange(1, 41)
+    (hz, curve), k = wood(name), np.arange(1, 41)
     f = 440 * 2 ** ((np.arange(30, 101) - 69) / 12)[:, None] * k
     ear = -3 * np.log10(1 + (180 / f) ** 2) * 3 + 3 * np.clip(np.log2(f / 1000), 0, 1.5)
-    loud = 10 * np.log10((10 ** ((np.interp(np.log(f), np.log(z["hz"]), z[name]) + ear) / 10) / k ** 2).sum(1))
+    loud = 10 * np.log10((10 ** ((np.interp(np.log(f), np.log(hz), curve) + ear) / 10) / k ** 2).sum(1))
     here = slice(HANDS[name]["open"][1] - 25, HANDS[name]["open"][1] - 8)
-    part = 10 ** (np.interp(np.log(f), np.log(z["hz"]), z[name]) / 10) / k ** 2
+    part = 10 ** (np.interp(np.log(f), np.log(hz), curve) / 10) / k ** 2
     shine = 10 * np.log10((part * (f > 1200)).sum(1) + 1e-9) - 10 * np.log10((part * (f <= 1200)).sum(1) + 1e-9)
     return -much * (loud - loud[here].mean()), -.55 * (shine - shine[here].mean())
 
@@ -69,7 +79,8 @@ def same_colour(y, row, much=.85):
     w = np.exp(-.5 * ((o[:, None] - o[None]) / .28) ** 2)  # broad shapes only: single overtones keep their own life
     off = (w @ off) / w.sum(1)
     off = np.clip(off - np.average(off, weights=1 / k), -14, 14)
-    return np.fft.irfft(X * 10 ** (-much * np.interp(np.log(np.maximum(f, 1)), np.log(f0 * k), off) / 20), n)[: len(y)]
+    under = 1 / (1 + (.72 * f0 / np.maximum(f, 1)) ** 16)  # the room's rumble below the note, which taking the box away had made louder than the note
+    return np.fft.irfft(X * under * 10 ** (-much * np.interp(np.log(np.maximum(f, 1)), np.log(f0 * k), off) / 20), n)[: len(y)]
 
 
 @lru_cache(maxsize=64)
@@ -86,6 +97,19 @@ def string(name, file):
     return (y * np.interp(np.arange(len(y)), np.arange(len(e)) * hop, even) / mid).astype("f")
 
 
+def longer(y, need, hz):
+    """A recorded bow made to last: it goes back to one second in, at the place there where the string is swinging as it was. Joined anywhere else the two cancel, and the note sinks 9 dB and comes back."""
+    f, w = int(.12 * SR), np.linspace(0, 1, int(.12 * SR), dtype="f")
+    out, w = y, w * w * (3 - 2 * w)
+    while len(out) < need:
+        tail = out[-f - 4800: -4800]
+        starts = SR + np.arange(int(min(12 * SR / hz, .25 * SR)))
+        there = np.lib.stride_tricks.sliding_window_view(y[SR: SR + len(starts) + f - 1], f)[:, ::4]
+        a = starts[int(np.argmax(there @ tail[::4] / (np.linalg.norm(there, axis=1) + 1e-9)))]
+        out = np.concatenate([out[: -f - 4800], tail * (1 - w) + y[a: a + f] * w, y[a + f:]])
+    return out
+
+
 @dataclass
 class Bow:
     """One stroke. notes: [Word]. slides: which notes are slid into."""
@@ -93,6 +117,7 @@ class Bow:
     down: bool
     slides: set = field(default_factory=set)
     last: bool = False
+    ways: list = field(default_factory=list)  # what each long word does, from LIVES
 
 
 def strokes(line, down, longest=2.3, many=4):
@@ -118,9 +143,10 @@ def strokes(line, down, longest=2.3, many=4):
 
 
 def choose(name, key, hard, down, rng):
-    """The recording nearest in pitch, then in strength, going the way the bow goes."""
+    """The recording nearest in pitch, then in strength, going the way the bow goes, and with little scratch: they differ by 25 dB in it, the soft ones worst (banks/tools/bowed.py measures the start and the rest)."""
     want = np.clip(hard * 3.2 - .6, 0, 2.6)
-    return min(takes(name), key=lambda r: abs(r["midi"] - key) + .9 * abs(r["layer"] - want) + 1.2 * (r["down"] != down) + rng.uniform(0, .5))
+    return min(takes(name), key=lambda r: abs(r["midi"] - key) + .9 * abs(r["layer"] - want) + 1.2 * (r["down"] != down)
+               + .11 * max(0, r["scratch"][0] + 14) + .13 * max(0, r["scratch"][1] + 30) + rng.uniform(0, .5))
 
 
 @lru_cache(1)
@@ -159,8 +185,22 @@ def lean(w, last, rng):
     return [0, top, .75, 1], [-2.6 if w.lean else -1.2, 0, -1.6, -6.5 if last else -3.2]
 
 
+# what a long word does. shake: of the vibrato. waits: seconds before it. dB: its level, how far it opens towards two thirds of the way through, and its edge
+LIVES = dict(plain=dict(shake=.15, waits=.9, level=0, opens=0, edge=-1), opening=dict(shake=.75, waits=.45, level=-1, opens=3.5, edge=0), close=dict(shake=.35, waits=.7, level=-2.5, opens=0, edge=-3),
+             last=dict(shake=.1, waits=.9, level=-1.5, opens=0, edge=-3))
+
+
+def lives(rng):
+    """One of the first three for each long word in turn, never the same twice running. The last word of all is let go of."""
+    was = None
+    while True:
+        was = str(rng.choice([k for k in LIVES if k not in (was, "last")]))
+        yield LIVES[was]
+
+
 def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
     """The strokes of one line as the string alone, (n,)."""
+    high = HANDS[name]["high"]
     n = round(seconds * SR)
     out = np.zeros(n + SR, "f")
     t = np.arange(0, n + SR, STEP) / SR
@@ -192,13 +232,15 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
                 rate = rng.uniform(4.7, 5.3)
                 p += shake * rng.uniform(.07, .11) * come * (np.sin(2 * np.pi * (rate * u + .12 * np.sin(1.7 * u))) - .35)
         mine, turn, shine = rows[turn: turn + len(b.notes)], turn + len(b.notes), np.zeros(len(t))
-        for w, row in zip(b.notes, mine):
+        own = b.ways or [None] * len(b.notes)
+        for w, row, way in zip(b.notes, mine, own):
             on = (t >= w.at) & (t < w.at + w.long)
             u = (t[on] - w.at) / w.long * 63
             inside = np.clip(np.minimum(u, 63 - u) / 9, 0, 1)
-            much = shake * np.clip((t[on] - w.at - .22) / .4, 0, 1) * (w.long > .5)
-            p[on] += (.9 * np.clip(np.interp(u, range(64), h["slow"][row] - .7 * np.median(h["slow"][row][16:48])), -30, 30) + .75 * np.interp(u, range(64), h["shake"][row]) * much) * inside / 100
-            shine[on] = 1.1 * moves * np.clip(np.interp(u, range(64), h["bright"][row]) / 10, -9, 7) * inside
+            much = shake * np.clip((t[on] - w.at - (way["waits"] if way else .3)) / .5, 0, 1) * (way["shake"] if way else .5) * (w.long > .5)
+            calm = lambda v: gaussian_filter1d(v, 5, mode="nearest") if way else v  # its quick unevenness, stretched over a long word, is a wobble that never stops
+            p[on] += (.9 * np.clip(np.interp(u, range(64), calm(h["slow"][row]) - .7 * np.median(h["slow"][row][16:48])), -30, 30) + .75 * np.interp(u, range(64), h["shake"][row]) * much) * inside / 100
+            shine[on] = 1.1 * moves * np.clip(np.interp(u, range(64), calm(h["bright"][row])) / 10, -9, 7) * inside + (way["edge"] if way else 0)
         p += drift / 100
         # the weight of the bow
         g = np.full(len(t), -60.0)
@@ -207,23 +249,28 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
             x, y = lean(w, b.last and w is end, rng)
             level = 17 * np.log10(max(w.hard, .05)) + rng.normal(0, .5)
             if moves:
-                x, y = np.linspace(0, 1, 64), np.maximum(1.25 * h["loud"][mine[j]] / 10, -17) * moves
-                y = np.convolve(np.pad(y, 2, "edge"), np.ones(5) / 5, "valid")
-                if w.long > .8:  # the end of a long word: the arm gives way before the note is over, and the edge goes first
-                    ease = np.clip((x - rng.uniform(.4, .5)) / .55, 0, 1) ** 1.3 * (8 if w is end and b.last else 5)
-                    y = y - ease
+                x, y = np.linspace(0, 1, 64), np.maximum(.75 * h["loud"][mine[j]] / 10, -12) * moves
+                y = gaussian_filter1d(y, 1.5 if w.long <= .8 else 6, mode="nearest")  # a long word keeps the swell and not the stumbles, which are heard as the note breaking
+                if own[j]:  # the end of a long word: the arm gives way before the note is over, and the edge goes first
+                    over = w is end and b.last and w.rest > 3  # the last word of all
+                    ease = np.clip((x - (.25 if over else rng.uniform(.4, .5))) / (.75 if over else .55), 0, 1) ** 1.3 * (11 if over else 5 if w is end and b.last else 3)
+                    y = y - ease + own[j]["level"] + own[j]["opens"] * np.sin(np.pi * np.clip(x / 1.3, 0, 1)) ** 2
                     shine[on] -= .5 * np.interp((t[on] - w.at) / w.long, x, ease)
             g[on] = level + np.interp((t[on] - w.at) / w.long, x, y)
         gain = db(g)
         shine += np.clip(np.interp(p, np.arange(30, 101), arm(name)[1]), -6, 6)
-        gain *= db(np.interp(p, np.arange(30, 101), arm(name)[0]))
+        up = np.clip((p - high) / 7, 0, 1)  # high on the neck a singer opens and does not press
+        gain *= db(np.interp(p, np.arange(30, 101), arm(name)[0]) - 1.8 * up)
+        shine -= 3.5 * up
+        for w in b.notes:  # and doesn't bark
+            shine -= (2 + 3 * up) * np.exp(-np.maximum(t - w.at, 0) / .09) * (t > w.at - .03) if moves else 0
         w5 = np.hanning(41)
         gain = np.convolve(np.pad(gain, 20, "edge"), w5 / w5.sum(), "valid")
         for w in b.notes[1:]:
             shut = 0 if w.more else 1 - w.shut
             deep, wide = (0 if moves else 1.8) + 7.5 * shut ** 1.5, .014 + .016 * shut
             gain *= db(-deep * np.exp(-((t - w.at + .012 + .25 * w.early) / wide) ** 2))
-        gain *= np.clip((t - a) / .012, 0, 1) * np.where(t > stop, np.exp(-np.maximum(t - stop, 0) / away), 1)
+        gain *= np.clip((t - a) / (.012 if shut > .6 or not moves else rng.uniform(.015, .055)), 0, 1) * np.where(t > stop, np.exp(-np.maximum(t - stop, 0) / away), 1)
         # which recorded bow, and another string when the line goes far
         groups = [[first]]
         for w in b.notes[1:]:
@@ -251,11 +298,7 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
                 env *= np.clip((until - tt) / .07, 0, 1)
             at = 0.0 if q == 0 else rng.uniform(.5, .9) * SR
             need = at + rate.sum() * STEP + 64
-            src = y0
-            while len(src) < need:
-                f = int(.12 * SR)
-                w = np.sqrt(np.linspace(0, 1, f, dtype="f"))
-                src = np.concatenate([src[: -f - 4800], src[-f - 4800: -4800] * w[::-1] + y0[SR: SR + f] * w, y0[SR + f:]])
+            src = longer(y0, need, 440 * 2 ** ((r["midi"] - 69) / 12))
             x = render_voice(src, np.ascontiguousarray(np.stack([rate, env], 1), "f"), STEP, (m - 1) * STEP, at)
             # the harder it leans the brighter it is
             dark = lowpass(x[:, None], 900, 1)[:, 0]
@@ -265,6 +308,27 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
             x = x[: max(0, len(out) - z)]
             out[z: z + len(x)] += x
     return out[:n]
+
+
+def listened(name, x, bows, much=.8):
+    """A player hears what came out and gives the next note what it lacked: the tune through its box, every word measured, its weight and its edge brought most of the way to what was meant. What moves inside a word is left alone."""
+    told = [(w, way) for b in bows for w, way in zip(b.notes, b.ways)]
+    y = band(fftconvolve(x, box(name))[: len(x), None].astype("f"), 150, 7000)
+    dark = lowpass(y, 1200, 2)
+    got = []
+    for w, _ in told:
+        cut = slice(max(0, int((w.at + .03) * SR)), int((w.at + max(.08, w.long * .8)) * SR))
+        whole, low = float(np.mean(y[cut] ** 2)) + 1e-12, float(np.mean(dark[cut] ** 2)) + 1e-12
+        got.append((10 * np.log10(whole), 10 * np.log10(max(whole - low, 1e-12) / low)))
+    got, long = np.array(got), np.array([w.long for w, _ in told])
+    meant = np.array([17 * np.log10(max(w.hard, .05)) - (0 if w.lean else 3.5 if w.long < .34 else 1) + (way["level"] if way else 0) for w, way in told])
+    off, edge = meant - got[:, 0], .5 * meant - got[:, 1]
+    middle = lambda v: float(np.average(np.clip(v, *np.percentile(v, (20, 80))), weights=long))
+    off, edge = np.clip(much * (off - middle(off)), -9, 14), np.clip(.6 * (edge - middle(edge)), -7, 7)
+    t = np.arange(0, len(x) + STEP * 8, STEP * 8) / SR
+    curve = lambda v: np.interp(np.arange(len(x)) / SR, t, gaussian_filter1d(v[np.clip(np.searchsorted([w.at - .015 for w, _ in told], t, "right") - 1, 0, None)], 1.2, mode="nearest"))
+    soft = lowpass(x[:, None], 1200, 1)[:, 0]
+    return ((soft + (x - soft) * db(curve(edge))) * db(curve(off))).astype("f")
 
 
 def heard(name, x, air=.06):
@@ -284,10 +348,10 @@ def level_one(name, y):
     return y if loud == 0 else y * np.float32(db(FULL) * HANDS[name]["gain"])
 
 
-# sounds: Hz it is heard between. longest, many: how much one bow carries. open: its strings
-HANDS = dict(cello=dict(sounds=(60, 7500), longest=2.3, many=4, open=(36, 43, 50, 57), gain=11.5, tone=[(320, 5, .7), (1500, -2.5, .6), (3200, -1.5, .8)]),
-             viola=dict(sounds=(115, 8500), longest=2.0, many=4, open=(48, 55, 62, 69), gain=19.0, tone=[(330, 3, .7), (1450, -4, .7)]),
-             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), gain=7.4, tone=[(400, 2, .7), (2300, -4, .7)]))
+# sounds: Hz it is heard between. high: the key from which it opens and stops pressing. longest, many: how much one bow carries. open: its strings
+HANDS = dict(cello=dict(sounds=(60, 7500), longest=2.3, many=4, open=(36, 43, 50, 57), high=60, gain=11.5, tone=[(210, 5, .8), (330, 2, .7), (1500, -3.5, .6), (3200, -1.5, .8)]),
+             viola=dict(sounds=(115, 8500), longest=2.0, many=4, open=(48, 55, 62, 69), high=73, gain=19.0, tone=[(330, 3, .7), (1450, -4, .7)]),
+             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), high=73, gain=7.4, tone=[(400, 2, .7), (2300, -4, .7)]))
 
 
 def play(name, notes, seconds, seed=0, shake=1.0, grip=1.0):
@@ -296,7 +360,7 @@ def play(name, notes, seconds, seed=0, shake=1.0, grip=1.0):
     rows = sorted((*r, "") if len(r) == 4 else r for r in notes)
     for j, (at, key, long, hard, how) in enumerate(rows):
         near = j and at - (rows[j - 1][0] + rows[j - 1][2]) < .03 and at > rows[j - 1][0] + .02
-        w = Word(at, key, long, hard, "", long > .4, "slur" in how or "slide" in how, .0, .82, 0, False, False, 0.0)
+        w = Word(at, key, long, hard, " ".join("+" + k for k in ("cut", "drone") if k in how), long > .4, "slur" in how or "slide" in how, .0, .82, 0, False, False, 0.0)
         if near:
             lines[-1][-1] = lines[-1][-1]._replace(long=at - lines[-1][-1].at)
             lines[-1].append(w)
@@ -306,14 +370,14 @@ def play(name, notes, seconds, seed=0, shake=1.0, grip=1.0):
 
 
 def graced(line, rng, much):
-    """A folk hand's small notes: a quick one from above into a word that is leaned on, never the same word twice running."""
+    """A folk hand's small notes: a quick one from above into a word that is leaned on, never the same word twice running; and into any note a part marks cut. It is brushed, not played: shorter and lighter than any note of the tune."""
     out, was = [], True
     notes = {w.key % 12 for w in line}
     for w in line:
-        if w.lean and w.long > .28 and not was and not w.more and rng.random() < much:
+        if w.long > .1 and "+cut" in w.word or w.lean and w.long > .28 and not was and not w.more and rng.random() < much:
             up = next((k for k in (2, 1, 3) if (w.key + k) % 12 in notes), 2)
             g = rng.uniform(.042, .058)
-            out += [w._replace(key=w.key + up, long=g, lean=False, stops=False, rest=0.0, hard=w.hard * .8), w._replace(at=w.at + g, long=w.long - g, more=True, early=0.0)]
+            out += [w._replace(key=w.key + up, long=g, lean=False, stops=False, rest=0.0, hard=w.hard * .5), w._replace(at=w.at + g, long=w.long - g, more=True, early=0.0)]
             was = True
         else:
             out.append(w)
@@ -321,47 +385,57 @@ def graced(line, rng, much):
     return out
 
 
-def drones(name, line, much, rng):
-    """The open string beside the one being played, under the words that matter, where it agrees with them: [Word]."""
+def drones(name, bows, much, rng):
+    """The open string beside the one being played, let sound for a whole bow where it agrees with every note in it, as an old-time hand does: [Word]. A note marked drone in a part always has one if a string is there."""
     out = []
-    for w in line:
-        if not w.lean or w.long < .4 or rng.random() > much:
+    for b in bows:
+        asked = any("+drone" in w.word for w in b.notes)
+        long = b.notes[-1].at + b.notes[-1].long - b.notes[0].at
+        if not asked and (long < .4 or not any(w.lean for w in b.notes) or rng.random() > much):
             continue
-        below = [k for k in HANDS[name]["open"] if 2 < w.key - k < 13]
-        if below and (w.key - below[-1]) % 12 in (0, 3, 4, 5, 7, 9):
-            out.append(w._replace(key=below[-1], hard=w.hard * .42, lean=False, long=w.long * .96, stops=False))
+        low, high = min(w.key for w in b.notes), max(w.key for w in b.notes)
+        held = [w for w in b.notes if w.long > .15] or b.notes
+        fits = [k for k in HANDS[name]["open"] if 2 < low - k and high - k < 15 and all((w.key - k) % 12 in ((0, 3, 4, 5, 7, 8, 9) if asked else (0, 3, 4, 7)) for w in held)]
+        if fits:
+            out.append(b.notes[0]._replace(key=fits[-1], hard=max(w.hard for w in b.notes) * .45, lean=False, long=long * .97, stops=False))
     return out
 
 
 def tell(name, lines, seconds, rng, shake, grip, graces=0.0, drone=0.0, moves=1.0):
-    out, down = np.zeros(round(seconds * SR), "f"), True
+    played, beside = [], np.zeros(round(seconds * SR), "f")
+    out, down, life = np.zeros(round(seconds * SR), "f"), True, lives(np.random.default_rng(int(rng.integers(1 << 30))))
     for line in lines:
-        under = drones(name, line, drone, rng)
         bows, down = strokes(graced(line, rng, graces), down, HANDS[name]["longest"], HANDS[name]["many"])
-        bows += [Bow([w], bows[0].down, last=True) for w in under]
+        under = drones(name, bows, drone, rng)
+        for b in bows if moves else []:
+            b.ways = [None if w.long <= .8 else LIVES["last"] if w.rest > 3 else next(life) for w in b.notes]
+        played += bows
         a = line[0].at - .3
         z = min(seconds, line[-1].at + line[-1].long + 1.6)
-        moved = [Bow([w._replace(at=w.at - a) for w in b.notes], b.down, b.slides, b.last) for b in bows]
-        x = draw(name, moved, z - a, rng, shake, grip, moves)
-        i = round(a * SR)
-        x, i = x[max(0, -i):], max(0, i)
-        x = x[: len(out) - i]
-        out[i: i + len(x)] += x
-    return level_one(name, heard(name, out))
+        for strings, onto in ((bows, out), ([Bow([w], bows[0].down, last=True) for w in under], beside)):
+            if not strings:
+                continue
+            moved = [Bow([w._replace(at=w.at - a) for w in b.notes], b.down, b.slides, b.last, b.ways) for b in strings]
+            x = draw(name, moved, z - a, rng, shake, grip, moves)
+            i = round(a * SR)
+            x, i = x[max(0, -i):], max(0, i)
+            x = x[: len(onto) - i]
+            onto[i: i + len(x)] += x
+    return level_one(name, heard(name, (listened(name, out, played) if moves and played else out) + beside))
 
 
 def _known(called, name, low, high, about, **ways_of):
-    @instrument(called, low, high, ways=("slur", "slide"))
+    @instrument(called, low, high, ways=("slur", "slide", "cut", "drone"))
     def one(notes, seconds, seed=0, shake=1.0, grip=1.0):
         return play(name, notes, seconds, seed, shake, grip)
-    one.__doc__ = about + " Notes that touch share a bow. shake: how much vibrato, late in long notes only. grip: how hard the bow is held to the string."
+    one.__doc__ = about + " Notes that touch share a bow. cut: a brushed note from above into it. drone: the open string beside it sounds too. shake: how much vibrato, late in long notes only. grip: how hard the bow is held to the string."
 
-    @sings(called, up=0 if name == "cello" else 12)
-    @sings(ways_of.get("also", called), up=0 if name == "cello" else 12)
+    @sings(called, up=0 if name == "cello" else 12, press=1)
+    @sings(ways_of.get("also", called), up=0 if name == "cello" else 12, press=1)
     def telling(lines, seconds, seed=0, shake=1.0, grip=1.0, graces=ways_of.get("graces", 0.0), drone=ways_of.get("drone", 0.0)):
         return tell(name, lines, seconds, np.random.default_rng([seed, 7]), shake, grip, graces, drone)
 
 
 _known("solo_cello", "cello", 36, 81, "One dry cello near you.", also="cello")  # who has the tune when a song says cello; bowed.py keeps the plain one the finished songs were made with
-_known("fiddle", "violin", 55, 91, "One folk fiddle in a small dry room.", graces=.2, drone=.0)
+_known("fiddle", "violin", 55, 91, "One folk fiddle in a small dry room.", graces=.0, drone=.0)
 _known("viola", "viola", 48, 84, "One viola near you, lower and darker than the fiddle.")

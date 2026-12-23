@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import soxr
+from scipy.signal import fftconvolve
 from scipy.sparse import coo_matrix, vstack
 from scipy.sparse.linalg import lsqr
 
@@ -98,6 +99,26 @@ def iowa(folder, name):
             k += 1
 
 
+def scratch(name):
+    """Into index.json, for every bow as it is heard: what lies between its overtones, dB under the whole, in its first .15 s and once it is going."""
+    from soundings.instruments import onebow
+    path, size = BANKS / "onebow" / name / "index.json", 1 << 17
+    f, rows = np.fft.rfftfreq(size, 1 / SR), json.loads(path.read_text())
+
+    def one(r):
+        x, f0, got = onebow.string(name, r["file"])[: 2 * SR], 440 * 2 ** ((r["midi"] - 69) / 12), []
+        x = fftconvolve(x, onebow.box(name))[: len(x)]
+        for a, z, near in ((0, .15, 18), (.6, 1.6, 3)):
+            s = x[int(a * SR): int(z * SR)]
+            P = np.abs(np.fft.rfft(s * np.hanning(len(s)), size)) ** 2
+            between = (np.abs(f - np.round(f / f0) * f0) > np.maximum(near, f * .012)) & (f > f0 * 1.4) & (f < 8000)
+            got.append(round(float(10 * np.log10(P[between].sum() / P[(f > 60) & (f < 8000)].sum() + 1e-9)), 1))
+        return r | dict(scratch=got)
+    with ThreadPoolExecutor(3) as ex:
+        rows = list(ex.map(one, rows))
+    path.write_text(json.dumps(rows))
+
+
 def main(name, folder):
     out, rows, found = BANKS / "onebow" / name, [], list(cello(folder) if name == "cello" else iowa(folder, name.title()))
     out.mkdir(parents=True, exist_ok=True)
@@ -117,8 +138,9 @@ def main(name, folder):
     hz, box, left = solve([r[1] for r in good])
     was = dict(np.load(BOXES)) if BOXES.exists() else {}
     np.savez(BOXES, **{**was, "hz": hz.astype("f4"), name: box.astype("f4")})
+    scratch(name)
     print("left over", round(left, 2), "dB. The box:", " ".join(f"{hz[i]:.0f}:{box[i]:.0f}" for i in range(0, len(hz), 5)))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    scratch(sys.argv[2]) if sys.argv[1] == "scratch" else main(*sys.argv[1:])

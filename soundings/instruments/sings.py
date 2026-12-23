@@ -48,11 +48,12 @@ class Word(NamedTuple):
 class Singer:
     call: Callable  # call([[Word]], seconds, seed, **settings)
     up: int = 0
+    press: float = 2.0  # how much its loud and quiet are pressed together; 1 for one that evens its own words, whose long notes must be let fall
 
 
-def sings(name, up=0):
+def sings(name, up=0, press=2.0):
     def known(call):
-        KNOWN[name] = Singer(call, up)
+        KNOWN[name] = Singer(call, up, press)
         return call
     return known
 
@@ -100,6 +101,6 @@ def lead(s, tune, how, who, up=None, touch=None, seed=0, **settings):
         lines = [[w._replace(at=w.at - a) for w in line] for line in lines]
         with ledger.quietly():
             y = one.call(lines, z - a, seed, **settings | way)
-        y = fx(np.asarray(y, "f"), comp(-24, 2, 10, 120))
+        y = fx(np.asarray(y, "f"), comp(-24, one.press, 10, 120)) if one.press > 1 else np.asarray(y, "f")
         put(out, trim(y * db(VOL - level(y)), .02, .5).astype("f"), a)
     return out
