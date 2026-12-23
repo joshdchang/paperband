@@ -49,8 +49,8 @@ if __name__ == "__main__":
         print(f"lead {k // 12 + 1} line {k % 12 // 2 + 1}   {''.join(map(str, a))}{mark(k + 1)}  {''.join(map(str, b))}{mark(k + 2)}")
 
 # Rows of the course to each line of the song, from the first verse until it comes home. Two is a whole pull and a line's length; where the pattern runs, four rows go by in one line, twice as fast:
-# from the second chorus's end (23) until they are next door (46). Eight go by in one line three times: when they pass each other at night (27 to 34), while she leaves the key in the door (35 to 42), and after the two of them have been pulled apart (51 to 58).
-RUNS = dict(v1=(2, 2, 2), c1=(2, 2, 2), v2=(2, 2, 2), c2=(2, 2), cross=(4, 8), days=(8,), dodge=(4, 2), part=(2,), c3=(8,), home=(2, 0))
+# from the second chorus (19) until they are next door (46). Eight go by in one line three times: when they pass each other at night (27 to 34), while she leaves the key in the door (35 to 42), and after the two of them have been pulled apart (51 to 58).
+RUNS = dict(v1=(2, 2, 2), c1=(2, 2, 2), v2=(2, 2, 2), c2=(4, 4), cross=(8,), days=(8,), dodge=(4, 2), part=(2,), c3=(8,), home=(2, 0))
 AT, _k = {}, 1
 for _name, _rows in RUNS.items():
     AT[_name] = ROWS[_k: _k + sum(_rows)]

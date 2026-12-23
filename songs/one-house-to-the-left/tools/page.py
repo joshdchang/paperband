@@ -9,7 +9,7 @@ bpm 172
 key C
 middle 60
 beats 4 4 5
-form open 1, rounds 6, v1 9, c1 9, v2 9, c2 6, cross 6, days 3, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, again 2, hold 2, there 2, part 3, c3 3, home 6, last 3
+form open 1, rounds 6, v1 9, c1 9, v2 9, c2 6, cross 3, days 3, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, again 2, hold 2, there 2, part 3, c3 3, home 6, last 3
 """
 Z4, Z5 = ". . . . . . . .", ". . . . . . . . . ."
 OUT = []
@@ -106,8 +106,7 @@ say("v2 1-9", "F Dm Bb Dm Bb F/A Dm Bb C", f"""{Z4} | {Z4} | . . . . . . . . . 2
 say("c2 1-6", "Bb Bb F/A C Bb C", C2.replace("yet . . .", "yet . . 1:you"), f"{BACK} | {Z4} | {Z4} | {Z5}", **lay(dict(floor="................|................|................6.8."), dict(FAST, snare="....9.......9...|....9.......9...|....9.......9.......", crash="9...............|................|....................", tom1=EMPTY, floor=EMPTY)),
     bass="|".join(["r---------------|r---------------|r-------------------", B1]), ring="|".join([EMPTY, "9---------------|9---------------|9-----------------.."]))
 # They go by each other twice in here, at rows 27 and 33, and the tower rings those eight rows in one line, four times as fast as they are rung: it goes past the window. No band. It isn't heard again until they are next door.
-say("cross 1-6", "Dm Dm Bb Dm Bb C", f"""5:WENT - - 3:BY - - 2:in 1:the | 3:NIGHT - - - . 1:i 2:had 3:my | 6:HAND - 5:UP - - - . . . . |
- . . . . . . 1:i - | 3:SAID - - 2:your 5:NAME - - - | - - . . 1:and 2:the 3:DOG 2:CAME . .""", bass="|".join(["r---------------|----------------|--------------------", "r---------------|----------------|--------............"]))
+say("cross 1-3", "Dm Bb C", "5:WENT - 3:BY - 2:in 1:the 3:NIGHT - | - . 1:i 3:SAID - 2:your 5:NAME - | - - . 1:and 2:the 3:DOG 2:CAME . . .", bass="r---------------|r---------------|r-------............")
 # She is lower than she has been: just telling you. Nothing gathers under it.
 say("days 1-3", "Dm Bb F/A", "1:WEDNES - 6,:day 1:i'm 2:a 3:WI - 2:dow | - - . . 3:i 5:LEAVE - 3:the | 6:KEY - 5:in 3:the 5:DOOR - - . . .", bass="................|................|r-------------------")
 # Three knocks, two knocks, one, while rows 43 to 46 bring the two of them side by side.

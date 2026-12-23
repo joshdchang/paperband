@@ -15,7 +15,7 @@ from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.18, .88, 2.8, .14, .01), c1=(.3, .92, 2.1, .16, .002), v2=(.2, .88, 2.7, .14, .008), c2=(.36, .94, 1.8, .18, 0), cross=(.16, .86, 2.9, .13, .014), days=(.18, .88, 2.8, .14, .01), dodge=(.16, .86, 2.9, .13, .012), c3=(.2, .88, 2.6, .14, .01), unpack=(.5, .96, 1.5, .22, 0), still=(.42, .95, 1.7, .22, .004), coat=(.52, .97, 1.4, .24, .002), yours=(.3, .92, 2., .2, .006), you=(.55, .98, 1.3, .24, 0), again=(.56, .98, 1.3, .24, 0), hold=(.56, .98, 1.3, .24, 0), there=(.5, .97, 1.4, .24, 0), home=(.24, .9, 2.4, .15, .006), last=(.12, .84, 3.0, .13, .02))
-HARD = dict(v1=(.8, .7, .8, .85, .8, .85, .75), c1=(.95, .85, .9, .9, 1, .6), v2=(.75, .8, 1, .7, .8, .75), c2=(1, .85, .95, .9, 1.05, .6), cross=(.7, .6, .7, .65), days=(.6, .75), dodge=(.75, .8, .9, .7, .55), c3=(.7, .6), unpack=(1.1,), still=(1.05,), coat=(1.12,), yours=(.9,), you=(1.2,), again=(1.25,), hold=(1.25,), there=(1.15,), home=(.75, .6), last=(.42,))
+HARD = dict(v1=(.8, .7, .8, .85, .8, .85, .75), c1=(.95, .85, .9, .9, 1, .6), v2=(.75, .8, 1, .7, .8, .75), c2=(1, .85, .95, .9, 1.05, .6), cross=(.7, .75, .65), days=(.6, .75), dodge=(.75, .8, .9, .7, .55), c3=(.7, .6), unpack=(1.1,), still=(1.05,), coat=(1.12,), yours=(.9,), you=(1.2,), again=(1.25,), hold=(1.25,), there=(1.15,), home=(.75, .6), last=(.42,))
 
 
 # Nearly every note starts where it is. These are the ones she means, and how: / slid up into, _ let fall, = barely said and then opened. Which one of its kind in the section, from 0.

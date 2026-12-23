@@ -44,7 +44,7 @@ def ropes():
 
 
 def street():
-    return bells.street(bells.ring(blows("v1", first=1) + blows("v2") + blows("cross", last=1), s.N, STRIKES, 4) + 1.8 * bells.ring(blows("cross", first=1), s.N, STRIKES, 7, seconds=1.1))
+    return bells.street(bells.ring(blows("v1", first=1) + blows("v2"), s.N, STRIKES, 4) + 1.8 * bells.ring(blows("cross"), s.N, STRIKES, 7, seconds=1.1))
 
 
 def walls():
