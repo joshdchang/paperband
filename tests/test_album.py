@@ -46,6 +46,15 @@ def test_whole_past_the_end_and_nothing_else(ask):
     assert [ask(p)[0] for p in ("album/notes.txt", "album/..%2falbum%2fa-song.mp3", "album/none.mp3")] == [404, 404, 404]
 
 
+def test_a_film_goes_out_in_pieces_too(ask, tmp_path):
+    film = SOUND * 3000  # longer than one block
+    (tmp_path / "film").mkdir()
+    (tmp_path / "film/a.mp4").write_bytes(film)
+    code, body, headers = ask("film/a.mp4", Range="bytes=700-")
+    assert (code, body == film[700:], headers["Content-Type"]) == (206, True, "video/mp4")
+    assert ask("film/a.mp4")[1] == film
+
+
 def test_the_page_has_every_song_and_each_its_own_scene(tmp_path, monkeypatch):
     def about(song):
         return song | dict(title=song["slug"].title(), look=dict(ground="#000", light="#fff"), cue={"at": 1}, beat=.5, zero=0., rows=[[[[1., 1.4, "hey</script>"]]]], long=61., sound="album/x.mp3", scene=f"function scene() {{ return '{song['slug']}' }}")

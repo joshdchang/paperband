@@ -40,7 +40,10 @@ Wheels cross a rail joint every 1.5 seconds, and every cut lands on one.
    `wax` rubs four lamp colours on top through real crayon strokes and paper, and only where the print is dark. Redrawn eight times a second.
 4. `glass.py` puts people in; people outside are cut in wood like everything else. `film.py` is the shots, `sound.py` the sound, `film.py join` the film.
 
-It was all made on Kraken. The Mac could not be used: it refuses remote sign-in, and it had 19 GB free.
+This version was all made on Kraken: about 35 minutes for the places and 30 for the printing, on a busy machine. Josh opened the Mac to Kraken on 23 Dec 2026, after it was printed: `ssh joshs-macbook-pro 'blender --version'` answers
+with Blender 5.2.3 on an M4 Pro. It has to be awake, was on battery, and had 14 GB free, so draw there in batches and bring the frames back (`out/raw` is 40 MB a frame).
+
+`check.py` looks for missing frames, jumps and flashing. `out/raw` and `out/frames` are kept until Josh has said what he thinks, so one shot can be redone without the rest; then delete them.
 
 ## What was learned
 - Drop the denoiser and the file compression. The cutting hides noise, and they were two thirds of the time.
@@ -57,3 +60,6 @@ Judged from stills and measurements. Nobody has watched it run or listened to it
 - Trains, bridge, wind, brakes: the CC0 recordings listed in `songs/everybody-waves-at-trains/found/SOURCES.json`. Light switch: `songs/before-the-lights-come-on/found/SOURCES.json`, CC0. Swallows and his clock: `banks/field`,
   1015 and 1567, CC0, listed in `banks/README.md`. The pops are made in `sound.py`.
 - No music. Josh paused it on 23 Dec 2026. One of his songs could go under this.
+
+## Versions
+- 23 Dec 2026, first full cut, 79.5 seconds: `~/Downloads/The-Night-Train/`, and https://kraken.tail922cf9.ts.net/soundings/the-night-train.html. All 1,908 frames there, no flashing, sound at -18 LUFS.

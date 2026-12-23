@@ -1,6 +1,7 @@
 """Serve the listening pages and the humming page, and nothing else in this folder: paperband serve [port].
 
 album/          the sound of a page with several songs on it (album.py)
+film/           a film a page plays, and its stills
 hum/            the page somebody hums into (hum.html), its loops, and what the program sang back
 sing            the page a song is sung on, a line at a time (sing.html): /soundings/sing#song
 POST hum/take   one recording, kept in private/takes. It is measured (voice/take.py) and never leaves this machine or goes into a song
@@ -22,7 +23,7 @@ from ..voice.take import OUT, TAKES
 
 LOOPS = PAGES / "hum"
 OWN = {"hum": "hum.html", "sing": "sing.html", "tape.js": "tape.js"}
-KINDS = {".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg", ".flac": "audio/flac"}
+KINDS = {".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg", ".flac": "audio/flac", ".mp4": "video/mp4", ".jpg": "image/jpeg"}
 BIGGEST = 260 << 20  # bytes in one recording: 45 minutes of the widest phone microphone. It is read to disk, never held
 NAME = re.compile(r"[0-9]{8}T[0-9]{6}-[0-9a-f]{8}--[a-z0-9-]{1,40}")
 ONE = threading.Semaphore(1)  # answers are sung one after another; each takes two cores for some seconds
@@ -49,18 +50,18 @@ class Pages(BaseHTTPRequestHandler):
         if name in OWN:
             return self.send(200, Path(__file__).with_name(OWN[name]).read_bytes(), KINDS[Path(OWN[name]).suffix])
         folder, _, leaf = name.rpartition("/")
-        page = {"": PAGES, "album": PAGES / "album", "hum": LOOPS, "hum/answers": OUT}.get(folder)
+        page = {"": PAGES, "album": PAGES / "album", "film": PAGES / "film", "hum": LOOPS, "hum/answers": OUT}.get(folder)
         page = page and page / leaf
-        if not page or page.suffix not in (KINDS if folder else (".html",)) or page.parent not in (PAGES, PAGES / "album", LOOPS, OUT) or not page.is_file():
+        if not page or page.suffix not in (KINDS if folder else (".html",)) or page.parent not in (PAGES, PAGES / "album", PAGES / "film", LOOPS, OUT) or not page.is_file():
             return self.send(404, b"no such page")
-        body, part = page.read_bytes(), re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
-        if not part or part[0] == "bytes=-" or not body:
-            return self.send(200, body, KINDS[page.suffix])
-        first = int(part[1]) if part[1] else max(0, len(body) - int(part[2]))  # an iPhone plays nothing it can't ask for in pieces
-        last = min(int(part[2]) if part[1] and part[2] else len(body) - 1, len(body) - 1)
+        size, part = page.stat().st_size, re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if not part or part[0] == "bytes=-" or not size:
+            return self.send(200, (page, 0, size), KINDS[page.suffix])
+        first = int(part[1]) if part[1] else max(0, size - int(part[2]))  # an iPhone plays nothing it can't ask for in pieces
+        last = min(int(part[2]) if part[1] and part[2] else size - 1, size - 1)
         if first > last:
-            return self.send(416, b"", KINDS[page.suffix], {"Content-Range": f"bytes */{len(body)}"})
-        self.send(206, body[first: last + 1], KINDS[page.suffix], {"Content-Range": f"bytes {first}-{last}/{len(body)}"})
+            return self.send(416, b"", KINDS[page.suffix], {"Content-Range": f"bytes */{size}"})
+        self.send(206, (page, first, last + 1 - first), KINDS[page.suffix], {"Content-Range": f"bytes {first}-{last}/{size}"})
 
     def do_POST(self):  # noqa: N802
         if self.where() not in ("hum/take", "sing/take"):
@@ -99,15 +100,26 @@ class Pages(BaseHTTPRequestHandler):
         self.send(201, json.dumps(dict(take=name, bytes=size)).encode(), "application/json")
 
     def send(self, code, body, kind="text/html; charset=utf-8", more=()):
+        """body: bytes, or (file, from where, how many) for something too big to hold, which goes out a block at a time"""
         self.send_response(code)
         self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(body[2] if isinstance(body, tuple) else len(body)))
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Accept-Ranges", "bytes")
         for k, v in dict(more).items():
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        if not isinstance(body, tuple):
+            return self.wfile.write(body)
+        path, first, left = body
+        try:
+            with path.open("rb") as f:
+                f.seek(first)
+                while left and (block := f.read(min(left, 1 << 20))):
+                    self.wfile.write(block)
+                    left -= len(block)
+        except (BrokenPipeError, ConnectionResetError):  # a player that skips ahead hangs up on what it no longer wants
+            self.close_connection = True
 
     def log_message(self, *args):
         pass
