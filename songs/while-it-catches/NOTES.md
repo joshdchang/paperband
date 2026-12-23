@@ -15,6 +15,10 @@ One idea of three, made for Josh on 23 Dec 2026 as a first minute and a quarter;
 
 **Voice:** the soft hum, straight on to its notes. Josh's own gestures were tried and scooped into the low notes like "a funny little horn"; straight won on both hidden copies. A stand-in, no words sung.
 
+**The voice, 23 Dec 2026, blind in the full mix, each version in twice.** The original Static hum, the recut's hum and the one this minute first had, singing the same tune: recut first, original second, ours last, on the verse and on the chorus, and every pair of copies agreed. Ours sounded bowed and reedy (it had about 9 dB more at 2 to 4 kHz against the band than the original); the original's was softest but sank under the guitar and went hollow up high.
+Then the recut's hum with the original's long notes (shake 12 cents and not 7, a mouth that opens and closes, the low octave kept up on high notes): slightly preferred once, no difference twice. Kept. Pushing the top notes further from a pure tone (the note itself down 9 dB at 500 Hz) was called thin and reedy by one, slightly better by the other: dropped.
+Still open: from A4 up every version turns to a flute. The original never sang above A flat 4; this chorus lives on A4 to D5. That is the key or the octave, not the tone.
+
 **Sounds:** only the banks' own instruments (`banks/README.md`); no found sounds, no effects.
 
 **Checked:** measured, and heard by Codex listeners. No person has heard it.
