@@ -58,9 +58,28 @@ def test_a_bow_made_to_last_does_not_sink_where_it_is_joined():
     assert len(long) >= 6 * SR and np.median(loud) - min(loud) < 4
 
 
-def test_a_folk_hand_plays_the_open_string_for_a_whole_bow_and_brushes_a_cut():
-    line = [word(0, 74, .3, lean=True)._replace(word="+drone"), word(.3, 76, .3)]
+def test_a_folk_hand_plays_the_open_string_under_marked_notes_and_brushes_a_cut():
+    line = [word(0, 74, .3, lean=True)._replace(word="+drone"), word(.3, 76, .3)._replace(word="+drone"), word(.6, 75, .3)]
     under = onebow.drones("violin", onebow.strokes(line, True)[0], 0, np.random.default_rng(0))
-    assert [(w.key, round(w.long, 2)) for w in under] in ([(69, .58)], [(62, .58)])
+    assert [(w.key, round(w.long, 2)) for w in under] == [(69, .58)]
+    tritone = onebow.drones("violin", onebow.strokes([word(0, 75, .5)._replace(word="+drone")], True)[0], 0, np.random.default_rng(0))
+    assert [w.key for w in tritone] == [68]  # no open string agrees, so a finger does
     cut, tune = onebow.graced([word(0, 71, .3)._replace(word="+cut")], np.random.default_rng(0), 0)
     assert cut.key > tune.key and cut.long < .06 and cut.hard < tune.hard and tune.more
+
+
+def test_a_fiddle_comes_down_an_octave_where_it_would_tire_the_ear():
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from soundings.instruments import sings
+    keys = {}
+    was = sings.KNOWN["fiddle"]
+    sings.KNOWN["fiddle"] = replace(was, call=lambda lines, seconds, seed, **_: keys.setdefault(len(keys), [w.key for w in lines[0]]) and onebow.np.ones((round(seconds * SR), 2), "f"))
+    try:
+        tune = [("verse", [(0.0, 57, .5, "in", False), (.5, 66, .5, "RAIN", True)]), ("lift", [(2.0, 57, .5, "let", False), (2.5, 69, .5, "GO", True)]), ("end", [(4.0, 47, .5, "the", False), (4.5, 69, .5, "GATE", True)])]
+        sings.lead(SimpleNamespace(N=8 * SR), tune, dict(verse=.5, lift=.8, end=.4), "fiddle")
+        sings.lead(SimpleNamespace(N=8 * SR), tune, dict(lift=dict(hard=.8, up=12)), "fiddle")
+    finally:
+        sings.KNOWN["fiddle"] = was
+    assert list(keys.values()) == [[69, 78], [57, 69], [59, 81], [69, 81]]

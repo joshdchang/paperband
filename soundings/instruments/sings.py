@@ -49,12 +49,13 @@ class Word(NamedTuple):
 class Singer:
     call: Callable  # call([[Word]], seconds, seed, **settings)
     up: int = 0
+    tires: float = 127  # over this key it tires the ear: a section that would go past it is played where it is written, if the instrument goes that low
     press: float = 2.0  # how much its loud and quiet are pressed together; 1 for one that evens its own words, whose long notes must be let fall
 
 
-def sings(name, up=0, press=2.0):
+def sings(name, up=0, press=2.0, tires=127):
     def known(call):
-        KNOWN[name] = Singer(call, up, press)
+        KNOWN[name] = Singer(call, up, tires, press)
         return call
     return known
 
@@ -84,16 +85,19 @@ def words(rows, hard=.6, late=0.0, up=0, touch=lambda line: 1.0):
 
 
 def lead(s, tune, how, who, up=None, touch=None, seed=0, **settings):
-    """up: semitones over the page, if not where it is at home. touch: {(section, line): how hard}, 1 if left out."""
+    """up: semitones over the page, if not where it is at home; a section can have its own, dict(hard=.8, up=0). touch: {(section, line): how hard}, 1 if left out."""
     find(who)  # its file is where it says how it sings
     one = KNOWN.get(who) or _just_plays(who)
-    up, out = one.up if up is None else up, silence(s.N)
+    out = silence(s.N)
     for name, way in how.items():
         rows = [r for k, r in tune if k == name]
         if not rows:
             continue
         way = dict(late=way[-1]) if isinstance(way, tuple) else dict(way) if isinstance(way, dict) else dict(hard=way)
-        lines = words(rows, way.pop("hard", .6), way.pop("late", 0.0), up, lambda j: (touch or {}).get((name, j), 1))
+        keys = [r[1] for row in rows for r in row]
+        over = one.up and max(keys) + one.up > one.tires and min(keys) >= find(who).low
+        rise = way.pop("up", up if up is not None else 0 if over else one.up)
+        lines = words(rows, way.pop("hard", .6), way.pop("late", 0.0), rise, lambda j: (touch or {}).get((name, j), 1))
         for line in lines:
             for w in line:
                 ledger.note("lead", w.at, w.key, w.long)

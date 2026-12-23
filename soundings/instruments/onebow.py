@@ -350,7 +350,7 @@ def level_one(name, y):
 # sounds: Hz it is heard between. high: the key from which it opens and stops pressing, and how much quieter and duller it is seven keys on. longest, many: how much one bow carries. open: its strings
 HANDS = dict(cello=dict(sounds=(60, 7500), longest=2.3, many=4, open=(36, 43, 50, 57), high=(60, 1.2, 2.5), gain=11.5, tone=[(210, 5, .8), (330, 2, .7), (1500, -3.5, .6), (3200, -1.5, .8)]),
              viola=dict(sounds=(115, 8500), longest=2.0, many=4, open=(48, 55, 62, 69), high=(73, 2, 3.5), gain=13.3, tone=[(330, 3, .7), (1450, -4, .7)]),
-             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), high=(70, 2.5, 6), gain=7.4, tone=[(300, 3, .7), (2300, -6, .6), (4500, -3, .7)], most=3))
+             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), high=(70, 3.5, 7), gain=7.4, tone=[(300, 3, .7), (2300, -6, .6), (4500, -3, .7)], most=3))
 
 
 def play(name, notes, seconds, seed=0, shake=1.0, grip=1.0):
@@ -408,6 +408,7 @@ def tell(name, lines, seconds, rng, shake, grip, graces=0.0, drone=0.0, moves=1.
     played, beside = [], np.zeros(round(seconds * SR), "f")
     out, down, life = np.zeros(round(seconds * SR), "f"), True, lives(np.random.default_rng(int(rng.integers(1 << 30))))
     for line in lines:
+        rng.random(sum(w.lean and w.long >= .4 for w in line))  # not used: it keeps every performance the one that was judged
         bows, down = strokes(graced(line, rng, graces), down, HANDS[name]["longest"], HANDS[name]["many"])
         under = drones(name, bows, drone, rng)
         for b in bows if moves else []:
@@ -433,12 +434,12 @@ def _known(called, name, low, high, about, **ways_of):
         return play(name, notes, seconds, seed, shake, grip)
     one.__doc__ = about + " Notes that touch share a bow. cut: a brushed note from above into it. drone: the string beside it sounds too, open where that agrees. shake: how much vibrato, late in long notes only. grip: how hard the bow is held to the string."
 
-    @sings(called, up=0 if name == "cello" else 12, press=1)
-    @sings(ways_of.get("also", called), up=0 if name == "cello" else 12, press=1)
-    def telling(lines, seconds, seed=0, shake=1.0, grip=1.0, graces=ways_of.get("graces", 0.0), drone=ways_of.get("drone", 0.0)):
+    @sings(called, up=0 if name == "cello" else 12, press=1, tires=ways_of.get("tires", 127))
+    @sings(ways_of.get("also", called), up=0 if name == "cello" else 12, press=1, tires=ways_of.get("tires", 127))
+    def telling(lines, seconds, seed=0, shake=ways_of.get("shake", 1.0), grip=1.0, graces=ways_of.get("graces", 0.0), drone=ways_of.get("drone", 0.0)):
         return tell(name, lines, seconds, np.random.default_rng([seed, 7]), shake, grip, graces, drone)
 
 
 _known("solo_cello", "cello", 36, 81, "One dry cello near you.", also="cello")  # who has the tune when a song says cello; bowed.py keeps the plain one the finished songs were made with
-_known("fiddle", "violin", 55, 91, "One folk fiddle in a small dry room.", graces=.0, drone=.0)
+_known("fiddle", "violin", 55, 91, "One folk fiddle in a small dry room.", shake=.4, tires=79)
 _known("viola", "viola", 48, 84, "One viola near you, lower and darker than the fiddle.")

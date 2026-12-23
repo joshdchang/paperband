@@ -231,7 +231,15 @@ came with them.
   - **Then the movement inside a note.** A real violinist's loudness goes over 10.6 dB inside one long note, ours over 4. Each word now borrows the movement of the most similar of 745 notes a real player bowed, runs of them together: 6.5 / 5 / 6 to the section's 5 / 3 / 5.5.
   - **Then one instrument all the way.** Neighbouring notes came from different recordings and changed character. Every recording is brought to one string's colour and heard through one measured box: 8 / 7 / 8.5, liked better for a whole song than the real violinist (8.5 / 9.5 / 8):
     "a song somebody is working out on a cello near me", "the one where I most easily imagine a man singing the line afterward". Long notes that would not end were its last fault; they give way now, not yet judged.
-  - Real players join two notes in about 30 ms with 3 dB less between them; a folk fiddler's slow air had no vibrato to speak of (4 cents). The fiddle is not ready to lead: 6 / 6.5 / 5, "squawks", "pieces of real playing assembled".
+  - **Then listening to itself.** Words meant alike came out up to 23 dB apart (viola), because each recording carried the room's rumble under the note, louder than the note once the box was taken away. Now everything under the note is cut,
+    and each word's weight and edge are measured after the box and corrected most of the way: 6.6 dB between words became 1.5. Recordings differ by 25 dB in how much scratch they begin with, the soft ones worst; the clean ones are chosen.
+  - **A gentler box than the measured one.** Its hills and holes held to 4.5 dB, or one overtone jumps out on one note and vanishes on the next: that was the honk and the "saxophone".
+  - **Don't smooth the long notes.** With the borrowed unevenness calmed they were "somebody holding a key down", 7 / 6 / 8 to 8 / 7 / 8.5. Only the loudness is smoothed there, where a real player's stumble sounds like the note breaking.
+  - **The performance counts for as much as the last changes did**: the same cello with other `seed`s got from 7.5 / 6 / 8 to 8.5 / 7.5 / 8.5. More movement inside the notes was tried as the reason and was not it. For a song, render three or four seeds and have a listener choose.
+  - `sings` puts every tune through a 2:1 compressor; the bowed ones opt out (`press=1`), since it held up the ends of words that were meant to fall.
+  - **A fiddle is good low and tiring high.** One verse alone 8.5 / 8 / 8.5; in the band an octave over a man's chorus (above about 74) 6.5 / 5.5 / 6.5, "piercing", "film score". With the chorus played where it is written and only the verse an octave up, 8.5 / 8 / 8.5, first both times: "coming down out of the sky and sitting beside you". So a fiddle comes down by itself in any section that would go over 79 (`tires`); `dict(hard=.8, up=12)` in HOW keeps it up. The viola came last in that round, 7 / 6 / 7.5, and has no tune to carry that a cello or a low fiddle does not carry better.
+  - In a part, `cut` brushes a small note into a note and `drone` sounds the string beside it: a quick dance tune 8 / 7 / 7, a slow air 8 / 6 / 7.5. A drone wants to be well under the tune (`.26` of its weight); at `.45` it was "disproportionately loud".
+  - Real players join two notes in about 30 ms with 3 dB less between them; a folk fiddler's slow air had no vibrato to speak of (4 cents).
 
 ### Guitars
 
