@@ -37,7 +37,7 @@ def treat(x, d):
         x[stem] = x[stem] * over(a, z, .35, 1.2, .08)
     for stem in ("left", "right"):
         there = over(a, z, 0, .5, .3)
-        x[stem] = x[stem] * there + 1.5 * fx(x[stem], bell(420, 5, .5), bell(1100, 3, .7), shelf(4000, -4)) * (1 - there)
+        x[stem] = x[stem] * there + 1.3 * fx(x[stem], bell(420, 5, .5), bell(1100, 3, .7), shelf(3000, -8)) * (1 - there)
 
 
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE,
