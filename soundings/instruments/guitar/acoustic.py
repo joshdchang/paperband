@@ -16,6 +16,7 @@ moves one finger, which is most of what makes a repeated pattern bearable."""
 import json
 from dataclasses import replace
 from functools import lru_cache, partial
+from typing import NamedTuple
 
 import numpy as np
 import soundfile as sf
@@ -200,9 +201,17 @@ def ringing(strokes, grips, tuning, end, seed):
 
 
 THUMB, INDEX, MIDDLE, RING = range(4)
-# How each finger meets a string: place from the bridge, seconds to let go, width, angle, how much flesh is still on the string before. The thumb is flesh first and lies along
-# the string over the hole; the ring finger is the thinnest nail and stands nearest the bridge. Same hand, four voices.
-TIPS = (.215, .00046, .0055, .95, .022), (.19, .00032, .0035, .5, .013), (.175, .00026, .003, .42, .012), (.155, .00022, .0028, .6, .011)
+class Tip(NamedTuple):
+    """How a finger meets a string. place: from the bridge, as a part of the string. slip: seconds to let go. width: of what touches it, as a part of the string. angle: 0 straight out of the top, 1.5 along it. rest: seconds the finger is on it before."""
+    place: float
+    slip: float
+    width: float
+    angle: float
+    rest: float
+
+
+# The thumb is flesh first and lies along the string over the hole; the ring finger is the thinnest nail and stands nearest the bridge. Same hand, four voices.
+TIPS = Tip(.215, .00046, .0055, .95, .022), Tip(.19, .00032, .0035, .5, .013), Tip(.175, .00026, .003, .42, .012), Tip(.155, .00022, .0028, .6, .011)
 
 
 def phrased(strokes, rng, life=1.0, sway=0.0, hears=()):

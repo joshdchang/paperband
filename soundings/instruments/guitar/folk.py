@@ -4,6 +4,7 @@ acoustic.picked(body="twelve"). Give it fewer notes than six strings: every one 
 banjo      soft bare fingers on four strings and the short fifth. Shapes low to high with the short one last, "00000" is open G: D G B D g
 mandolin   a pick on four pairs: single notes, two or three at once, and the tremolo, which is one hand going and not a row of notes"""
 from functools import partial
+from typing import NamedTuple
 
 import numpy as np
 
@@ -93,7 +94,16 @@ def mandolin(score, line, seed=0, who="mandolin", rate=12.2, space=1.8, worn=.6,
 
 # written as notes: any of the family, one string for each note
 
-HAND = dict(guitar=(3.2, .19, 1.6, (70,)), twelve=(2.8, .19, 1.6, (70,)), banjo=(1.6, .16, 1.5, (180, shelf(300, -8), shelf(1500, 4), shelf(3000, 4))), mandolin=(3.4, .2, 1.6, (70,)))  # newtons, where on the string, how it is evened
+class Right(NamedTuple):
+    """The right hand on each of them. force: newtons for a note played all out. place: where on the string. squeeze: how much it is evened. tone: what is done to the whole: nothing under so many Hz, and shelves."""
+    force: float
+    place: float
+    squeeze: float
+    tone: tuple
+
+
+HAND = dict(guitar=Right(3.2, .19, 1.6, (70,)), twelve=Right(2.8, .19, 1.6, (70,)), mandolin=Right(3.4, .2, 1.6, (70,)),
+            banjo=Right(1.6, .16, 1.5, (180, shelf(300, -8), shelf(1500, 4), shelf(3000, 4))))
 
 
 def noted(name, notes, seconds, seed=0, worn=.9, space=.9, hand=.6):

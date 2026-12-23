@@ -5,6 +5,7 @@ asks for, never one of the last takes used, then trims the remaining difference.
 """
 
 from collections import defaultdict, deque
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,60 +17,72 @@ from ..recordings import index, read, remembered
 from ..sound import add, db, fade, highpass, tilt
 from . import instrument
 
-# sound: folder, stem, microphone mix (dB, pan -1..1), semitones, low cut Hz,
-#        longest tail s, level at velocity 1 (dB RMS over the first 100 ms)
-SOUNDS = {
+
+@dataclass(frozen=True)
+class Drum:
+    """folder: where its recordings are. stem: which track it goes to. mics: how loud each microphone is and where it stands, (dB, pan). level: how loud it is hit as hard as it can be, dB over its first tenth of a second.
+    low: nothing under this, Hz. long: seconds until it is faded out. semitones: how far it is slowed down."""
+    folder: str
+    stem: str
+    mics: dict
+    level: float
+    low: float
+    long: float
+    semitones: int = 0
+
+
+SOUNDS = dict(
     # The marching kick rings at 68-75 Hz as recorded; slowed 4 semitones it sits at 54-60.
-    "kick_soft": ("kick_soft", "kick", {"reso": (0, 0), "beater": (-9, 0)}, -4, 25, 1.4, -11),
-    "kick": ("kick_tight", "kick", {"kickmic": (0, 0), "mid": (4, 0)}, -2, 28, 0.7, -11),
-    "snare": ("snare", "snare", {"top": (0, 0), "btm": (1, 0), "oh": (-2, 0)}, 0, 70, 1.3, -15),
-    "snare_low": ("snare_low", "snare", {"top": (0, 0), "btm": (-1, 0), "oh": (0, 0)}, 0, 60, 1.7, -14),
-    "rim": ("rim", "rim", {"snaremic": (0, 0), "oh": (-4, 0)}, 0, 120, 1.0, -22),
-    "clap": ("clap", "clap", {"main": (0, 0)}, 0, 200, 1.3, -20),
-    "clap_group": ("clap", "clap", {"main": (0, 0)}, 0, 200, 1.6, -19),
-    "clap_dry": ("snap", "clap", {"main": (0, 0)}, 0, 200, 0.8, -25),
-    "snap": ("snap", "clap", {"main": (0, 0)}, 0, 250, 0.7, -30),
-    "hat": ("hat", "hat", {"oh": (0, 0.2)}, 0, 400, 0.6, -32),
-    "hat_half": ("hat", "hat", {"oh": (0, 0.2)}, 0, 400, 1.6, -30),
-    "hat_open": ("hat", "hat", {"oh": (0, 0.2)}, 0, 400, 3.0, -31),
-    "hat_pedal": ("hat", "hat", {"oh": (0, 0.2)}, 0, 400, 0.8, -33),
-    "shaker": ("shaker", "shaker", {"close": (0, -0.3), "mid": (0, -0.3)}, 0, 500, 0.5, -33),
-    "shaker_up": ("shaker", "shaker", {"close": (0, -0.3), "mid": (0, -0.3)}, 0, 500, 0.5, -35),
-    "tambourine": ("tambourine", "tambourine", {"main": (0, 0.3)}, 0, 500, 1.2, -25),
-    "tom": ("floor_tom", "tom", {"mid": (0, -0.2), "kickmic": (-3, -0.2), "oh": (-3, -0.2)}, -2, 40, 2.4, -14),
-    "mallet": ("mallet", "mallet", {"main": (0, 0)}, 0, 25, 3.5, -14),
-    "mallet_muted": ("mallet", "mallet", {"main": (0, 0)}, 0, 25, 1.0, -14),
-    "brush": ("brush", "brush", {"top": (0, 0), "btm": (3, 0)}, 0, 90, 1.1, -20),
-}
+    kick_soft=Drum("kick_soft", "kick", dict(reso=(0, 0), beater=(-9, 0)), level=-11, low=25, long=1.4, semitones=-4),
+    kick=Drum("kick_tight", "kick", dict(kickmic=(0, 0), mid=(4, 0)), level=-11, low=28, long=0.7, semitones=-2),
+    snare=Drum("snare", "snare", dict(top=(0, 0), btm=(1, 0), oh=(-2, 0)), level=-15, low=70, long=1.3),
+    snare_low=Drum("snare_low", "snare", dict(top=(0, 0), btm=(-1, 0), oh=(0, 0)), level=-14, low=60, long=1.7),
+    rim=Drum("rim", "rim", dict(snaremic=(0, 0), oh=(-4, 0)), level=-22, low=120, long=1.0),
+    clap=Drum("clap", "clap", dict(main=(0, 0)), level=-20, low=200, long=1.3),
+    clap_group=Drum("clap", "clap", dict(main=(0, 0)), level=-19, low=200, long=1.6),
+    clap_dry=Drum("snap", "clap", dict(main=(0, 0)), level=-25, low=200, long=0.8),
+    snap=Drum("snap", "clap", dict(main=(0, 0)), level=-30, low=250, long=0.7),
+    hat=Drum("hat", "hat", dict(oh=(0, 0.2)), level=-32, low=400, long=0.6),
+    hat_half=Drum("hat", "hat", dict(oh=(0, 0.2)), level=-30, low=400, long=1.6),
+    hat_open=Drum("hat", "hat", dict(oh=(0, 0.2)), level=-31, low=400, long=3.0),
+    hat_pedal=Drum("hat", "hat", dict(oh=(0, 0.2)), level=-33, low=400, long=0.8),
+    shaker=Drum("shaker", "shaker", dict(close=(0, -0.3), mid=(0, -0.3)), level=-33, low=500, long=0.5),
+    shaker_up=Drum("shaker", "shaker", dict(close=(0, -0.3), mid=(0, -0.3)), level=-35, low=500, long=0.5),
+    tambourine=Drum("tambourine", "tambourine", dict(main=(0, 0.3)), level=-25, low=500, long=1.2),
+    tom=Drum("floor_tom", "tom", dict(mid=(0, -0.2), kickmic=(-3, -0.2), oh=(-3, -0.2)), level=-14, low=40, long=2.4, semitones=-2),
+    mallet=Drum("mallet", "mallet", dict(main=(0, 0)), level=-14, low=25, long=3.5),
+    mallet_muted=Drum("mallet", "mallet", dict(main=(0, 0)), level=-14, low=25, long=1.0),
+    brush=Drum("brush", "brush", dict(top=(0, 0), btm=(3, 0)), level=-20, low=90, long=1.1))
 CHOKES = {"hat", "hat_pedal", "hat_half", "hat_open"}  # one pair of cymbals: a new hit stops the old
 SWUNG = {"shaker", "shaker_up", "hat_pedal"}  # the sound builds up to its beat: play() starts it early
-GROUPS = sorted({s[1] for s in SOUNDS.values()})
+GROUPS = sorted({s.stem for s in SOUNDS.values()})
 RANGE = 34.0  # dB per decade of velocity: 0.5 -> -10 dB, 0.25 -> -20 dB
 _recent = defaultdict(lambda: deque(maxlen=2))
 
 
 def level_at(name, velocity):
-    return SOUNDS[name][6] + RANGE * np.log10(max(0.02, min(1.0, velocity)))
+    return SOUNDS[name].level + RANGE * np.log10(max(0.02, min(1.0, velocity)))
 
 
 @lru_cache(maxsize=None)
 def takes(name):
     """[(recorded level, take)], softest first."""
-    folder, *_ = SOUNDS[name]
+    folder = SOUNDS[name].folder
     out = defaultdict(dict)
     for row in index(folder):
         if row["sound"] == name:
             out[row["take"]][row["mic"]] = row
-    mics = set(SOUNDS[name][2])
+    mics = set(SOUNDS[name].mics)
     whole = {k: v for k, v in out.items() if mics <= set(v)}
     return remembered(f"small_kit-{name}", folder, (SOUNDS[name], Path(__file__)), (loudness,), lambda: sorted((loudness(_mixed(name, t), 0.0, 0.1), t) for t in whole))
 
 
 @lru_cache(maxsize=512)
 def _mixed(name, take):
-    folder, _, mics, semis, low, longest, _ = SOUNDS[name]
+    drum = SOUNDS[name]
+    folder, mics, longest = drum.folder, drum.mics, drum.long
     rows = {r["mic"]: r for r in index(folder) if r["sound"] == name and r["take"] == take}
-    speed = 2 ** (semis / 12)
+    speed = 2 ** (drum.semitones / 12)
     # Microphones keep their recorded time offsets: every one is read from the same instant.
     first = min(rows[m]["onset"] for m in mics)
     total = np.zeros((int(longest * SR), 2), "f")
@@ -77,7 +90,7 @@ def _mixed(name, take):
         y, _ = read(folder, rows[mic] | {"onset": first}, speed, longest)
         lr = np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)], "f") * np.sqrt(2)
         total[: len(y)] += y * lr * np.float32(db(gain))
-    total = highpass(total, low)
+    total = highpass(total, drum.low)
     total = fade(total, 0, min(0.25, longest / 4))
     total.flags.writeable = False
     return total
@@ -91,7 +104,7 @@ def hit(name, velocity, rng=None, recent=None):
     want = level_at(name, velocity)
     # The recording's loudest takes stand for velocity 1.
     top = np.mean([l for l, _ in ranked[-4:]]) if len(ranked) >= 12 else ranked[-1][0]
-    offset = SOUNDS[name][6] - top
+    offset = SOUNDS[name].level - top
     order = sorted(ranked, key=lambda r: abs(r[0] + offset - want))
     if len({round(l) for l, _ in ranked}) < 6 or len(ranked) < 12:
         pool = ranked  # one dynamic only: every take is a candidate
@@ -132,7 +145,7 @@ def play(events, seconds, seed=0):
             later = next((t for t, k, _ in events[i + 1 :] if k in CHOKES and t > when), None)
             if later is not None and (later - when) * SR < len(y):
                 y = fade(y[: int((later - when + 0.03) * SR)].copy(), 0, 0.03)
-        stem = stems.setdefault(SOUNDS[name][1], np.zeros((n, 2), "f"))
+        stem = stems.setdefault(SOUNDS[name].stem, np.zeros((n, 2), "f"))
         add(stem, y, when - (beat(y) if name in SWUNG else 0.0))
     for stem in stems.values():
         fade(stem, 0, 0.02)
