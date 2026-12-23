@@ -151,6 +151,16 @@ even vowels are where the machine shows.
 
 "The girl at the toll took money for two", on the same notes.
 
+**The whole song (`quartz-138`, a new listener, the hummed one hidden beside it).** The one with words first, "high confidence": "I'd play it again to hear the ordinary details change meaning now that I know where the song goes. The question stays with me… One makes me wonder what's making a sound. Two makes me wonder who used to be in the passenger seat."
+"I decided to stay at 0:05. 'Say again' made me wonder who had just spoken, what he'd missed." Best: 2:00 to 2:09, "the song trusts me to remember a word". The man: "roughly 24 to 32, slightly awkward, gentle, observant, with a dry sense of humour"; not old, not theatrical; "close to bored" at 0:47.
+Against, and what was done: the toll verse "the least convincing vocal sound… let the toll line run together naturally" (its words now run on, and "I keep telling it no" is one quick sentence); a split in "yours" (one note now); "lamp in the car" and "peach in the door" "a singalong for children" (a quarter softer); "I'd love to hear one asked very quietly"
+(the second question of the second chorus); him a little far back at the end, and a guitar that pokes out at 1:43 (up 1 dB and down 1.2). The ticks were "a little deliberately illustrative": left, because two listeners before wanted them left alone.
+
+**The second verse sung again (`amber-331`, against the one before, pair heard as identical).** The new one first, "roughly 75%": "'I keep telling it no' is particularly conversational… more interested in the man and what happened to him." Of the two questions after it: "the first sounds more like a question. The second sounds like he's repeating it to himself, almost
+accepting that nobody will answer… resist making the second question more dramatic." Still there: "the electronic catch" in "telling it", and a little nose on "name" and "me".
+
+**Weakest thing left:** a machine edge on a few of his words, "telling it" most of all. Nobody has heard the last quiet part and last chorus since they were sung again ("yours" on one note, a clearer "who" at 2:23, him 1 dB up).
+
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/instruments/stairwell.py`, `banks/README.md`); the driver is the made-up man in `soundings/voice/worded.py`; the steel plate is `clanks` from `banks/trains`; bass, drums and guitars are ours.

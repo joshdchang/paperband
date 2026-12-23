@@ -17,7 +17,7 @@ from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, join
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat). In the verses he is nearly talking: dark, mostly chest
 HOW = dict(away=(.25, .88, 2.2, .44, 0), v1=(.25, .88, 2.2, .44, .01), pre1=(.27, .89, 2.1, .44, .01), c1=(.56, 1.05, 1.25, .34, 0), v2=(.27, .89, 2.1, .44, .01), c2=(.58, 1.05, 1.2, .34, 0), dark=(.18, .85, 2.6, .5, .014), c3=(.66, 1.08, 1.05, .32, 0))
-HARD = dict(away=(.62,), v1=(.72, .76, .86, .76, .6), pre1=(.78, .8), c1=(1.0, .82, .95, .92), v2=(.76, .8, .82, .76, .6, .74), c2=(1.08, .96, .92, 1.1, .88, .72, .74, 1.0, 1.12), dark=(.6, .56, .6, .56, .6, .5), c3=(1.14, 1.02, 1.0, 1.15, 1.08, 1.0, 1.16, 1.14))
+HARD = dict(away=(.62,), v1=(.72, .76, .86, .76, .6), pre1=(.78, .8), c1=(1.0, .82, .95, .92), v2=(.76, .8, .82, .76, .6, .74), c2=(1.08, .62, .7, 1.1, .88, .72, .74, .76, 1.12), dark=(.6, .56, .6, .56, .6, .5), c3=(1.14, 1.02, .82, 1.15, 1.08, 1.0, 1.16, 1.14))
 TALK = dict(away=.8, v1=.7, pre1=.72, v2=.7, dark=.7)  # how much of a short note he bothers to hold
 
 
