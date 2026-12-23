@@ -145,3 +145,19 @@ Left alone, on purpose: the bare stretch before the heart. Shorter each time, it
 **slate-241, the delivered version, on the general brief. "I'd play it again for the contrast between those immense bells and the small, lonely tune, and for the payoff at 1:18. Moderately sure."** Fourteen in a row. Best, 1:18 to 1:30: "the ringing sound that was threatening at the beginning suddenly feels enormous and beautiful." The end "is one of its strongest ideas".
 Worst, 1:05 to 1:13, then 0:43 to 0:50, both her alone: "I wouldn't have confidently identified it as a human singer… close to a cartoon character humming to itself"; notes "swell into existence". 1:29 to 1:39 "quite crowded".
 Not changed. Taking the last of the added breath out moved the voice above 3 kHz by a tenth of a dB, so this is the stand-in as it has been, not that change. A person singing the two bare parts, 0:42 and 1:01, is what the song needs most.
+
+## The man with the words, 23 December, before dawn
+
+A made-up man sings the page's words an octave under it (`soundings/voice/worded.py`, asked for by the coordinator after three blind listens put him over the hum on this song: 7 for a person and 8 to play again in the verse and chorus, 8 and 8 in the loudest part; the hum 1 to 2 and 5). The hummed one is version 3 in `versions/` and goes beside this one, to sing over: `hum()` in `song/voice.py` is that singer.
+
+- **He tells the verses and sings the choruses** (`told`, TALK): a little word is let go of early, a long one at the end of a line sooner still and falling.
+- **From next door to the last word is one go** (44 s), so the one left at the end is the one who shouted. After the loudest part he has more chest and less hiss: measured, he had come out thinner there than anywhere.
+- **The bells are 3.5 dB nearer under his first line** and 1 dB nearer under the next, still in their own key.
+
+**pine-740, both whole songs, not told which was which. Kept the man, "about 90%".** Play again 8 (the hum 6), a person 7 (the hum 1). "This very ordinary, very close male voice says he woke up one house to the left. That's a terrific surprise." Heard nearly every word of the song.
+1:15 to 1:25, 8 out of 10: "Dropping that one word, 'don't,' after drilling it into me is the best thing in either recording." "The plainness of 'That's all' is devastating." The end: "back to the original man, very distinctly".
+What Josh says no to, out of ten: only talking 6, nasal 6, trying too hard 5, bored 4, musical theatre 4, old 2. The mother line "almost as if reading a list". "I ran all night": "each word has been given its own box". The second "unpack" too straight. And at 1:29 "a young woman… breaks my attachment to him at precisely the point I most want to stay with him".
+**grove-720, his part alone from 1:18:** the young woman is him. At E4 he goes light, "almost excessively easy".
+Changed: "It's you" is now in two parts. He is a third under the tune, where he is still himself; the tune is the one next door's, who has been a hum through a wall all song and there has a voice and words (a made-up woman, `worded.others`). The mother lines are sung, not told; inside a line in the second verse the words run on; the second "unpack" gives out sooner; 3 dB less at 1 kHz, where he is nasal.
+
+Voices: SoulX-Singer (Apache 2.0) with made-up people from `banks/people`, whose talkers are from VCTK, CC BY 4.0. Print: Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower or faster, and sung anew by a model as other people).

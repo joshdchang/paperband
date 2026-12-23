@@ -232,6 +232,8 @@ What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the 
 
 On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests. A small word on a sixteenth is lost even when it turns the line round ("don't unpack" was heard as "don't pack"): give it a quarter of a second and its sounds. Glitter stopped under 6 with all four people. Both listeners lost words in the same places ("for strangers", "glitter in the milk", on notes of an eighth of a second or so); probably that, and not who sings, is what to change first.
 
+**Another example does not cure the change of register.** Two new made-up examples that themselves go from low to high were tried on One House's verse into chorus, because a printed voice says his low lines and his high ones are less alike (.57) than with an example sung low (.66). One blind listener, today's voice there twice and tied with itself; one person all through / human / play again: today's **8 / 7 / 8**, the low one 8 / 5 / 6, the low-to-high one 9 / 6 / 7. It holds together a little better and is believed less, its words slurred. So today's stays, and the measure alone would have picked wrong. What the listener hears at the change is air: high up he goes "airier", "younger", "almost feminine".
+
 ## Who makes what
 
 | Part | Files | What it has to do |
