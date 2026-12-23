@@ -188,12 +188,11 @@ For orientation, the project's synthesized guitar scored 63 CLAP / 22 MERT on gu
 
 ## Rebuilding
 
-`python -m tools.band.build <downloads> [folder ...]` re-imports a folder from downloads. It measures pitch, onset and level, writes `index.json`, and copies the files unmodified. Download each instrument into `<downloads>/<folder>/` with `tools/band/fetch.py`, using the repository and path given in that folder's README.
+`python -m banks.tools.build <downloads> [folder ...]` re-imports a folder from downloads. It measures pitch, onset and level, writes `index.json`, and copies the files unmodified. Download each instrument into `<downloads>/<folder>/` with `banks/tools/fetch.py`, using the repository and path given in that folder's README.
 
 Then:
 
-- `python -m tools.band.check` re-runs the pitch, click, level and drum measurements above.
-- `python -m tools.band.feel_fit <groove folder>` re-derives `feel.json`. It needs `mido`, which is in `lab/band-deps`.
+- `python -m banks.tools.feel_fit <groove folder>` re-derives `feel.json`. It needs `mido`, which is in `lab/band-deps`.
 
 ## The guests: what blind listeners said (23 Dec 2026)
 

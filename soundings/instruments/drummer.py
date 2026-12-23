@@ -244,6 +244,7 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6
         one = left + .35 * rng.normal(size=4)
         body, snap, wires = (1.5 * one[0] + 7 * min(0, v - .75), 2.6 * one[1] + 11 * (v - .75), np.exp(.4 * one[2] + 1.6 * np.clip(v - .75, -.4, .25))) if kind == "snare" else (0, 0, 1)
         for k, (_, _, key, info), gain in struck(name, v, rng, used, .28 + .1 * one[3]):
+            gain = np.float32(gain)
             for mic in info["mics"]:
                 y = tilt(tuned(wave(key, mic), cents), bright, 1200)
                 if name == "snare" and k == "crack":  # only the rim's own crack: the drum itself is in the other recording
