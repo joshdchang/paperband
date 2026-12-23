@@ -88,7 +88,8 @@ What is still weak: the singer changes age when the tune climbs or falls a long 
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
-| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." Then, of this one: "7 is directionally better but still not inspired" | My reading: The biggest and most euphoric of the eight, so the nearest. What is missing is a tune worth it; and the made-up man | Stopped. Nothing here goes on as it is |
+| The night's version, with all eight | 23 Dec 2026, 09:10 | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful. Most of the voices are super creepy." Then, of this one: "7 is directionally better but still not inspired" | My reading: The biggest and most euphoric of the eight, so the nearest. What is missing is a tune worth it; and the made-up man | Stopped, then taken up again: see the next row |
+| The same version, after hearing the new songs too | 23 Dec 2026, about 11:35 | "I really do like the opening and chorus of glitter in the milk, just some of the elements there are like a bit too weird. I think it's good. I think it's good you took risks here. Um, but, How can we like? Maybe produce it without the fake vocal and refine some of the structure and elements of it to make it really, really, really good. I think we can get there with glitter in the milk. Don't take this as like a little light pass. Actually, actually go deep on every single part of it and make it excellent." | He likes the opening and the chorus. Too weird: to be found player by player, most likely the machines' clatter, the steel's first bends and the made-up man | Every part made again, no made-up voice: see "Made again" |
 
 ## Sounds used
 
