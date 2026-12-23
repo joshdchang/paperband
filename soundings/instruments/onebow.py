@@ -24,10 +24,10 @@ STEP, LAYERS = 48, 4
 
 
 @lru_cache(None)
-def wood(name, most=4.5):
+def wood(name):
     """(Hz, dB): the box a note is heard through, its hills and holes held to about 4.5 dB either side of its broad shape. As measured, one overtone stood 30 dB over its neighbour on one note and under it
     on the next: true of that cello, and heard as a honk and a saxophone when the notes are words of one line."""
-    z = np.load(Path(__file__).with_name("boxes.npz"))
+    z, most = np.load(Path(__file__).with_name("boxes.npz")), HANDS[name].get("most", 4.5)
     broad = gaussian_filter1d(z[name], 12, mode="nearest")
     return z["hz"], broad + most * np.tanh((z[name] - broad) / most)
 
@@ -187,7 +187,7 @@ def lean(w, last, rng):
 
 # what a long word does. shake: of the vibrato. waits: seconds before it. dB: its level, how far it opens towards two thirds of the way through, and its edge
 LIVES = dict(plain=dict(shake=.15, waits=.9, level=0, opens=0, edge=-1), opening=dict(shake=.75, waits=.45, level=-1, opens=3.5, edge=0), close=dict(shake=.35, waits=.7, level=-2.5, opens=0, edge=-3),
-             last=dict(shake=.1, waits=.9, level=-1.5, opens=0, edge=-3))
+             last=dict(shake=.12, waits=.5, level=-1.5, opens=0, edge=-2.5))
 
 
 def lives(rng):
@@ -200,7 +200,7 @@ def lives(rng):
 
 def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
     """The strokes of one line as the string alone, (n,)."""
-    high = HANDS[name]["high"]
+    high, ease_up, dull_up = HANDS[name]["high"]
     n = round(seconds * SR)
     out = np.zeros(n + SR, "f")
     t = np.arange(0, n + SR, STEP) / SR
@@ -238,9 +238,8 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
             u = (t[on] - w.at) / w.long * 63
             inside = np.clip(np.minimum(u, 63 - u) / 9, 0, 1)
             much = shake * np.clip((t[on] - w.at - (way["waits"] if way else .3)) / .5, 0, 1) * (way["shake"] if way else .5) * (w.long > .5)
-            calm = lambda v: gaussian_filter1d(v, 5, mode="nearest") if way else v  # its quick unevenness, stretched over a long word, is a wobble that never stops
-            p[on] += (.9 * np.clip(np.interp(u, range(64), calm(h["slow"][row]) - .7 * np.median(h["slow"][row][16:48])), -30, 30) + .75 * np.interp(u, range(64), h["shake"][row]) * much) * inside / 100
-            shine[on] = 1.1 * moves * np.clip(np.interp(u, range(64), calm(h["bright"][row])) / 10, -9, 7) * inside + (way["edge"] if way else 0)
+            p[on] += (.9 * np.clip(np.interp(u, range(64), h["slow"][row] - .7 * np.median(h["slow"][row][16:48])), -30, 30) + .75 * np.interp(u, range(64), h["shake"][row]) * much) * inside / 100
+            shine[on] = 1.1 * moves * np.clip(np.interp(u, range(64), h["bright"][row]) / 10, -9, 7) * inside + (way["edge"] if way else 0)
         p += drift / 100
         # the weight of the bow
         g = np.full(len(t), -60.0)
@@ -260,8 +259,8 @@ def draw(name, bows, seconds, rng, shake=1.0, grip=1.0, moves=1.0):
         gain = db(g)
         shine += np.clip(np.interp(p, np.arange(30, 101), arm(name)[1]), -6, 6)
         up = np.clip((p - high) / 7, 0, 1)  # high on the neck a singer opens and does not press
-        gain *= db(np.interp(p, np.arange(30, 101), arm(name)[0]) - 1.8 * up)
-        shine -= 3.5 * up
+        gain *= db(np.interp(p, np.arange(30, 101), arm(name)[0]) - ease_up * up)
+        shine -= dull_up * up
         for w in b.notes:  # and doesn't bark
             shine -= (2 + 3 * up) * np.exp(-np.maximum(t - w.at, 0) / .09) * (t > w.at - .03) if moves else 0
         w5 = np.hanning(41)
@@ -348,10 +347,10 @@ def level_one(name, y):
     return y if loud == 0 else y * np.float32(db(FULL) * HANDS[name]["gain"])
 
 
-# sounds: Hz it is heard between. high: the key from which it opens and stops pressing. longest, many: how much one bow carries. open: its strings
-HANDS = dict(cello=dict(sounds=(60, 7500), longest=2.3, many=4, open=(36, 43, 50, 57), high=60, gain=11.5, tone=[(210, 5, .8), (330, 2, .7), (1500, -3.5, .6), (3200, -1.5, .8)]),
-             viola=dict(sounds=(115, 8500), longest=2.0, many=4, open=(48, 55, 62, 69), high=73, gain=19.0, tone=[(330, 3, .7), (1450, -4, .7)]),
-             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), high=73, gain=7.4, tone=[(400, 2, .7), (2300, -4, .7)]))
+# sounds: Hz it is heard between. high: the key from which it opens and stops pressing, and how much quieter and duller it is seven keys on. longest, many: how much one bow carries. open: its strings
+HANDS = dict(cello=dict(sounds=(60, 7500), longest=2.3, many=4, open=(36, 43, 50, 57), high=(60, 1.2, 2.5), gain=11.5, tone=[(210, 5, .8), (330, 2, .7), (1500, -3.5, .6), (3200, -1.5, .8)]),
+             viola=dict(sounds=(115, 8500), longest=2.0, many=4, open=(48, 55, 62, 69), high=(73, 2, 3.5), gain=13.3, tone=[(330, 3, .7), (1450, -4, .7)]),
+             violin=dict(sounds=(175, 10000), longest=1.6, many=3, open=(55, 62, 69, 76), high=(70, 2.5, 6), gain=7.4, tone=[(300, 3, .7), (2300, -6, .6), (4500, -3, .7)], most=3))
 
 
 def play(name, notes, seconds, seed=0, shake=1.0, grip=1.0):
@@ -386,18 +385,22 @@ def graced(line, rng, much):
 
 
 def drones(name, bows, much, rng):
-    """The open string beside the one being played, let sound for a whole bow where it agrees with every note in it, as an old-time hand does: [Word]. A note marked drone in a part always has one if a string is there."""
+    """The open string beside the one being played, where it agrees with every note over it: [Word]. For a whole bow now and then, as an old-time hand does (much), or under the notes a part marks drone."""
     out = []
     for b in bows:
-        asked = any("+drone" in w.word for w in b.notes)
-        long = b.notes[-1].at + b.notes[-1].long - b.notes[0].at
-        if not asked and (long < .4 or not any(w.lean for w in b.notes) or rng.random() > much):
-            continue
-        low, high = min(w.key for w in b.notes), max(w.key for w in b.notes)
-        held = [w for w in b.notes if w.long > .15] or b.notes
-        fits = [k for k in HANDS[name]["open"] if 2 < low - k and high - k < 15 and all((w.key - k) % 12 in ((0, 3, 4, 5, 7, 8, 9) if asked else (0, 3, 4, 7)) for w in held)]
+        over = [w for w in b.notes if "+drone" in w.word]
+        asked = bool(over)
+        if not asked:
+            over = b.notes
+            if not much or b.notes[-1].at + b.notes[-1].long - b.notes[0].at < .4 or not any(w.lean for w in over) or rng.random() > much:
+                continue
+        held = [w for w in over if w.long > .15] or over
+        good = (0, 3, 4, 5, 7, 8, 9, 10) if asked else (0, 3, 4, 7)
+        fits = [k for k in HANDS[name]["open"] if all(2 < w.key - k < 15 and (w.key - k) % 12 in good for w in held)]
+        if asked and not fits:  # no open string agrees: a finger laid on the next string, a fifth under the lowest of them
+            fits = [k for k in [min(w.key for w in held) - 7] if k >= HANDS[name]["open"][0]]
         if fits:
-            out.append(b.notes[0]._replace(key=fits[-1], hard=max(w.hard for w in b.notes) * .45, lean=False, long=long * .97, stops=False))
+            out.append(over[0]._replace(key=fits[-1], hard=max(w.hard for w in over) * .26, lean=False, long=(over[-1].at + over[-1].long - over[0].at) * .97, stops=False))
     return out
 
 
@@ -428,7 +431,7 @@ def _known(called, name, low, high, about, **ways_of):
     @instrument(called, low, high, ways=("slur", "slide", "cut", "drone"))
     def one(notes, seconds, seed=0, shake=1.0, grip=1.0):
         return play(name, notes, seconds, seed, shake, grip)
-    one.__doc__ = about + " Notes that touch share a bow. cut: a brushed note from above into it. drone: the open string beside it sounds too. shake: how much vibrato, late in long notes only. grip: how hard the bow is held to the string."
+    one.__doc__ = about + " Notes that touch share a bow. cut: a brushed note from above into it. drone: the string beside it sounds too, open where that agrees. shake: how much vibrato, late in long notes only. grip: how hard the bow is held to the string."
 
     @sings(called, up=0 if name == "cello" else 12, press=1)
     @sings(ways_of.get("also", called), up=0 if name == "cello" else 12, press=1)
