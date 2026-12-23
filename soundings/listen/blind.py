@@ -39,7 +39,7 @@ Load the first one and write one line naming the first three sounds you hear in 
 Reading the files is all the scripting there is. No spectrograms, measurements or transcription in place of listening, and don't open anything else on this machine: no other files, folders or threads.
 
 """
-VOICE = """The lead voice is a stand-in that sings vowels without clear words. Don't mark it down for missing words. Do say whether it comes across as a person, and what gives it away if not.
+VOICE = """A lead voice here may sing words, or it may be a stand-in that only hums vowels. If you catch words, write down what you caught, where you lost them, and which line stays with you if one does. If there are none, don't mark it down for that. Either way say whether it comes across as a person, and what gives it away if not.
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference. Describe what you hear before what you would do about it. Answer in plain words, with times.
 """
