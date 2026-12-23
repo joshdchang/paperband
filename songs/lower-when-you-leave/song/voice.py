@@ -2,7 +2,7 @@
 choruses a soft bed with no top; and in the half nobody has heard, the whole street, which has no words for it."""
 import numpy as np
 
-from soundings.sound import SR, band
+from soundings.sound import SR, band, bell, fx, shelf
 from soundings.voice import airy, close
 from soundings.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
@@ -54,11 +54,20 @@ def take(rows, seed, vary, air, late=0.0, much=.6):
 
 def lead():
     plain = ("v1", "v2")  # low down his bends turn to rubber: the verses are nearly talked
-    song = [k for k in s.form if k not in (*plain, "stop")]
-    return take(said(song), 841, .6, .1) + take(said(plain), 841, .6, 0, much=.25) + take(said(("stop",)), 841, .75, 0, much=.6)  # and the last thing is only asked
+    song = [k for k in s.form if k not in (*plain, *LAST)]
+    return take(said(song), 841, .6, .1) + take(said(plain), 841, .6, 0, much=.25) + last()
 
 
-BAND = ("c1", "c2", "wheel", "c3")
+LAST = dict(c3=(.54, .98, 1.5, .26, -.003), bet=(.5, .97, 1.6, .24, 0), stop=(.12, .84, 3.4, .24, .012))
+
+
+def last():
+    """In the last chorus nothing is held back: every bend is his whole bend, no word is cut short, and there is more edge on it. Three listeners out of three chose this over the straight one, and only here."""
+    y = close.lead(s, said(LAST, short=1), LAST, vary=.75, reach=.04, gestures=Gestures(), touch={k: v for k, v in TOUCH.items() if k[0] in LAST})
+    return fx(y, bell(2900, 1.5, .8), shelf(6500, 4))
+
+
+BAND = ("c1", "c2", "wheel")
 ALSO = ("c1", "c2", "wheel", "c3", "bet")
 THIRD = ("c1", "c2", "wheel", "c3", "bet")
 

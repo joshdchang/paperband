@@ -17,9 +17,9 @@ FULL = dict(c1=0, c2=.6, wheel=1, c3=1.6)
 PLAN = dict(drums=dict(pass_=6.3, v1=2.2, c1=5.8, after=5.3, v2=2.2, c2=6.3, wheel=6.6, bridge=-9, half=8.2, again=-16, back=(-2, 6.5), c3=7.2, bet=5.8),
             bass=dict(pass_=5, v1=2, c1=4.5, after=4, v2=2, c2=5, wheel=5, bridge=-6, half=6.3, again=-14, back=(-1, 4), c3=5.6, bet=4.5),
             walls=dict(come=2, pass_=5.5, v1=-4, c1=2.6, after=4.5, v2=-4.5, c2=3.2, wheel=3.6, bridge=-5, half=4.2, again=-5, back=(-7, 3.5), c3=4.2, bet=3.5),
-            top=dict(pass_=-6, v1=-12, c1=-8, after=-7, v2=-12, c2=-7.5, wheel=-7, half=-5, c3=-6, bet=-8), tune=dict(half=6.8, again=-12), near=dict(c1=-6, c2=-5.5, wheel=-5.5, c3=-5, bet=-6), bed=dict(c1=-5, c2=-4, wheel=-3.5, c3=-3), crowd=dict(c2=-7, half=2, c3=-4))
+            top=dict(pass_=-6, v1=-12, c1=-8, after=-7, v2=-12, c2=-7.5, wheel=-7, half=-5, c3=-6, bet=-8), tune=dict(half=6.8, again=-12), near=dict(c1=-6, c2=-5.5, wheel=-5.5, c3=-8.5, bet=-11), bed=dict(c1=-5, c2=-4, wheel=-3.5, c3=-3), crowd=dict(c2=-7, half=2, c3=-4))
 PLAN = {b: {("pass" if k == "pass_" else k): v for k, v in row.items()} for b, row in PLAN.items()}
-SING = dict(v1=1.8, c1=3.4, v2=2, c2=4, wheel=4.2, bridge=1.5, half=2.5, again=0, c3=4.8, bet=4.2, stop=-1)
+SING = dict(v1=1.8, c1=3.4, v2=2, c2=4, wheel=4.2, bridge=1.5, half=2.5, again=0, c3=5.6, bet=5.2, stop=-1)
 FADE = dict(bridge=-3, half=1.5, again=-3, stop=0)
 TONE = USUAL["tone"] | dict(again=lambda y: fx(y, bell(260, -4, .7), shelf(5000, 3)), third=lambda y: fx(y, bell(260, -4, .7), shelf(5000, 3)), tune=lambda y: fx(y, bell(2600, 2, .8)), sweep=lambda y: fx(y, bell(1000, -2, .7)), wall=lambda y: fx(y, bell(1100, -2.5, .6), bell(3000, -2, .8)), wide=lambda y: fx(y, bell(350, -2, .7), bell(2700, -2.5, .8)), lead=lambda y: fx(y, bell(260, -3, .7), bell(1500, 2, .7), bell(3000, 3, .8), shelf(6500, 1)),
                             shine=lambda y: fx(y, bell(250, -8, .6), bell(900, -4, .8), shelf(5000, 4)))

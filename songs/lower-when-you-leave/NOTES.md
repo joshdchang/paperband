@@ -85,3 +85,10 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
   van goes by and when it stops, the first version's guitars ring as well (`sweep`). No air on her voice where the band stops. The verses are nearly talked: far fewer bends low down, where listeners laughed.
 - **Fourth listen to the middle**: 9 again at the band under HALF, 8 at the first chorus, would replay all three clips ("Yes, very much. The quiet part earns the arrival of the loud part"). That is three listeners in a row. Asked for more room for the half's tune: the chords are 1 dB down, the tune 1 up.
   Still true: "I would have called it a flute... before I called it a human voice."
+- **The opening is settled**: the new guitars over the old weight beat the old opening, 85% sure, 8.5 ("the most convincing band of the four... I can follow the players and still get the full shock of the entrance").
+- **The ending, twice more, still lost to the first one**, 80% each. First because the motor had gone quiet under the last question: "makes the little remaining voice hurt more". Put back. Then only because of the voice in the last chorus: "a much stronger sense of someone trying to sing over the band".
+  The straight, doubled, even singer is right for the first two choruses and wrong for the last. So in the last chorus, the bet and the question she has every bend back, no word is cut short, the other two stand further behind, and for the last four bars the right hand
+  stops strumming and lets it ring.
+- The snare with a body (`weight=8, flams=.4`, from the instruments lane): a listener couldn't tell the two mixes apart. It stays, because it was right alone.
+- **Fifth listen to the middle**: 8, would replay everything. The picked guitar and "the drop" after it, again not to be touched.
+
