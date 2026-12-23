@@ -3,6 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
+from soundings import SR
+from soundings.person import vocal
+from soundings.person.takes import pitch
 from soundings.voice import worded
 from soundings.voice.gesture import Gestures
 from soundings.voice.lead import sung_by
@@ -75,7 +78,7 @@ WHO = "tenor"
 
 def lead(who=WHO):
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    return sung_by(who, s, TUNE, HOW, gestures=Person, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, seeds=dict(v2=2))
+    return sung_by(who, s, TUNE, HOW, gestures=Person, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, seeds=dict(end=2))
 
 
 def hummed():
@@ -83,9 +86,15 @@ def hummed():
     return lead("hum")
 
 
-def two():
-    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them."""
-    return worded.others(s, page.sings("two"), "aunt", pan=.12)
+def two(size=1.09):
+    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them.
+    size: a longer throat on the same notes. As she came, five listeners heard a girl."""
+    y = worded.others(s, page.sings("two"), "aunt", pan=.12)
+    side = np.abs(y).max(0) / np.abs(y).max()
+    at = int(s.at(s.S("bridge")) * SR)
+    x = (y[at:] / side).mean(1)
+    y[at:] = vocal.move(x, pitch(x), size=size)[:, None] * side
+    return y
 
 
 PLAYERS = dict(lead=lead, hummed=hummed, two=two)

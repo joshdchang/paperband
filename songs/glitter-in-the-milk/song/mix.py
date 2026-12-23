@@ -17,7 +17,7 @@ PLAN = dict(
     sequence=dict(lean=(-22, -16), floor=-12, v1=-13, pre1=-10, c1=-6, go=-3, v2=-12, pre2=-8, c2=-5, rise=(-10, 2), c3=-4, sky=-3, c4=(-3, 0)),
     wash=dict(floor=-7, c1=-1, go=0, c2=0, rise=(-16, 2), c3=-5, sky=-5, c4=-4),
     sky=dict(c3=2.5, sky=3, c4=.5),
-    glitter=dict(c1=-8, c2=-6, c3=-8, sky=-9, c4=-8),
+    glitter=dict(c1=-8, c2=-6, c3=-9, sky=-9, c4=-8),
     roll=dict(rise=(-17, -7)),
     runner=dict(floor=-2, v1=-3, pre1=-3, go=-4, v2=-3, pre2=-3, open=-.5, rise=(-3, -14)),
     across=dict(open=-3, rise=(-6, -24)),
@@ -58,7 +58,7 @@ def treat(x, d):
 
 
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL["yields"] | dict(strum=5, row=3, steel=4, pad=3, saws=4), hall=USUAL["hall"] | dict(steel=.05, row=.22, stalls=.08, beam=.18, saws=.1, sparks=.2, hurry=.1), near=USUAL["near"] | dict(stalls=.05), stops=STOPS, loud="c1", asis=("drums",), crew=("after", "other"),
-            treat=treat, throw=-17, duck=dict(low=4, sequence=3, strums=2, wash=6, sky=2), clear=dict(low=5, sky=3, wash=4, sequence=5, strums=4, runner=2, barn=2), sides=.25, wide_from=125, lifts=page.lifts() | dict(lead=[(s.S(k), -1.5) for k in ("c1", "c2")]), wide=dict(strum=6, row=5, pad=5, saws=5, sparks=4, twelve=4, joiners=4, fingers=2, stalls=3))
+            treat=treat, throw=-17, duck=dict(low=4, sequence=3, strums=2, wash=6, sky=2), clear=dict(low=5, sky=3, wash=4, sequence=5, strums=4, runner=2, barn=2), sides=.25, wide_from=125, lifts=page.lifts() | dict(lead=[(s.S(k), -1.5) for k in ("c1", "c2")], over=[(s.S("c3") + b, -2) for b in range(3, 8)]), wide=dict(strum=6, row=5, pad=5, saws=5, sparks=4, twelve=4, joiners=4, fingers=2, stalls=3))
 
 if __name__ == "__main__":
     DESK.out(SLUG, TITLE)

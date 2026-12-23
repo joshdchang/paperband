@@ -32,7 +32,7 @@ def said():
 
 def lead():
     """The one who milks: a man who doesn't exist, an octave under the page. The second time round, the first "was it loud" is only asked."""
-    return sung_by("tenor", s, said(), HOW, vary=.5, reach=.03, touch=TOUCH | {("c2", 0): .72})
+    return sung_by("tenor", s, said(), HOW, vary=.5, reach=.03, touch=TOUCH | {("c2", 0): .72}, seeds=dict(v2=3, open=3))  # of three takes of each, the ones where he stays one person when the tune falls an octave
 
 
 def hummed():
