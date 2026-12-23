@@ -1,4 +1,4 @@
-"""A roomful of people who stamp and clap. kit.py plays them, each as a stem of its own."""
+"""A roomful of people who stamp and clap. small_kit.py plays them, each as a stem of its own."""
 from functools import lru_cache
 
 import numpy as np

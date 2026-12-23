@@ -18,7 +18,7 @@ left hanging. As good as the records he loves. Not a copy of anybody.
 - **Nobody's voice is copied.** No recording of Elias Hix, Billie Eilish or any other artist is ever given to the model as an example, trained on, or matched
   by ear or by number. The isolated voices in `/home/t3code/Music/Soundings/lab` (read only) are *measured* for behaviour: when a word lands, how long it is
   held, how it is let go. Never for the sound of the voice. They never leave this machine and never go to a listener.
-  The one level that is matched is how such records are balanced, in a few broad bands, and only to the middle of several of them (`desk.RECORDS`), never to one man's.
+  The one level that is matched is how such records are balanced, in a few broad bands, and only to the middle of several of them (`vocal.RECORDS`), never to one man's.
 - The model's own English and Chinese examples (`SoulX-Singer/example`) are cut from famous records. Never use them as a voice.
 - Josh's own takes in `private/takes` stay on this machine. They may be measured. Turning one into the new singer's voice is allowed here, never sent to a listener.
 - Voices to start from: VocalSet (CC BY 4.0, credit it), or anything else free for commercial use whose singers agreed to it.
@@ -71,7 +71,7 @@ Made by `python -m soundings.person.who`, from nothing but the free recordings; 
 | the old man, all of that together | 2, 2 | 4 | `ember-735`, `heath-979` |
 
 So the voice was put right, and **what is left is the performance**: the same man is 6 when he follows somebody who really sang it and 3 or 4 when he has only the page. "Stay till the static should feel like one continuous expenditure of breath… I can hear the individual syllables being placed."
-Nothing written down has moved that: words joined, a softer t in "static", other seeds, more weight on the words that matter (`desk.weigh`, 1 dB between big and little words before, over 2 after) and two soft layers were not heard as more human. What would: somebody sings it once, and he follows that. Don't write more rules.
+Nothing written down has moved that: words joined, a softer t in "static", other seeds, more weight on the words that matter (`vocal.weigh`, 1 dB between big and little words before, over 2 after) and two soft layers were not heard as more human. What would: somebody sings it once, and he follows that. Don't write more rules.
 
 Still wrong with him: he is taken for 40 to 50, "low, restrained, plainspoken", and he is meant to be in his twenties. The same sentences played at 1.06 are "30 to 40", "slightly nasal", full 5 to 6 and too like the man who talked.
 
@@ -118,7 +118,7 @@ Still wrong with him: he is taken for 40 to 50, "low, restrained, plainspoken", 
 | scoop into a note after silence | .03 to .15 semitones | .35 |
 
 So "bored" and "singery" are one thing: a man kept down where nobody opens his mouth, with a booth's dull sound, holding everything at one strength. They start straight on the note, say it, let it go, and mean one word more than the next. What was done: the song goes up three semitones; `vocal.forward` brings his vowels to the balance those records share; `tune` and `ride` nearly off; (the example got the same balance too; see below).
-Six semitones up was too many: "a real tug", "makes me believe the second come on", but "androgynous", "almost girlish" (`quartz-413`; the low one "the closest to the young man I pictured… slightly resigned"; `Z76` last again, "performing the line"). **What works, `fjord-311`** (hidden pair first and second, `Z76` last, "by far the most singery"): the plain example, sung six semitones up, brought down three with a throat 6% longer (`desk.move(size=1.06)`), then `forward` .75: "raw", "close, warm and reasonably full", "a genuine pleading quality", "early to mid-20s", "I'd believe the guitar and I'd stay for the verse". It beat the same men an octave under the page and dull, who had won `pine-862` an hour before ("sleepy", "covered and somewhat muffled"). The balanced example gave "a rough catch" and an edge, so the balance goes on afterwards and not into the example. So the song goes up three, not four. Still wrong: the second "come on" "needs to cost him a little more", the middle of "lights" goes still, and the last breath "sounds pasted on" (breaths are 7 dB lower since).
+Six semitones up was too many: "a real tug", "makes me believe the second come on", but "androgynous", "almost girlish" (`quartz-413`; the low one "the closest to the young man I pictured… slightly resigned"; `Z76` last again, "performing the line"). **What works, `fjord-311`** (hidden pair first and second, `Z76` last, "by far the most singery"): the plain example, sung six semitones up, brought down three with a throat 6% longer (`vocal.move(size=1.06)`), then `forward` .75: "raw", "close, warm and reasonably full", "a genuine pleading quality", "early to mid-20s", "I'd believe the guitar and I'd stay for the verse". It beat the same men an octave under the page and dull, who had won `pine-862` an hour before ("sleepy", "covered and somewhat muffled"). The balanced example gave "a rough catch" and an edge, so the balance goes on afterwards and not into the example. So the song goes up three, not four. Still wrong: the second "come on" "needs to cost him a little more", the middle of "lights" goes still, and the last breath "sounds pasted on" (breaths are 7 dB lower since).
 He is still softer in the throat than any of them, which no equaliser changes: that has to come from how he is sung, and Josh singing it once is the best source of that there is.
 
 ## Phrasing
@@ -137,7 +137,7 @@ were kept apart from choruses. Reasons, with what they were read from:
 - **The end of a line fades.** The last word is 15 dB down when it stops.
 
 **What `perform` does with all that, since 23 Dec 2026: very little.** Holes, dropped words, a hanging word and a bend for every note were written from this list, and were heard as "words stopped early", "assembled", "slippery" (2 and 3 out of 10 for a living man; the page's own notes 4). They are deleted.
-It joins lines sung on one breath, holds each word until the next one's mouth closes it, lands the words that matter 10 to 50 ms late, and says which words he leans on (`hard`), which `desk.weigh` puts back after the finish has evened them out. The list stays true of singers, and is for judging a take by.
+It joins lines sung on one breath, holds each word until the next one's mouth closes it, lands the words that matter 10 to 50 ms late, and says which words he leans on (`hard`), which `vocal.weigh` puts back after the finish has evened them out. The list stays true of singers, and is for judging a take by.
 
 **Calling it.** `perform(as_written(TUNE), {"h1": Way(1), "v1": Way(0)}, spelt=SPELT)`. `Way(sung, hard, manner)`: 0 is told to one person and 1 is sung; everything left out is read from the page. Pass the same `spelt=` as the engine gets. `seed=` gives another performance.
 He sings up to 40 seconds in one go (`engine.LONGEST`). Ask for several seeds and take one whole: joining them puts back what one go took away.
@@ -156,12 +156,12 @@ he sings through his nose, and hide `m4p` among the clips: a listener who doesn'
 
 ## Takes and finish
 
-`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy (or that singer's verse) hidden in six of them; it came last in all six.
+`takes.py` picks and joins, `vocal.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy (or that singer's verse) hidden in six of them; it came last in all six.
 
 ```python
 heard = takes.hear_all([wavs], start, lines)          # or takes.hear(sung, sung.piece.lines) for what engine.takes gives
 takes.ask([wavs], words="...")                        # one blind listener ranks takes of a line: about three minutes. Any other question: ask(wavs, "...")
-v = desk.Vocal(SCORE.N, SCORE.U, kind="folk")         # or "pop"
+v = vocal.Vocal(SCORE.N, SCORE.U, kind="folk")         # or "pop"
 v.section(lines, heard, dict(up=[..], up2=[..]), full=1, order=[names, best first], want={(8, 8): name})   # full=.1 and no layers is a verse
 v.save("build/parts")                                 # lead.wav is the WHOLE vocal in stereo: silence for the song's doubles, throw=None, no hall and near on lead, no TONE["lead"]
 ```
@@ -175,8 +175,8 @@ v.save("build/parts")                                 # lead.wav is the WHOLE vo
 - **The finish turned "demo" into "closest to a finished record"** on the same take. What does it: words evened by hand first (a line that steps back is brought up as a line), three gentle compressions, a little warmth, s's softened twice.
 - **Air over 12 kHz doesn't matter.** None, some and 8 dB more were the same clip to a listener.
 - **Copies of him are not people.** Harmonies borrowed from his own doubles: "several copies of the same mouth", "hollow". Two other men singing the harmony softly, and no doubles, came first; with two doubles and an octave added, second; the copies came behind him alone. So `up` and `up2`
-  should be sung by two different men on `desk.harmony(...)`. The preference is slight ("I could easily be responding to a very small difference").
-- **On the records** (split, so roughly): a chorus voice is 3 to 6 dB over the band from 500 Hz to 4 kHz and at or under it in all; quiet verses 8 to 12. Verses are nearly mono, big choruses very wide. `desk.over` lays a voice at that level.
+  should be sung by two different men on `vocal.harmony(...)`. The preference is slight ("I could easily be responding to a very small difference").
+- **On the records** (split, so roughly): a chorus voice is 3 to 6 dB over the band from 500 Hz to 4 kHz and at or under it in all; quiet verses 8 to 12. Verses are nearly mono, big choruses very wide. `vocal.over` lays a voice at that level.
 - **Not settled:** folk and pop kinds could not be told apart with borrowed layers. Against one raw take of the same man, the finished chorus with two friends came first with moderate confidence, though the listener said of the raw one "the man I want to hear": the friends still move with him "too perfectly", and
   cloud his words a little. Looser timing (`loose`) and less low end were not heard as a change. Next to try: friends sung with their own phrasing, breaths and endings, before anything more is done here.
 

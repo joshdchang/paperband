@@ -31,7 +31,7 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 
 ## Decisions
 
-- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/players/ice.py`).
+- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/world/ice.py`).
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
 - SINGS rings, then the band stops for two beats before "when it's holding": a small hole in every chorus. Only in the last chorus is SING! cut short, and the bar after it is empty of band and voice. It is the ending, in small.
 - The last chorus says "I only sing when I'm holding". Then he stops singing.

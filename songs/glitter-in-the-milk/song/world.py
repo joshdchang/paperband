@@ -1,4 +1,4 @@
-"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/players/milking.py). And one milk bottle.
+"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/world/milking.py). And one milk bottle.
 
 Each machine is switched on by hand, one stall at a time, walking away from you; at the end they go off in the other order, coming back."""
 import numpy as np

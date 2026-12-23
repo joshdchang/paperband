@@ -124,7 +124,7 @@ def play(events, seconds, seed=0):
     recent = defaultdict(lambda: deque(maxlen=2))
     n = int(round(seconds * SR))
     stems = {}
-    for name in ("stomps", "claps_all"):  # a roomful of people, in guests.py: a stem each
+    for name in ("stomps", "claps_all"):  # a roomful of people, in crowd.py: a stem each
         if some := [(t, v) for t, k, v in events if k == name]:
             from . import crowd
             stems[name] = crowd.crowd(name, some, seconds, seed)

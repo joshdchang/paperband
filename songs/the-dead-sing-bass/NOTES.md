@@ -25,7 +25,7 @@
 - 136 played at 165 is about three semitones up: that, 12 bits and a squeeze are the colour ([Reverb, by a search summary; the page refused us](https://reverb.com/news/the-samplers-behind-90s-jungle-and-drum-and-bass)). Bars that delay a snare or leave the first beat empty are what people remember ([Amen break](https://en.wikipedia.org/wiki/Amen_break)).
 - Bass from reggae: a tune of its own, at half the speed of the drums.
 - Not read anywhere, my own reading: things are taken away more than added, and the sub has nothing else near it.
-- Ours is played by `band/drummer.py` at 138, two bars, and cut up on the page. No famous break is anywhere in it.
+- Ours is played by `instruments/drummer.py` at 138, two bars, and cut up on the page. No famous break is anywhere in it.
 
 ## What is withheld, and when it arrives
 
@@ -33,7 +33,7 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 
 ## Decisions
 
-- Made-up people only, from the voices lane's syllables (`VOICES/people`), through `players/square.py`. No real singer.
+- Made-up people only, from the voices lane's syllables (`VOICES/people`), through `instruments/square.py`. No real singer.
 - The hook, three rounds, listeners told only the scene. Round 1, twelve: "come in, come in" first, "don't get up" second. "The person in the empty chair actually has somewhere to come in." So the second call is sometimes left empty. Round 2, six: "come in, come in, the dead sing bass, don't get up, don't get up" first, both times it was in the pile; "send the second *up* to the high note and cut it dead". Round 3, four, one of them the second half of the chorus: "come in / (hole) / the dead come in from underneath" first, both times it was in the pile ("I can summon the whole call-and-answer shape immediately"); then the clipped "up"; the old version last. "Put *in* an octave below its first appearance and cut it off… for just an instant, she's singing their part." Done: cut off in the first two choruses, and in the last one she stays down there. The chorus is the clipped "up" half and then this.
 - One word changes in the last chorus: "I kept the low one warm" is "you kept the low one warm".
 - The title first got a big falling tune of its own (`plunge`). It came tenth of twelve. It is now the line the call lands on.
@@ -51,4 +51,4 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 | Feet | `banks/guests/people` | CC0 |
 | Chair, breath, a step | FSD50K, see `found/SOURCES.json` | CC0 |
 | The square | people who don't exist, made in the voices lane from VCTK talkers | CC BY 4.0 (VCTK) |
-| Sub | ours, `players/floor.py` | ours |
+| Sub | ours, `instruments/floor.py` | ours |

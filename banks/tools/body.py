@@ -1,4 +1,4 @@
-"""Make soundings/guitar/body.npz: what a guitar's body does to the strings, from one struck at the bridge.
+"""Make soundings/instruments/guitar/body.npz: what a guitar's body does to the strings, from one struck at the bridge.
 
     python banks/tools/body.py qualified_selected_impulses.mat
 

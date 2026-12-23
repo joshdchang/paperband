@@ -1,4 +1,4 @@
-"""The guitar's relatives, played: a banjo and a mandolin. The instruments are guitar/family.py, the fingers are the acoustic guitar's. (A 12-string takes a guitar's hands and patterns, so it is
+"""The guitar's relatives, played: a banjo and a mandolin. The instruments are instruments/guitar/family.py, the fingers are the acoustic guitar's. (A 12-string takes a guitar's hands and patterns, so it is
 acoustic.picked(body="twelve"). Give it fewer notes than six strings: every one is two, and all of them ring.)
 
 banjo      soft bare fingers on four strings and the short fifth. Shapes low to high with the short one last, "00000" is open G: D G B D g

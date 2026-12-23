@@ -1,4 +1,4 @@
-"""Who plays. Everybody here is part of a train (soundings/players/railway.py), and everybody can be asked to play either the song on board or the reel that goes past
+"""Who plays. Everybody here is part of a train (soundings/world/railway.py), and everybody can be asked to play either the song on board or the reel that goes past
 the field: each player takes the score it should read.
 
 What each does: the freight is the kick, a boxcar door the back beat, the rail joints the hat, couplings and chains the lift in the choruses.

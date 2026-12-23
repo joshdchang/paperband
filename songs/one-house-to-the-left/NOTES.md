@@ -36,8 +36,8 @@ part's mood. [Oral history](https://www.vice.com/da/article/never-meant-the-comp
 
 ## Sounds
 
-- Bells: our own model, `soundings/players/bells.py`, set beside a real bell (FSD50K 76405, CC0, measured, not played).
-- Tapped guitars: our own, `soundings/players/clean.py`, the string engine of the acoustic on a solid body with pickups.
+- Bells: our own model, `soundings/instruments/bells.py`, set beside a real bell (FSD50K 76405, CC0, measured, not played).
+- Tapped guitars: our own, `soundings/instruments/guitar/clean.py`, the string engine of the acoustic on a solid body with pickups.
 - Oak: USC Red Library "Big Wood Creaks" (CC0), `found/SOURCES.json`.
 - Drums, bass, held guitars: the shared players (`banks/README.md`).
 

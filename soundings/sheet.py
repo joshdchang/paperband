@@ -242,7 +242,7 @@ class Sheet:
                 out.append(k)
         return out
 
-    # what each kind of player in players/ensemble.py wants to be handed
+    # what each kind of player in ensemble.py wants to be handed
     def drums(self, turned=1.0):
         rows = {k: self.by_bar(k) for k in (*BIG, *SMALL) if any((k, b) in self.cells for b in range(self.total))}
 

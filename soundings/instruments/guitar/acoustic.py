@@ -1,7 +1,7 @@
 """Acoustic guitar, and one electric that glides.
 
 For a new song say body="wood" to strum: the string model under a hand that phrases, with the tone the records he loves share. One picked guitar that carries a song, alone,
-under a singer or behind another guitar, is body="measured": guitar/flattop.py, six strings with fingers on them and a measured body, and "twelve" is that with twelve. The measured strings,
+under a singer or behind another guitar, is body="measured": instruments/guitar/flattop.py, six strings with fingers on them and a measured body, and "twelve" is that with twelve. The measured strings,
 strummed, lost every listen to "wood", about eighteen of them. The defaults are the older instruments, kept because finished songs are played on them. Recorded strings, every fret at three strengths from 24-bit originals, were built and heard against "wood" four times and lost every time:
 "different recorded sound triggered", "an electric, amplified twang". One string at a time is not a guitar.
 

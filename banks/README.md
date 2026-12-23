@@ -10,9 +10,9 @@ Recorded sounds shared by every song. `make-song` songs read them from here. Do 
 | `field` | Dogs, gates, crickets, cicadas, swallows, drumsticks, one man whistling. Names are the numbers on the site | bigsoundbank.com, Joseph Sardin | CC0 (its licence page) |
 | `water` | A pool at night, a dive, a ladder, a sprinkler, and humpback whales. Numbers are Freesound's | freesound.org (site previews); NOAA and US Navy SanctSound HI01 for the whales | CC0, each read on its page 22 Dec 2026; the whales are a US government recording with no licence line, so credit NOAA / US Navy SanctSound |
 | `usc` | Noises made for old films: `wheel` (a flapper wheel, clean separate ticks), `tenspeed` (bicycle freewheel, close), `bell` (bicycle), `shack` (wooden screen door, creak and slam), `rainbird` (sprinkler, ticks eighths at 168), `wings`, `dogsmall` and `dogout` (single barks), `kids` (playing outside), `church`, `train` (English whistle, long), `swallows` | USC Optical Sound Effects Library on archive.org, items `SSE_Library_*` and `Red_Library_*` | CC0 |
-| `trains` | A railway as an instrument: freight on a boxcar floor (a kick), a boxcar door, rail joints one at a time, couplings, struck rail, chains, a crossing bell (F), a station chime, a diesel's horn, four steam whistles that hold a note (`haunting` is a boat at A3 with 19 clean overtones, good enough to sing with), wheels at 20 and 50 mph, a departure board. Where the good hits are: `soundings/players/railway.py` | archive.org, USC Hefner Archive / Sunset Editorial, digitised by Craig Smith; the board is Freesound 261244 | CC0, each in `trains/SOURCES.json` |
+| `trains` | A railway as an instrument: freight on a boxcar floor (a kick), a boxcar door, rail joints one at a time, couplings, struck rail, chains, a crossing bell (F), a station chime, a diesel's horn, four steam whistles that hold a note (`haunting` is a boat at A3 with 19 clean overtones, good enough to sing with), wheels at 20 and 50 mph, a departure board. Where the good hits are: `soundings/world/railway.py` | archive.org, USC Hefner Archive / Sunset Editorial, digitised by Craig Smith; the board is Freesound 261244 | CC0, each in `trains/SOURCES.json` |
 | `street` | A street at the end of the day, numbers are Freesound's: 541151 and 541154 children playing (one calls C then B flat at 10.98 s of the second), 393657 a ball on concrete, 616862 a skipping rope, 399449 a cemetery gate, 788015 a wooden gate's latch, 513359 running along a porch and a screen door, 441335 a small bell, 350320 a Victrola being wound, 18627 the surface of a 78 | freesound.org (site previews) | CC0, each read on its page 22 Dec 2026 |
-| `street/tine` | One tine of a small music box (FSD50K 157263, "spieluhr10.wav" by baujahr66): the comb in `soundings/players/van.py` | FSD50K | CC0 |
+| `street/tine` | One tine of a small music box (FSD50K 157263, "spieluhr10.wav" by baujahr66): the comb in `soundings/instruments/musicbox.py` | FSD50K | CC0 |
 | `dusk` | A street in summer, each good enough to be an instrument: `lighthum` (a bulb's hum, B flat 2 less a little, steady for minutes: a bass or a buzzing pad), `f173047` `f173048` `f173054` (a toy guitar strung with elastic, a rubbery pluck), `f268586` (a blown bottle that holds a note), `doorchime` `storechimes` (clean bells), `dropball` (a ball bouncing, close), `screendoor` `screendoor2` `shackdoor` `f89739` (slams that make a snare), `sprinkler` (ticks straight eighths at 163 beats a minute), `f433861` (a bicycle hub, single clicks), `f335983` `f394174` (fireworks, for a crash cymbal), `f420400` (running on a road), `playground`, `dagwood` (a man calling "Blondie" on two falling notes). Where the good hits are and what note each plays: `songs/not-yet/song/band.py` | USC Hefner Archive / Sunset Editorial on archive.org, digitised by Craig Smith; `f` numbers are Freesound's, through the FSD50K set | CC0, each in `dusk/SOURCES.json` |
 | `records` | Three old records at true speed, cleaned: "Dengozo" by marimbas (1923, in B flat, 160 to the minute) and by a brass band (1914), and "I Am the Edison Phonograph" (1906, a man speaking as the machine). Times of the useful bars and words: `songs/suppers-almost/song/samples.py` and `world.py` | archive.org, see `songs/suppers-almost/NOTES.md` | Public domain in the US (recordings published through 1925); other countries differ |
 | `video` | What every film is drawn on and with. `tex`: paper, wax, hatching, holes and film grain, made in code (`soundings film setup` makes them again). `fonts`: three handwritings, rarely needed | `tex`: `soundings/video/engine.py` and `wax.py`. `fonts`, Google Fonts: Reenie Beanie (James Grieshaber, Typeco), Nothing You Could Do (Kimberly Geswein), Gaegu (The Gaegu Project Authors) | `tex`: ours. `fonts`: SIL Open Font License 1.1 |
@@ -29,16 +29,16 @@ Everything above that says CC0 needs none. These do:
 
 | What | Used by | The line to print |
 | --- | --- | --- |
-| `band/rhodes` | any song that plays `keys.play("rhodes", ..)`; none does yet | jRhodes3d by Jeffrey Learman, https://github.com/sfzinstruments/jlearman.jRhodes3d, CC BY 4.0 |
-| `band/groove_midi`, and what is measured from it in `soundings/band/feel.json` and `soundings/band/hands.json` | any song that calls `feel.humanize`, or `ensemble.drums(kit="live")` or `ensemble.feet` | Jon Gillick, Adam Roberts, Jesse Engel, Mark Sandler and David Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019. Groove MIDI Dataset, Google Magenta, CC BY 4.0 |
-| GuitarSet: not a bank and never heard, but `soundings/guitar/hand.json` is measured from it | `acoustic.charted` (Hold Still) and the guitar stems of Stay Till the Static | Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, https://zenodo.org/records/3371780, CC BY 4.0 |
+| `band/rhodes` | any song that plays `instruments.play("rhodes", ..)`; none does yet | jRhodes3d by Jeffrey Learman, https://github.com/sfzinstruments/jlearman.jRhodes3d, CC BY 4.0 |
+| `band/groove_midi`, and what is measured from it in `soundings/instruments/feel.json` and `soundings/instruments/hands.json` | any song that calls `feel.humanize`, or `ensemble.drums(kit="live")` or `ensemble.feet` | Jon Gillick, Adam Roberts, Jesse Engel, Mark Sandler and David Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019. Groove MIDI Dataset, Google Magenta, CC BY 4.0 |
+| GuitarSet: not a bank and never heard, but `soundings/instruments/guitar/hand.json` is measured from it | `acoustic.charted` (Hold Still) and the guitar stems of Stay Till the Static | Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, https://zenodo.org/records/3371780, CC BY 4.0 |
 | The man who sings words, `soundings/person/who.py`. Not a bank: four sentences read by one of VCTK's talkers (p363) are what he is made from, and they are never heard themselves | any song with words sung by `him` | Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower, and sung anew by a model as another man) |
 | WeSpeaker's `voxceleb_resnet34_LM`, which tells one speaker from another. Never heard: it only checks that he is nobody | `python -m soundings.person.who far` | WeSpeaker, https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM, CC BY 4.0 |
-| The whales in `water` | `soundings/players/whales.py` | NOAA Office of National Marine Sanctuaries and US Navy, SanctSound (no licence line is printed beside it; credit them) |
+| The whales in `water` | `soundings/world/whales.py` | NOAA Office of National Marine Sanctuaries and US Navy, SanctSound (no licence line is printed beside it; credit them) |
 
 `band/strings` asks, but does not require, that its raw samples not be sold. `records` is public domain in the US only.
 
-`soundings/guitar/steel.npz`, the table behind the guitar that is made in code, is measured from a few seconds of a commercial recording ("Paper Teeth"). It
+`soundings/instruments/guitar/steel.npz`, the table behind the guitar that is made in code, is measured from a few seconds of a commercial recording ("Paper Teeth"). It
 holds how loud each overtone is and how fast it fades, no sound. `archive/first-engine/tools/ice/maple_analysis.py` made it.
 
 Songs of the first engine used more, and its credits are in `archive/CREDITS-v1.md`: the Salamander piano (CC BY 3.0) and one bend by 18hiltc (CC BY 3.0). Neither is in these banks.
@@ -67,7 +67,7 @@ What is in `field`: 0112 dog indoors, 0288 dogs, 0303 grinding metal gate, 0425 
 
 What is in `water`: 209459 bottom of a pool, 399247 gate made of metal pipes (a pitched ring), 435223 struck tube, 529787 busy outdoor pool, 529794 feet on a
 five-metre board and a dive, 637823 body splash, 675573 sprinkler ticking, 679390 hand slapping water, 767343 hands and feet on a metal ladder,
-whaleHI01 one humpback close up, whale-pod-a and -b a whole pod, whale-cry one clear cry, whale-whoop two whoops cut from the same pod recording. `soundings/players/whales.py` turns the whales into an instrument that sings any line
+whaleHI01 one humpback close up, whale-pod-a and -b a whole pod, whale-cry one clear cry, whale-whoop two whoops cut from the same pod recording. `soundings/world/whales.py` turns the whales into an instrument that sings any line
 and a choir that follows the chords.
 
 `guitar`, `bass` and `drums` were cut, tuned and indexed by `banks/tools/rock.py` from the original downloads, which are still in `/home/t3code/Music/Dog-Star/downloads`.
@@ -79,21 +79,21 @@ releases of github.com/PeterL1n/RobustVideoMatting. Its code is GPL-3.0. Only it
 
 ## What the acoustic guitar is measured from
 
-`soundings/guitar/flattop.py` plays no recording. Two sets of measurements are in it, and they need a credit where credits are given:
+`soundings/instruments/guitar/flattop.py` plays no recording. Two sets of measurements are in it, and they need a credit where credits are given:
 
-- **The body** (`soundings/guitar/body.npz`, made by `banks/tools/body.py`): R. Mores, "Archive for the acoustical documentation of classical Spanish guitars, flamenco guitars and romantic guitars",
+- **The body** (`soundings/instruments/guitar/body.npz`, made by `banks/tools/body.py`): R. Mores, "Archive for the acoustical documentation of classical Spanish guitars, flamenco guitars and romantic guitars",
   bridge mobility, https://zenodo.org/records/4604577, CC BY 4.0. Guitar 19, changed: its balance was brought to that of a steel-string guitar.
 - **How long each overtone rings, and that balance**: fitted to the 375 single notes of Meta Steel Guitar v1.0.1, https://github.com/facebookincubator/Meta-open-sound, CC0.
 
 Five solo guitars from FSD50K (90062, 33189, 180633, 369676, 369427, all CC0) were measured for how a hand keeps time and how unlike each other its notes are. None of them is in anything.
 
-- **The banjo and the mandolin** (`soundings/guitar/family.py`, made by `banks/tools/family.py`): the balance and ring of 74 banjo and 39 mandolin notes of the Philharmonia Orchestra's sound samples, fetched from
+- **The banjo and the mandolin** (`soundings/instruments/guitar/family.py`, made by `banks/tools/family.py`): the balance and ring of 74 banjo and 39 mandolin notes of the Philharmonia Orchestra's sound samples, fetched from
   https://github.com/skratchdot/philharmonia-samples. The page's words: "free to use these samples as you wish, including releasing them as part of a commercial work". Not credited anywhere yet, and not asked for.
 
 ## What is in `guests`
 
 Each licence was read on the source's own page or in its own files on 23 Dec 2026, and all are CC0 1.0. None needs credit; the line is there for whoever wants to give it.
-Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The synthesiser, `synth.py`, is code and has no source.
+Played by `soundings/instruments/reeds.py`, `horns.py` and `harp.py`. The synthesiser, `synth.py`, is code and has no source.
 
 | Folder | What | Source | Credit, if you like |
 | --- | --- | --- | --- |
@@ -102,8 +102,8 @@ Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The synthesiser,
 | `piano_felt` | The piano of `band/piano_soft` (a worn Yamaha C2 with the soft pedal down), but from the microphones inside it and with nothing cleaned off. The felt is ours, in code | https://github.com/sfzinstruments/Osiris_Piano | Versilian Studios and Karoryfer Samples |
 | `piano_noise` | A piano's pedal going down and coming up, keys let go | https://github.com/sgossner/VCSL, Upright Piano, Knight | Versilian Studios |
 | `flute` | One flute, held notes; the tape keyboard is made from it | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
-| `horns` | A trumpet, a horn and a tenor trombone, held notes, two or three strengths. `soundings/band/horns.py` bends one of them through each breath | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
-| `harmonica` | Two Hohner harmonicas, every reed blown plainly, softly and with vibrato. `soundings/band/harp.py` holds it | https://github.com/sgossner/VCSL | Versilian Studios |
+| `horns` | A trumpet, a horn and a tenor trombone, held notes, two or three strengths. `soundings/instruments/horns.py` bends one of them through each breath | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
+| `harmonica` | Two Hohner harmonicas, every reed blown plainly, softly and with vibrato. `soundings/instruments/harp.py` holds it | https://github.com/sgossner/VCSL | Versilian Studios |
 | `guests/people` | Eight people's feet on wood and ten people's hands, cut into single hits | FSD50K, the USC Red Library on archive.org, https://github.com/sfzinstruments/body_percussion and VCSL; every clip and its maker is in the folder's README | none asked |
 
 Looked for and left out, 23 Dec 2026:

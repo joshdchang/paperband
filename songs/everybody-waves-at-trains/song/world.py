@@ -1,6 +1,6 @@
 """Where it happens: a crossing at night, with one person in the long grass.
 
-Out here the train is something that comes and goes, so the band is one recording (build/reel.wav) driven past by soundings/players/passing.py. The crossing bell keeps
+Out here the train is something that comes and goes, so the band is one recording (build/reel.wav) driven past by soundings/world/passing.py. The crossing bell keeps
 the time while nothing else does: one stroke every beat and a half, which is about how fast the real one rings."""
 import numpy as np
 

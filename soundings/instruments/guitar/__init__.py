@@ -1,4 +1,4 @@
-"""A steel-string guitar as a physical model: six strings over one bridge. players/acoustic.py plays it."""
+"""A steel-string guitar as a physical model: six strings over one bridge. instruments/guitar/acoustic.py plays it."""
 from dataclasses import dataclass
 
 STANDARD = (40, 45, 50, 55, 59, 64)

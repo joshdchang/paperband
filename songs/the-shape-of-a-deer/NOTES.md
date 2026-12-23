@@ -70,4 +70,4 @@ addressing somebody else… the return means something different because of what
 
 ## Sounds
 
-All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.
+All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/instruments/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.

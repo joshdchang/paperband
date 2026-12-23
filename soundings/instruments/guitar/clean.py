@@ -1,4 +1,4 @@
-"""Clean electric guitar with the strings let ring, tapped and picked: the string engine of the acoustic (guitar/flattop.py) on a solid body, heard by a pickup and not by a microphone.
+"""Clean electric guitar with the strings let ring, tapped and picked: the string engine of the acoustic (instruments/guitar/flattop.py) on a solid body, heard by a pickup and not by a microphone.
 
     y = tapped(score.N, notes, seed)      # notes: [(seconds, midi, seconds long, how hard 0-1, string 0-5 low to high, "tap" | "pull" | "pick" | "harmonic")]
 

@@ -46,6 +46,6 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
 
 | Sound | Source | Licence |
 | --- | --- | --- |
-| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/players/hands.py` | CC0 |
+| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/instruments/hands.py` | CC0 |
 | Fetched for this song | found/SOURCES.json | CC0 |
-| Bass and kick | ours, `soundings/players/trapdoor.py` | ours |
+| Bass and kick | ours, `soundings/instruments/trapdoor.py` | ours |

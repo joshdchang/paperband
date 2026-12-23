@@ -1,7 +1,7 @@
 """A synthesiser: oscillators, a filter, two envelopes, a hand on the knob, and what the sound goes through afterwards.
 
-    keys("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])       a patch below, by name
-    keys("synth", notes, seconds, patch="sequence", res=1.0, gate=steps(...))     the same with any of its settings turned
+    instruments.play("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])       a patch below, by name
+    instruments.play("synth", notes, seconds, patch="sequence", res=1.0, gate=steps(...))     the same with any of its settings turned
 
 Notes are (start s, midi, seconds long, how hard 0-1), as everywhere. A patch with voices=1 plays one note at a time: notes that touch slide into each other over `glide` seconds
 without starting again, notes that don't are struck afresh. Everything a page needs to drive it by the clock is here too:

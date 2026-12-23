@@ -1,4 +1,4 @@
-"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.instruments.show FOLDER [harmonium accordion people felt tape glitter cold drums bass harmonica horns together ...] [solo]
+"""Instruments with habits, each in a small band for twenty seconds: python -m soundings.instruments.show FOLDER [harmonium accordion people felt tape glitter cold drums bass harmonica horns together ...] [solo]
 
 Run it before and after changing one of them. solo also writes the instrument by itself. The music is ours and belongs to no song."""
 

@@ -1,4 +1,4 @@
-"""How notes are held (soundings/band/hold.py) and the long drum parts (soundings/band/grooves.py)."""
+"""How notes are held (soundings/instruments/hold.py) and the long drum parts (soundings/instruments/grooves.py)."""
 import numpy as np
 import pytest
 

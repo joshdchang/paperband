@@ -7,7 +7,7 @@
     motorik    straight eighths on the hat, the foot on every one of them that the snare leaves free, no hurry and no fills to speak of. What changes is small and slow: the hat opens a
                little for sixteen bars, a cymbal marks the thirty-second, the snare answers itself once
     headlong   everything leaning forward: a foot that trips over itself, a wash instead of a hat, a fill every fourth bar and a big one every eighth, half time when it can't go on
-    chopped    a break with air in it and a left hand that never stops, to play as it is or to cut up with players/breakbeat.py
+    chopped    a break with air in it and a left hand that never stops, to play as it is or to cut up with instruments/breakbeat.py
 
 `hard` is 0-1, or a function of the bar for one that grows. Each says in `HANDS` how the player at the live kit should sit."""
 import numpy as np

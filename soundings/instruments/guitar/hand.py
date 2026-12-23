@@ -14,7 +14,7 @@ import json
 import numpy as np
 
 PATH = Path(__file__).with_name("hand.json")
-# How loud guitar/steel.py plays a string at each force, dB, measured on
+# How loud instruments/guitar/steel.py plays a string at each force, dB, measured on
 # its own renders. It climbs faster above 1, where the winding starts to buzz.
 VOICE = np.array([0.08, 0.12, 0.2, 0.3, 0.45, 0.65, 0.9, 1.2, 1.6, 2.2]), np.array([-52.4, -48.4, -43.4, -39.4, -35.4, -31.7, -28.4, -25.4, -22.1, -17.5])
 # Force of an ordinary downstroke string when the chart asks for full pressure.

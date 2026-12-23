@@ -1,4 +1,4 @@
-"""The live kit and the bass player (soundings/band/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
+"""The live kit and the bass player (soundings/instruments/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
 import numpy as np
 
 from soundings import SR

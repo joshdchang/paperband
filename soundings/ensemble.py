@@ -96,7 +96,7 @@ def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False, player=None, **hand):
     smooth: another bass, played with the fingers and no amp. The first one is a Growlybass with a pick: it buzzes as fast as the note itself, on every note, however little
     dirt it is given. He called a song "kinda scratchy" and two listeners who were told only that picked it, with the driven guitars. It has 13 to 30 dB more over 500 Hz.
     dirt: how much of the amp's growl is on top of the first one.
-    player: "fingers", "pick" or "palm", for every new song: one person's line instead of separate notes (band/bassist.py): it slides, mutes, and follows the foot if it is given
+    player: "fingers", "pick" or "palm", for every new song: one person's line instead of separate notes (instruments/bassist.py): it slides, mutes, and follows the foot if it is given
     kick=feet(s, page.drums()). Also takes slides, ghosts and lock.
     sub: 0 to 1, a plain low note under either, between 35 and 62 Hz. Records are loudest there and a recorded bass has little."""
     rng = np.random.default_rng(seed)
@@ -189,7 +189,7 @@ def asked(s, play, seed):
 
 def drums(s, play, seed=5, length=None, kit="big", **drummer):
     """play(bar, H, X): H(beat, name, strength) hits the big kit, X the small one. Returns the stems a desk wants; KIT is their balance.
-    kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, own and push for the hands, note, tone, long and room for the kit."""
+    kit="live": for every new song. The same page played by one person in one room: instruments/drummer.py says what was measured, and takes loose, ghosts, own and push for the hands, note, tone, long and room for the kit."""
     ev, small = asked(s, play, seed)
     if kit == "live":
         return one_drummer(s, ev, small_kit.play(small, secs(s), seed=31), seed, **drummer)

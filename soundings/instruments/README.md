@@ -1,277 +1,55 @@
-# Band: real recorded instruments, playable from a score
+# Instruments
 
-Every sound here is a recording of a real instrument, except `sub_synth`, which is a sine and says so.
-All recordings are CC0 apart from one CC BY electric piano and the CC BY drummer MIDI used for timing.
-Nothing here has been listened to. The numbers below are measurements; they say nothing about taste.
+Everything that can be played has one shape. You give it notes and how many seconds; it gives back sound.
 
 ```python
-import numpy as np
-from tools.band import kit, keys, feel
-
-one = kit.hit("kick_soft", 0.8, np.random.default_rng(1))         # (n, 2) float32, 48 kHz
-stems = kit.play([(0.0, "kick_soft", .8), (0.6, "snare", .7)], 4) # {"kick": ..., "snare": ...}
-events = feel.humanize(grid_events, bpm=100, amount=0.5, seed=1)   # drummer timing and accents
-piano = keys.play("piano_soft", [(0.0, 60, 1.5, .5)], seconds=4)  # (start s, midi, length s, velocity)
-sub = keys.play("sub_synth", bass_notes, seconds=20)              # synthesized; 30-60 Hz only
+from soundings import instruments
+y = instruments.play("cello", [(0.0, 48, 2.0, .6), (2.0, 55, 1.5, .4)], seconds=4, seed=1)      # (samples, 2)
+kit = instruments.play("live_kit", [(0.0, "kick", .9), (.5, "snare", .7)], seconds=2)           # {stem: (samples, 2)}
 ```
 
-`python -m tools.band.demo` renders the 20 s test (G C Em D at 100 BPM: two near-empty bars, two
-sparse bars, then four wide bars) to `build/band/demo.wav` and one wav per stem.
-`python -m tools.band.check [drums|loops|tonal]` re-runs every measurement below. It takes about 6 minutes at 4 processes.
+- **A note** is (when, key, how long, how hard 0 to 1), in seconds and midi numbers. A fifth place says how it is played, if the instrument knows more than one way: `"palm"`, `"up"`, `"slide"`, `"pull"`.
+  What is hit has no length: (when, `"snare"`, how hard).
+- **The same seed is the same sound**, to the last sample. Another seed is another take.
+- **Settings** go by name: `drive=18`, `patch="glitter"`, `people=4`.
+- No notes is silence. A note or a way it doesn't have is refused, and the message says what there is.
 
-Run from the project root with the usual environment, plus `NUMBA_CACHE_DIR=$PWD/build/band/numba`
-for the check (it uses librosa from `lab/listen-deps`).
+`soundings instruments` lists them all: what they reach, their ways, their settings. `soundings instruments cello trumpet people=4` leaves a phrase on each in `build/instruments`.
+On a song's clock use `ensemble.on(s, "cello", page.notes("cello", 48))`; `ensemble.py` also has the players most songs start from (`pick`, `strum`, `bass`, `drums` ...).
 
-## Instruments
+## A new one
 
-### Drums: `kit.hit(name, velocity, rng)` and `kit.play(events, seconds, seed)`
+A function with a line over it, in a file here or in a song's `band.py`:
 
-| name | what it is | stem |
-| --- | --- | --- |
-| `kick_soft` | 20" marching kick, felt beater, resonant head + beater mics, slowed 4 semitones (rings at 52-60 Hz) | kick |
-| `kick` (`kick_tight`) | jazz-club kit kick, snares off, kick mic + room-ish mid mic, slowed 2 semitones (75 Hz) | kick |
-| `snare` | 14x6.5" maple snare muted with a towel, top/bottom/overhead | snare |
-| `snare_low` | 14x8" birch snare tuned low, top/bottom/overhead | snare |
-| `rim` (`cross_stick`, `rimshot`) | cross-stick, snare mic + overhead (no true rimshot was taken) | rim |
-| `clap`, `clap_group`, `clap_dry`, `snap` | three people clapping, stacked claps, dry hand claps, finger snaps | clap |
-| `hat`, `hat_half`, `hat_open`, `hat_pedal` | hi-hat, overhead pair; a new hat hit chokes the last one | hat |
-| `shaker`, `shaker_up` | shaker down and up strokes (play() starts them early so the stroke's peak lands on the beat) | shaker |
-| `tambourine` | tambourine, 5 layers | tambourine |
-| `tom` (`floor_tom`) | low tom, slowed 2 semitones | tom |
-| `mallet`, `mallet_muted` | concert bass drum with a soft mallet, open and hand-muted | mallet |
-| `brush` | snare struck with brushes | brush |
+```python
+from soundings.instruments import instrument
+from soundings.sound import add, both, hz, silence
 
-Each hit picks among the five recorded takes nearest in loudness to the velocity, never one of the last two takes used for that drum, then trims the rest of the difference with gain.
-Velocity 1 is the loudest recorded take. Each halving of velocity takes off 10 dB. Where gain has to make a take quieter, a gentle treble cut comes with it.
-Microphones keep their recorded time offsets.
+@instrument("comb", 60, 96)
+def comb(notes, seconds, seed=0, wear=.3):
+    """The steel comb of a music box. wear: how unlike each other its teeth are."""
+    out = silence(round(seconds * SR))
+    for when, key, long, hard in notes:
+        add(out, tooth(key, wear, seed), when, hard)
+    return out
+```
 
-### Pitched: `keys.play(instrument, notes, seconds, seed)`
+If it lives here, add its file to `HOMES` in `__init__.py`. `tests/test_instruments.py` then checks that it is in tune, that a seed repeats, and that each way is a different sound.
+Aim for -20 dB over the first 0.4 s of a note played as hard as it goes (`playing.FULL`), so that it can take another's place without the mix moving.
 
-| name | midi | recording | layers used |
-| --- | --- | --- | --- |
-| `bass_electric` (`bass`) | 26-72 | Squier Bass VI, flatwound, fingered, neck pickup; 4 takes per note | 4 |
-| `bass_upright` | 24-55 | 1958 double bass, plucked quietly; up to 4 takes per note | 1 |
-| `piano_soft` (`piano`) | 24-98 | grand piano with the soft (una corda) pedal, one stereo pair, white keys | 2 |
-| `piano_upright` | 36-98 | Kawai upright | 2 |
-| `rhodes` | 27-98 | 1977 Rhodes Mark I with a gentle stereo chorus baked in | 3 of 5 |
-| `vibraphone` | 53-90 | soft and hard mallets, no motor | 3 |
-| `marimba` | 41-98 | marimba | 2 of 3 |
-| `glockenspiel` | 76-110 | glockenspiel. The nearest openly licensed thing to a celesta; none was found | 3 |
-| `strings` | 36-88 | cello section below midi 56, violas to 66, violins above; sustained with vibrato | 2 |
-| `pad` | 36-88 | the same sections layered (cello centre, violas right, violins left), soft layer only, 0.9 s rise, low-passed, 2 s release. Real recordings made soft, not a synth | 1 |
-| `sub_synth` (`sub`) | any | **synthesized**: sine with tanh saturation, every note folded into 30-60 Hz | - |
+What is already here to build one from: `recordings.py` finds, tunes and holds recorded notes; `hold.py` makes a short recording live for as long as you like; `playing.py` is what hands and lungs do
+(leaning, drifting, chords); `guitar.fingering` puts notes on strings; `sound.modes` rings a table of overtones.
 
-Seven more answer to the same call and are played by `guests.py`, which says what each takes besides notes: `harmonium` and `accordion` (`bellows`), `piano_felt` (`pedal`), `tape_flutes`,
-`tape_strings` (`wide`, `pedal`). `synth` is a synthesiser, in `synth.py`: ten patches (`patch`), a hand on the filter (`knob`), a `gate`, and any setting turned for once. `kit.play` also knows `stomps` and `claps_all`, a stem each. Their recordings are the bank `guests`.
-`python -m soundings.band.show FOLDER [NAME ..] [solo]` renders each of them in a small band; `python -m soundings.listen.blind players a.wav ..` prepares that for somebody who can hear.
-What blind listeners said is at the end of this page.
+## Where things are
 
-How a note is made:
+| | |
+| --- | --- |
+| Keys and bars | `keys` (pianos, basses, rhodes, vibraphone, marimba, glockenspiel, strings, pad), `felt`, `strips` (a tape keyboard), `reeds` (harmonium, accordion), `musicbox`, `bells` |
+| Blown and bowed | `horns` (three players sharing chords), `marching` (single brass, and a whole drumline), `harp` (a harmonica), `bowed` (cello, violin) |
+| Strings | `guitar/`: `flattop` is the acoustic, `family` and `folk` its relatives, `electric` the pickups and amplifiers, `clean`, `pedalsteel`, `arm`, `wall`. `acoustic` is the hands. `bassist` holds the bass |
+| Drums | `small_kit`, `big_kit`, `drummer` (one person, one room), `grooves` (parts that last), `breakbeat`, `feel` |
+| Machines | `synth`, `trapdoor`, `floor`, `oscillator` |
+| People | `crowd`, `hands`, `square`, `stairwell`, `nonsense` |
+| Found sounds as instruments | `sampler`, `tape` |
 
-- **Choosing a recording.** The nearest recorded note is used, never more than 3 semitones away. If a velocity layer has none that close, the next layer is used.
-- **Pitch.** Every recording's true pitch was measured when it was imported (`index.json`: the weighted median of partials 1-6, or the fundamental for struck bars). Playback corrects to equal temperament in the same single resampling step that converts to 48 kHz.
-- **Variation.** Repeats rotate through the recorded takes. Where a note has only one take, it alternates with a neighbouring note no more than 2 semitones away.
-- **Velocity and layers.** Velocity picks the layer. Within ±0.05 of a layer boundary both layers sound, crossfaded and time-aligned so they reinforce instead of cancelling. A gentle treble tilt of about 7-13 dB across the whole velocity range makes harder notes brighter as well as louder.
-- **Level.** Every note is set by measurement to −20 dBFS RMS over its first 0.4 s at velocity 1. That level drops 3 dB an octave above C5, and each halving of velocity takes off 8.4 dB.
-- **Note-off.** The note falls 60 dB over 0.15-2.2 s, depending on the instrument and register, with a 20 ms rounded start. Piano notes from midi 90 up, marimba and glockenspiel ring on, as real ones do.
-- **Held notes.** `strings` and `pad` notes longer than the recording loop back with a 0.6 s correlation-matched crossfade. Slow swells are first evened out by 80%, so the loop does not repeat a swell.
-
-## Sources and licenses
-
-Fetched 21 Dec 2026. Every folder has its own README naming the source, license and credit. Files are unmodified copies.
-
-| instrument folder | source | license | attribution needed |
-| --- | --- | --- | --- |
-| kick_soft, brush | [Karoryfer Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | CC0 | no |
-| kick_tight, rim, hat, shaker, floor_tom | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Versilian Studios, Karoryfer Samples) | CC0 | no |
-| snare, snare_low, clap, tambourine | [Karoryfer Frankensnare](https://github.com/sfzinstruments/karoryfer.frankensnare) | CC0 | no |
-| snap (snaps, dry claps) | [Body Percussion](https://github.com/sfzinstruments/body_percussion) | CC0 | no |
-| mallet | [VCSL](https://github.com/sgossner/VCSL), Bass Drum 3 | CC0 | no |
-| vibraphone, marimba, glockenspiel | [VCSL](https://github.com/sgossner/VCSL) | CC0 | no |
-| strings (also `pad`) | [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), section sustains | CC0 (its readme *asks* for credit and that the raw samples not be resold) | no (credit given anyway) |
-| bass_electric | [Karoryfer Pastabass](https://github.com/sfzinstruments/karoryfer.pastabass) (fetuccine) | CC0 | no |
-| bass_upright | [Karoryfer Sneakybass](https://github.com/sfzinstruments/karoryfer.sneakybass) (pluck) | CC0 | no |
-| piano_soft | [Osiris Piano](https://github.com/sfzinstruments/Osiris_Piano), una corda, mic B | CC0 | no |
-| piano_upright | [FreePats Upright Piano KW](https://github.com/freepats/upright-piano-KW) | CC0 | no |
-| rhodes | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeffrey Learman | **CC BY 4.0** | **yes**: "Electric piano samples from jRhodes3d by Jeffrey Learman, https://github.com/sfzinstruments/jlearman.jRhodes3d, CC BY 4.0" |
-| groove_midi (timing only) | [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove), Google Magenta | **CC BY 4.0** | **yes**: Gillick, Roberts, Engel, Sandler, Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019 |
-
-Two licensing notes:
-
-- **jRhodes3d.** The repository's LICENSE file was changed by its author from CC BY-NC to CC BY on 22 Nov 2026. The comment headers inside its `.sfz` files still say "CC-SA-BY", from 2022. We use only the samples, under the current LICENSE file. If that ever matters, `rhodes` is the only instrument it affects; drop the folder.
-- **NSynth.** It was not used for the band. Its notes are 16 kHz and 4 s long, and every instrument here has a full-band 44.1/48 kHz recording instead.
-
-Total downloaded: about 990 MB (21 instruments) plus 3.2 MB of MIDI. After leaving out unused microphones and articulations, 801 MB is kept in `assets/band/`.
-
-## Measurements (21 Dec 2026)
-
-### Pitch, every semitone in range, velocities 0.25, 0.6 and 0.95
-
-Two independent measures: a long FFT (weighted median of partials, as used to tune) and librosa pYIN (searching ±1.5 semitones).
-
-| instrument | notes x vel | worst cents, FFT | worst cents, pYIN | pYIN over 10 cents | level spread across pitch | brighter at higher velocity | worst step at note-off | first / last sample |
-| --- | ---: | ---: | ---: | --- | ---: | --- | ---: | --- |
-| bass_electric | 141 | 8.2 | 10 | 1 note | 0.00 dB | 40 of 47 notes | 1.8 | 0 / 0 |
-| bass_upright | 96 | 7.2 | 16 | 9: midi 31, 32 (+12 to +16), 35, 45 | 0.00 | 32 of 32 | 1.7 | 0 / 0 |
-| piano_soft | 225 | 3.4 | 8 | none | 0.00 | 73 of 75 | 1.6 | 0 / 0 |
-| piano_upright | 189 | 3.5 | 20 | 25: midi 36-44 read +12 to +20 | 0.00 | 59 of 63 | 1.4 | 0 / 0 |
-| rhodes | 216 | 1.6 | 6 | none | 0.00 | 72 of 72 | 1.8 | 0 / 0 |
-| vibraphone | 114 | 1.0 | 52 | 5 (see below) | 0.00 | 35 of 38 | 1.5 | 0 / 0 |
-| marimba | 174 | 2.9 | 6 | none | 0.00 | 58 of 58 | - | 0 / 0 |
-| glockenspiel | 105 | 0.3 | 49 | 7 (see below) | 0.00 | 26 of 35 | - | 0 / 0 |
-| strings | 159 | 16.2 | 14 | 4: midi 81, 83 | 0.00 | 49 of 53 | 1.9 | 0 / 0 |
-| pad | 159 | 4.4 | 8 | none | 0.00 | 53 of 53 | 1.4 | 0 / 0 |
-
-Mean level by velocity is −38 / −27 / −22 dB RMS for 0.25 / 0.6 / 0.95 on every instrument; the glockenspiel is 4 dB lower, by design. "Level spread across pitch" is the standard deviation of first-0.4 s RMS after the intended 3 dB/octave ease above C5. It is zero because level is set by measurement.
-
-The "step" columns compare the largest third-difference of the waveform with the median of its surroundings, in 5 ms blocks: a smooth signal reads about 1-2 and a hard cut reads in the tens. First and last samples are exactly zero on every note.
-
-What the pitch numbers mean:
-
-- **Vibraphone and glockenspiel.** pYIN misreads them: struck bars have non-harmonic overtones and pYIN assumes harmonics. Their fundamentals measure within 1 cent by FFT.
-- **Upright piano, midi 36-44.** pYIN reads +12 to +20 cents; the FFT reads 3.5 or less. The bass strings of a small upright are stiff, so their upper partials run sharp, and pYIN follows those. Notes below 36 read +30 to +40 and were removed from the range.
-- **Double bass.** Recordings whose partials disagreed with each other by more than 10 cents were left out when importing (17 recordings). So were the four E2 takes, which are 64 cents flat; 127 recordings remain. Midi 28, 32 and 44 therefore borrow from the next semitone.
-- **Strings.** The worst FFT reading (16 cents, midi 81) comes from the players' own drift. Readings over 0.5 s windows of one note move by 10-15 cents, because sections play with vibrato and intonation drifts.
-
-### Loops (strings and pad notes held 40 s)
-
-The worst waveform step after the attack is 1.5-2.5 times its surroundings on 17 of 18 notes. The same recordings without a loop read 1.4-2.5. The exception is strings midi 48 at 4.6, near 29 s. Level drift over 2-39 s is 0.5-3.0 dB.
-
-### Drums (10 hits per velocity per sound)
-
-| sound | peak Hz | <100 Hz | >5 kHz | level v .3 / .6 / .9 dB | brightness v .3 / .9 Hz | two hits in a row, correlation |
-| --- | ---: | ---: | ---: | --- | --- | ---: |
-| kick_soft | 52 | 0.89 | 0.00 | −29 / −18 / −13 | 55 / 60 | 0.99 |
-| kick | 75 | 0.93 | 0.00 | −29 / −18 / −13 | 77 / 85 | 1.00 |
-| snare | 273 | 0.00 | 0.04 | −33 / −22 / −17 | 3170 / 2139 | 0.92 |
-| snare_low | 186 | 0.00 | 0.02 | −32 / −21 / −16 | 1448 / 1029 | 0.88 |
-| rim | 1346 | 0.00 | 0.10 | −40 / −30 / −24 | 2057 / 2415 | 0.52 |
-| clap | 1777 | 0.00 | 0.11 | −39 / −27 / −22 | 1706 / 2293 | 0.52 |
-| hat | 3643 | 0.00 | 0.78 | −50 / −39 / −34 | 7334 / 9582 | 0.03 |
-| hat_open | 4890 | 0.00 | 0.34 | −49 / −37 / −33 | 3059 / 4539 | 0.29 |
-| shaker | 4431 | 0.00 | 0.45 | −55 / −42 / −34 | 5347 / 5483 | 0.05 |
-| tambourine | 7692 | 0.00 | 0.97 | −44 / −32 / −27 | 10237 / 10214 | 0.05 |
-| tom | 101 | 0.00 | 0.00 | −32 / −21 / −16 | 134 / 158 | 0.88 |
-| mallet | 129 | 0.19 | 0.00 | −32 / −21 / −16 | 106 / 181 | 0.74 |
-| brush | 444 | 0.00 | 0.01 | −38 / −27 / −22 | 1220 / 782 | 0.21 |
-
-`<100 Hz` and `>5 kHz` are shares of energy. Kicks have 89-93% of their energy below 100 Hz, and the closed hat 78% above 5 kHz. "Two hits in a row" is the correlation of the first 0.1 s of two consecutive velocity-0.9 hits: 1.00 would be the same file. The two kicks are near 1.00 because a kick's first 0.1 s is mostly the drum's low ring, which barely changes from take to take; their takes are different files. The full table is in `build/band/drums.txt`.
-
-### Drummer feel (`feel.json`, from 61 Groove MIDI performances, 1,841 bars)
-
-The drummers' timing against the click has a median spread of 17 ms, and each hit carries 38% of its lateness into the next one. Snares sit 7-11 ms early on the backbeat sixteenths around them, and hats 1-5 ms late. Accents follow the sixteenth (downbeat hats 0.72 vs off-sixteenths 0.32-0.49). `humanize` applies half of this by default.
-
-### Demo (`build/band/demo.wav`)
-
-| stem | peak dBFS | RMS dBFS |
-| --- | ---: | ---: |
-| kick | −2.8 | −28.1 |
-| snare | −9.7 | −37.2 |
-| rim | −14.8 | −52.4 |
-| clap | −21.4 | −54.4 |
-| hat | −10.5 | −50.5 |
-| shaker | −25.0 | −49.6 |
-| bass_electric | −18.0 | −34.3 |
-| sub_synth | −22.4 | −29.1 |
-| piano_soft | −12.7 | −31.2 |
-| pad | −14.7 | −30.9 |
-| strings | −24.1 | −42.2 |
-| **mix** | −1.0 | −23.1 |
-
-The stems are scaled by the same factor as the mix and sum to it. Per-bar RMS goes −34.6, −30.5, −24.0, −23.9, then −21.5 to −20.9 over the wide half. Energy above 2 kHz rises 11-14 dB from the first half to the second, and left-right correlation falls from 0.81 to 0.75.
-
-### Realism score, as a sanity check only
-
-`tools/ears/score` compares audio with **one real acoustic guitar** (GuitarSet). It is not a test of drums, keys or a band, and a high number here does not mean unrealistic.
-
-| file | CLAP MMD (floor p90 19.2) | MERT MMD (floor p90 12.1) |
-| --- | ---: | ---: |
-| demo.wav | 59.8 (3.1x) | 34.5 (2.9x) |
-| demo-piano_soft.wav | 90.9 (4.7x) | 61.8 (5.1x) |
-
-For orientation, the project's synthesized guitar scored 63 CLAP / 22 MERT on guitar material, where this measure is meant to apply. The piano scoring further from "guitar" than the mix is expected.
-
-## What is weak or missing
-
-- **No measurement of taste or realism for drums or keys.** Nothing here has been heard, and no reference set exists in this project for them.
-- **No felt piano.** No openly licensed felt piano was found; every felt piano library found was commercial or had unclear terms. `piano_soft` is a real grand played una corda: the closest honest substitute. It has only 2 velocity layers and white keys only, so black keys borrow a neighbour a semitone away.
-- **No celesta**: the glockenspiel stands in for it. **No true rimshot**, only cross-stick. No ride or crash cymbals were imported, though both are available in the same CC0 kits.
-- **Kicks.** Both are acoustic kicks, slowed down. Neither is the electronic 808-style boom of the reference records. `sub_synth` can sit under them.
-- **One layer each** on the double bass, shaker, clap_group and snap; velocity there is gain plus a treble cut. The soft double-bass layer ("finger") was too noisy to use: its harmonic share of energy was 0.10-0.46 on several notes.
-- **The snares get darker as they get louder** (3170 → 2139 Hz brightness). That is how these drums were recorded: the snare wires dominate soft hits. If a brighter loud snare is wanted, `snare_low` with more of its bottom mic is the lever.
-- **Short sections.** The strings were sampled every 3-4 semitones, with vibrato, at 2 dynamics. There is no legato and no bow change, and notes are joined only by overlap.
-- **Rendering cost.** Rendering takes a few seconds per instrument-minute. The first call per recording resamples it; later calls reuse the cached copy.
-
-## Rebuilding
-
-`python -m tools.band.build <downloads> [folder ...]` re-imports a folder from downloads. It measures pitch, onset and level, writes `index.json`, and copies the files unmodified. Download each instrument into `<downloads>/<folder>/` with `tools/band/fetch.py`, using the repository and path given in that folder's README.
-
-Then:
-
-- `python -m tools.band.check` re-runs the pitch, click, level and drum measurements above.
-- `python -m tools.band.feel_fit <groove folder>` re-derives `feel.json`. It needs `mido`, which is in `lab/band-deps`.
-
-## The guests: what blind listeners said (23 Dec 2026)
-
-Each listener was new, was told nothing, and marked every instrument in a short piece by a small band from 0 (certainly a machine) to 10 (certainly a person). In the same clips our guitar got 6 or 7, the bass 5 or 6
-and the drums 3 to 5, so that is the bar. A listening model said these things; nobody in the project has heard them.
-
-| | Marks, first version to last | What gave it away, or didn't |
-| --- | --- | --- |
-| `harmonium` | 4, 6, 3, **7** (the same notes from the bare recordings: 3) | "I can much more readily imagine someone working bellows." What fixed it: uneven strokes, and a phrase that runs across chords instead of a swell on each |
-| `accordion` | 5, 5, 6, **6** (bare: 4) | Its long notes: every recording is under two seconds and has to be looped. High and alone over a band it is taken for a fiddle; with thirds under it, for an accordion |
-| `piano_felt` | 7, then 6 to **8** | "Believable differences in emphasis, soft attacks and overlapping ringing notes" |
-| `stomps`, `claps_all` | 7 and 6; 8 and 7; **7 and 6** alone, 3 to 6 under a full kit | "People dancing on a wooden floor in a crowded pub." Too loud, they are "somebody moving furniture" |
-| `tape_flutes`, `tape_strings` | 3, **3** | "Several keys being held down together", which is what it is. Not a stand-in for flutes or strings |
-| `synth_bass`, `synth_poly` | 2, **2** | Deleted on 23 Dec 2026: `synth.py` took their place |
-
-## Built from records: round two (23 Dec 2026)
-
-Josh: "It's not copyright infringement to listen to the sounds of an instrument in a song and try to recreate it on your own. That is what we are doing here. We are taking multiple songs as reference here."
-Nine records he sent were measured, never sampled. A new kind of listen came with it: ours beside a free recording of a real person, neither named. That is the only bar that means anything, because
-these listeners don't give a real drum loop more than 6 to 8 either, and in a full band they mark every instrument down to 3 to 6.
-
-| | By itself, beside a real player | In a band, old then new | What it took, what is left |
-| --- | --- | --- | --- |
-| `drummer.py` | **snare 7, hats 7, kick 6**. Real loops: 6 to 8, and 4 to 6. "Probably my favourite groove of the three" | 3, then 3 to 5 | The balance of nine records' drums, octave by octave, within 1 dB; a real drummer's lateness, accents, ghost strokes and fills. Under a band they still say the snare is the same each time |
-| `bassist.py` | 2, 4, **6**. Real riffs: 8, and 3 for one that repeats | 4, then 4 to 6 | A string made of overtones was "an almost pure humming" (2). Recordings with the grain of a round-wound string, moved by a hand, got 6. "Rubbery" on hard notes |
-| `harp.py` | 4, 5, **5**. Real phrases: 6 and 8 | 3 to 5 before; 5 | Taken for a harmonica by most, for an accordion by some. Sustained high notes are "a very uniform buzz" |
-| `horns.py` | not tried | 3 and 4 before; 3 made of overtones; then **lead 5, low brass 4** | One recording bent through a whole breath beats joining several. Long chords: "someone holding down several keys" |
-| `accordion` | not tried | 5 or 6, still 5 to **6** | Two reeds a note, beating three times a second as five real ones do |
-| `stomps`, `claps_all` | 6 to 8 | 3 to 6; still 3 to 4 when bare in a mix | "Somebody walking across a wooden floor very close to the microphone": keep them 5 dB under the players, and let the room answer. Hands were "the same flat smack"; now cupped or flat, and never all of them |
-| `tape_*`, `synth_*` | not tried | tape 3, synth bass 1, poly 2 | As wide as the keys on Feels Like, Wildest Dreams and Watch, and moving as much. Still heard as keyboards, "and works that way" |
-
-"Together" made again (`show.py together`), two parts of it beside the old one, blind. First listener: the old one first, for its rolling picked strings, and the new one's bare feet too heavy. With a picked
-guitar rolling from bar 6 to the end, and the feet 4 dB lower and farther off, a second listener put both new parts above the old: "The quiet guitar passage gives it a tenderness that makes the return of
-the full band feel earned." One listener each, so a lean and not a proof. Something that keeps moving under the tune counted for more than any single instrument. The shaker was turned down after that.
-
-The lesson under all of it: a tone made of sines is found out at once, however well it is played. Keep a recording underneath and let the hand, the breath or the string move it.
-
-## Round three (23 Dec 2026): a synthesiser, the held note, the snare
-
-**`synth.py`**, asked "a cheap preset or a loved machine?" (0 to 10): chord figure 8, then 7.5; off-beat bass 8, 8; wide pad 8, 8; sequenced bass 7, 7 ("early Depeche Mode"); string machine 6, 7.5; the leads 5 and 6, then 6 and 7 once
-the vibrato only came to notes that last. The high pluck got 5.5 and was made rounder after that.
-
-**`hold.py`**. Sixteen partials of 252 real held notes were followed for half an hour in all. Each moves by 1 to 6 dB, and neighbours have nothing to do with each other: that is what a loop, a filter or a tremolo never does. In real
-phrases half of all notes are loudest in their first tenth and leak away; ours all swelled in the middle. Slow phrases alone, old then new, blind:
-
-| | Believed | Alive inside | What was said |
-| --- | --- | --- | --- |
-| Accordion | 3, **7** | 3, **7** | "Much more continuous, breathing sound", 98% sure |
-| Horns | 5, **7** | 6, **7** | "The clearest preference." The first try lost its swell and had a catch at the start: 5 against 6 |
-| Harmonica | 7, **8** | 7, **8** | "I hear a person varying their effort", 75% sure |
-| Tape strings | 6, **7** | 6, **8** | "A sense of players putting weight into the sound and then letting it relax" |
-| Harmonium | 8, 7; 7, 6 | 8, 7; 8, 6 | Worse, so it is as it was: its recordings are long and move already |
-| `strings` | 5, 4; 6, 6 | 5, 7; 6, 6 | "Watery", then no difference: left as it was |
-
-**The live kit's snare, and three drum parts.** Two recordings of the snare used to be laid whole on each other, so its note cancelled on one stroke and doubled on the next (4 to 6 dB from stroke to stroke, now 2 to 3), and soft
-strokes were a different drum. Now only the rim's crack is added, and a quiet stroke has the shape of a loud one, quieter. Where the left hand lands wanders instead of jumping. Parts in `grooves.py`, 0 a machine to 10 a person, one listener each time:
-
-| | Snare | Hats, cymbals | Kick |
-| --- | --- | --- | --- |
-| headlong | 7, 3, 4, then 6 | 7, 4, 4, then 6 | 6, 4, 5, then 5 |
-| motorik | 5, 6, 6, then 4 | 5, 5, 5, then 5 | 5, 6, 6, then 4 |
-| chopped | 4, 5, 5, then 4 | 6, 4, 5, then 4 | not marked, 5, 6, then 5 |
-
-"Everything tumbling forward" (headlong); "the one I'd most happily nod along to" (motorik). Not there yet: every listener still hears "switching between recorded hits" somewhere. One listener's number moves by two or three from the next one's on much the same sound, so these say where it stands, not that it got better. Old and new snare side by side on the same page, blind: old 7, new **8**, old again 7, and the listener said the two old ones were the same.
-Still wrong: soft strokes in a row have "a remarkably uniform, papery attack".
+Places and passing things (a road, a lake, a barn, a railway) are in `../world`. Where the recordings came from, their licences, and what was measured and heard: `banks/README.md` and `banks/BAND.md`.
