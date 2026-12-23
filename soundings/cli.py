@@ -283,7 +283,7 @@ def new(args):
     home = ROOT / "songs" / slug
     if home.exists() or (PAGES / f"{slug}.html").exists():
         sys.exit(f"there is already a {slug}: pick another title")
-    shutil.copytree(ROOT / "starter", home)
+    shutil.copytree(ROOT / "starter", home, ignore=shutil.ignore_patterns("__pycache__"))  # compiled files are not text
     for p in home.rglob("*"):
         if p.is_file() and "@" in (t := p.read_text()):
             p.write_text(t.replace("@TITLE@", title).replace("@SLUG@", slug))
