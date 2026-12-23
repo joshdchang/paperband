@@ -2,8 +2,6 @@
 
 A song hands every player a small function, play(bar), or a list of notes; bars and beats go in, (samples, 2) comes out. DESK is how a mixing desk
 usually treats them: its tone, how much of the singer's range each gives up while she sings, and how much of each room they are in."""
-from functools import lru_cache
-
 import numpy as np
 import soundfile as sf
 import soxr
@@ -12,6 +10,7 @@ from . import BANKS, ledger
 from . import SR, instruments
 from .sound import band, bell, both, comp, db, fx, put, room, shelf, silence, trim
 from .instruments import bassist, big_kit, drummer, small_kit
+from .instruments.bowed import bows
 from .instruments.guitar import acoustic, electric
 
 
@@ -146,30 +145,10 @@ def under(s, strokes):
 
 # bows, bars and keys
 
-BOWED = dict(vc=(43, 47, 50, 53, 57, 60, 64, 67), vn=(62, 66, 69, 72, 76, 79))
-
-
-@lru_cache(None)
-def _bow(name, note):
-    return sf.read(BANKS / "bows" / f"{name}{note}.flac", dtype="float32")
-
-
 def bowed(s, row, name="vc", low=75, high=4800, wet=.55, lift=1.0, grow=None):
     """A cello (vc) or a violin (vn), each note from the nearest recording: [(bar, beat, midi, beats long, dB)]. lift: how much every note swells in
     its middle. grow: beats it takes to arrive, for long notes that should not be noticed starting."""
-    out = silence(s.N)
-    for j, (bar, q, p, d, g) in enumerate(row):
-        near = min(BOWED[name], key=lambda m: abs(p - m))
-        raw, sr = _bow(name, near)
-        long = s.long(bar, q, d) + .16
-        i = round((.16 + .05 * (j % 4)) * sr)
-        y = soxr.resample(raw[i: i + int(sr * (long * 1.3 + .1))], sr * 2 ** ((p - near) / 12), SR)[: round(long * SR)]
-        long = len(y) / SR
-        y = trim(band(y, low, high), min(grow * s.U if grow else .16, .6 * long if grow else .3 * long), min(.35, .4 * long))
-        swell = (1 + .35 * np.sin(np.pi * np.linspace(0, 1, len(y))) * lift).astype("f")
-        y = y * (swell[:, None] if y.ndim == 2 else swell)
-        put(out, y, s.at(bar, q) - .07, g - 20 * np.log10(y.std() + 1e-9), .1 * np.sin(j))
-        ledger.note(name, s.at(bar, q), p, s.long(bar, q, d))
+    out = bows([(s.at(bar, q), p, s.long(bar, q, d), g) for bar, q, p, d, g in row], s.N, name, low, high, lift, grow * s.U if grow else None)
     return out + wet * room(out, 1.9, .95, 4800)
 
 
@@ -189,6 +168,11 @@ def piano(s, row, seed=1, name="piano_soft"):
 def strings(s, row, seed=3):
     """A section of them, held: [(bar, beat, midi, beats, 0-1)]"""
     return fx(instruments.play("strings", [(s.at(b, q), p, s.long(b, q, d), v) for b, q, p, d, v in row], secs(s), seed=seed, who="strings"), bell(300, -2))
+
+
+def on(s, name, row, seed=1, who=None, **settings):
+    """Anything in instruments/, by name: [(bar, beat, midi, beats, 0-1)], with how it is played in a sixth place if the instrument can be played in more than one way. on(s, "banjo", row), on(s, "synth", row, patch="glass")"""
+    return instruments.play(name, [(s.at(b, q), p, s.long(b, q, d), v, *how) for b, q, p, d, v, *how in row], secs(s), seed=seed, who=who, **settings)
 
 
 # drums

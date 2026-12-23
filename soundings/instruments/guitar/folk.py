@@ -3,15 +3,18 @@ acoustic.picked(body="twelve"). Give it fewer notes than six strings: every one 
 
 banjo      soft bare fingers on four strings and the short fifth. Shapes low to high with the short one last, "00000" is open G: D G B D g
 mandolin   a pick on four pairs: single notes, two or three at once, and the tremolo, which is one hand going and not a row of notes"""
+from functools import partial
+
 import numpy as np
 
-from ... import ledger
-from ..guitar import flattop
-from ..guitar.family import KINDS, TUNED
-from ..guitar.flattop import Touch
+from ... import SR, ledger
 from ...measure import level
 from ...sound import band, comp, db, fx, shelf
+from .. import instrument
+from . import fingering, flattop
 from .acoustic import INDEX, MIDDLE, THUMB, fingered, followed, phrased
+from .family import KINDS, TUNED
+from .flattop import Touch
 
 
 def _set(y, squeeze, low=70, *tone):
@@ -86,3 +89,40 @@ def mandolin(score, line, seed=0, who="mandolin", rate=12.2, space=1.8, worn=.6,
         return out
     touches.sort(key=lambda e: e.start)
     return out + _set(flattop.play(touches, grips, tuning, score.N, seed, worn=worn, space=space, hand=.4, kind=KINDS["mandolin"]), squeeze)
+
+
+# written as notes: any of the family, one string for each note
+
+HAND = dict(guitar=(3.2, .19, 1.6, (70,)), twelve=(2.8, .19, 1.6, (70,)), banjo=(1.6, .16, 1.5, (180, shelf(300, -8), shelf(1500, 4), shelf(3000, 4))), mandolin=(3.4, .2, 1.6, (70,)))  # newtons, where on the string, how it is evened
+
+
+def noted(name, notes, seconds, seed=0, worn=.9, space=.9, hand=.6):
+    """Single notes and chords, fingered by itself. "flesh": a fingertip and not a pick; "palm": the hand resting by the bridge; "up": the pick coming back. worn: 0 is new strings, 2 a year old.
+    space: how much of the room. hand: how much of the noise a hand makes."""
+    n, rng, tuning = round(seconds * SR), np.random.default_rng(seed), TUNED[name]
+    force, place, squeeze, tone = HAND[name]
+    touches, stops, grips = [], [], [(0., (None,) * len(tuning))]
+    rows = fingering(notes, tuning, keep=(4,) if name == "banjo" else ())
+    for (at, key, long, hard, how), s in rows:
+        at = max(.03, at)
+        roll = sum(1 for (t, k, *_), _ in rows if abs(t - at) < .012 and (k > key if "up" in how else k < key))  # through a chord one string after another
+        go = at + .007 * roll + rng.normal(0, .002)
+        held = list(grips[-1][1])
+        held[s] = key
+        grips.append((max(grips[-1][0], at - .02), tuple(held)))
+        soft = "flesh" in how
+        touches.append(Touch(s, float(go), float(force * hard ** 1.1), float(np.clip(place + rng.normal(0, .012), .08, .32)), .0012 if soft else .0003, .006 if soft else .003,
+                             float((.6 + rng.normal(0, .1)) * (-1 if "up" in how else 1)), .01, .9, .15))
+        after = next((t for (t, *_), q in rows if q == s and t > at + .012), 1e9)
+        end = at + (min(long, .05) if "palm" in how else long)
+        if end < min(after - .04, seconds):
+            stops.append((end, min(after - .015, end + .4, seconds), (s,), 14. if "palm" in how else 30.))
+    out = np.zeros((n, 2), "f")
+    if not touches:
+        return out
+    touches.sort(key=lambda e: e.start)
+    return out + _set(flattop.play(touches, grips, tuning, n, seed, tuple(stops), worn=worn, space=space, hand=hand, kind=KINDS[name]), squeeze, *tone)
+
+
+for called, name, high in (("guitar", "guitar", 83), ("twelve_string", "twelve", 80), ("banjo", "banjo", 81), ("mandolin", "mandolin", 93)):
+    instrument(called, min(TUNED[name]), high, ways=("flesh", "palm", "up"))(partial(noted, name))

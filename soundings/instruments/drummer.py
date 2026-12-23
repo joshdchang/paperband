@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import firwin2, minimum_phase, oaconvolve
 
+from . import instrument
 from .big_kit import NAMES, PAN, bank, group, wave
 from .. import SR
 from ..sound import add, db, highpass, lowpass, tilt
@@ -167,6 +168,7 @@ def skin(v, rng, note):
     return (y * (1 - np.exp(-t / .0015))).astype("f")
 
 
+@instrument("live_kit", struck=(*NAMES, "ghost", "rim", *(k for k in SMALL if k not in ("tom", "rim"))))
 def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178):
     """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)

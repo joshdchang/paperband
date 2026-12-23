@@ -10,6 +10,7 @@ from scipy.signal import butter, sosfilt
 
 from .. import SR, ledger
 from ..sound import band, put, room
+from . import instrument
 
 
 def _curve(path, t):
@@ -63,3 +64,13 @@ def door(seconds, events, seed=6, size=.35, deep=46.0):
         y = np.tanh(1.7 * v * (thud + wood * v + slap * v * v)) * .62 * v ** .4
         put(out, y.astype("f"), t0)
     return out + .22 * room(band(out, 140, 5000), .45, size, 4200)
+
+
+@instrument("trapdoor_bass", 24, 60, ways=("slide",))
+def play(notes, seconds, seed=4, drive=1.6, grain=.5, wide=.012, thump=5.0):
+    """The bass that is the whole band: a clean floor under 110 Hz and its own growl, wide, over it. "slide": from the note before it, the way a finger would. grain: how much of the growl."""
+    was, rows = None, []
+    for at, key, long, hard, how in sorted(notes):
+        rows.append((at, [(0, was, 0), (0, key, .09)] if "slide" in how and was is not None else [(0, key, 0)], long, hard))
+        was = key
+    return .5 * sum(low(seconds, rows, drive, grain, wide, thump, seed=seed))

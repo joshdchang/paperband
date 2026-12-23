@@ -46,6 +46,7 @@ check
   blind [OTHER.mp3 ...]          clips for a listener that can hear, and its brief
   point "WORD" FROM LONG FOLDER   he said a word about the sound: which player is it? the passage whole and every stem in FOLDER alone, unnamed
   audition FROM LONG A B ..      the same passage of several versions, shuffled and evened, for ranking; "audition playing .." when nobody sings: a person or a machine, scratchy, resonant?
+  instruments [NAME ..] [setting=value ..]   everything that can be played, how, and what it can be told; with names, a phrase on each to listen to
   guitars [FOLDER] [picked ..]   passages of our own that ask a lot of the guitars, the 12-string, the banjo and the mandolin; run it before and after changing one
 
 find sounds
@@ -311,7 +312,7 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(same="soundings.check.same", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(same="soundings.check.same", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 FIND = dict(found="soundings.world.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")

@@ -14,7 +14,7 @@ Rows of a page (sheet.py), one character a sixteenth (or 32 characters a bar):
   whistle  s short, l long
   feet     1-9
 The row under it (snares!) says how hard, as for everybody else."""
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import numpy as np
 import soundfile as sf
@@ -22,6 +22,7 @@ import soxr
 
 from .. import BANKS, SR, ledger
 from ..sound import band, bell, comp, db, fx, put, silence
+from . import instrument
 
 HOME = BANKS / "marching"
 NOTE = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
@@ -256,6 +257,20 @@ def brass(s, notes, kinds, seed=17, wide=.8, tight=.011, who="brass", up=None):
         for add in {(up or {}).get(k, 0) for k in kinds}:
             ledger.note(who, s.at(bar, beat), midi + add, s.long(bar, beat, beats))
     return out / np.sqrt(len(people))
+
+
+def blow(kind, notes, seconds, seed=17, people=1, wide=.5):
+    """Recorded brass, tongued. people: how many of them; two or more are a section, each a little early or late and a few cents off."""
+    out = silence(round(seconds * SR))
+    for i, pan in enumerate(places(people, wide)):
+        one = Horn(kind, seed + 101 * i)
+        for at, key, long, hard in sorted(notes):
+            put(out, one.note(key, long, hard * one.rng.uniform(.9, 1.05)), at + one.late * (people > 1), 0, pan)
+    return out / np.sqrt(people)
+
+
+for kind, called, low, high in (("trumpet", "trumpet", 53, 86), ("trombone", "trombone", 34, 67), ("horn", "french_horn", 33, 79), ("tuba", "tuba", 27, 64)):
+    instrument(called, low, high)(partial(blow, kind))
 
 
 # people, not instruments

@@ -10,11 +10,12 @@ from dataclasses import replace
 
 import numpy as np
 
-from ... import ledger
-from ..guitar.flattop import STEEL, Touch, bend, left
-from ... import SR
+from ... import SR, ledger
 from ...sound import band, bell, both, comp, filtered_noise, fx, room, shelf
+from .. import instrument
+from . import fingering
 from .electric import amp
+from .flattop import STEEL, Touch, bend, left
 
 SCALE = .648
 OPEN = (41, 45, 48, 55, 60, 64)  # F A C G C E, low to high
@@ -58,6 +59,8 @@ def tapped(n, notes, seed=0, who="tapped", place=(.05, .15), blend=.6, drive=5, 
         return y.astype("f")
     with ThreadPoolExecutor(3) as crew:
         strings = [y for y in crew.map(one, range(len(tuning))) if y is not None]
+    if not strings:
+        return np.zeros((n, 2), "f")
     di = np.sum(strings, axis=0)
     # fingertips on the fingerboard, very little of them
     for t, m, _, hard, _, how in notes:
@@ -68,3 +71,9 @@ def tapped(n, notes, seed=0, who="tapped", place=(.05, .15), blend=.6, drive=5, 
     y = both(amp(di, drive, cab, 110, 1.5, .35, seed + 3))
     y = fx(y, bell(240, -1.5), bell(3000, 1, .8), shelf(6500, 1.5))
     return y + space * band(room(y, .55, .5, 5200), 200, 7000)
+
+
+@instrument("clean_guitar", 41, 84, ways=("tap", "pull"))
+def clean_guitar(notes, seconds, seed=0, drive=5, blend=.6, space=.5):
+    """An electric guitar in an open tuning (F A C G C E) with its strings let ring. "tap": a fingertip arriving at the fret; "pull": leaving it; otherwise a pick. blend: how much of the neck pickup."""
+    return tapped(round(seconds * SR), [(at, key, long, hard, s, how or "pick") for (at, key, long, hard, how), s in fingering(notes, OPEN, 20)], seed, drive=drive, blend=blend, space=space)

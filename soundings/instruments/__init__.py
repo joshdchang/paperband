@@ -25,7 +25,7 @@ from typing import Callable, NamedTuple
 
 from .. import ledger
 
-HOMES = "keys small_kit big_kit reeds felt strips horns harp bassist synth".split()  # looked through in this order the first time a name is asked for
+HOMES = "keys small_kit big_kit reeds felt strips horns harp bassist synth drummer bowed marching bells trapdoor guitar.electric guitar.clean guitar.folk".split()  # looked through in this order the first time a name is asked for
 KNOWN = {}
 
 
@@ -103,4 +103,5 @@ def play(name, notes, seconds, seed=0, who=None, **settings):
     if not one.struck:
         for at, key, long, *_ in notes:
             ledger.note(who or name, at, key, long)
-    return one.play(notes, seconds, seed, **settings)
+    with ledger.quietly():
+        return one.play(notes, seconds, seed, **settings)

@@ -1,13 +1,26 @@
 """Every pitched player writes down what it played, so notes can be checked against each other without listening. See check/rub.py."""
 import json
+from contextlib import contextmanager
 
 from . import BUILD
 
 _rows = []
+_quiet = [False]
 
 
 def note(who, seconds, midi, long):
-    _rows.append((who, round(float(seconds), 3), int(round(midi)), round(float(long), 3)))
+    if not _quiet[0]:
+        _rows.append((who, round(float(seconds), 3), int(round(midi)), round(float(long), 3)))
+
+
+@contextmanager
+def quietly():
+    """While somebody else has already written these notes down."""
+    was, _quiet[0] = _quiet[0], True
+    try:
+        yield
+    finally:
+        _quiet[0] = was
 
 
 def clear():

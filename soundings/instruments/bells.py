@@ -15,9 +15,9 @@ from functools import lru_cache
 import numpy as np
 from scipy.signal import oaconvolve
 
-from .. import ledger
-from .. import SR
+from .. import SR, ledger
 from ..sound import band, bell, comp, filtered_noise, fx, put, room
+from . import instrument
 
 # (times the note, dB when struck, dB lost a second for a bell on middle C)
 PARTIALS = ((.5, -1, 2.6), (.998, -2, 4.8), (1.192, 0, 5.2), (1.502, -14, 11.), (2.0, 0, 9.5), (2.51, -15, 19.), (2.63, -14, 21.), (2.99, -4, 18.), (3.36, -17, 28.), (4.10, -7, 27.), (4.62, -20, 40.),
@@ -108,3 +108,9 @@ def street(y, wet=1.1):
         put(back, band(y, 200, 1600), late, g, p)
     y = .7 * y + back
     return y + wet * room(y, 3.2, 1.2, 2600)
+
+
+@instrument("church_bells", 48, 86)
+def play(notes, seconds, seed=0, spread=.55, uneven=.007, last=9.):
+    """Bells hung to swing full circle. How long a note is written doesn't matter: nothing stops a bell. last: seconds one is let ring. uneven: seconds a good band is off, blow by blow."""
+    return ring([(at, key, hard) for at, key, _, hard in notes], round(seconds * SR), seed, spread=spread, uneven=uneven, seconds=last)

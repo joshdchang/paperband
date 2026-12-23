@@ -9,9 +9,9 @@ import soundfile as sf
 import soxr
 from scipy.signal import butter, fftconvolve, sosfilt
 
-from ... import BANKS, ledger
-from ... import SR
+from ... import BANKS, SR, ledger
 from ...sound import band, bell, both, comp, fx, lowpass, put, render_voice, room
+from .. import instrument
 
 
 @lru_cache(None)
@@ -208,7 +208,7 @@ def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, s
             parts = [lowpass(y, 750, 2)]
             parts.append(y - parts[0])
             for q, back in ((0, 6), (1, 12)):
-                e = np.sqrt(np.convolve(parts[q] ** 2, np.ones(4801) / 4801, "same")) + 1e-6
+                e = np.sqrt(np.convolve(parts[q] ** 2, np.ones(4801) / 4801)[2400: 2400 + size]) + 1e-6
                 parts[q] = parts[q] * np.minimum(e[: SR // 3].max() / e, back) ** .8
             y = parts[0] + 1.35 * parts[1]
             y = y / (np.sqrt((y ** 2).mean()) + 1e-9) * (.35 + .65 * v) * .05
@@ -229,3 +229,39 @@ def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, s
     put(back, band(y, 250, 3000), .19, -9)
     put(back, band(y, 300, 2400), .38, -16)
     return y + back[:, ::-1] + far * room(y + back, seconds, 1.15, 3600)
+
+
+# written as notes
+
+def strokes(notes):
+    """Notes as strokes of one hand: what starts together is one chord."""
+    out = []
+    for at, key, long, hard, how in sorted(notes):
+        if out and at - out[-1][0][0] < .012:
+            out[-1].append((at, key, long, hard, how))
+        else:
+            out.append([(at, key, long, hard, how)])
+    return [(c[0][0], [n[1] for n in c], max(n[3] for n in c), max(n[2] for n in c), .9 if "palm" in c[0][4] else 0, "up" not in c[0][4]) for c in out]
+
+
+@instrument("electric_guitar", 40, 88, ways=("palm", "up"))
+def electric_guitar(notes, seconds, seed=0, drive=9, cab="chime", tight=150, push=3, bite=.4, touch="hard"):
+    """One guitarist and an amplifier; a new stroke stops the last one. drive: dB, 5 clean, 12 frays, 18 a crunch, 26 a lot. cab: chime warm brit fridge. touch: hard, or soft for a plain finger."""
+    return .5 * both(amp(strings(strokes(notes), round(seconds * SR), seed, tag=touch), drive, cab, tight, push, bite, seed))
+
+
+@instrument("steel_guitar", 45, 88, ways=("slide",))
+def steel_guitar(notes, seconds, seed=0, shake=.09, drive=6, far=.5):
+    """A bar on a string, a foot on the volume. "slide": the bar moves there without a new pick. shake: semitones of the hand's rocking. far: how much room."""
+    lanes = []
+    for at, key, long, hard, how in sorted(notes):
+        if "slide" in how and lanes:
+            lane = min(lanes, key=lambda lane: abs(lane[-1][1][-1][1] - key))
+            begun, path, _, v = lane[-1]
+            lane[-1] = begun, [*path, (at - begun, key)], at + long - begun, v
+            continue
+        lane = next((lane for lane in lanes if at - lane[-1][0] > .012), None)  # two notes picked together are two strings
+        if lane is None:
+            lanes.append(lane := [])
+        lane.append((at, [(0., key)], long, hard))
+    return steel(lanes, round(seconds * SR), seed, shake=shake, drive=drive, far=far)

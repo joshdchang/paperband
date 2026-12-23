@@ -1,16 +1,49 @@
-"""One cello, close, singing long lines made of single recorded bows."""
-from functools import lru_cache
+"""A cello and a violin, made of single recorded bows: note by note (bows), or one close cello singing long lines, its hand sliding on the string (cello)."""
+from functools import lru_cache, partial
 
 import numpy as np
 import soundfile as sf
+import soxr
 
 from .. import BANKS, SR, ledger
-from ..sound import band, put, render_voice, trim
+from ..sound import band, put, render_voice, silence, trim
+from . import instrument
+from .playing import FULL, RANGE
+
+HAVE = dict(vc=(43, 47, 50, 53, 57, 60, 64, 67), vn=(62, 66, 69, 72, 76, 79))
 
 
 @lru_cache(None)
-def bow_take(n):
-    return sf.read(BANKS / "bows" / f"vc{n}.flac", dtype="float32")
+def bow_take(note, name="vc"):
+    return sf.read(BANKS / "bows" / f"{name}{note}.flac", dtype="float32")
+
+
+def bows(notes, n, name="vc", low=75, high=4800, lift=1.0, grow=None):
+    """Each note from the nearest recording: [(seconds, midi, seconds long, dB)]. lift: how much every note swells in its middle. grow: seconds it takes to arrive, for long notes that
+    should not be noticed starting."""
+    out = silence(n)
+    for j, (at, p, long, g) in enumerate(notes):
+        near = min(HAVE[name], key=lambda m: abs(p - m))
+        raw, sr = bow_take(near, name)
+        ledger.note(name, at, p, long)
+        long += .16
+        i = round((.16 + .05 * (j % 4)) * sr)
+        y = soxr.resample(raw[i: i + int(sr * (long * 1.3 + .1))], sr * 2 ** ((p - near) / 12), SR)[: round(long * SR)]
+        long = len(y) / SR
+        y = trim(band(y, low, high), min(grow if grow else .16, .6 * long if grow else .3 * long), min(.35, .4 * long))
+        swell = (1 + .35 * np.sin(np.pi * np.linspace(0, 1, len(y))) * lift).astype("f")
+        y = y * (swell[:, None] if y.ndim == 2 else swell)
+        put(out, y, at - .07, g - 20 * np.log10(y.std() + 1e-9), .1 * np.sin(j))
+    return out
+
+
+def play(name, notes, seconds, seed=0, lift=1.0, grow=None):
+    """One bow for each note. lift: how much a note swells in its middle. grow: seconds a note takes to arrive."""
+    return bows([(at, key, long, FULL + RANGE * np.log10(max(.05, hard))) for at, key, long, hard in notes], round(seconds * SR), name, 75 if name == "vc" else 180, 4800 if name == "vc" else 9000, lift, grow)
+
+
+instrument("cello", 36, 74)(partial(play, "vc"))
+instrument("violin", 55, 91)(partial(play, "vn"))
 
 
 def cello(score, rows, who="cello"):
