@@ -100,6 +100,21 @@ less, and where.
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
 """
+LET_OUT = LISTEN + """They are versions of the same lines, sung by a man at home and finished in different ways for an acoustic pop song with a small band. Some may be identical. What is wanted is a vocal that is very beautiful first of all; a little
+processed is fine, as on many records, as long as he is still a person.
+
+Listen once through each before you compare. Then for each one, in plain words and with times:
+1. Does he let it out, or hold back? 0 (hardly there) to 10 (sings it as if it matters).
+2. Is any word rushed, late, cut short or dragged? Which?
+3. Do the words that matter get the weight, or do small ones ("at", "the", "they're", "of") stick out? Name the ones that are wrong.
+4. How pretty is it, 0 to 10? What makes it so, or stops it?
+5. Breath and hiss: too much, right, or too little?
+6. Anything metallic, watery, crinkly, robotic or blurred, 0 (none) to 10? Is he a real person, 0 to 10?
+
+Then rank them by which you would put on the record, saying how sure you are of each step, and name any that sound the same to you. Last: what would you still change about the best one, largest first, and exactly where?
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
 FLAWS = LISTEN + """It is one man singing, alone, taken out of a song and cut into pieces in order. A file's name is the place in the song where it begins (0m26s is twenty-six seconds in). Give all times as places in the
 whole song, to a tenth of a second if you can. Silence between lines is meant. Don't judge the song or his singing; find what is WRONG WITH THE SOUND.
 
@@ -280,6 +295,6 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    asks = dict(playing=PLAYING, singing=SINGING, finished=FINISHED)
+    asks = dict(playing=PLAYING, singing=SINGING, finished=FINISHED, let_out=LET_OUT)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
          flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()
