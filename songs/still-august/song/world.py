@@ -67,7 +67,7 @@ def splash():
     b = trim(fx(band(bub, 160, 3000), bell(300, 2)), .02, 1.0)
     for at in DIVES:
         put(out, trim(y, .002, 1.2), at - .08, -2)
-        put(out, b[: round(4.6 * SR)], at + .12, -7, -.15)
+        put(out, trim(b[: round(4.6 * SR)], .02, 1.5), at + .12, -7, -.15)
     return out
 
 
