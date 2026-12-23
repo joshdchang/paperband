@@ -4,10 +4,10 @@ import numpy as np
 from soundings import SR
 from soundings.instruments import hands as game, trapdoor
 from soundings.world.field import found
-from soundings.sound import band, put, room, trim
+from soundings.sound import band, fx, put, room, shelf, trim
 from .score import SCORE as s, SHEET as page
 
-TUNE = dict(R=74, L=69, B=72)  # the hollow of their hands rings on the first notes of the refrain: D, A, C
+TUNE = dict(R=80, L=75, B=78)  # the hollow of their hands leans toward the home notes: G#, D#, F#
 ROUND = "TOROBOLO"
 HARD = dict(T=.7, O=.45, R=.8, L=.75, B=.98)
 
@@ -28,8 +28,28 @@ GAME, MISSED = opening()
 def hands():
     move = dict(O=.45, A=.7, R=.78, L=.74, B=.95, K=.55, T=.62, M=.8)
     events = GAME + [(MISSED, "M", 1.0)] + [(s.at(e.bar, e.beat), e.what, e.hard or move[e.what]) for e in page.events("hands")]
+    rng, last = np.random.default_rng(21), s.at(s.S("c4"))
+    events = [(t + (abs(rng.normal(0, 1)) * -.022 * min(1, (t - last) / 9) if last < t < s.at(s.S("miss")) - .3 and w in "OA" else 0), w, v) for t, w, v in events]  # near the end one of them begins to run ahead
     got = game.play(events, s.N / SR, seed=3, tune=TUNE, wet=.45)
-    return dict(clap=got["meet"], own=got["own"], body=got["body"])
+    soft = lambda y: fx(y, shelf(4200, -5))
+    return dict(clap=soft(got["meet"]), own=soft(got["own"]), body=got["body"])
+
+
+def others():
+    """The game gets bigger by what is being struck: palms on a table, one pair of hands far off down a hall, and at last everybody who ever played it."""
+    row = lambda k: [(s.at(e.bar, e.beat), e.hard or .6) for e in page.events(k)]
+    n, rng = s.N / SR, np.random.default_rng(12)
+    palms = game.play([(t + rng.normal(0, .004), "T", v) for t, v in row("table")], n, seed=9, wet=.2)["body"]
+    wood = sum(g * band(palms, f * .86, f * 1.16) for f, g in ((104, 3.0), (208, 2.4), (415, 1.2)))
+    far = game.play([(t + .04, "O", v) for t, v in row("far")], n, seed=14, wet=.3)["own"]
+    far = band(room(band(far, 250, 3200), 1.8, .9, 3000), 200, 3000)
+    many = np.zeros((s.N, 2), "f")
+    for k in range(7):
+        side = (-1) ** k * (.35 + .08 * k)
+        late = rng.uniform(-.012, .02)
+        y = game.play([(max(0, t + late + rng.normal(0, .009)), "RLB"[int(rng.integers(3))], v * rng.uniform(.6, 1)) for t, v in row("many")], n, seed=30 + k, wet=.3, tune=TUNE)["meet"].mean(1)
+        many += y[:, None] * np.sqrt([1 - side, 1 + side]).astype("f") * .5
+    return dict(table=palms * .5 + wood, far=far, many=fx(many, shelf(4000, -6)))
 
 
 def fold(m):
@@ -40,13 +60,13 @@ def low():
     """One line for the whole song. An octave's fall takes half a second, anything else is a finger moving."""
     bends, out = page.events("bend"), []
     for e in page.events("bass"):
-        t, p = s.at(e.bar, e.beat), fold(page.pitch(e, 24))
+        t, p = s.at(e.bar, e.beat), fold(page.pitch(e, 30))
         long = s.long(e.bar, e.beat, e.beats)
         path = [(0, p, 0)]
         for b in bends:
             dt = s.at(b.bar, b.beat) - t
             if 0 < dt < long:
-                q = fold(page.pitch(b, 24))
+                q = fold(page.pitch(b, 30))
                 path.append((dt, q, .55 if abs(q - path[-1][1]) > 9 else .2))
         out.append((t, path, long * .97, e.hard or .85))
     floor, grain = trapdoor.low(s.N / SR, out)
@@ -54,7 +74,7 @@ def low():
 
 
 def door():
-    return dict(kick=trapdoor.door(s.N / SR, [(s.at(e.bar, e.beat), e.hard or .8) for e in page.events("door")]))
+    return dict(kick=trapdoor.door(s.N / SR, [(s.at(e.bar, e.beat), e.hard or .8) for e in page.events("door")], deep=51.9))
 
 
 def spoon():
@@ -78,4 +98,4 @@ def teeth():
     return out + .5 * room(out, .25, .25, 7000)
 
 
-PLAYERS = dict(hands=hands, low=low, door=door, spoon=spoon, teeth=teeth)
+PLAYERS = dict(hands=hands, others=others, low=low, door=door, spoon=spoon, teeth=teeth)

@@ -1,0 +1,75 @@
+# Fourteen hooks for the same moment. Every one has to be playable by a van with a small steel comb in it, and shoutable. 1 is D; "LOW-er" is where a van's tune falls as it goes by.
+scene Somebody is standing on the kerb in the snow, in their coat, talking to a person who keeps going round the block and never stops.
+bpm 152
+key D
+form sigh 9, drop 9, pass 9, knock 9, lefts 9, quick 9, round 9, stairs 9, ask 9, three 9, high 9, call 9, two 9, turn 9
+
+== sigh 1-9
+chords   D|D|D|Bm7|Bm7|G|G|Asus|A
+sing     ............3-5-|1'----7-5-6---3-|--..........3-5-|1'----7-5-6---5-|--............5-|6---5-3-..3-4-5-|2---........3-5-|1'----7-5-2---3-|----............
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE come OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE 
+
+== drop 1-9
+chords   D|G|G|D|D|Bm7|Bm7|Asus|A
+sing     ............3-5-|1'------7-------|5-6-3---....3-5-|2'------1'------|7-5-6---......5-|6---5-3-..5-6-5-|2-----......3-5-|1'------7-------|5-2-3---........
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE come OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE 
+
+== pass 1-9
+chords   D|D|D|Bm7|Bm7|G|G|Asus|A
+sing     ............1-3-|5---6-5---3-5---|----........1-3-|5---6-5---3-1'--|----..........1'|7---5-6-..5-3-5-|6---........1-3-|5---6-5---3-2---|----............
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE come OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE 
+
+== knock 1-9
+chords   D|D|G|D|G|Bm7|G|Asus|A
+sing     ................|5-..5-..1'--7-..|5-6-3---........|5-..5-..1'--7-..|5-6-2'------....|1'--7---6-..5---|3-5-2---........|5-..5-..1'--7-..|5-2-3---........
+words    YOU SOUND LOW er when you LEAVE YOU SOUND LOW er when you LEAVE OUT BARE foot BRING what you OWE YOU SOUND LOW er when you LEAVE
+
+== lefts 1-9
+chords   D|D|D|Bm7|Bm7|G|G|Asus|A
+sing     ..............3-|5---3-6---3-1'--|3-7-----......3-|5---3-6---3-1'--|3-2'----......5-|6---5-3-..3-4-5-|2---........3-5-|1'----7-5-2---3-|----............
+words    you LEFT and LEFT and LEFT and LEFT you LEFT and LEFT and LEFT and LEFT come OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE 
+
+== quick 1-9
+chords   D|G|G|D|D|G|G|Asus|A
+sing     ................|3-5-1'7-5-6-3---|................|3-5-1'7-5-6-2'--|----............|6-5-3-..3-4-5---|2---........3-5-|1'7-5-2-3---....|..1'7-5-2-3---..
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE LOW er when you LEAVE
+
+== round 1-9
+chords   D|D|D|Bm7|Bm7|G|G|Asus|A
+sing     ..............5-|1'--7---5-3-6---|3---..........5-|1'--7---5-3-2'--|7---..........5-|1'--7---5-3-6---|3---..........5-|1'--7---5-2-3---|----............
+words    you LEFT and LEFT and LEFT ~ you LEFT and LEFT and LEFT ~ you LEFT and LEFT and LEFT ~ you SOUND LOW er when YOU
+
+== stairs 1-9
+chords   Bm7|Bm7|G|D|A|Bm7|G|D|A
+sing     ............6,1-|3-----2-1---5---|--..........1-3-|6-----5-3---2---|--..........3-5-|1'----7-5---6---|--..........1-3-|5-----3-2---1---|----............
+words    you SOUND LOW er when LEAVE you SOUND LOW er when LEAVE you SOUND LOW er when LEAVE you SOUND LOW er when LEAVE
+
+== ask 1-9
+chords   D|D|D|Bm7|Bm7|G|G|Asus|A
+sing     ................|3-5-1'----7-6-5-|....5-5-3-6---..|................|3-5-1'----7-6-2'|..1'7-5-3---....|............3-5-|1'----7-5-6---3-|----............
+words    WHAT do you WANT for it WHAT did you HAVE WHAT do you WANT for it WHAT did you HAVE you SOUND LOW er when you LEAVE 
+
+== three 1-9
+chords   D|D|D|D|G|G|G|Bm7|A
+sing     ............3-5-|1'----7---......|........5-6-3---|............3-5-|2'----1'--......|........7-5-6---|............3-5-|1'----7---....5-|2-3-----........
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE
+
+== high 1-9
+chords   D|G|G|D|D|G|G|Asus|A
+sing     ..............5-|1'7-1'5-......5-|6-5-3---......5-|1'7-1'2'......1'|7-5-6---......5-|6---5-3-..3-4-5-|2---..........5-|1'7-1'5-......3-|5-2-3---........
+words    you LOW er LOW er WHEN you LEAVE ~ you LOW er LOW er WHEN you LEAVE ~ come OUT BARE foot BRING what you OWE you LOW er LOW er WHEN you LEAVE ~
+
+== call 1-9
+chords   D|D|G|D|A|Bm7|G|D|A
+sing     ............3-5-|1'------7-5-6---|3-......3-5-1'--|2'------7-5-6---|5-............5-|6---5-3-..3-4-5-|2---........3-5-|1'------7-5-2---|3---............
+words    you SOUND LOW er when you LEAVE you SOUND ~ LOW er when you LEAVE come OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE 
+
+== two 1-9
+chords   D|D|G|Bm7|A|D|G|Asus|D
+sing     ................|3-5-1'--7---....|..5-6-3---......|3-5-1'--7---....|..5-6-2'--......|1'--7-..5---6---|3-5-2---........|3-5-1'--7---....|..5-2-1---......
+words    you SOUND LOW er when you LEAVE you SOUND LOW er when you LEAVE OUT BARE foot BRING what you OWE you SOUND LOW er when you LEAVE
+
+== turn 1-9
+chords   D|Bm7|G|D|A|Bm7|G|Asus|D
+sing     ..........1'7-5-|6---5-....1'7-5-|3---2-....1'7-5-|2'--1'....5-1'--|7-5---....1'7-5-|6---5-....1'7-5-|3---2-....1'7-5-|2'--1'....5-1'--|7-3---..........
+words    NO bod y's DRIV ing NO bod y's DRIV ing NO bod y's DRIV ing it KNOWS the WAY NO bod y's DRIV ing NO bod y's DRIV ing NO bod y's DRIV ing it KNOWS the WAY 

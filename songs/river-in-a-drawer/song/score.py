@@ -1,6 +1,6 @@
 """River in a Drawer. Two sisters play a clapping game that gets faster every time round, and the rule, "don't you miss me", is a rule, then a plea, then a question.
 
-The song itself is on one page, song.txt. Key C on the page is D dorian: 2 is home (D), 6 the fifth, 7 the bright old-church sixth, 7b the dark one."""
+The song itself is on one page, song.txt. The page is in F#, which is G# dorian: 2 is home (G#), 6 the fifth, 7 the bright old-church sixth, 7b the dark one."""
 from pathlib import Path
 
 from soundings.sheet import Sheet
@@ -13,12 +13,14 @@ mouth.SAID.update({"drowned": "au", "ry": "ee", "mo": "uh", "riv": "ih", "drawer
 
 # name: (lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60
 CHORDS = {"Dm": (26, [57, 62, 65, 69]), "C": (24, [55, 60, 64, 67]), "Bb": (34, [53, 58, 62, 65]), "F": (29, [53, 57, 60, 65]), "G": (31, [55, 59, 62, 67]), "Am": (33, [52, 57, 60, 64]), "Gm": (31, [55, 58, 62, 67]), "A": (33, [52, 57, 61, 64])}
+CHORDS = {k: (b - 6 if b > 32 else b + 6, [n - 6 for n in up]) for k, (b, up) in CHORDS.items()}  # named as in C, sounded six semitones lower, so that she can stay close and dark
+
 # Faster every time round, and a little faster inside each round. The first section is the game before the song: its clock is in band.py.
 def climb(a, z, n=8):
     return [round(a + (z - a) * i / (n - 1), 1) for i in range(n)]
 
 
-BPM = dict(open=[88], fall=[88], v1=climb(88, 93), c1=climb(96, 102), v2=climb(107, 111), c2=climb(114, 119), who=climb(119, 122), v3=climb(126, 131), c3=climb(134, 140), c4=climb(143, 154), miss=[104, 88, 88])
+BPM = dict(open=[88], fall=[88], v1=climb(88, 93), c1=climb(96, 102), v2=climb(104, 121, 7), c2=climb(121, 125), who=climb(122, 124), v3=climb(128, 134), c3=climb(136, 143), c4=climb(146, 168), miss=[88, 84, 80])
 SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.4, tail=1.6, pace={k: [b / 88 for b in v] for k, v in BPM.items()})
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []

@@ -5,12 +5,16 @@ import os
 
 import numpy as np
 
-from soundings.instruments import stairwell
+from soundings.instruments import nonsense, stairwell
+from soundings.world.field import found, whole
+from soundings import SR
+from soundings.sound import band, bell, fx, put, shelf, silence, trim
 from soundings.voice import close
-from .score import FOOT, SCORE as s, SHEET as page, STILL, TUNE, joints
+from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, joints
 
 FOLK = stairwell.WHO
-HUM = os.environ.get("HUM")  # HUM=1 renders the four with the humming voice, quickly, while the singers' queue is long
+ENGINE = os.environ.get("ENGINE")  # ENGINE=1: the singing engine and its made-up people; otherwise the four are made from nothing
+say = stairwell.part if ENGINE else nonsense.part
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v2=(.32, .93, 2.0, .22, .002), c2=(.48, .97, 1.55, .24, 0), dark=(.16, .88, 2.5, .16, .006), v1=(.28, .92, 2.1, .2, .003), pre1=(.34, .94, 1.9, .22, .002), c1=(.46, .97, 1.6, .24, 0), c3=(.5, .98, 1.5, .24, 0))
@@ -34,11 +38,15 @@ def road_says():
     return out
 
 
+def _held():
+    """The long notes he was cut from: an ooh he is easy on, and a lower one."""
+    y = whole("deepman").mean(1)
+    return [(y[round(a * SR): round((a + 1.7) * SR)], p) for a, p in ((2.72, 44), (2.72, 44), (.55, 39))]
+
+
 def man():
     rows = road_says()
-    if HUM:
-        return close.many(s, rows, who=[(71, 0, 0, 1.25, 0)], bright=.34, low=1.3, vol=-22)
-    y = stairwell.part(s, "bass", rows, folk=FOLK, name="man")
+    y = band(np.repeat(stairwell.doom(s, rows, _held())[:, None], 2, 1), 45, 6500).mean(1)
     return np.stack([y, y], 1)
 
 
@@ -57,10 +65,13 @@ def stand(who, pan):
         else:
             rows.append([(t, n, long * (.9 if d <= 1 else .97), short if d <= 1 else held, v)])
         last = t + long
-    if HUM:
-        return close.many(s, [[(t, n, d, "OH" if w == "~" else "DOO" if d < .5 else "OH", 2) for t, n, d, w, v in r] for r in rows], who=[(72 + len(who) + ord(who[0]), pan, 0, 1.05 if who != "top" else .92, 0)], bright=.4, low=.8, vol=-24)
-    y = stairwell.part(s, who, rows, folk=FOLK, name=who)
-    return np.stack([y, y], 1) * np.sqrt([1 - pan, 1 + pan]).astype("f")
+    y = say(s, who, rows, folk=FOLK, name=who)
+    y = np.stack([y, y], 1) * np.sqrt([1 - pan, 1 + pan]).astype("f")
+    if ENGINE:
+        return y
+    # until real people stand here: the hummed voices he likes for the body of it, and the other for the edges of the syllables
+    hum = close.many(s, [[(t, n, d, "~" if w == "~" else "DOO" if w in SYL[who][:1] else "ahh", 2) for t, n, d, w, v in r] for r in rows], who=[(72 + len(who) + ord(who[0]), pan, 0, .92 if who == "top" else 1.05, 0), (91 + ord(who[1]), pan * .4, .02, .98, 0)], bright=.42, low=.7, vol=-24)
+    return hum + .45 * y
 
 
 def low():
@@ -76,10 +87,23 @@ def top():
 
 
 def seat():
-    """The other half of the name. Nobody in a stairwell: somebody in the seat."""
-    row = [[(STILL + 12.6, 41, .55, "DUM", .5)]]
-    y = close.many(s, row, who=[(71, 0, 0, 1.25, 0)], bright=.2, low=1.5, vol=-26) if HUM else np.repeat(stairwell.part(s, "bass", row, folk=FOLK, name="seat", takes=1, seed=4)[:, None], 2, 1)
-    return y * np.sqrt([.45, 1.55]).astype("f")
+    """The other half of the name. Nobody in a stairwell: somebody in the seat, who finds enough breath to start it and not enough to finish."""
+    out, t = silence(s.N), STILL + LAST
+    air = trim(band(found("breathin", .05, .95, peak=.05), 450, 7000), .12, .1)
+    put(out, air, t - .98, 0, .5)
+    y = whole("deepdum")
+    y = fx(band(y, 55, 3000), bell(900, -4, .7), shelf(1800, -6))
+    u = np.arange(len(y)) / SR
+    y = y * np.interp(u, [0, .34, .42, .55, .8, 1.02], [0, .2, .55, 1, .5, 0]).astype("f")[:, None]
+    put(out, y * .16 / (np.abs(y).max() + 1e-9), t - .345, 0, .5)
+    return out
 
 
-PLAYERS = dict(lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)
+def driver():
+    """Nobody is hurt: the driver lets go of a breath, on the left, once it is quiet enough to hear."""
+    out = silence(s.N)
+    put(out, trim(band(found("sigh", .8, 1.5, peak=.07), 300, 7000), .03, .4), STILL + KEY + 1.0, 0, -.4)
+    return out
+
+
+PLAYERS = dict(driver=driver, lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)

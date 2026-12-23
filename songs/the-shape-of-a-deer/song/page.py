@@ -1,15 +1,31 @@
-"""The listening page: what it says and what it looks like. soundings page builds and hosts it."""
+"""The listening page: the road through the windscreen. Every joint in the concrete reaches the car when you hear it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import SCORE
+from .score import FOOT, LAST, SCORE as s, STILL, TUNE, joints
 
-IDEA = "One or two sentences: what the song is, and that the voice is a stand-in humming the vowels."
-NAMES = dict(open="Opening", verse="Verse", lift="Lift", end="End")  # section: what to call it on the bar at the bottom
-# The words as a person reads them, one string per breath, in the order she sings them. "gar-den" marks the syllables of one word.
+IDEA = "The joints in a concrete road go da-DUM under the wheels, and the driver has worked out that it is saying the name of whoever used to sit in the passenger seat. The voices saying da and DUM are people who don't exist; the driver is a stand-in humming the vowels."
+NAMES = dict(away="Pulling away", lock="The road is a man", v1="Verse", pre1="The hole", c1="Who left the lights on", on1="On", v2="The toll booth", c2="Who left the lights on", clouds="Clouds", dark="Lights off", c3="Who left the lights on", brake="The deer", off="Engine off")
+Q = "Who left the lights on in you?"
 TEXT = dict(
-    verse=["This is where the words go.", "Say it like you'd say it.", "Leave some room to breathe,", "and then stop."],
-    lift=["Hold the long ones.", "Let the short ones run.", "Hold the long ones.", "Let it go."])
-MOMENTS = [("lift", 0, 0, "Say what to listen for here.")]  # (section, bar, beat, one plain sentence)
-# Colours and type belong to this song, not to the last one.
-LOOK = dict(ground="#101418", line="#2f3942", dim="#9aa7b0", text="#dfe6ea", bright="#ffffff", light="#ffffff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
-# Anything the picture needs from the music, in seconds. song/scene.js gets it as `cue`.
-CUE = dict(lift=SCORE.at(SCORE.S("lift")))
+    v1=["The moon's been in the pas-sen-ger seat since Ma-con.", "Your lamp sits up bet-ter than you did.", "There's a peach in the door if you're hun-gry.", "The road says your name", "in two pie-ces."],
+    pre1=["There's a hole in the road the shape of a deer.", "Ev-ry-bo-dy goes round it."],
+    c1=[Q, Q, "Moon in the seat,", Q],
+    v2=["The girl at the toll booth charged me for two.", "The seat belt light says there's some-bo-dy there.", "I keep tell-ing it no.", "The road says your name", "in two pie-ces.", "Half of it's be-hind me."],
+    c2=[Q, Q, "Lamp in the car,", Q, Q, "I could read the map by you.", "Peach in the door,", Q],
+    dark=["Turn your lights off.", "See if it's still there.", "There's a lamp in the car.", "Is it yours?", "There's a hole in the road", "the shape of a"],
+    c3=[Q, Q, "Moon in the seat,", Q, Q, Q, "Deer in the road,", "Who left the lights on in"])
+MOMENTS = [
+    ("away", 0, 0, "Tyres on the joints of a concrete road. The front wheels, then the back ones."),
+    ("lock", 0, 0, "The car gets up to speed, and the road has been a man singing. The others open above him."),
+    ("v1", 6, 0, "The only clue to what he is saying."),
+    ("c1", 4, 0, "Somebody breaks in on the question. It happens every time, and it is a different thing every time."),
+    ("clouds", 0, 0, "The bass has stood on one note since the car got up to speed. Now it moves."),
+    ("dark", 0, 0, "Headlights off."),
+    ("c3", 12, 0, "This time it is real."),
+    ("brake", 0, 0, "The tempo is the speed of the car, down to nothing. The front wheels go over the last joint and the back ones don't, so he only says half."),
+    ("off", 0, 0, "Wait."),
+]
+LOOK = dict(ground="#07090d", line="#232a33", dim="#8d959c", text="#d8dcdc", bright="#fff3d6", light="#ffd88f", title="'Futura','Century Gothic','Avenir Next','URW Gothic','Liberation Sans',sans-serif", body="'Avenir Next','Avenir','Segoe UI','Liberation Sans',sans-serif")
+_go = lambda n, b=0, q=0: round(s.at(s.S(n, b), q), 2)
+CUE = dict(beat=round(s.U, 4), joints=[round(t, 2) for t, _, w in joints() if w == "back"], still=round(STILL, 2), foot=round(FOOT, 2), lock=_go("lock"), dark=_go("dark"), lit=_go("c3"), last=round(STILL + LAST, 2), end=round(s.at(s.total), 2),
+           deer=[_go("c3", 12), round(s.at(s.total), 2)], big=[[_go("c1"), _go("on1")], [_go("c2"), _go("dark")], [_go("c3"), _go("brake")]],
+           notes=[[round(t, 2), round(d, 2), int(k > 0)] for _, r in TUNE for t, p, d, _, k in r])

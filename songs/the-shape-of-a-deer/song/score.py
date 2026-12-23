@@ -35,7 +35,9 @@ def braking(d):
     return BRAKE * (1 - sqrt(max(0, 1 - d / STOP)))
 
 
-OFF = 17.0  # seconds with the engine off
+KEY = 1.75  # seconds the engine idles after the car has stopped, before the driver turns it off
+LAST = 14.4  # seconds after the car has stopped, somebody finishes the name
+OFF = 18.6  # seconds from stopping to the end
 PACE = dict(away=[SLAB / (_away(i + 1) - _away(i)) for i in range(SLABS)], brake=[SLAB / (braking(1) - braking(0)), SLAB / (braking(2) - braking(1)), SLAB / (BRAKE - braking(2))], off=[1.6 / OFF])
 SHEET = SCORE = TUNE = None
 if (PAGE := Path(__file__).with_name("song.txt")).exists() and "== off" in PAGE.read_text():

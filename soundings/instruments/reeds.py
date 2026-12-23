@@ -7,11 +7,12 @@ from .. import SR
 from ..recordings import index, read
 from ..sound import add, db, fade, lowpass, passband
 from . import instrument
+from .hold import colour, life
 from .playing import RANGE, STEP, bent, chords, drawn, grid, held, leaned, nearest, smooth, wander
 
 REEDS = dict(
     harmonium=dict(low=36, high=79, speak=0.07, scoop=14, sag=5, pump=1.25, air=-44, off=0.1, spread=0.035, dull=0.15, key=-34),
-    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51, beat=2.8),
+    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51, beat=2.8, alive=1.15),
 )
 
 
@@ -21,7 +22,7 @@ def reeds(name, notes, seconds, seed=0, bellows=None):
     Fingers don't land or leave together, and on a harmonium the ones that two chords share stay down."""
     how, rng = REEDS[name], np.random.default_rng(seed)
     t, n = grid(seconds + 1), int(seconds * SR)
-    p = leaned(notes, t, rng) if bellows is None else drawn(bellows, t) * 0.8
+    p = leaned(notes, t, rng, real=0.0 if how["pump"] else 0.75) if bellows is None else drawn(bellows, t) * 0.8
     p = p * (1 + 0.05 * wander(rng, len(t), 0.5))
     if how["pump"]:
         at, push = 0.0, np.ones(len(t))
@@ -71,6 +72,10 @@ def reeds(name, notes, seconds, seed=0, bellows=None):
         y = lowpass(y, max(500, 2.2 * f0), 1) * (1 - bright) + y * bright
         speak = how["speak"] * (1 + 1.4 * np.clip((60 - midi) / 24, 0, 1)) * (1.6 - soft[min(len(soft) - 1, 8)]) * rng.uniform(0.6, 1.6)
         gain = db(RANGE * np.log10(soft)) * (0.75 + 0.5 * v / max(v, soft.max(), 0.05) * 0.5)
+        if "alive" in how:  # its recordings are short, so they move as a harmonium's long ones do; a harmonium has that already
+            loud, sway, parts = life("harmonium", midi, len(mine), rng, how["alive"])
+            y = colour(y, f0, parts, RANGE * np.log10(soft), begin=0.035, lead=lead, stop=lead + long)
+            cents, gain = cents + sway, gain * db(loud)
         y = bent(y, cents, gain)
         a = max(64, int(speak * SR))
         y[:a] *= np.sin(np.linspace(0, np.pi / 2, a, dtype="f"))[:, None] ** 2

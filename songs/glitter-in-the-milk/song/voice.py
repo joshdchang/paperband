@@ -1,8 +1,12 @@
 """Who sings. The one who milks, close and dry and rather low: she talks to somebody a yard away, over machines, without stopping work. She only opens up when she asks.
 
 The other one never says a word. They hum: only in the breakdown, because she asks for it, and again under the last chorus."""
-from soundings.voice import close
+from soundings.voice import close, people
+import numpy as np
+
 from .score import SCORE as s, SHEET as page, TUNE
+
+S = s.S
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 _ALL = {"v1": (.26, .9, 2.3, .16, .004), "pre1": (.3, .92, 2.1, .17, .002), "c1": (.42, .95, 1.8, .2, .002), "v2": (.27, .9, 2.3, .16, .004), "pre2": (.34, .93, 2.0, .18, 0), "c2": (.48, .96, 1.6, .22, 0),
@@ -25,4 +29,10 @@ def joiners():
     return close.joiners(s, TUNE, lambda section, line: section in ("c1", "c2", "c3") and line in (3, 4), 2.0)
 
 
-PLAYERS = dict(lead=lead, hummer=hummer, joiners=joiners)
+def crowd():
+    """Everybody who was there, on the one word."""
+    notes = [(s.at(e, 0), m, s.long(e, 0, d), "ah", .9) for k, bars in (("c3", ((0, 72, 2.6), (1, 74, 2.4), (6, 76, 3.4))), ("c4", ((4, 72, 2.6), (5, 74, 2.4)))) if k in s.form for b, m, d in bars for e in (S(k) + b,)]
+    return people.sing(s.N, dict(all=notes), people.crowd(12)) if notes else np.zeros((s.N, 2), "f")
+
+
+PLAYERS = dict(crowd=crowd, lead=lead, hummer=hummer, joiners=joiners)

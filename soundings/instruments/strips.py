@@ -4,9 +4,10 @@ from functools import lru_cache, partial
 import numpy as np
 
 from .. import SR
-from ..recordings import index, read, sustain
+from ..recordings import index, read
 from ..sound import db, fade, lowpass, passband, render_voice
 from . import instrument
+from .hold import contour, go_on
 from .playing import FULL, STEP, drawn, grid, leaned, smooth, wander
 
 TAPES = dict(tape_flutes=dict(low=55, high=91, top=6500, level=0), tape_strings=dict(low=43, high=88, top=9000, level=-1))
@@ -19,23 +20,23 @@ def strip(name, midi, machine=0):
     n = int((seconds + 0.2) * SR)
     y = np.zeros(n, "f")
     if name == "tape_flutes":
-        takes = [("flute", r, 1.0) for r in sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[machine: machine + 2]]
+        takes = [("flute", r, (1.0, 0.45)[j]) for j, r in enumerate(sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[machine: machine + 2])]
     else:
         part = "cello" if midi < 55 else "viola" if midi < 64 else "violin"
-        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[machine: machine + 3]
-        takes = [("strings", r, 0.8) for r in close]
+        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[machine: machine + 2]
+        takes = [("strings", r, (1.0, 0.5)[j]) for j, r in enumerate(close)]  # three as loud as each other sounded like keys held down
     for folder, row, g in takes:
         speed = 2 ** ((midi - row["midi"] - row["cents"] / 100 + rng.normal(0, 0.06)) / 12)
         x, _ = read(folder, row, speed, seconds + 0.2, 0.05)
-        x = sustain(x, n) if len(x) < n else x[:n]
+        x = go_on(x, n, rng, 440 * 2 ** ((midi - 69) / 12))
         add_at = int(rng.uniform(0, 0.03) * SR)
         x = x.mean(1) / (10 ** (row["level"] / 20)) * g
         y[add_at:] += x[: n - add_at]
     y = passband(y, 110, TAPES[name]["top"], 1)
     e = np.sqrt(np.convolve(y**2, np.ones(4800, "f") / 4800, "same") + 1e-9)
-    y = y * (e / np.median(e)) ** -0.45  # recorded hot, and levelled as they were
-    y = np.tanh(1.3 * y / (2.6 * y.std())) * db(rng.normal(0, 1.6))
-    return (y / np.sqrt(np.mean(np.tanh(1.3 * np.linspace(-1, 1, 99)) ** 2))).astype("f")
+    y = y * (e / np.median(e)) ** -0.2  # recorded hot, and levelled a little
+    y = y * smooth(db(contour("bowed", seconds, rng)(np.linspace(0, 1, n // STEP + 3)) * .8), n)[:, 0]
+    return (np.tanh(y / (2.6 * y.std())) * db(rng.normal(0, 1.6)) / .62).astype("f")
 
 
 def tape(name, notes, seconds, seed=0, wide=.85, pedal=None):

@@ -28,9 +28,10 @@ def _speed(y, rate):
     return soxr.resample(y, SR * rate, SR).astype("f")
 
 
-def _stroke(note, hard, back, wood, rng, air=.3, bar=.12):
+def _stroke(note, hard, back, wood, rng, air=.3, bar=.12, iron=1.0, tone=1.0, body=0.0):
     """One stroke of a valve on a pipe: a knock, the note the pipe gives it, and the smallest breath of air. The air is over in a twentieth of a second and has nothing over 3 kHz, so it is never a hiss.
-    bar: how much of a real marimba bar is in the note. Much of it and a listening model hears a marimba and no machine."""
+    bar: how much of a real marimba bar is in the note. Much of it and a listening model hears a marimba and no machine. iron: the upper, crooked tones of the pipe. tone: how long the note itself
+    lasts: a long one over 600 Hz is a rubber ball or a cartoon to people. body: the dull weight of the valve reaching its end, under the note."""
     n = round(.26 * SR)
     t = np.arange(n) / SR
     k = np.zeros(n, "f")
@@ -39,7 +40,7 @@ def _stroke(note, hard, back, wood, rng, air=.3, bar=.12):
     k = band(k, 200, 5200)
     f = 440 * 2 ** ((note - 69) / 12)
     pipe = np.zeros(n)
-    for ratio, level, dies in ((.5, .35, .05), (1, 1, .045), (2.76, .3, .018), (5.4, .12, .008)):  # a short iron pipe held at both ends, shut up by the hose on it
+    for ratio, level, dies in ((.5, .35, .05 * tone), (1, 1, .045 * tone), (2.76, .3 * iron, .018 * (1 + .8 * (iron > 1))), (5.4, .12 * iron, .008 * (1 + 1.2 * (iron > 1)))):  # a short iron pipe held at both ends, shut up by the hose on it
         pipe += level * np.sin(2 * np.pi * f * ratio * t) * np.exp(-t / (dies * (.6 if back else 1)))
     from scipy.signal import fftconvolve
     rung = fftconvolve(k * np.exp(-t / .012), pipe)[:n]
@@ -47,6 +48,8 @@ def _stroke(note, hard, back, wood, rng, air=.3, bar=.12):
     puff = band(rng.standard_normal(n).astype("f"), 600, 2600) * np.clip((t - .012) / .012, 0, 1) * np.exp(-np.maximum(0, t - .024) / (.014 if back else .026))
     one = lambda x: x / (np.sqrt((x[: SR // 20] ** 2).mean()) + 1e-9)
     y = one(rung) + (.75 if back else .55) * one(k * np.exp(-t / .02)) + (.5 if back else 1) * air * one(puff) + (bar * one(sung) if bar else 0)
+    if body:
+        y = y + body * (.5 if back else 1) * one(np.sin(2 * np.pi * np.cumsum(95 + 120 * np.exp(-t / .006)) / SR) * np.exp(-t / .022))
     return trim(y.astype("f"), .0008, .05) * .1 * hard
 
 
@@ -54,11 +57,11 @@ def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=
     """notes: one for each stall, nearest first. on, off: beats from the start of the song at which each is switched on and off. woods, knocks: a recording of knocks on wood and the seconds they
     fall at. every: beats a pulsation takes. apart: beats each is behind its neighbour. back: dB of the valve sliding home, half a pulsation later. lean: {stall: dB}. far: how fast the row walks away."""
     rng, raw = np.random.default_rng(seed), mono(str(woods))
-    wood = [_speed(raw[round(a * SR): round((a + .2) * SR)], r) for a in knocks for r in (1.0, 1.12)]
+    wood = [_speed(raw[round(a * SR): round((a + .2) * SR)], r) for a in knocks for r in (.94, 1.0, 1.07, 1.14)]
     out = silence(s.N)
     for j, m in enumerate(notes):
         dry = np.zeros(s.N, "f")
-        takes = {b: [_stroke(m if not b else m - 12, v, b, wood, rng, **stroke) for v in (.75, .85, 1.0)] for b in (0, 1)}
+        takes = {b: [_stroke(m if not b else m - 12, v, b, wood, rng, **stroke) for v in (.72, .8, .86, .92, .97, 1.0)] for b in (0, 1)}
         k = int(np.ceil((on[j] - j * apart) / every - 1e-6))
         while (q := k * every + j * apart) < off[j] - 1e-6:
             for b in (0, 1):
@@ -66,12 +69,12 @@ def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=
                 if beat >= off[j] - 1e-6:
                     continue
                 t = s.at(0, beat) + rng.normal(0, loose)
-                y = takes[b][int(rng.integers(3))]
+                y = takes[b][int(rng.integers(6))]
                 if not b:
                     ledger.note("stalls", t, m, .15)
                 i = round(t * SR)
                 if 0 <= i < s.N - len(y):
-                    dry[i: i + len(y)] += y * db(back * b + (lean or {}).get(j, 0) + rng.normal(0, .8) + (2.5 if k * every <= on[j] else 0))
+                    dry[i: i + len(y)] += y * db(back * b + (lean or {}).get(j, 0) + rng.normal(0, .8) + (1 if k * every <= on[j] else 0))
             k += 1
         away = far * j
         y = both(band(dry, 180, max(1800, 11000 * .8 ** away)))
@@ -104,12 +107,12 @@ def pump(s, hum, start, cut, note=36, up=2.4, down=4.2, chug=.3, seed=1, hz=49.4
     y = y * (1 - chug * np.interp(beat, [0, .12, .8, 1], [0, .1, 1, 0])) * np.interp(t, u, np.clip(climb * 1.4, 0, 1) * np.maximum(0, fall) ** .6)
     y = np.tanh(2.2 * y / (np.abs(y).max() + 1e-9)) * .12
     out = silence(s.N)
-    put(out, trim(fx(both(y), bell(130, 2), shelf(1200, -6)), .02, .3), start)
-    return out + .35 * room(out, 1.4, 1.0, 1800)
+    put(out, trim(fx(both(y), bell(130, 2), shelf(600, -9)), .02, .3), start)
+    return out + .2 * room(out, 1.4, 1.0, 900)
 
 
-def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5):
-    """rows: [(seconds, midi, how full 0-1, dB, pan)]. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
+def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5, soft=0.0):
+    """rows: [(seconds, midi, how full 0-1, dB, pan)]. soft: 0-1, how gently it is set down: the contact goes, the ring stays. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
     raw, out = mono(str(bottles)), silence(s.N)
     for j, (t, m, full, g, pan) in enumerate(rows):
         a = knocks[j % len(knocks)]
@@ -122,9 +125,10 @@ def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5):
         for ratio, level, dies in ((1, 1, .55), (1.0165, .5, .42), (1.594, .32, .22), (2.42, .1, .1)):
             ring += (.16 * level * np.sin(2 * np.pi * f * ratio * u + j) * np.exp(-u / (dies * (1 - .75 * full))) * np.clip((u - .001) / .003, 0, 1)).astype("f")
         ring = band(ring, 300, 14000 * (1 - .7 * full))
+        ring *= (1 - soft * np.exp(-u / .018)).astype("f")
         if wood is not None:
             k = band(wood[0][round(wood[1] * SR): round((wood[1] + .2) * SR)].copy(), 80, 900)
             ring[: len(k)] += .35 * k / (np.abs(k).max() + 1e-9) * np.exp(-np.arange(len(k)) / SR / .05).astype("f")
         put(out, trim(both(ring), .0005, .3) * .25, t, g, pan)
         ledger.note("glass", t, m, .4)
-    return out + wet * room(out, 1.6, 1.0, 6500)
+    return out + wet * room(out, 1.6, 1.0, 4500)

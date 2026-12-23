@@ -67,3 +67,31 @@ def stairs(y, wet=.5, long=1.9, dark=3600, near=1.0):
     tail = room(np.ascontiguousarray(band(x, 140, 6500)), long, 1.15, dark)
     tail *= x.std() / (tail.std() + 1e-9)
     return (near * x + wet * (.8 * band(first, 200, 5000) + tail)).astype("f")
+
+
+def doom(s, breaths, held, seed=3, dark=430, name="man"):
+    """A bass man with his mouth nearly shut, cut out of long notes he has really held: "doo-doom". breaths: [[(seconds, midi, seconds long, _, how hard)]]; held: [(sound, the midi note it is on)], mono at SR, a second or more each.
+    Every note is another stretch of him, so none comes round again. The lips part in 30 ms, and shut again halfway through a long one: that is the whole consonant. A dum with a bright vowel and a hard d, the same each time, was heard
+    as "a very solemn man doing the bass part of a novelty a cappella song"; this is what is left when the novelty is taken away."""
+    rng, out = np.random.default_rng(seed), np.zeros(s.N, "f")
+    soft = [(y / (np.sqrt((y ** 2).mean()) + 1e-9), p) for y, p in held]
+    shut = [band(np.repeat(y[:, None], 2, 1).astype("f"), 40, dark).mean(1) for y, _ in soft]
+    ease = lambda x: .5 - .5 * np.cos(np.pi * np.clip(x, 0, 1))
+    for r in breaths:
+        i = int(rng.integers(len(soft)))
+        for t, p, d, _, v in r:
+            y, note = soft[i]
+            long = d + .1
+            u = np.arange(round(long * SR)) / SR
+            up = p - note - rng.uniform(.7, 1.6) * np.exp(-u / rng.uniform(.03, .05)) + rng.normal(0, .06) - rng.uniform(.2, .8) * ease((u - d + .1) / .2)  # he comes up into it and lets it sag
+            go = np.cumsum(2 ** (up / 12))
+            k = rng.uniform(.12, max(.13, len(y) / SR - go[-1] / SR - .15)) * SR + go
+            whole = np.arange(len(y))
+            a, b = np.interp(k, whole, y), np.interp(k, whole, shut[i])
+            wide = ease((u + .004) / rng.uniform(.03, .05)) * (.35 + .65 * v)
+            if d > .25:
+                wide *= 1 - .92 * ease((u - d * rng.uniform(.38, .55)) / .1)
+            x = (a * wide + 1.1 * b * (1 - wide)) * ease(u / .012) * (1 - ease((u - d + .03) / .11)) * (.75 + .25 * np.exp(-u / .16))
+            put1(out, (.1 * x).astype("f"), t + rng.normal(0, .004), 20 * np.log10(max(v, .05)))
+            ledger.note(name, t, p, d)
+    return out

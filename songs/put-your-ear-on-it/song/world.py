@@ -9,32 +9,28 @@ from soundings import BUILD
 from soundings.world import ice
 from soundings.world.field import whole
 from soundings import SR
-from soundings.sound import band, comp, fx, put, room, shelf, silence, trim
-from .score import SCORE as s
+from soundings.sound import band, bell, comp, fx, put, room, silence, trim
+from .score import SCORE as s, SHEET as page
 
 S = s.S
 GONE = (S("end", 5), 2)  # the lake stops here
 
 
-def _step(name, a, long, low):
-    """One foot in cold snow, close: the crush of it, and the weight under that."""
-    y = whole(name)[round(a * SR): round((a + long) * SR)].copy()
-    y = trim(fx(band(y, 70, 7500), shelf(4500, -5)), .012, .12)
-    y = y / np.abs(y).max()
-    w = band(whole("deep")[round(low * SR): round((low + .4) * SR)], 45, 260)
-    w = trim(w.copy(), .02, .2)
-    w = w / np.abs(w).max()
-    n = max(len(y), len(w))
-    return .5 * np.pad(y, ((0, n - len(y)), (0, 0))) + .7 * np.pad(w, ((0, n - len(w)), (0, 0)))
+def _step(a, long=.85):
+    """One foot in cold snow, close, heel to toe. Whole and by itself: with a weight put under it, it was heard as a bump."""
+    y = whole("snow6")[round(a * SR): round((a + long) * SR)].copy()
+    y = trim(fx(band(y, 90, 11000), bell(180, 3, .8)), .03, .2)
+    return y / np.abs(y).max()
 
 
 def steps():
-    """Two at the start. One at the very end, and by then you know that two of them standing is one too many."""
+    """Two at the start, and the same two at the very end, and by then you know that two of them standing is one too many."""
     out = silence(s.N)
-    a, b = _step("pass", 3.22, .5, 7.15), _step("pass", 1.93, .5, 2.9)
-    put(out, a, s.at(0, 0), 0, -.12)
-    put(out, b, s.at(0, 2), 1, .14)
-    put(out, a, s.at(S("end", 10), 1), 1, .3)
+    a, b = 1.5 * _step(1.6), .9 * _step(4.15)
+    put(out, a, max(0, s.at(0, 0) - .15), 0, -.12)
+    put(out, b, max(0, s.at(0, 2) - .15), 1, .14)
+    put(out, .6 * a, max(0, s.at(S("end", 10), 0) - .15), 0, -.12)  # the first bar again, foot for foot. Where the lake answered, it doesn't
+    put(out, .5 * b, max(0, s.at(S("end", 10), 2) - .15), 1, .14)
     return out + .1 * room(band(out, 200, 3000), 2.4, 1.1, 2600)[: s.N]
 
 
@@ -56,9 +52,15 @@ def runs():
     a = _run(seed=3, seconds=1.35, width=1100, near=16, note=26, ring=1.2, echo=0, shore=1300)
     a = a / np.abs(a).max()
     peak = np.abs(a).max(1).argmax() / SR
-    put(out, big(a), s.at(1, 0) - peak, 0)
+    put(out, 1.4 * big(a), s.at(1, 0) - peak, 0)
     b = _run(seed=8, seconds=.8, width=900, near=6, note=31, ring=1.2, echo=-1, shore=900)
     put(out, big(b), s.at(S("pre1"), 0) - np.abs(b).max(1).argmax() / SR, 1)
+    # the two after it are further out. One clean fall is a laser in a film; a real crack is a few dozen of them, a hundred metres apart, in a heap
+    for i, (b, q, n, _, v) in enumerate(r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")):
+        c = _run(seed=21 + i, seconds=(.2, .14, .09)[i], width=520, near=300, note=n - 12, ring=1.3, echo=-40, shore=1500, bits=30, keep=3.)
+        c = c / np.abs(c).max()
+        c = c[:, ::-1] if i % 2 == 0 else c
+        put(out, .7 * big(c) * v ** 1.3, s.at(b, q) - .02, 0)
     return out
 
 
@@ -79,23 +81,14 @@ def lake():
 
 
 def night():
-    """What is left when the lake stops: open air over snow, and the one still lying down breathing in and not letting it go. Made, not recorded."""
+    """What is left when the lake stops: open air over snow. Made, not recorded. (A breath held after the last step was tried: a listener found it detached from the singing.)"""
     rng = np.random.default_rng(23)
     n = s.N
     hush = lambda lo, hi: band(rng.standard_normal((n, 2)).astype("f"), lo, hi)
     slow = lambda every: np.interp(np.arange(n), np.arange(0, n + every * SR, every * SR), rng.uniform(.55, 1, len(np.arange(0, n + every * SR, every * SR))))[:, None]
-    out = 1.0 * hush(140, 520) * slow(2.3) + .28 * hush(1800, 5200) * slow(1.1)
-    out = out / out.std() * .0055
+    out = hush(140, 520) * slow(2.3) + .07 * hush(900, 2600) * slow(1.1)
+    out = out / out.std() * .005
     out[: SR // 3] *= np.linspace(0, 1, SR // 3)[:, None]
-    # breathing in: air past an open mouth, faster as the chest fills, and then the throat shuts
-    m = round(.82 * SR)
-    w = rng.standard_normal(m).astype("f")
-    two = lambda y: np.stack([y, y], 1)
-    air = sum(g * band(two(w), lo, hi) for lo, hi, g in ((420, 820, .8), (1350, 2100, 1.), (2700, 3600, .7), (4200, 7000, .3)))
-    k = np.linspace(0, 1, m)
-    shape = np.sin(np.pi / 2 * np.clip(k / .72, 0, 1)) ** 1.6 * np.clip((1 - k) / .07, 0, 1) ** .8
-    air = (air / air.std() * shape[:, None] * .05).astype("f")
-    put(out, air, s.at(S("end", 10), 2.5), 0, .06)
     return out.astype("f")
 
 

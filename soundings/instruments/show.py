@@ -206,6 +206,19 @@ def drums(kit="live"):
     return s, parts["kit"][0], parts
 
 
+def parts():
+    """The three long drum parts, eight bars each, with a guitar and a bass that leave them room."""
+    from .grooves import HANDS, groove
+    out = []
+    for name, bpm, chords in (("motorik", 148, "Bm Bm G G D D A A"), ("headlong", 176, "Bm G D A Bm G D A"), ("chopped", 98, "Bm G D A")):
+        s = score(bpm, chords, tail=1.2)
+        way = dict(motorik="D.d.D.d.D.d.D.d.", headlong="D.D.D.DuD.D.D.Du", chopped="D.....d...u.d...")[name]
+        kit = p.drums(s, groove(name, s, seed=3), kit="live", seed=7, **HANDS[name])
+        kit = sum(kit[k] * db(p.KIT[k]) for k in p.KIT)
+        out.append(mixed(s, kit=(kit, -16, .03), strum=(strummed(s, 0, way), -23, .08), low=(low(s, 0, dict(motorik="0:.5 .5:.5 1:.5 1.5:.5 2:.5 2.5:.5 3:.5 3.5:.5", headlong="0:.7 .75:.7 1.5:1 2.5:1.4", chopped="0:1.5 2.5:1")[name]), -20, 0)))
+    return out
+
+
 def bass(player="fingers"):
     """A quick song the bass leads, with room round it: drums that leave holes, one electric, and a hum underneath."""
     s, up = score(138, "Bm Bm G G D D A A Bm Bm G G D A D", tail=2.2), 0
@@ -335,7 +348,7 @@ def together():
     glow = [(b, 0, [m + 12 for m in air[s.bars[b]][:2]], 3.95, .6) for b in [*range(16, 24), *range(28, 36)]]
     parts = dict(solo=(solo, -19.5, .12), reeds=(lines("harmonium", reed, 2, bellows=lungs), -22, .14), squeeze=(p.side(lines("accordion", squeeze, 5), .25), -20.5, .12), harp=(p.side(lines("harmonica", harp, 4), -.3), -23, .2), brass=(lines("horns", brass, 6), -19.5, .14),
                  floor=(crowd_, -25, .1), growl=(p.bass(s, growl, player="fingers", kick=p.feet(s, page(rows)), dirt=.35, sub=.25), -19, 0), glow=(lines("tape_strings", glow, 2), -27, .12),
-                 roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live"), -17.5, .05), small=(beat(s, small), -31, .1))
+                 roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live", own=.5), -17.5, .05), small=(beat(s, small), -31, .1))
     return s, solo, parts
 
 

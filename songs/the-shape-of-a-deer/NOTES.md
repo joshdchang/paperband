@@ -59,6 +59,15 @@ of the thirteen". Last: "the road says your name in two pieces", so that is a ve
 Round two, eleven versions of that question (`song/hooks/2-eleven.txt`), listener `nettle-816`. It called the hidden pair (`b` and `j`) identical and put them level. First: the one where somebody breaks in with "deer in the road" and then asks again. "The high interruption startled me. When the tune returned, she seemed to be
 addressing somebody else… the return means something different because of what happened in between." Its one change was taken: the very last "you" leaps to the note that began "deer", with nothing after it. Of the version that stops at "on" it said "my mind keeps supplying the missing 'in you'", which is how the song now ends.
 
+## Listeners
+
+**One (`vale-101`, the opening; `amber-436`, the ending; two versions, one of them twice).** The hidden pair was called identical both times.
+- What worked: the road before anything is known ("something enormous and unfamiliar was approaching"), the moment it turns into a chord ("the first wonderful deception… big enough to be satisfying"), the slowing ticks and the wait after them ("I started anticipating each one… the quiet was right").
+- What didn't: a bass man with a hard d and a bright "uh", the same every bar. "Quite comic… a very solemn man doing the bass part of a novelty a cappella song." At the end, "a cartoon bass singer who has missed his cue. The last entrance almost becomes a punchline." With only a hum there, he wasn't noticed as a man at all.
+- So: his mouth is nearly shut now ("doo-doom"), he is cut from long notes really held, and no two are the same stretch (`stairwell.doom`). The last word is a breath and half a hum.
+- The stop was heard as a crash, "a car accident". It must not be. The car now holds back, stops short, idles, is switched off, and the driver breathes out.
+- "Give the lead a genuinely surprising second phrase at 21 seconds… a much longer, more exposed note… while that immense sound comes back underneath." Done: "your LAMP" goes up and stays, and the stairwell opens under it.
+
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.

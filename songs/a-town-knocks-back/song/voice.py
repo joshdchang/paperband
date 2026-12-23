@@ -8,8 +8,14 @@ HOW = dict(open=(.18, .84, 2.6, .2, .006), v1=(.22, .88, 2.4, .2, .008), c1=(.34
 HARD = dict(open=(.8,), v1=(.72, .78, .8, .74, .7, .7), c1=(.92, .86, .95, .7), v2=(.8,) * 6, stairs=(.66,) * 8)
 
 
+class Plainer(Gestures):
+    """His way of moving, but only some of it: a listener heard the sliding between notes as "a cartoon ghost". Most notes are now simply arrived at."""
+    def perform(self, *a, **k):
+        return super().perform(*a, much=.45, **k)
+
+
 def lead():
-    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Gestures())
+    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Plainer())
 
 
 def high():

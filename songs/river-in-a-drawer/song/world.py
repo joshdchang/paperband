@@ -9,10 +9,10 @@ from .score import SCORE as s
 
 
 def breath():
-    """Out through the nose, twice, quickly: what is left of a laugh when you are trying to win (FSD50K 430627, CC0)."""
+    """Out through the nose, once, low and close: she has stopped, and she is still looking at you (FSD50K 430627, CC0)."""
     out = silence(s.N)
     y = band(found("breath", .15, .27), 300, 6500)
-    for at, long, g, up in ((.40, .11, 0, 1.0), (.565, .16, -4, .93)):
+    for at, long, g, up in ((.5, .26, -6, .74),):
         k = np.arange(0, len(y) - 2, up)[: round(long * SR)]
         z = np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f")
         z = trim(z, .012, long * .6)
