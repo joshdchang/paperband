@@ -292,7 +292,13 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   - *A slow bass slides to the next chord and plucks as it arrives:* `ensemble.bass(..., player="fingers", slides=0, reach=.9, lets=.4)`. He repeats the note on beat 4, and the slide starts from that one.
   - *Bars are read off the bass and the crashes.* A grid counted from the guitar was .8 s wrong by the middle, and made up a bar of three beats and a drum loop that slipped. Neither was there.
   - *The top of a record is often the singer.* Over 4 kHz it was his breath and consonants while he sang, and one soft cymbal a beat while the steel played. Look at the separated parts before adding air.
-  - Reversed swoops: `world/swoops.py`.
+  - Reversed high cries: `world/swoops.py`. Not what Josh means by a swoop: "relatively low-frequency things", "for a second or two, it's like rewinding almost". Quick ones are heard as gulls, slow ones as sirens.
+  - *A mix made without the desk has no place in it.* `voice/space.py` `around(line, [two other takes], beat=..)`: performed doubles at the sides and a room that comes up when he stops. Full, atmospheric, nostalgic: 8.5 / 9 / 9 against 7 / 6 / 7
+    and 7.5 / 7 / 7.5 without it, two listeners. Give it nothing with a noise floor: it lifts that into a hiss.
+  - *Matching the record's picture lost what he loved.* A pass that measured closer was the one that "really loses the fullness".
+- **Guitars that sing words** (`guitar/telling.py`, `guitar/dobro.py`; one listener at a time, in the band, telling / a person / beauty): `electric_guitar` 8.5 / 7.5 / 8.5, first of five; `dobro` 8.5 / 8 / 8.5, first of five, but only an octave over
+  the page; `pedal_steel` an octave up 8 / 7 / 8, at the page 7.5 / 7.5 / 7; `slide_guitar` 7.5 / 6.5 / 7.5. More difference between one pick and the next made the dobro worse (5.5 / 4.5 / 6); it has been turned down since and that version is not heard.
+  Alone beside a real player the dobro has 3 and he has 9: no fingers, no scrapes, a bend like a wheel.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
