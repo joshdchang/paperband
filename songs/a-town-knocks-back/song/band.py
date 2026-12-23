@@ -1,5 +1,4 @@
 """Who plays. Two bands: the bed (an inch away) and the town (sixty people, never far enough). What they play is on the page, song.txt; how far off the town is, is in mix.py."""
-from dataclasses import replace
 from functools import lru_cache
 
 import numpy as np
@@ -8,7 +7,7 @@ from soundings.players import marching as m
 from soundings.players.field import found
 from soundings.players.foley import cut
 from soundings.sound import band, bell, comp, fx, keys, put, room, silence, trim
-from soundings.voice import hum as hums, people, singer, whisper as w
+from soundings.voice import hum as hums, singer, whisper as w
 from . import voice
 from .score import SCORE as s, SHEET as page
 
@@ -182,13 +181,8 @@ def feet():
 
 
 def crowd():
-    """The town sings the only part of the name it caught. Thirty people who don't sing for a living: no two on the same vowel at the same moment, late, off, some shouting, some of them still in the garden."""
-    rows, out, rng = voice.outloud(page.sings("crowd"), 1.15), silence(s.N), np.random.default_rng(15)
-    for k, turn in enumerate((dict(la="ah", ah="la"), dict(la="fa", oh="ah"), dict(ah="oh", oh="la"))):
-        who = [replace(w, late=float(rng.normal(.012, .034)), off=float(rng.normal(-6, 17)), loose=float(rng.uniform(1.5, 2.6)), far=float(rng.choice([.05, .3, .8, 1.3])), loud=float(rng.normal(0, 2.5))) for w in people.crowd(10, seed=20 + k)]
-        out += people.sing(s.N, dict(all=[(t, n, d * .9, turn.get(q, q), h) for t, n, d, q, h in rows]), who, room="crowd", wet=-9, seed=30 + k)
-    rough = np.tanh(out * 5) / 5  # throats that have been out in the cold
-    return .55 * out + .6 * band(rough, 250, 9000)
+    """The town, with the words. All they have of the name is its vowels."""
+    return voice.town(page.sings("crowd"))
 
 
 def other():

@@ -12,7 +12,7 @@ from .score import SCORE as s, STOPS
 
 TOWN = ("doors", "snares", "tenors", "basses", "cymbals", "tune", "low", "crowd")
 BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle=-2), nails=dict(nail=0), bass=dict(bass=0), hums=dict(hum=0), other=dict(other=0),
-           town=dict(doors=5, snares=4.5, tenors=-1, basses=6.5, cymbals=-7.5, tune=-1, low=-3, crowd=0), walk=dict(feet=0), breath=dict(breath=0), room=dict(bed=0, night=-10), words=dict(words=0), voice=dict(lead=0))
+           town=dict(doors=5, snares=3, tenors=-1, basses=6.5, cymbals=-7.5, tune=-1, low=-3, crowd=0), walk=dict(feet=0), breath=dict(breath=0), room=dict(bed=0, night=-10), words=dict(words=0), voice=dict(lead=0))
 PLAN = dict(
     tap=dict(open=2, stay=1),
     whisper=dict(open=0, stay=0),

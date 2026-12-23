@@ -71,6 +71,9 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 10. **All eight openings and endings side by side, with one of Josh's favourites among them** (run by the parent). First of nine at both ends. "Had me at 1 s, completely sold by 8… There's an actual unanswered question." "That one knock is the best ending on the record." Against: from 11 to 16 s "the overlapping whispers… nearly tip it into haunted-house acting"; the breathing is "increasingly animal and unpleasant".
    Done, after both: **horns only over the hill.** From the second chorus on, when the town is close, it is drums, boots, doors and people, because every listener who heard horns close by heard a show. Thirty rough voices, late and off, some still in the garden. The peak ends on two enormous knocks and nothing. One whisper: the voice under it is now made of the same mouth at the same moment (`whisper.voiced`), and "That wasn't me" is only said. The breathing is air with no throats in it, sixty people falling slowly into one breath. Nobody hears them let go. Twenty-five seconds of night, not five.
 
+11. **Horns gone from the room, one whisper.** Again tonight: "Yes." "The one knock at the end, and the ordinary night carrying on afterwards. That's the part I'll still be thinking about tomorrow." "I can hear your eyes are open… made me feel caught." The silence after the peak: "one of my favourite passages… uncomfortable in exactly the right way." Against: the words were built one at a time and sounded it ("assembled from separate takes", "syllables that get abandoned"), so the first chorus was lost; the thirty voices were "a single fairly tidy instrument", "cartoon-brass"; "a lot of similarly hard attacks… make the biggest blows stand apart from the smaller footsteps".
+   Done: `soundings/voice/line.py`. Every line is said whole by the speech model and only its timing is bent on to the tune, so nothing is cut; a speech recogniser reads the whole first chorus. The town is now twenty-eight people from fourteen different made-up mouths, singing the real words with their own consonants. Big blows on one and three, boots between them, snares behind.
+
 ## Turn two
 
 - **The lead was the comic thing** (three listeners: theremin, ghost, "a little creature"). Now a grown person who hardly sings: every word whispered on its note, and under it a low plain voice, an octave down from what it was, that goes straight to each note. One scoop in the whole hook, on NINE.
@@ -78,6 +81,10 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 - **The shape**: chorus three is everybody in the room, with every horn and every throat on "ah ee oh"; then the whole band plays the first whisper back from no distance and stops dead ("wall"); "Say something." Nothing. "Or say nothing." Then they lean in: rims, one boot, lips. "They came nine miles in the dark. *You* come an inch."
 - Feet from verse one to the last chorus.
 - A band's rolls and its attacks: a listener who was told nothing named the brass, tuba, snares, basses and cymbals, but gave the rolls "a motorized sound" and the brass "exactly the same attack and breath". So the left hand is weaker, bounces are softer and early, and the beat is leaned on; each horn player starts under the note by his own amount, tongues in his own time and leans on his own part of it.
+
+## The crowd that has words
+
+The rule from the voices lane is that the made-up man who sings words is not good enough to lead. He doesn't here: she is a whisper with a little voice in it, and the words that are sung out loud belong to twenty-eight people at once. All fourteen mouths are Kokoro's (Apache 2.0), a speech model's, none of them a singer and none of them anybody.
 
 ## The whisper
 
