@@ -156,7 +156,7 @@ CLIPS = {
         others=8,
         bow=True,
     ),
-    "sitter": dict(id=25586, long=12, tie={0: (993, 612), 16: (1007, 612), 33: (997, 612)}, clicks={"who": {40: [(200, 130, 1), (250, 330, 1), (300, 480, 1), (900, 0, 0), (60, 130, 0), (120, 400, 0)]}}),
+    "sitter": dict(id=25586, long=12, gamma=0.7, leaning=True, tie={0: (993, 612), 16: (1007, 612), 33: (997, 612)}),
     "cat_watch": dict(id=13784, long=11, cell=(0, 0, 0.5, 0.5), crop=(-2.16, 0, 3.16), matte="sam", animal=True, clicks={"who": {60: [(1160, 420, 1), (1030, 460, 1), (980, 250, 1), (930, 390, 1), (600, 145, 0)]}}, tie={0: (1029, 131), 26: (1029, 300), 52: (959, 412), 60: (935, 403), 78: (893, 372), 104: (974, 249)}),
 }
 
@@ -576,6 +576,28 @@ def crumbs(a, lab, least):
     return a, lab
 
 
+def leaning(a, lab, pose):
+    """Someone in a dark top with dark hair, leaning back on a pillow: a top above the shoulders is hair, a top apart from the top is trousers,
+    and the wisp of pillow about the head goes."""
+    import cv2
+    import numpy as np
+    from scipy.ndimage import median_filter
+
+    full = 255 if a.dtype == np.uint8 else 1
+    high = median_filter(pose[:, [11, 12], 1].min(1), 9, mode="nearest")
+    for t in range(len(a)):
+        y = int(high[t]) + 5
+        top = lab[t][:y]
+        top[top == 4] = 1
+        head = a[t][: y - 10]
+        head[head < 0.7 * full] = 0
+        lab[t][: y - 10][head == 0] = 0
+        _, c, st, _ = cv2.connectedComponentsWithStats((lab[t] == 4).astype(np.uint8), connectivity=4)
+        if len(st) > 2:
+            lab[t][(c > 0) & (c != 1 + st[1:, 4].argmax())] = 5
+    return crumbs(a, lab, 3000)
+
+
 def solid(a, lab):
     """For a figure with no gaps in it: whatever shows through the middle (the shine on a phone) is filled."""
     import cv2
@@ -846,6 +868,8 @@ def trace(name):
         lab = feet(lab, pose)
     if 8 in clicked and not c.get("bow"):
         a, lab = seams(a, lab)
+    if c.get("leaning"):
+        a, lab = leaning(a, lab, pose)
     if c.get("crumbs"):
         a, lab = crumbs(a, lab, c["crumbs"])
     if c.get("solid"):
