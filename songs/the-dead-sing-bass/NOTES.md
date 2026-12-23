@@ -63,6 +63,12 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - Verse two (umber-422 and grove-987 both put the weakest twenty seconds there; the low answers were too far behind her): she can't finish anything now. He says her last word for her and the band stops to let him; by the last line they get to the end of the tune an eighth
   before she does, on "you're in before the tune". The door lines lost two bars.
 
+- Whole song, quartz-970: 8 of 10 ("the song delivering on its premise" at the third chorus's first call; "I actually wanted a little more" of the crowd having it to itself). Asked for: a short reply you could sing round the house, in all three choruses; an
+  interruption in verse one near 0:25; the return of the lead after the shapes shorter. So the reply is one rhythm now, 4 3 3 6, by one man in the first chorus, several with the sub in the second, all of them in the third; verse one stops dead after "nobody in it";
+  the square answers "one long line" with one; shapes has four more bars in which the two sides pass it back and forth; the last song of hers lost its first four.
+- The two ends, slate-672: this opening first, 80% sure, "Moved, 7", people 7 of 10 against 5. The older ending first, 80%: held breaths beat re-entries, "several fellows trying to get a phrase started together". They hold it now, and the few who come back do it on a
+  closed mouth. More quiet after it.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
