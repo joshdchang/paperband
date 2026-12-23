@@ -6,11 +6,11 @@ In a song's song/voice.py:
     def lead():    return engine.lead(s, TUNE)
     def doubles(): return engine.doubles(s, TUNE, ("h2", "h3"))
 
-    engine.lead(s, TUNE, who=SINGER, phrase=how)       somebody else, and phrase(lines) -> lines says how each word is sung (soundings/person/phrasing.py)
+    engine.lead(s, TUNE, who=SINGER, phrase=how)       somebody else than him (who.py), and phrase(lines) -> lines says how each word is sung (soundings/person/phrasing.py)
     engine.takes(lines, SINGER, seeds=(1, 2, 3))       several takes of everything, piece by piece, for takes.py to choose from
 
 soundings sing                          the whole song, kept in build/sung (it never touches the song's own stems)
-soundings sing h1 v1 steps=8 who=m6b    some sections, quickly, by the man in refs/m6b.wav
+soundings sing h1 v1 steps=8 who=m6b    some sections, quickly, by somebody else, in refs/m6b.wav
 soundings sing phrased=yes              every word when and how phrasing.py would have it, instead of as written
 soundings sing words                    how every word will be said, before anybody sings
 soundings sing check [h1 ..]            how far each note is from the written one, and which words can't be made out
@@ -57,8 +57,13 @@ LOUD = -22  # as close.lead hands a song its singer
 TAKES = dict(P=.07, T=.07, K=.075, B=.05, D=.045, G=.05, F=.085, V=.055, S=.1, Z=.08, SH=.1, ZH=.08, CH=.1, JH=.08, TH=.075, DH=.045, HH=.05, M=.06, N=.055, NG=.06, L=.06, R=.055, W=.06, Y=.05)
 
 
-def singer(name):
-    """The man in refs/NAME.wav, for trying somebody out."""
+def singer(name=None):
+    """The man himself (who.py), or whoever is in refs/NAME.wav, for trying somebody out."""
+    if isinstance(name, Singer):
+        return name
+    if name in (None, "him"):
+        from . import who
+        return who.him()
     e = Example(REFS / f"{name}.wav", REFS / f"{name}.json")
     if not e.wav.exists() or not e.notes.exists():
         raise SystemExit(f"nobody called {name} in {REFS}: there is {' '.join(sorted(p.stem for p in REFS.glob('*.json')))}")
@@ -359,7 +364,7 @@ def _sing(asks):
 def takes(lines, who=None, seeds=(1,), steps=32, longest=LONGEST, **how):
     """[[one Sung for each seed] for each piece], in the order of the song. how: spelt=, sounds= as in words.say.
     A piece the song has word for word and beat for beat somewhere else is sung again with another seed, because nobody sings a chorus twice the same."""
-    who, seen, asks = who or singer("m6b"), Counter(), []
+    who, seen, asks = singer(who), Counter(), []
     plan = pieces(lines, longest, **how)
     for p in plan:
         k = json.dumps(written(p))
@@ -441,7 +446,7 @@ def lead(s, tune, who=None, phrase=None, seed=1, steps=32, down=None, choose=Non
     for r in lines:
         for n in r.notes:
             ledger.note("lead", n.start, n.pitch, n.end - n.start)
-    got = takes(lines, singer(who) if isinstance(who, str) else who, seed if isinstance(seed, tuple) else (seed,), steps, **_song(how))
+    got = takes(lines, who, seed if isinstance(seed, tuple) else (seed,), steps, **_song(how))
     y = lay([choose(row) if choose else row[0] for row in got], s.N)
     return np.stack([y, y], 1)
 
@@ -453,7 +458,7 @@ def doubles(s, tune, sections=None, who=None, phrase=None, seeds=(21, 31), steps
     out = np.zeros((s.N, 2), "f")
     if not lines:
         return out
-    got = takes(lines, singer(who) if isinstance(who, str) else who, seeds, steps, **_song(how))
+    got = takes(lines, who, seeds, steps, **_song(how))
     for j, pan in zip(range(len(seeds)), (-side, side)):
         out += lay([row[j] for row in got], s.N)[:, None] * np.sqrt([1 - pan, 1 + pan]).astype("f")
     return band(.7 * out, 180, 12000)
@@ -517,7 +522,11 @@ def setup():
         flags = ["-DENGINE_ENABLE_METAL=ON", "-DENGINE_ENABLE_OPENMP=OFF", "-DGGML_METAL_EMBED_LIBRARY=ON"] if MAC else []
         subprocess.run(["cmake", "-S", str(src), "-B", str(build), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", *flags], check=True, env=env)
         subprocess.run(["nice", "cmake", "--build", str(build), "--target", "audiocpp_cli", "-j", str(max(2, min(8, (os.cpu_count() or 4) // 2)))], check=True, env=env)
-    print("engine: built", "for Apple's graphics chip, which nobody has tried yet: tell the thread how long `soundings sing h1` takes and whether it sounds like the one made here" if MAC else "for this processor")
+    print("engine: built", "for Apple's graphics chip, which nobody has tried yet" if MAC else "for this processor")
+    from . import who
+    if not all((REFS / f"him-{m}.wav").exists() for m in who.MANNERS):
+        who.make()
+    print("he is here. To hear him, from a song's folder: soundings sing h1" + (", and tell the thread how long that took and whether it sounds like the one made on Kraken" if MAC else ""))
     return 0
 
 
@@ -562,7 +571,7 @@ def main(args):
     how = _song({})
     if job == "words":
         return tell(tune, how)
-    who, steps, seed = told.get("who", "m6b"), int(told.get("steps", 32)), int(told.get("seed", 1))
+    who, steps, seed = told.get("who"), int(told.get("steps", 32)), int(told.get("seed", 1))
     down = int(told["down"]) if "down" in told else octave(TUNE)
     phrase = None
     if told.get("phrased"):
