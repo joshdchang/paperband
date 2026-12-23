@@ -34,7 +34,7 @@ def rod(P, r, m, n=12, cap=True, close=False):
 
 class held:
     """Everything put down in here hangs on one empty thing, and goes where that goes"""
-    def __init__(s, name, x=0, y=0, z=0, turn=0, who=None, under=None): s.o = bpy.data.objects.new(name, None); xray.S.collection.objects.link(s.o); s.o.parent = under or UNDER[-1]; s.o.location = (x, y, z); s.o.rotation_euler = (0, 0, math.radians(turn)); s.who = who
+    def __init__(s, name, x=0, y=0, z=0, turn=0, who=None): s.o = bpy.data.objects.new(name, None); xray.S.collection.objects.link(s.o); s.o.parent = UNDER[-1]; s.o.matrix_local = STACK[-1] @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z"); s.who = who
     def __enter__(s): STACK.append(Matrix.Identity(4)); OWNER.append(s.who or OWNER[-1]); UNDER.append(s.o); return s.o
     def __exit__(s, *a): STACK.pop(); OWNER.pop(); UNDER.pop()
 
@@ -171,7 +171,7 @@ def stiletto():
 
 # ---- small things
 def fountain_pen(x, y, z=0, turn=0):
-    with at(x, y, z, turn): lathe([(0, .066), (.0030, .065), (.0046, .058), (.0050, .02), (.0050, 0), (.0046, -.03), (.0030, -.046), (0, -.047)], M("gls", 1.1), 20); rod([(.0056, .054, .002), (.0066, .050, .002), (.0066, .016, .002)], .0011, STEEL(), 8); plate([(-.0026, -.026), (.0026, -.026), (.0024, -.036), (0, -.046), (-.0024, -.036)], -.0006, .0006, M("met", 9.)); [ring(0, h, .0, .0, STEEL()) for h in ()]; lathe([(.0051, .001), (.0056, .001), (.0056, .004), (.0051, .004)], M("met", 2.2, 1.), 20)
+    with at(x, y, z, turn): lathe([(0, .066), (.0030, .065), (.0046, .058), (.0050, .02), (.0050, 0), (.0046, -.03), (.0030, -.046), (0, -.047)], M("gls", 1.1), 20); rod([(.0056, .054, .002), (.0066, .050, .002), (.0066, .016, .002)], .0011, STEEL(), 8); plate([(-.0026, -.026), (.0026, -.026), (.0024, -.036), (0, -.046), (-.0024, -.036)], -.0006, .0006, M("met", 9.)); lathe([(.0051, .001), (.0056, .001), (.0056, .004), (.0051, .004)], M("met", 2.2, 1.), 20)
 def gear(r, teeth, m, z0, z1, spokes=5, hub=.18):
     e = .00022; q = np.linspace(0, TAU, teeth * 8, endpoint=False); R = r * (1 + .10 * np.clip(2.2 * np.sin(q * teeth), -1, 1)); O = np.stack([R * np.cos(q), R * np.sin(q)], 1); I = .74 * r * np.stack([np.cos(q), np.sin(q)], 1); n = len(q); V = np.concatenate([np.c_[A, np.full(n, z)] for A in (O, I) for z in (z0, z1)]); j = lambda i: (i + 1) % n; put(V, [f for i in range(n) for f in ((i, j(i), n + j(i), n + i), (2 * n + j(i), 2 * n + i, 3 * n + i, 3 * n + j(i)), (n + i, n + j(i), 3 * n + j(i), 3 * n + i), (2 * n + i, 2 * n + j(i), j(i), i))], m, smooth=False); plate(arc(0, 0, r * hub, 0, 350, 24)[:, :2], z0 - e, z1 + e, m); [rod([(r * hub * .8 * math.cos(a), r * hub * .8 * math.sin(a), (z0 + z1) / 2), (r * .8 * math.cos(a), r * .8 * math.sin(a), (z0 + z1) / 2)], r * .05, m, 8) for a in np.arange(spokes) * TAU / spokes]
 def alarm_clock(hour=10.16):
@@ -197,7 +197,7 @@ def umbrella(L=.60):
     for i in range(8):
         a = i * TAU / 8 + .2; c, s = math.cos(a), math.sin(a); P = curve([(.003 * c, top, .003 * s), (.0085 * c, top + .16, .0085 * s), (.0120 * c, .5 * L, .0120 * s), (.0075 * c, far, .0075 * s)], 40); rod(P, .0009, STEEL(), 6); rod([(.003 * c, .43 * L, .003 * s), (.0105 * c, .27 * L, .0105 * s)], .0008, STEEL(), 6); rod([(P[-1][0], far - .002, P[-1][2]), (P[-1][0], far + .006, P[-1][2])], .0016, STEEL(), 8)
     n, k = 60, 120; y = np.linspace(top - .004, far, n); q = np.linspace(0, TAU, k, endpoint=False); R = np.interp(y, [top - .004, .2, .5 * L, far - .03, far], [.004, .0125, .0175, .0155, .0125]); V = np.array([[(R[i] * (1 + .34 * math.cos(4 * a + 9 * y[i])) * math.cos(a), y[i] + .006 * math.cos(8 * a) * (i == n - 1), R[i] * (1 + .34 * math.cos(4 * a + 9 * y[i])) * math.sin(a)) for a in q] for i in range(n)]).reshape(-1, 3); put(V, [(i * k + (j + 1) % k, i * k + j, (i + 1) * k + j, (i + 1) * k + (j + 1) % k) for i in range(n - 1) for j in range(k)], CLOTH(1.1)); lathe([(.0145, .47 * L), (.0205, .475 * L), (.0205, .50 * L), (.0145, .505 * L)], M("org", 1., 2.), 30)
-def razor(): rod([(0, 0, 0), (0, .075, 0)], .0048, M("met", 2.2, 1.3), 16); [ring(0, 0, .0, .0, STEEL()) for _ in ()]; [lathe([(.0047, h), (.0056, h + .0012), (.0047, h + .0024)], M("met", 2.2, 1.), 16) for h in np.arange(.006, .068, .0052)]; plate(rrect(.041, .011, .0045) + [0, .081], -.003, .003, M("met", 1.5)); [rod([(-.017 + .034 * i / 9, .0752, .003), (-.017 + .034 * i / 9, .0868, .003)], .0004, STEEL(), 6) for i in range(10)]
+def razor(): rod([(0, 0, 0), (0, .075, 0)], .0048, M("met", 2.2, 1.3), 16); [lathe([(.0047, h), (.0056, h + .0012), (.0047, h + .0024)], M("met", 2.2, 1.), 16) for h in np.arange(.006, .068, .0052)]; plate(rrect(.041, .011, .0045) + [0, .081], -.003, .003, M("met", 1.5)); [rod([(-.017 + .034 * i / 9, .0752, .003), (-.017 + .034 * i / 9, .0868, .003)], .0004, STEEL(), 6) for i in range(10)]
 def belt_coil(r=.031):
     t = np.linspace(TAU * 1.1, TAU * 5.4, 500); R = r * t / t[-1]; P = np.stack([R * np.cos(t), R * np.sin(t)], 1); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.stack([-T[:, 1], T[:, 0]], 1) * .0013; plate(np.r_[P + N, (P - N)[::-1]], 0, .032, M("org", .34)); x, y = P[-1]
     with at(x + .002, y + .012): band(rrect(.030, .034, .006), .0032, .004, .010, STEEL()); rod([(-.013, 0, .010), (.013, -.002, .010)], .0016, STEEL(), 8)
@@ -207,7 +207,7 @@ def keys():
         with at(.0125 * math.cos(math.radians(a)), .0125 * math.sin(math.radians(a)), -a * .00006, turn=a): band(arc(h, 0, h, 0, 351, 40)[:, :2], h * .55, -.0013, .0013, M("met", 4.)); n = 9; g = np.random.default_rng(int(-a)); b = [(2 * h - .0005, .0034), (2 * h + l, .0034), (2 * h + l + .003, 0)] + [(2 * h + l - (l - .006) * i / n, -.0034 + .0026 * g.random() * (i % 2)) for i in range(n + 1)] + [(2 * h - .001, -.0034)]; plate(b, -.001, .001, M("met", 5.))
 def trumpet():
     """Standing on its bell. Real tubing: a leadpipe, a tuning slide, three valves and where each one sends the air"""
-    b = BRASS(.8); f = lambda P, r, n=22: rod(P, r, b, n, cap=False); X = .034
+    b = BRASS(.55); f = lambda P, r, n=22: rod(P, r, b, n, cap=False); X = .034
     t = np.linspace(0, 1, 90); y = -.012 - .150 * t; r = .0058 + .0040 * t + .049 / (1 + 26 * (1 - t) ** 1.12) ** 1.05; r = np.minimum(r, .056); f(np.stack([t * 0 + X, y, t * 0], 1), r, 44); rod(np.stack([X + r[-1] * np.cos(np.linspace(0, TAU, 60, endpoint=False)), y[-1] + 0 * np.arange(60.), r[-1] * np.sin(np.linspace(0, TAU, 60, endpoint=False))], 1), .0012, STEEL(), 8, close=True)
     f(np.concatenate([[(X, -.012, 0), (X, .080, 0)], arc(X - .017 * 0 - .034, .110, .034, 0, 180, 40), [(-X, .080, 0), (-X, .02, 0), (-X, -.030, 0)]]) if False else curve([(X, -.012, 0), (X, .05, 0), (X, .118, 0), (X - .010, .140, 0), (0, .150, 0), (-X + .010, .140, 0), (-X, .118, 0), (-X, .04, 0), (-X, -.026, 0)], 120), .0058)
     f(curve([(-X, -.026, 0), (-X, -.066, 0), (-X - .006, -.082, 0), (-X - .017, -.088, 0), (-X - .028, -.082, 0), (-X - .034, -.066, 0), (-X - .034, 0, 0), (-X - .034, .12, 0), (-X - .034, .196, 0)], 120), np.linspace(.0060, .0046, 120)); lathe_m = at(-X - .034, .196, 0)
@@ -218,6 +218,10 @@ def trumpet():
             rod([(-.037, 0, 0), (.036, 0, 0)], .0098, M("met", 2.2, 1.2), 28, cap=False); [rod([(x, 0, 0), (x + .004 * np.sign(x), 0, 0)], .0112, M("met", 2.), 28) for x in (-.040, .036)]; rod([(-.024, 0, 0), (.020, 0, 0)], .0078, M("met", .30), 24); [rod([(x, 0, -.0082), (x + .004, 0, .0082)], .0034, M("met", 2.2, .8), 14, cap=False) for x in (-.016, -.004, .008)]
             rod([(.036, 0, 0), (.054, 0, 0)], .0021, STEEL(), 10); rod([(.054, 0, 0), (.0565, 0, 0)], .0080, M("met", 2.), 22); q = np.linspace(0, TAU * 8, 220); rod(np.stack([.0205 + .0125 * q / q[-1], .0052 * np.cos(q), .0052 * np.sin(q)], 1), .0005, STEEL(), 6)
     f(curve([(.004, .046, .0), (.004, .078, .0), (.0005, .090, 0), (-.006, .094, 0), (-.0125, .090, 0), (-.016, .078, 0), (-.016, .046, 0)], 60), .0046); f(curve([(-.012, -.018, 0), (-.012, -.040, 0), (-.007, -.050, 0), (0, -.052, 0), (.007, -.050, 0), (.012, -.040, 0), (.012, -.018, 0)], 60), .0046); [rod([(-X, h, 0), (X, h, 0)], .0021, STEEL(), 8) for h in (.100,)]; ring(-.068 + .034 * 0, .070, .0098, .0013, STEEL(), .006, 30)
+    for x, y, w in ((X, -.004, .0072), (X, .052, .0070), (X, .112, .0070), (-X, .112, .0070), (-X, .030, .0072), (-X, -.030, .0072), (-2 * X, -.060, .0070), (-2 * X, .060, .0062), (-2 * X, .150, .0060)): lathe_ = [(w - .0010, -.005), (w, -.004), (w - .0006, 0), (w, .004), (w - .0010, .005)]; at_ = at(x, y, 0); at_.__enter__(); lathe(lathe_, M("met", 2.2, .9), 26); at_.__exit__()
+    for h in (-.055, .085, .135): rod([(-2 * X, h, 0), (-X if h < .1 else -X - .004, h, 0)], .0015, STEEL(), 8); [ball(x, h, 0, .0030, .0030, .0030, M("met", 2.2), 12, 8) for x in (-2 * X + .006, -1.5 * X, -X - .006)]
+    rod(curve([(X + .006, .016, .004), (X + .020, .020, .006), (X + .026, .034, .004), (X + .018, .044, 0)], 30), .0017, STEEL(), 8); rod([(-X - .017, -.088, 0), (-X - .017, -.099, 0)], .0028, STEEL(), 12); rod(curve([(-X - .017, -.099, .003), (-X - .004, -.101, .005), (-X + .012, -.092, .004)], 20), .0012, STEEL(), 6)
+    for k in range(5): h = -.128 - .006 * k; w = .012 + .0036 * k; x = np.linspace(-1, 1, 60); rod(np.stack([X + w * x * .8, h + .0016 * np.sin(x * 14 + k) * (1 - x * x), 0 * x + .03], 1), .00035, M("met", 2.6), 5)  # the maker's scroll, cut into the bell
 def pearls(P, n=64, r=.0038):
     C_ = curve(np.c_[P, np.zeros(len(P))], n, True); q = np.linspace(-1, 1, 11)
     for i, p in enumerate(C_):
@@ -283,13 +287,23 @@ def bear():
 
 
 # ---- the cases, .50 by .70
+def tin(sx, sy, L, r, z):
+    """A corner stamped out of tin: thin in the flat, three ridges pressed into it, the edge rolled over wire, six rivets, and forty years of knocks"""
+    q = np.radians(np.linspace(0, 90, 24)); S = np.array([sx, sy]); out = np.stack([-r + r * np.cos(q), -r + r * np.sin(q)], 1); inn = lambda k: np.stack([-L + L * (1 - np.cos(q)) * k - (1 - k) * 0, -L * np.sin(q) * k - 0 * q], 1)
+    K = np.concatenate([[(0, -L)], out, [(-L, 0)], inn(.62)[1:-1], [(-L * .38, -L * .62)]]); plate(K * S, z, z + .0010, M("met", .62, None, "brushed", 2.6)); wire = lambda P, w, mu=2.6: rod(np.c_[P * S, np.full(len(P), z)], w, M("met", mu), 8)
+    wire(np.concatenate([[(-.0010, -L)], out * .97 - .0010, [(-L, -.0010)]]), .0011); e = np.concatenate([[(-L, 0)], inn(.62)[1:-1], [(-L * .38, -L * .62), (0, -L)]]); wire(e, .0010)
+    for k in (.80, .62, .46): c = L * k; g = np.radians(np.linspace(4, 86, 40)); wire(np.stack([-c + c * .92 * np.sin(g) ** 1.0 - .002, -c + c * .92 * np.cos(g) - .002], 1), .00075, 1.7)
+    for x, y in ((-.10, -.86), (-.86, -.10), (-.13, -.52), (-.52, -.13), (-.42, -.42), (-.17, -.17)): p = np.array([x, y]) * L * S; rod([(*p, z - .004), (*p, z + .004)], .0019, STEEL(), 12); ring(*p, .0030, .0005, M("met", 2.4), z, 20)
+    g = np.random.default_rng(int(9 + sx + 3 * sy))
+    for _ in range(7): c = g.uniform(-.8, -.1, 2) * L; a = g.uniform(0, 3.1); n = g.uniform(.003, .009); wire(np.array([c, c + n * np.array([math.cos(a), math.sin(a)])]), .00035, 2.)
+
+
 def old_case():
     """Leather over board, tin corners, two locks, and a sleeve caught in it"""
     O = rrect(.50, .70, .026, 18); band(O, .0036, -.02, .15, M("org", .055)); band(rrect(.489, .689, .021, 18), .0022, .062, .067, M("org", 1.1)); P, T = even(rrect(.478, .678, .018, 18), .0068); blocks(P, T, .0040, .0011, .15, .152, M("org", 4.)); P, T = even(rrect(.462, .662, .014, 18), .0068); blocks(P, T, .0040, .0011, .15, .152, M("org", 4.)); P, T = even(rrect(.470, .670, .016, 18), .047); blocks(P, T, .0040, .0040, .148, .152, M("met", 2.4))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            with at(sx * .25, sy * .35):
-                q = np.radians(np.linspace(0, 90, 16)); K = np.array([(0, -.066)] + [(0, -.026)] * 0 + [(-.026 + .026 * math.cos(a), -.026 + .026 * math.sin(a)) for a in q] + [(-.066, 0)] + [(-.060 + .034 * math.sin(a) * 1., -.0) if False else (-.066 + .066 * (1 - math.cos(a)) * .62, -.066 * math.sin(a) * .62) for a in q[1:-1]] + [(-.025, -.041)]); plate(K * [sx, sy], .149, .1502, M("met", 2.2, 1.15, "brushed", 2.2)); [rod([(sx * x, sy * y, .145), (sx * x, sy * y, .153)], .0024, STEEL(), 10) for x, y in ((-.010, -.054), (-.054, -.010), (-.020, -.020))]
+            with at(sx * .25, sy * .35): tin(sx, sy, .066, .026, .149)
     for s in (-1, 1):
         with at(s * .145, .345): band(rrect(.040, .026, .004), .0022, .06, .066, M("met", 2.4)); plate(rrect(.016, .030, .004) + [0, .004], .066, .069, M("met", 2.4)); rod([(-.018, -.008, .066), (.018, -.008, .066)], .0019, STEEL(), 8); q = np.linspace(0, TAU * 5, 80); rod(np.stack([-.009 + .018 * q / q[-1], .0026 * np.cos(q) - .002, .0026 * np.sin(q) + .064], 1), .0006, STEEL(), 5)
     lining("lining_his", .62); skin(.022)
@@ -312,7 +326,7 @@ def trunk():
     P, T = even(rrect(.898, .698, .024, 20), .0467); blocks(P, T, .0042, .0042, .168, .172, M("met", 2.4))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            with at(sx * .465, sy * .365): q = np.radians(np.linspace(0, 90, 18)); K = [(0, -.082)] + [(-.034 + .034 * math.cos(a), -.034 + .034 * math.sin(a)) for a in q] + [(-.082, 0)] + [(-.082 + .082 * (1 - math.cos(a)) * .62, -.082 * math.sin(a) * .62) for a in q[1:-1]] + [(-.031, -.051)]; plate(np.array(K) * [sx, sy], .169, .1702, M("met", 2.2, 1.15, "brushed", 2.2)); rod(curve(np.array([(-.006, -.074), (-.0085, -.030), (-.0155, -.0155), (-.030, -.0085), (-.074, -.006)]) * [sx, sy], 40), .0011, M("met", 2.4), 6); [rod([(sx * x, sy * y, .165), (sx * x, sy * y, .173)], .0026, STEEL(), 10) for x, y in ((-.012, -.068), (-.068, -.012), (-.025, -.025))]
+            with at(sx * .465, sy * .365): tin(sx, sy, .082, .034, .169)
     for x in (-.30, .30):
         with at(x, .361): band(rrect(.046, .030, .004), .0024, .07, .076, M("met", 2.4)); plate(rrect(.018, .034, .004) + [0, .004], .076, .079, M("met", 2.4)); rod([(-.020, -.009, .076), (.020, -.009, .076)], .0020, STEEL(), 8); q = np.linspace(0, TAU * 5, 80); rod(np.stack([-.010 + .020 * q / q[-1], .0028 * np.cos(q) - .002, .0028 * np.sin(q) + .074], 1), .0006, STEEL(), 5)
     H = [(-.074, .368, .075), (-.069, .390, .075), (-.044, .402, .075), (0, .405, .075), (.044, .402, .075), (.069, .390, .075), (.074, .368, .075)]; rod(curve(H, 60), .0078, M("org", .62), 16); rod(curve(H[1:-1], 40), .0017, STEEL(), 8); [ring(s * .074, .368, .0092, .0020, STEEL(), .075, 30) for s in (-1, 1)]

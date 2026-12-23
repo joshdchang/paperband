@@ -1,5 +1,5 @@
 """Clothes, cut and dropped. Every piece is a flat tube, a front and a back joined at the sides, laid out in the pose it is in and given more cloth than it needs, so Blender has to find somewhere to put the rest: creases, gathers, an
-elbow. Seams, hems and lace are a map of how thick the cloth is.   ./blend.sh cloth.py shirt|bodice|skirt   -> out/cloth/"""
+elbow. Seams, hems and lace are a map of how thick the cloth is.   ./blend.sh cloth.py shirt|limp|bodice|skirt   -> out/cloth/"""
 import sys, os, math, numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + "/out/cloth/"
@@ -75,11 +75,19 @@ def shirt(): X, R, G, pin = shirt_parts(); Y = settle(X, R, G, pin, frames=22, b
 
 
 LIMP = [(.120, .146), (.186, .130), (.250, .085), (.292, .015), (.312, -.065), (.318, -.150)]
-def reach(n=84):
-    """The belt jerks, and the sleeve that hung out of the case goes round her. The cuff is led; the rest of the arm follows as cloth does"""
-    f = np.arange(n + 14); u = np.clip((f - 14) / 50., 0, 1); u = u * u * (3 - 2 * u); up = np.sin(np.pi * u) * .030; Y = []; A, B = np.array(LIMP), np.array(ARM)
-    for k in range(len(f)): w = np.clip(u[k] * 1.35 - .35 * (1 - np.linspace(0, 1, 6)), 0, 1)[:, None]; P = A * (1 - w) + B * w; P[2:, 1] -= up[k] * np.linspace(.2, 1, 4) * .6; P[2:, 0] += up[k] * np.linspace(0, 1, 4) * .5; X, R, G, pin = shirt_parts(P); Y.append(X); R0 = R if k == 0 else R0
-    s = pin[G[1]]; s = np.maximum(s, .10 * np.linspace(0, 1, s.shape[1])[None, :, None]); pin[G[1]] = s; O = settle(Y[0], R0, G, pin, frames=len(f), bend=.12, gravity=.2, film=Y)[14:]; np.savez_compressed(OUT + "reach.npz", body=O[:, G[0]], arm=O[:, G[1]], arm2=O[:, G[2]])
+def limp(): X, R, G, pin = shirt_parts(LIMP); Y = settle(X, R, G, pin, frames=22, bend=.12, gravity=.2); np.savez_compressed(OUT + "shirt_limp.npz", arm=Y[G[1]])
+
+
+class Arm:
+    """His arm, anywhere between hanging out of the case and round her. Both ends of that were dropped as cloth; between them it turns at every inch of its length, elbow first and cuff last, and never gets longer or shorter"""
+    def __init__(s):
+        s.B, s.A = np.load(OUT + "shirt.npz")["arm"], np.load(OUT + "shirt_limp.npz")["arm"]; s.t = np.linspace(0, 1, NA); s.q = []
+        for X, P in ((s.A, LIMP), (s.B, ARM)): c, d, L = smooth_path(P, NA); n = np.stack([-d[:, 1], d[:, 0]], 1); v = X[..., :2] - c[None, :, None]; s.q.append((np.unwrap(np.arctan2(d[:, 1], d[:, 0])), L, np.stack([(v * d[None, :, None]).sum(-1), (v * n[None, :, None]).sum(-1), X[..., 2]], -1), c))
+    def at(s, f):
+        """f: frames since it began to move"""
+        u = np.clip((f - 13 * s.t) / 44., 0, 1); w = u * u * (3 - 2 * u); k = np.maximum(f - 44 - 13 * s.t, 0) / 24.; w = w + .05 * np.exp(-3.2 * k) * np.sin(9 * k) * s.t; (a, La, qa, ca), (b, Lb, qb, cb) = s.q
+        th = lambda w: a * (1 - w) + b * w; go = lambda h: np.concatenate([[[0, 0]], np.cumsum(np.stack([np.cos((h[1:] + h[:-1]) / 2), np.sin((h[1:] + h[:-1]) / 2)], 1), 0)]) / (NA - 1); h = th(w); L = La * (1 - w) + Lb * w; c = cb[0] + go(h) * L.mean() + (cb - cb[0] - go(b) * Lb) * w[:, None] + (ca - ca[0] - go(a) * La) * (1 - w)[:, None]
+        m = np.maximum(w, 1 - ss(0, .16, s.t))[None, :, None, None]; q = qa * (1 - m) + qb * m; d = np.stack([np.cos(h), np.sin(h)], 1); n = np.stack([-d[:, 1], d[:, 0]], 1); return np.concatenate([c[None, :, None] + q[..., :1] * d[None, :, None] + q[..., 1:2] * n[None, :, None], q[..., 2:]], -1).astype(np.float32)
 
 
 def bodice():

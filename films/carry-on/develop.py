@@ -1,7 +1,7 @@
 """From how much of everything there is to a picture on black.   python develop.py IN.exr OUT.png"""
 import sys, numpy as np, cv2
 hexa = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.) ** 2.2
-HIS, HERS, PINK, STEEL, GLASS, COLD = map(hexa, ("#ff5a0c", "#ffb21e", "#ff2f93", "#2a63ff", "#22e07c", "#dfeaff"))
+HIS, HERS, PINK, STEEL, GLASS, COLD = map(hexa, ("#ff7012", "#ffc02a", "#ff2f93", "#2a63ff", "#22e07c", "#dfeaff"))
 blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s, borderType=cv2.BORDER_CONSTANT)
 lit = lambda d, k: 1 - np.exp(-k * d)
 
@@ -41,15 +41,19 @@ def drag(a, n):
 
 
 def develop(L, roll=(0., 0.), k=0, rough=1., smear=(0., 0.)):
-    h, w = next(iter(L.values())).shape[:2]; s = h / 1080; z = np.zeros((h, w, 3), np.float32); R = dict(his=roll[0], hers=roll[1], ours=roll[1], belt=roll[1]); V = dict(his=smear[0], hers=smear[1], ours=smear[1], belt=smear[1]); his, hers, ours, belt = (np.stack([scan(drag(mend(L[n][..., c]), V[n]), 10 * j + c, s, R[n], rough) for c in range(3)], 2) if n in L else z for j, n in enumerate(("his", "hers", "ours", "belt"))); met = his[..., 2] + hers[..., 2] + ours[..., 2] + belt[..., 2]; gls = his[..., 1] + hers[..., 1] + ours[..., 1] + belt[..., 1]
-    tone = lambda q: 1.25 * q ** 1.32; his[..., 0], hers[..., 0], ours[..., 0], belt[..., 0] = (tone(q[..., 0]) for q in (his, hers, ours, belt)); a, b, c = his[..., 0], hers[..., 0], ours[..., 0]; both = 2 * np.minimum(a, b) / (a + b + 1e-4); both = np.clip(both * 1.5, 0, 1) * np.clip((a + b) / .15, 0, 1); d = a + b + c
+    h, w = next(iter(L.values())).shape[:2]; s = h / 1080; z = np.zeros((h, w, 3), np.float32); R = dict(his=roll[0], hers=roll[1], ours=roll[1], belt=roll[0], belt2=roll[1]); V = dict(his=smear[0], hers=smear[1], ours=smear[1], belt=smear[0], belt2=smear[1]); his, hers, ours, belt, belt2 = (np.stack([scan(drag(mend(L[n][..., c]), V[n]), 10 * j + c, s, R[n], rough) for c in range(3)], 2) if n in L else z for j, n in enumerate(("his", "hers", "ours", "belt", "belt2"))); belt = belt + belt2; met = his[..., 2] + hers[..., 2] + ours[..., 2] + belt[..., 2]; gls = his[..., 1] + hers[..., 1] + ours[..., 1] + belt[..., 1]
+    def tone(q, a=.80, knee=.62, crisp=1.5):
+        """However much is piled up, what is in the pile can be read: the pile is held down and the differences in it are not"""
+        b = blur(q, 11 * s) * .55 + blur(q, 34 * s) * .45 + .02; held = a * (1 - np.exp(-b / knee)) ** 1.12; return held * np.clip(q / b, 0, 7) ** crisp
+    his[..., 0], hers[..., 0], ours[..., 0], belt[..., 0] = (tone(his[..., 0]), tone(hers[..., 0]), tone(ours[..., 0], .85), 1.25 * belt[..., 0] ** 1.32); met = tone(met, 2.1, 1.4, 1.6); a, b, c = his[..., 0], hers[..., 0], ours[..., 0]; both = 2 * np.minimum(a, b) / (a + b + 1e-4); both = np.clip(both * 1.5, 0, 1) * np.clip((a + b) / .15, 0, 1); d = a + b + c
     ramp = lambda col, d, k=1.15, hot=.10: col * lit(d, k)[..., None] + (1 - col) * (lit(np.maximum(d - 1.1, 0), .55) ** 1.4)[..., None] * hot * 5
     share = both + (c / (d + 1e-5)) * (1 - both); pink = ramp(PINK, np.where(c > a + b, d * .95, d * 1.45 + .05 * both), 1.35, .16) * share[..., None] * 1.15
     o = (ramp(HIS, d) * (a / (d + 1e-5))[..., None] + ramp(HERS, d) * (b / (d + 1e-5))[..., None]) * (1 - both[..., None]) + pink
     shell = HIS * .0 + ramp(HIS, belt[..., 0], .8) * .75; o = o + shell
-    m = lit(met, .85)[..., None]; core = lit(np.maximum(met - 1.0, 0), .55)[..., None]; steel = STEEL * (1.15 * m) + (COLD - STEEL) * core * .92; g = lit(gls, 1.0)[..., None]; glass = GLASS * g * .95 + (1 - GLASS) * lit(np.maximum(gls - 1.4, 0), .5)[..., None] * .55
-    o = o * (1 - .80 * m) + steel; o = o * (1 - .30 * g) + glass * (1 - .72 * np.clip(o.max(2, keepdims=True) * 1.6, 0, 1))
-    glow = .16 * blur(o.astype(np.float32), 5 * s) + .13 * blur(o.astype(np.float32), 22 * s) + .09 * blur(o.astype(np.float32), 80 * s); o = o + glow + .30 * blur((pink * (1 - .8 * m)).astype(np.float32), 9 * s) + .34 * blur((pink * (1 - .8 * m)).astype(np.float32), 46 * s); base, marks = plate(h, w, s, k); lum = o.max(2, keepdims=True); o = o * (1 - .5 * marks[..., None] * np.clip(lum * 3, 0, 1)) + (base[..., None] + marks[..., None] * .35) * np.array([.62, .80, 1.]) * (1 - np.clip(lum * 1.5, 0, 1)); return np.clip(o, 0, None)
+    over = lit(c, 5.)[..., None]; o = o * (1 - .62 * over) + pink * .62 * over
+    m = lit(met, .85)[..., None]; core = lit(np.maximum(met - 1.0, 0), .55)[..., None]; steel = STEEL * (1.15 * m) + (COLD - STEEL) * core * .92 + (COLD - STEEL) * .30 * m * np.clip(1.4 * d, 0, 1)[..., None]; g = lit(gls, 1.0)[..., None]; glass = GLASS * g * .95 + (1 - GLASS) * lit(np.maximum(gls - 1.4, 0), .5)[..., None] * .55
+    o = o * (1 - .97 * lit(met, 4.5)[..., None]) + steel * 1.12 + STEEL * .20 * lit(met, 6.)[..., None]; o = o * (1 - .30 * g) + glass * (1 - .72 * np.clip(o.max(2, keepdims=True) * 1.6, 0, 1))
+    own = (1 - .7 * lit(met, 3.))[..., None]; glow = .16 * blur(o.astype(np.float32), 5 * s) + .13 * blur(o.astype(np.float32), 22 * s) + .09 * blur(o.astype(np.float32), 80 * s); o = o + glow * own + .30 * blur((pink * (1 - .8 * m)).astype(np.float32), 9 * s) + .34 * blur((pink * (1 - .8 * m)).astype(np.float32), 46 * s); base, marks = plate(h, w, s, k); lum = o.max(2, keepdims=True); o = o * (1 - .5 * marks[..., None] * np.clip(lum * 3, 0, 1)) + (base[..., None] + marks[..., None] * .35) * np.array([.62, .80, 1.]) * (1 - np.clip(lum * 1.5, 0, 1)); return np.clip(o, 0, None)
 
 
 def show(o): o = o / (1 + np.maximum(o.max(2, keepdims=True) - .8, 0) * .5); return (np.clip(o, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)[..., ::-1]
