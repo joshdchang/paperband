@@ -53,3 +53,10 @@ Round 2, six versions: the call-and-answer one first ("like two people calling a
 "Look to" hummed was a cartoon owl; the bells weren't bells; the big leaps were "yodeling"; heavy chords after the second chorus with nothing moving in them; the tail too long.
 Changed: real bells; no creaks and no voice before the bells ("Look to" is for a real singer to say or not); "un" is thrown away with a hole before "pack", and the first chorus stays under the top note until its last line; a tune in octaves over the passing; six seconds off the tail, and at the end the guitar says the six
 notes again with the fourth one missing: the house between them.
+
+**willow-426, second whole version (real bells).** "0:00–0:06 grabbed me immediately. It's rather ominous and grand"; "my first association was church bells or a clock tower"; the hook "is the easier of the two hooks to sing back"; best moment the passing, "it feels like the tune has a little secret to tell me";
+"I would be particularly sorry to lose the last solitary little call". Second to Stay Till the Static, 70% sure, and for one reason: the voice, "a whistling cartoon character, an owl", every leap the same. The second chorus "substantially the same" as the first; by the last one "I felt I'd heard the main idea enough".
+
+**slate-974, five voices, one chorus alone.** An octave down and by the rules (`singer.py`) first: "the strongest impression of a person making the sound". An octave down with his borrowed gestures second. The first one, high, last: "like a flute or a synthesized whistle". The hidden pair could not be told apart.
+So the stand-in now sings where whoever sings it really will: C3 to F4. The page is still written an octave up.
+Changed with it: the second chorus has two backbeats to a bar; the last begins with only her and the tower, and the band falls back in a line later; the guitars get out of the way of a word.
