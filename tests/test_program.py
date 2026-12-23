@@ -1,5 +1,9 @@
 """The parts of the program that have broken before."""
+import ast
 import json
+import types
+from importlib import import_module
+from importlib.util import resolve_name
 from pathlib import Path
 
 import numpy as np
@@ -37,3 +41,32 @@ def test_every_pack_is_in_the_book():
     book = json.loads((ROOT / "banks/manifest.json").read_text())
     named = {row.split("`")[1] for row in (ROOT / "banks/README.md").read_text().splitlines() if row.startswith("| `") and row.count("|") > 3}
     assert not (gone := {n for n in named if "/" not in n and (ROOT / "banks" / n).is_dir()} - set(book)), f"in the README but never packed: {gone}"
+
+
+def test_whatever_is_asked_of_a_module_is_there():
+    """An instrument that moved leaves callers behind which only fail when their song is rendered, a minute in: a name that is gone, or a module called as if it were the function in it."""
+    wrong = []
+    for f in [*(p for p in ROOT.glob("soundings/**/*.py") if "video" not in p.parts), *ROOT.glob("songs/*/song/*.py"), *ROOT.glob("starter/song/*.py")]:
+        tree, home, seen = ast.parse(f.read_text()), ".".join(f.relative_to(ROOT).parent.parts), {}
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.ImportFrom) or (n.level and home.split(".")[0] != "soundings"):
+                continue
+            name = resolve_name("." * n.level + (n.module or ""), home) if n.level else n.module
+            if name.split(".")[0] == "soundings" and n.names[0].name != "*":
+                try:
+                    module = import_module(name)
+                except ModuleNotFoundError as e:
+                    assert e.name == "song", f"{f.relative_to(ROOT)}:{n.lineno} {e}"  # it only opens inside a song
+                    continue
+                for a in n.names:
+                    got = getattr(module, a.name) if hasattr(module, a.name) else import_module(f"{name}.{a.name}")
+                    if isinstance(got, types.ModuleType):
+                        seen[a.asname or a.name] = got
+        for name in {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load)} | {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}:
+            seen.pop(name, None)  # the same word for something of its own
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in seen:
+                wrong.append(f"{f.relative_to(ROOT)}:{n.lineno} {n.func.id} is a module")
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in seen and not hasattr(seen[n.value.id], n.attr):
+                wrong.append(f"{f.relative_to(ROOT)}:{n.lineno} no {n.value.id}.{n.attr}")
+    assert not wrong, "\n".join(wrong)

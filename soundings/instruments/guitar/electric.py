@@ -141,7 +141,6 @@ def travel(lane, end, rng, shake):
     c = np.arange(int(np.ceil(end / step)) + 1) * step
     pitch = np.full(len(c), float(lane[0][1][0][1]))
     for j, (t, path, long, v) in enumerate(lane):
-        stop = lane[j + 1][0] if j + 1 < len(lane) else end
         here, now = c >= t - .001, pitch[max(0, np.searchsorted(c, t) - 1)]
         if j and abs(now - path[0][1]) > .1:  # carried over while the palm is down
             u = np.clip((c - t + .1) / .085, 0, 1)

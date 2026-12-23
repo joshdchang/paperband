@@ -5,7 +5,7 @@
 import numpy as np
 
 from .. import SR, ledger
-from . import crowd
+from .crowd import crowd
 from ..sound import band, bell, comp, fx, room, silence, trim
 
 

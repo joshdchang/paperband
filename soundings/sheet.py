@@ -335,7 +335,7 @@ class Sheet:
                 if w == "/":
                     cut = True
                     continue
-                mine[id(next_ := next(it))] = (w, cut)
+                mine[id(next(it))] = (w, cut)
                 cut = False
         need(not (lost := [e for e in got if id(e) not in mine]), lambda: f"notes with no words at {self.name(lost[0].bar)}")
         if new := sorted({word(w).rstrip("-") for w, _ in mine.values()} - {"~", *SAID}):

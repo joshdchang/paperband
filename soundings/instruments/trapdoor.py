@@ -22,9 +22,9 @@ def _curve(path, t):
     return y
 
 
-def low(seconds, notes, drive=1.6, grain=.5, wide=.012, thump=5.0, shut=.045, seed=4, who="bass"):
+def low(seconds, notes, drive=1.6, grain=.5, wide=.012, thump=5.0, shut=.045, who="bass"):
     """notes: [(seconds, path, seconds long, 0-1)], path = [(0, midi, 0), (when, midi, how long the slide takes), ...]. -> (floor, grain), (samples, 2) each."""
-    n, rng = round(seconds * SR), np.random.default_rng(seed)
+    n = round(seconds * SR)
     floor, upper = np.zeros(n, "f"), np.zeros((n, 2), "f")
     for t0, path, d, v in notes:
         ledger.note(who, t0, path[-1][1], d)
@@ -73,4 +73,4 @@ def play(notes, seconds, seed=4, drive=1.6, grain=.5, wide=.012, thump=5.0):
     for at, key, long, hard, how in sorted(notes):
         rows.append((at, [(0, was, 0), (0, key, .09)] if "slide" in how and was is not None else [(0, key, 0)], long, hard))
         was = key
-    return .5 * sum(low(seconds, rows, drive, grain, wide, thump, seed=seed))
+    return .5 * sum(low(seconds, rows, drive, grain, wide, thump))

@@ -65,7 +65,6 @@ def source(pattern, bpm=138, to=170, seed=11, loose=.5, ghosts=.6, note=58, tone
 
 def chop(s, page, name, src, tail=.012):
     out = silence(s.N)
-    n32 = src.at[-1]
     rows = {k: {} for k in "tr"}
     for k in rows:
         for e in page.events(name + k):
