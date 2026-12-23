@@ -16,10 +16,10 @@ from dataclasses import replace
 import numpy as np
 import soundfile as sf
 from scipy.ndimage import gaussian_filter1d
-from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
+from scipy.signal import firwin2, oaconvolve
 
 from .. import SR
-from ..sound import db
+from ..sound import db, passband
 from . import engine, vocal
 from .takes import Take, dB, loud, pitch
 
@@ -91,7 +91,7 @@ def softened(h, much=1., over=-15., most=9.):
     n = min(len(hiss), len(vowel))
     loudest = np.percentile(vowel, 90)
     cut = np.clip(-.6 * much * np.maximum(0, dB(hiss[:n]) - dB(np.maximum(vowel[:n], loudest * .6)) - over), -most, 0)
-    top = sosfiltfilt(butter(2, 3800, fs=SR, btype="highpass", output="sos"), y).astype("f")
+    top = passband(y, 3800)
     return replace(h, take=Take(h.take.name, y + top * (vocal.grow(db(gaussian_filter1d(cut, .8)), len(y)) - 1), h.take.start))
 
 

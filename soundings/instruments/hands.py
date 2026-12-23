@@ -20,10 +20,10 @@ from functools import lru_cache
 import numpy as np
 import soundfile as sf
 import soxr
-from scipy.signal import butter, sosfilt
+from scipy.signal import sosfilt
 
 from .. import BANKS, SR
-from ..sound import band, bell, fx, put, room, trim
+from ..sound import band, bell, between, fx, put, room, trim
 
 HOME = BANKS / "guests" / "people"
 WHO = dict(left="clapD", right="clapE", flat="clapF", soft="body")
@@ -118,7 +118,7 @@ class Hands:
         out = np.zeros(n, "f")
         for i, f in enumerate((700, 1100, 1700, 1200, 800)):
             w = np.clip(1 - np.abs(t / .13 * 4 - i), 0, 1).astype("f")
-            out += w * sosfilt(butter(2, [f * .7, f * 1.4], fs=SR, btype="bandpass", output="sos"), z).astype("f")
+            out += w * between(z, f * .7, f * 1.4)
         return out / out.std() * np.sin(np.pi * np.clip(t / .13, 0, 1)).astype("f") ** 2 * .3
 
 

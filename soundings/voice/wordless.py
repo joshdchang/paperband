@@ -7,11 +7,11 @@ lead        one person close to you. people: the same person again, beside or ab
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.signal import butter, resample_poly, sosfilt
+from scipy.signal import resample_poly
 
 from .. import SR
 from ..measure import level
-from ..sound import band, bell, comp, db, fx, put, room, shelf, trim
+from ..sound import band, bell, between, comp, db, fx, put, room, shelf, trim
 from .throat import blur, fine, overtones, ramp, wander
 
 RATE = 400
@@ -77,7 +77,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
 
 
 def band_at(x, lo, hi):
-    return sosfilt(butter(2, [lo, hi], fs=HZ, btype="bandpass", output="sos"), x).astype("f")
+    return between(x, lo, hi, rate=HZ)
 
 
 def space(y, send=0.68):

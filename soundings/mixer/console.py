@@ -8,11 +8,10 @@ import sys
 import numpy as np
 import soundfile as sf
 from scipy.interpolate import PchipInterpolator
-from scipy.signal import butter, sosfiltfilt
 
 from .. import BUILD, SR
 from ..measure import level
-from ..sound import band, db, fx, limit, trim
+from ..sound import band, db, fx, limit, passband, trim
 from .rooms import PIECE
 
 BLOCK = 1 << 16
@@ -174,7 +173,7 @@ class Console:
 
     def give_way(self, y, amount, when, way, sides=1.0):
         """y without up to `amount` dB of what lies between the two Hz of `way`, while the line `when` is up. sides: how much of that it gives up at the edges."""
-        mid = sosfiltfilt(butter(1, way, fs=SR, btype="bandpass", output="sos"), y, axis=0).astype("f")
+        mid = passband(y, *way, order=1)
         gone = lambda much: (1 - db(-much * when)).astype("f")
         if sides == 1:
             return y - self.lay(mid, gone(amount))

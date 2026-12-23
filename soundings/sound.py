@@ -6,6 +6,8 @@ band(x, low Hz, high Hz)               keeps what is between
 room(x, seconds, size, dark Hz)        only the reflections, no direct sound
 trim(x, fade in s, fade out s)         no clicks at the ends
 stand(x, pan)                          somewhere between left (-1) and right (1)"""
+from functools import lru_cache
+
 import numpy as np
 import pedalboard as pb
 from scipy import signal
@@ -135,22 +137,42 @@ def warp(x, depth, seed, slow=.43, quick=5.1, block=1 << 15):
 
 # colour
 
+@lru_cache(1024)
+def _sections(lo, hi, order, rate):
+    """A filter as the engine takes it: its sections, what they remember of a steady sound, and how far each end is turned round for a sound that goes through twice."""
+    sos = signal.butter(order, [lo, hi] if lo and hi else lo or hi, "bandpass" if lo and hi else "highpass" if lo else "lowpass", fs=rate, output="sos")
+    taps = 2 * len(sos) + 1 - min((sos[:, 2] == 0).sum(), (sos[:, 5] == 0).sum())
+    return np.ascontiguousarray(sos), np.ascontiguousarray(signal.sosfilt_zi(sos)), 3 * int(taps)
+
+
+def between(x, lo=None, hi=None, order=2, twice=False, exact=True, rate=SR):
+    """What of a sound lies between lo and hi Hz; leave one out for an open end. twice: forwards and then backwards, so nothing in it is late. exact: worked out in 64 bits, for low corners."""
+    x = np.asarray(x)
+    x = x if x.dtype in (np.float32, np.float64) else x.astype("d")
+    n, channels = len(x), x.shape[1] if x.ndim > 1 else 1
+    if channels > 2:
+        return np.stack([between(c, lo, hi, order, twice, exact, rate) for c in x.T]).T
+    sos, steady, edge = _sections(lo, hi, order, rate)
+    out, (hop, *apart) = np.empty(x.shape, "f", "F"), (q // x.itemsize for q in x.strides)
+    engine.call("snd_filter", sos, steady, len(sos), edge, x, hop, *apart or (0,), out, n, channels, x.dtype == np.float64, exact or twice, twice, wrong="too short to filter there and back")
+    return out
+
+
 def band(x, lo, hi, order=2):
-    sos = signal.butter(order, [lo, hi], fs=SR, btype="bandpass", output="sos")
-    return signal.sosfilt(sos.astype("f"), np.ascontiguousarray(x, dtype="f"), axis=0)
+    return between(np.asarray(x, "f"), lo, hi, order, exact=False)
 
 
 def lowpass(x, hz, order=2):
-    return signal.sosfilt(signal.butter(order, hz, "low", fs=SR, output="sos"), x, axis=0).astype("f")
+    return between(x, None, hz, order)
 
 
 def highpass(x, hz, order=2):
-    return signal.sosfilt(signal.butter(order, hz, "high", fs=SR, output="sos"), x, axis=0).astype("f")
+    return between(x, hz, None, order)
 
 
 def passband(x, lo=None, hi=None, order=2):
     """band() run forwards and backwards, so nothing in it is late. Leave out lo or hi for an open end."""
-    return signal.sosfiltfilt(signal.butter(order, [lo, hi] if lo and hi else lo or hi, "bandpass" if lo and hi else "highpass" if lo else "lowpass", fs=SR, output="sos"), x, axis=0).astype("f")
+    return between(x, lo, hi, order, twice=True)
 
 
 def tilt(y, amount, corner):

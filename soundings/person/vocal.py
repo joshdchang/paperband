@@ -22,7 +22,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
 
 from .. import SR
-from ..sound import band, bell, comp, db, fx, shelf, stand, through
+from ..sound import band, bell, comp, db, fx, passband, shelf, stand, through
 from . import Line, change
 from .takes import Heard, Take, alike, comp as join, dB, loud, meant, pitch, plain
 
@@ -237,7 +237,7 @@ def soften(y, amount=.7, over=-9.):
     level = np.percentile(v, 90)
     much = np.maximum(0, dB(s) - dB(np.maximum(v, level * .5)) - over)
     cut = gaussian_filter1d(-amount * much, .6)
-    top = sosfiltfilt(butter(2, 4500, fs=SR, btype="highpass", output="sos"), y).astype("f")
+    top = passband(y, 4500)
     return y + top * (grow(db(np.maximum(cut, -14)), len(y)) - 1)
 
 

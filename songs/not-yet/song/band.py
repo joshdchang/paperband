@@ -9,8 +9,8 @@ air     a playground heard through the chord   glass  wine glasses and a blown b
 import numpy as np
 
 from soundings.find.cast import whole
-from soundings.instruments.sampler import SR, Keys, drive_by, hits, pass_, ring, strokes, take
-from soundings.sound import bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.instruments.sampler import SR, Keys, drive_by, hits, ring, strokes, take
+from soundings.sound import bell, between, comp, db, fx, put, room, shelf, silence, trim
 from .score import BOUNCE, KEY, SCORE, STOPS
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -156,7 +156,7 @@ def bass():
             hard = .95 if q == 0 else .8
             long_.append((s.at(bar, q), low + up, s.long(bar, q, d), hard)), short.append((s.at(bar, q), low + up, min(.4, s.long(bar, q, d)), hard))
     y = fx(lamp.play(long_, SECONDS, seed=1), bell(90, 3, .8)) * db(-1)
-    y = pass_(y, hi=300, order=3) + pass_(pluck.play(short, SECONDS, seed=2), lo=60, hi=900, order=1) * db(-4)
+    y = between(y, hi=300, order=3) + between(pluck.play(short, SECONDS, seed=2), lo=60, hi=900, order=1) * db(-4)
     y = np.repeat(y.mean(1)[:, None], 2, 1)
     return fx(np.tanh(.7 * y / .25) * .25 / .67, comp(-20, 4, 8, 80))
 
@@ -234,7 +234,7 @@ def porch():
                 out[side].append((s.at(bar, e / 2), m - (12 if m > 66 else 0) + (12 if n == "climb" and j == 0 else 0), s.long(bar, e / 2, .36 if n != "chorus" else .42), hard, side))
     y = sum(lamp.play(row, SECONDS, seed=40 + i) for i, row in enumerate(out.values()))
     y = np.tanh(.6 * y / .2) * .2 / .62
-    wide, soft = pass_(y, hi=3000, order=2), pass_(y, hi=650, order=2)
+    wide, soft = between(y, hi=3000, order=2), between(y, hi=650, order=2)
     open_ = np.interp(np.arange(s.N), np.arange(len(cut)) * 480, np.clip(np.log(cut / 420) / np.log(4800 / 420), 0, 1)).astype("f")[:, None]
     return fx(soft * (1 - .6 * open_) + (wide - soft) * open_ ** 1.3, bell(300, -4, .8), bell(1500, 2, .8))
 
@@ -296,7 +296,7 @@ def truck():
             if s.at(bar, 0) + q * s.U < t0 + long_ - .3:
                 row.append((q * s.U + .02, m + KEY + 12 + (2 if (q % 16) in (9.5, 11) else 0), .5, .8, 0))
         y = tin.play(row, long_ + 1.5, seed=11)
-        y = pass_(pass_(np.tanh(3 * y / .1) * .1, lo=600, order=3), hi=4200, order=2)
+        y = between(between(np.tanh(3 * y / .1) * .1, lo=600, order=3), hi=4200, order=2)
         y = drive_by(y, path, near=7, dull=60)
         y = y + .6 * room(y, 1.9, 1.3, 3500)
         put(out, trim(y, .4, .5), t0)
@@ -319,7 +319,7 @@ def air():
     """A school playground at the far end of the street, heard through strings tuned to the chord. The children supply the rhythm; the chord is ours."""
     n = s.N
     kids = np.concatenate([whole("playground"), whole("playing"), whole("schoolyard")])
-    kids = pass_(np.tile(kids, (int(n / len(kids)) + 1, 1))[:n], lo=250, order=2)
+    kids = between(np.tile(kids, (int(n / len(kids)) + 1, 1))[:n], lo=250, order=2)
     e = np.sqrt(np.convolve((kids ** 2).mean(1), np.ones(9600) / 9600, "same") + 1e-9)
     kids = kids / e[:, None].astype("f") * .08  # even, so that every bar has a crowd in it
     use = bars("open", "ride", "verse", "pre", "chorus", "verse2", "pre2", "chorus2", "chorus3", "climb")

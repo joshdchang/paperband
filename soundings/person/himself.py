@@ -23,10 +23,10 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d, median_filter, minimum_filter1d
-from scipy.signal import butter, istft, sosfiltfilt, stft
+from scipy.signal import istft, stft
 
 from .. import PAGES, ROOT, SR
-from ..sound import comp, db, fx
+from ..sound import comp, db, fx, passband
 from . import Line, change, engine, leaning, vocal
 from .follow import tries
 from .takes import KEPT, Take, dB, hear, loud, pitch
@@ -184,7 +184,7 @@ def rounder(y, p=None, much=.7, above=700., beside=(.75, .4), wander=.05):
     and goes down. On soft held notes ("song", "gone", "now") his throat catches a little, and brightened by the 15 dB a laptop's microphone needs, that was "this weird crinkly quality": from one opening to the next, 1.2 to 4 kHz agreed .68,
     where Hix with no production agrees .95. With this it is .93, and nothing is in it but him. much: how far. Where there is no note nothing is touched, and since what is mixed in is his own sound in step with itself there is no seam."""
     p, y, n = pitch(y) if p is None else p, y.astype("f"), len(y)
-    low = sosfiltfilt(butter(2, above, fs=SR, btype="lowpass", output="sos"), y).astype("f")
+    low = passband(y, None, above)
     high, pad, on = y - low, 6000, np.isfinite(p)
     if not on.any():
         return y
@@ -384,7 +384,7 @@ def in_time(have, pool, say=print):
     noise = {k: room_of(v) for k, v in noise.items()}
     for lines, ts in have:
         for t in ts:
-            y = sosfiltfilt(butter(2, 65, fs=SR, btype="highpass", output="sos"), t.y).astype("f")
+            y = passband(t.y, 65)
             jobs.append((Take(t.name, quieter(y, noise[sitting(t)]), t.start), lines))
             mic.append(y)
     octaves = list(pool.map(_octave, jobs))

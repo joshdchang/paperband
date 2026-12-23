@@ -20,7 +20,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import PAGES, ROOT, SR
 from ..measure import level
-from ..sound import bell, comp, db, fx, limit, room, trim
+from ..sound import bell, between, comp, db, fx, limit, room, trim
 from . import hum, singer
 from .throat import NEUTRAL, RATE
 
@@ -49,7 +49,7 @@ def load(path):
     if r != FS:
         g = np.gcd(r, FS)
         y = resample_poly(y, FS // g, r // g).astype("f")
-    return sosfilt(butter(2, 55, fs=FS, btype="highpass", output="sos"), y).astype("f")
+    return between(y, 55, rate=FS)
 
 
 def _candidates(y, size=1280, best=4, block=4000):

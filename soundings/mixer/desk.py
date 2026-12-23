@@ -13,11 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, sosfilt, welch
 
 from .. import BUILD, SR
-from ..measure import held, level, power
-from ..sound import band, bell, comp, db, put, sides, silence, stand
+from ..measure import held, level, power, spectrum
+from ..sound import band, bell, both, comp, db, put, sides, silence, stand
 from .console import Console, export, finish, load, pair, total
 from .rooms import ROOMS
 
@@ -246,15 +245,15 @@ class Desk(Console):
     def note_form(self):
         """What the listening checks need to know, for tools that can't import the song: when each section is, who fills which octave in it, and the singer alone."""
         from ..check.records import OCT
-        half, jobs = 4096, [(name, k) for name in self.order for k in self.x]
+        jobs = [(name, k) for name in self.order for k in self.x]
 
         def fill(job):
             name, k = job
             y = self.cut(self.x[k], name)
-            if len(y) < half * 2 or np.abs(y).max() < 1e-5:
+            if len(y) < 8192 or np.abs(y).max() < 1e-5:
                 return None
-            f, p = welch(y.T, SR, nperseg=half * 2)
-            return [float(p[:, (f >= a) & (f < b)].sum()) for a, b in OCT]
+            f, p = spectrum(y)
+            return [float(p[(f >= a) & (f < b)].sum()) for a, b in OCT]
         with ThreadPoolExecutor(6) as crew:
             got = {j: r for j, r in zip(jobs, crew.map(fill, jobs)) if r}
         who = {}
@@ -269,11 +268,11 @@ class Desk(Console):
 
     def report(self, y):
         x, s = self.x, self.score
-        mid = butter(2, [500, 4000], fs=SR, btype="bandpass", output="sos")
+        mid = lambda y: band(y, 500, 4000)  # where words are
         voice = sum((x[k] for k in self.voices if k in x), silence(s.N))
         rest = self.total(self.voices)
-        ev, eo, lead = power(sosfilt(mid, voice, axis=0), STEP), power(sosfilt(mid, rest, axis=0), STEP), power(x.get(self.lead, voice), STEP)
-        one = [power(np.repeat(sosfilt(mid, q.mean(1))[:, None], 2, 1), STEP) for q in (voice, rest)] if self.sides != 1 else None  # the middle, where she stands
+        ev, eo, lead = power(mid(voice), STEP), power(mid(rest), STEP), power(x.get(self.lead, voice), STEP)
+        one = [power(both(mid(q.mean(1))), STEP) for q in (voice, rest)] if self.sides != 1 else None  # the middle, where she stands
         t = (np.arange(len(ev)) + .5) * STEP / SR
         rides = [b for b in self.plan if not set(self.bus[b]) & set(self.voices)]
         print("section   loud | voice over band 500-4k Hz, how often on top | " + " ".join(rides) + " against the voice | width")
@@ -290,13 +289,13 @@ class Desk(Console):
                   "|", " ".join(f"{h - v:+5.1f}" if v > -60 and (h := held(self.cut(sum(x[k] for k in self.bus[b]), name))) > -60 else "   - " for b in rides),
                   f"| {(w[:, 0] - w[:, 1]).std() / (w.sum(1).std() + 1e-9):.2f}")
             if sings and top < 62:  # who is standing in front of the singer
-                g = {k: 10 * np.log10(power(sosfilt(mid, self.cut(v_, name), axis=0), STEP).mean() + 1e-15) for k, v_ in x.items() if k not in self.voices}
+                g = {k: 10 * np.log10(power(mid(self.cut(v_, name)), STEP).mean() + 1e-15) for k, v_ in x.items() if k not in self.voices}
                 me = 10 * np.log10(ev[on].mean() + 1e-15)
                 print("           in the way (500-4k, dB against the voice):", ", ".join(f"{k} {q - me:+.0f}" for k, q in sorted(g.items(), key=lambda r: -r[1])[:7]))
         if self.loud not in s.form:
             return
         L = self.cut(y, self.loud)
-        f, p = welch(L.mean(1), SR, nperseg=8192)
+        f, p = spectrum(L.mean(1))
         c = [10 * np.log10(p[(f >= a) & (f < b)].sum() + 1e-14) for a, b in ((30, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000))]
         print(f"loudest section against the first: {max(out.values()) - out[self.order[0]]:+.1f} dB; loudness {level(y):.1f}, peaks over average in {self.loud} {20 * np.log10(np.abs(L).max() / (L.std() + 1e-9)):.1f} dB")
         print(f"{self.loud} colour, 30 Hz to 16 kHz by octave:", [round(q - max(c)) for q in c], "\n  (a bright rock record: -1 0 0 -2 -3 -5 -8 -13 -21; Stay Till the Static, his favourite and mostly acoustic: -4 0 -3 -2 -6 -9 -14 -19 -24)")

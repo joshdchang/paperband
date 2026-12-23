@@ -3,8 +3,8 @@ import numpy as np
 
 from soundings import ledger
 from soundings.find.cast import whole
-from soundings.instruments.sampler import SR, Keys, bend, drive_by, hits, pass_, ring, strokes, take
-from soundings.sound import comp, db, fx, put, room, silence, trim
+from soundings.instruments.sampler import SR, Keys, bend, drive_by, hits, ring, strokes, take
+from soundings.sound import between, comp, db, fx, put, room, silence, trim
 from .score import BOUNCE, FREE, KEY, SCORE
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -111,10 +111,10 @@ def ball():
             if i > 1:
                 run.append((t + gap * j / parts, "foot", .45 + .03 * i, (-.5, .5)[j % 2]))
     feet = [take("f420400", a - .02, .24, 0, lo=100, level=-22) for a in (2.18, 2.53, 2.84, 3.16, 3.48, 3.8, 4.13, 5.12, 5.44, 5.79)]
-    lamp_ += glass.play(chime, SECONDS, seed=21) + cup.play(held, SECONDS, seed=22) * db(-3) + pass_(hum.play(hums, SECONDS, seed=23), hi=1500, order=1) * db(-1)
+    lamp_ += glass.play(chime, SECONDS, seed=21) + cup.play(held, SECONDS, seed=22) * db(-3) + between(hum.play(hums, SECONDS, seed=23), hi=1500, order=1) * db(-1)
     out += hits(run, dict(foot=feet), SECONDS, seed=24)["foot"]
     # faster than anybody can count: every hit is still a ball. At 392 a second it is a G
-    one = [pass_(take("dropball", a - .003, .06, 0, lo=150, hi=5200, level=-14).x, lo=150)[: int(.03 * SR)] for a in good]
+    one = [between(take("dropball", a - .003, .06, 0, lo=150, hi=5200, level=-14).x, lo=150)[: int(.03 * SR)] for a in good]
     tone = silence(s.N)
     for i in range(FREE, len(BOUNCE) - 1):
         gap = at[i + 1] - at[i]
@@ -124,13 +124,13 @@ def ball():
     z0, z1 = at[FREE], s.at(b0, 66.5)
     k = np.arange(s.N) / SR
     tone *= np.interp(k, [z0, s.at(b0, 60), s.at(b0, 62.5), s.at(b0, 63.5), s.at(b0, 65), z1 - .02, z1], [.8, .4, .42, 1.0, 1.0, .8, 0]).astype("f")[:, None]
-    tone = pass_(tone, hi=3400, order=1)  # in between it is a rattle, and a rattle that fast is a motor: hurry through it, further off
+    tone = between(tone, hi=3400, order=1)  # in between it is a rattle, and a rattle that fast is a motor: hurry through it, further off
     tone += .8 * room(tone, 1.4, 1.2, 4200)
     # while it speeds up the street holds one chord, and more and more of the evening is inside it
     kids = np.tile(whole("cheer"), (3, 1))[: int((z1 - z0) * SR)]
     e = np.sqrt(np.convolve((kids ** 2).mean(1), np.ones(9600) / 9600, "same") + 1e-9)
     x = silence(s.N)
-    put(x, pass_(kids / e[:, None].astype("f") * .08, lo=300) * np.linspace(.3, 1, len(kids), dtype="f")[:, None], z0)
+    put(x, between(kids / e[:, None].astype("f") * .08, lo=300) * np.linspace(.3, 1, len(kids), dtype="f")[:, None], z0)
     swell = ring(x, [(z0, z1, [m + KEY for m in (55, 62, 67, 71, 74, 79)])], SECONDS, decay=.9, partials=8, slope=4, seed=31)
     for y in (swell, tone, lamp_):
         a, z, n = round(z1 * SR), round(s.at(b0 + 17) * SR), round(.02 * SR)

@@ -1,6 +1,8 @@
 """Everything that measures a sound and changes nothing. Decibels unless it says otherwise."""
 import numpy as np
 import pedalboard as pb
+from numpy.lib.stride_tricks import sliding_window_view
+from scipy.fft import rfft
 
 from . import SR
 
@@ -32,6 +34,18 @@ def power(x, step):
         q = x[i * step: min(m, i + 4096) * step].reshape(-1, step * 2)
         e[i: i + len(q)] = np.einsum("ij,ij->i", q, q) / (step * 2)
     return e
+
+
+def spectrum(x, size=8192):
+    """(Hz, power at each), the average over the whole sound, its channels together."""
+    look, x = np.hanning(size + 1)[:-1].astype("f"), x.T if x.ndim > 1 else x[None]
+    got, frames = np.zeros(size // 2 + 1), 1 + (x.shape[1] - size) // (size // 2)
+    for i in range(0, frames, 32):
+        part = sliding_window_view(x[:, i * size // 2: (min(frames, i + 32) + 1) * size // 2], size, 1)[:, ::size // 2]
+        z = rfft((part - part.mean(-1, keepdims=True)) * look)
+        got += (z.real ** 2 + z.imag ** 2).sum((0, 1), dtype="d")
+    got[1:-1] *= 2
+    return np.arange(size // 2 + 1) * SR / size, got / (frames * SR * (look ** 2).sum(dtype="d"))
 
 
 def held(x, step=480, deep=26):

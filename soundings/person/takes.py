@@ -13,8 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
+from scipy.signal import firwin2, oaconvolve
 
+from ..sound import passband
 from .. import SR
 
 FS = 16000
@@ -147,7 +148,7 @@ def loud(y, ms=10):
 
 
 def high(y, at=4000):
-    return sosfiltfilt(butter(3, at, fs=SR, btype="highpass", output="sos"), y).astype("f")
+    return passband(y, at, order=3)
 
 
 def pitch(y):

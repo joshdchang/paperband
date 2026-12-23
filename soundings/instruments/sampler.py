@@ -11,20 +11,14 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
+from scipy.signal import fftconvolve
 
 from .. import SR, ledger
 from ..find.cast import pitch
-from ..sound import db, put, render_voice, trim
+from ..sound import between, db, put, render_voice, trim
 from ..world.field import whole
 
 HZ = lambda m: 440 * 2 ** ((np.asarray(m, "d") - 69) / 12)
-
-
-def pass_(x, lo=None, hi=None, order=2, both_ways=False):
-    kind = "bandpass" if lo and hi else "highpass" if lo else "lowpass"
-    sos = butter(order, [lo, hi] if lo and hi else lo or hi, fs=SR, btype=kind, output="sos")
-    return (sosfiltfilt if both_ways else sosfilt)(sos, x, axis=0).astype("f")
 
 
 def loud(x, part=.35):
@@ -51,7 +45,7 @@ def take(name, start, long, root=None, hold=None, lo=None, hi=None, fade=.02, le
     recording's own background is turned down, so room noise does not pile up when many are played."""
     x = whole(name)[int(start * SR): int((start + long) * SR)].copy()
     if lo or hi:
-        x = pass_(x, lo, hi)
+        x = between(x, lo, hi)
     if gate:
         e = np.sqrt(np.convolve((x ** 2).mean(1), np.ones(960) / 960, "same") + 1e-12)
         g = np.clip((20 * np.log10(e / e.max()) + gate) / 10 + 1, .02, 1)
@@ -117,11 +111,11 @@ class Keys:
             ctl = np.stack([ratio * 2 ** (bent / 12), np.ones(len(u))], 1)
             src = src[: int(n * ratio * 1.1 * 2 ** (max(glide, 0) / 12)) + 2000] if not curve else src  # only what this note needs
             if ratio > 1.3:
-                src = pass_(src, hi=min(20000, 21000 / ratio), order=4)
+                src = between(src, hi=min(20000, 21000 / ratio), order=4)
             y = np.stack([render_voice(src[:, c], ctl, step, n, 0.0) for c in (0, 1)], 1)
             if self.tilt and hard < .95:  # softer is darker
                 k = np.clip((1 - hard) * self.tilt / 14, 0, .9)
-                y = y * (1 - k) + pass_(y, hi=900 + 3500 * hard, order=1) * k
+                y = y * (1 - k) + between(y, hi=900 + 3500 * hard, order=1) * k
             if self.fall:
                 y = y * np.exp(-6.9 * np.arange(n) / SR / self.fall).astype("f")[:, None]
             y = trim(y, self.attack, min(self.release, n / SR * .9) if not self.rings else .05)
@@ -141,7 +135,7 @@ def hits(events, kit, seconds, seed=0, tilt=8.):
         y = tuned(bank[i], round(semis + rng.normal(0, .25), 2))
         if hard < .95:
             k = np.clip((1 - hard) * tilt / 14, 0, .85)
-            y = y * (1 - k) + pass_(y[: SR], hi=700 + 5000 * hard, order=1)[: len(y)] * k if len(y) <= SR else y
+            y = y * (1 - k) + between(y[: SR], hi=700 + 5000 * hard, order=1)[: len(y)] * k if len(y) <= SR else y
         put(out[what], y * np.float32(db(24 * np.log10(max(hard, .03)))), t, pan=pan)
     return out
 
@@ -158,7 +152,7 @@ def tuned(q, semis):
 
 def strokes(name, begin, end, lo=1500, near=.05, sure=97.):
     """Where a noisy recording's strokes are, in seconds: a jump in its upper half, no two closer than near."""
-    x = pass_(whole(name)[int(begin * SR): int(end * SR)].mean(1), lo=lo, order=3)
+    x = between(whole(name)[int(begin * SR): int(end * SR)].mean(1), lo=lo, order=3)
     e = np.sqrt((x[: len(x) // 48 * 48].reshape(-1, 48) ** 2).mean(1))
     d = np.convolve(np.maximum(np.diff(np.log(np.convolve(e, np.ones(5) / 5, "same") + 1e-5)), 0), np.hanning(9), "same")
     w = int(near * 1000)
@@ -208,7 +202,7 @@ def drive_by(x, path, near=2.0, dull=26.0):
     m = x.mean(1) if x.ndim == 2 else x
     y = np.interp(where, np.arange(n), m, left=0, right=0)
     far = np.clip(full / dull, 0, 1.4) / 1.4
-    soft = pass_(y.astype("f"), hi=1300, order=1)
+    soft = between(y.astype("f"), hi=1300, order=1)
     y = (y * (1 - far) + soft * far) * near / np.maximum(full, near)
     return np.stack([y * np.sqrt(1 - pan), y * np.sqrt(1 + pan)], 1).astype("f")
 

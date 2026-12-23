@@ -3,10 +3,10 @@ word and shut again on an m or an n. shut=1 is the old hum."""
 from dataclasses import replace
 
 import numpy as np
-from scipy.signal import butter, resample_poly, sosfilt
+from scipy.signal import resample_poly
 
 from .. import SR
-from ..sound import trim
+from ..sound import between, trim
 from .throat import HZ, RATE, blur, fine, hill, overtones, wander
 
 
@@ -41,7 +41,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
     y = overtones(phase, ((g / (.13 + mag) ** .84, -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)) for k, g in enumerate(gains, 1)), b.force)
     y *= fine((1 + .035 * drift(.019) + .014 * drift(.003)) * b.force ** 1.1)
     if air:
-        z = sosfilt(butter(2, [900, 4600], fs=HZ, btype="bandpass", output="sos"), rng.normal(size=len(y))).astype("f")
+        z = between(rng.normal(size=len(y)), 900, 4600, rate=HZ)
         moving = np.clip(np.abs(np.gradient(blur(b.force, .02))) * RATE / 5, 0, 1)
         y += z / z.std() * fine(.04 * air * blur(moving, .03) * np.clip(b.force * 3, 0, 1) * (1 - .5 * b.lips) * (.35 + .65 * b.airy)) * float(np.abs(y).max())
     return trim(resample_poly(y, SR // HZ, 1).astype("f"), .008, .02)

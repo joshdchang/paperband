@@ -43,3 +43,19 @@ def test_silence_is_not_worked_out_and_nothing_else_changes():
     for k, (loud, turn) in enumerate(parts, 1):
         whole += fine(loud) * np.sin(k * phase + fine(turn))
     assert np.array_equal(whole * fine(breath), overtones(phase, parts, breath) * fine(breath))
+
+
+@pytest.mark.parametrize("x", [np.float32, np.float64, "one channel", "turned round"])
+def test_the_filters_are_scipys_to_the_last_bit(x):
+    """And lie in memory as scipy's do: a sum over them later is added up in the same order."""
+    from scipy import signal
+    y = np.random.default_rng(4).normal(0, .1, (6000, 2))
+    y = y.astype("f")[:, 0] if x == "one channel" else y.astype("f")[::-1] if x == "turned round" else y.astype(x)
+    for order, way, kind in ((2, [300, 4000], "bandpass"), (3, 60, "highpass"), (1, 2000, "lowpass")):
+        sos, lo, hi = signal.butter(order, way, kind, fs=SR, output="sos"), way if kind == "highpass" else way[0] if kind == "bandpass" else None, way if kind == "lowpass" else way[1] if kind == "bandpass" else None
+        for got, want in ((sound.between(y, lo, hi, order), signal.sosfilt(sos, y, axis=0)), (sound.passband(y, lo, hi, order), signal.sosfiltfilt(sos, y, axis=0)),
+                          (sound.between(y, lo, hi, order, exact=False), signal.sosfilt(sos.astype("f"), y.astype("f"), axis=0))):
+            want = want.astype("f")
+            assert np.array_equal(got, want) and got.flags.f_contiguous == want.flags.f_contiguous
+    with pytest.raises(ValueError, match="too short"):
+        sound.passband(y[:5], 100)

@@ -9,7 +9,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 from .. import SR, ledger
-from ..sound import band, put, room
+from ..sound import band, lowpass, put, room
 from . import instrument
 
 
@@ -46,7 +46,7 @@ def low(seconds, notes, drive=1.6, grain=.5, wide=.012, thump=5.0, shut=.045, se
             g = np.tanh(3.2 * drive * pull * (np.sin(w) + .35 * np.sin(2 * w + .9)) + .55 * pull) - np.tanh(.55 * pull)
             g += .22 * np.tanh(6 * drive * pull * np.sin(w * 2 + .3)) * pull
             upper[a: a + z, side] += (g * np.clip(env * v * 3, 0, 1))[:z].astype("f")
-    floor = sosfilt(butter(4, 118, fs=SR, output="sos"), floor).astype("f")
+    floor = lowpass(floor, 118, 4)
     upper = band(upper, 115, 2600)
     return np.repeat(floor[:, None], 2, 1) * .3, upper * .3 * grain
 

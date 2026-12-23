@@ -7,7 +7,7 @@ import numpy as np
 from scipy.signal import resample_poly
 
 from .. import SR
-from ..sound import trim
+from ..sound import between, trim
 from .mouth import SAID, hums, shuts, start as begins, word as bare
 from .throat import HZ, NEUTRAL, RATE, Line, blur, fine, hill, overtones, ramp, unbroken, unsteady, vowel, wander
 
@@ -227,9 +227,8 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, dark=1.0, air=1.
     y *= fine((1 + .03 * drift(.02) + .012 * drift(.003)) * (1 - .12 * h))
     y *= fine(b.force ** 1.15)
     if air:
-        from scipy.signal import butter, sosfilt
         z = rng.normal(size=len(y)).astype("f")
-        warm = sosfilt(butter(2, [900, 4200], fs=HZ, btype="bandpass", output="sos"), z).astype("f")
+        warm = between(z, 900, 4200, rate=HZ)
         moving = np.clip(np.abs(np.gradient(blur(b.force, .02))) * RATE / 5, 0, 1)  # only while the breath is starting or stopping
         level_ = .035 * air * blur(moving, .03) * np.clip(b.force * 3, 0, 1) * (1 - .5 * b.lips) * b.airy
         y += warm / warm.std() * fine(level_) * float(np.abs(y).max()) * (.6 + .4 * np.sin(phase)).astype("f")
