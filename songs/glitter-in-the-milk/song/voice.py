@@ -31,11 +31,16 @@ def said():
 
 def words(who, **k):
     """Somebody made up, with the words, on the same line."""
-    return worded.lead(s, said(), HOW, vary=.5, reach=.03, touch=TOUCH, who=who, **k)
+    return worded.lead(s, said(), HOW, vary=.5, reach=.03, touch=TOUCH | {("c2", 0): .72}, who=who, **k)
 
 
 def lead():
-    """The hum: the version to sing over."""
+    """The one who milks: a man who doesn't exist, an octave under the page. The second time round, the first "was it loud" is only asked."""
+    return words("tenor")
+
+
+def hummed():
+    """The same line without its words: the version to sing over."""
     return close.lead(s, TUNE, HOW, vary=.3, reach=.012, touch=TOUCH)
 
 
@@ -49,4 +54,4 @@ def joiners():
     return close.joiners(s, TUNE, lambda section, line: section in ("c1", "c2", "c3") and line in (3, 4), 2.0)
 
 
-PLAYERS = dict(lead=lead, hummer=hummer, joiners=joiners)
+PLAYERS = dict(lead=lead, hummed=hummed, hummer=hummer, joiners=joiners)

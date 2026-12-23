@@ -3,7 +3,7 @@ from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE as s
 
 IDEA = ("Half past four in a milking barn. One of them has just come in from dancing and the other has been up since four. The eight milking machines, switched on one stall at a time, are the sequencer of a trance record; "
-        "a pedal steel already has the tune the dancer came in humming. She only wants to know one thing. The voice is a stand-in humming the vowels, for you to sing over.")
+        "a pedal steel already has the tune the dancer came in humming. She only wants to know one thing. The singer is made up: nobody was recorded. There is a hummed version beside this one, to sing over.")
 NAMES = dict(row="The machines", lean="Steel", floor="The floor", v1="Smoke", pre1="", c1="Was it loud", go="", v2="The stamp", pre2="", c2="Was it loud", ask="Hum it", hum="", open="Tomorrow", rise="On again", bed="", c3="Was it loud", sky="Hands up", c4="", off="Off")
 HOOK = ["Was it loud?", "Was it loud?", "Did an-y-bo-dy ask", "where I was?", "Loud."]
 TEXT = dict(  # a word before the bar line belongs to the section it leads into
