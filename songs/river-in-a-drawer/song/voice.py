@@ -1,8 +1,11 @@
-"""Who sings. She is close, low and not impressed; she stands up for the refrain. The other one is her sister: she says nothing for half the song, and then she is right beside you.
+"""Who sings. She is grown, close, low and not impressed. The other one is her sister: a longer, darker throat, a third under her. She says nothing for half the song, and then she is right beside you.
+At the last round everybody who was ever taught the game is there, low, behind both of them.
 
 Each section is rendered by itself, three at a time, and kept (build/cache): changing one line only sings that section again."""
 import hashlib
+import inspect
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 
 import numpy as np
 
@@ -11,18 +14,21 @@ from soundings.sound import bell, fx, put, silence
 from soundings.voice import close, hum, singer
 from soundings.voice.gesture import Gestures
 from soundings.voice.manner import mean
-from soundings.voice.throat import RATE, blur
+from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.24, .9, 2.4, .18, .004), c1=(.4, .95, 1.8, .2, 0), v2=(.27, .9, 2.3, .18, .003), c2=(.46, .96, 1.6, .22, 0), who=(.18, .87, 2.7, .16, .008), v3=(.36, .93, 1.9, .2, 0), c3=(.5, .97, 1.5, .24, -.002), c4=(.56, .98, 1.4, .26, -.004), miss=(.12, .84, 3.0, .15, .01))
-# how each line comes in and is let go (soundings/voice/manner.py). Heard blind three times, one breath curve for every line was what gave her away.
-WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cut", "lean fade", "clean cut", "push fall", "lean lift", "sigh fade", "clean cut", "push fall"],
-            v2=["push cut", "clean fall", "lean cut", "push fade", "sigh lift", "clean cut"], c2=["clean cut", "sigh cut", "push swell", "clean lift", "lean fade", "push cut", "clean fall"],
-            who=["sigh fade", "clean cut", "sigh cut", "clean fade", "sigh fall", "push lift", "lean swell"], v3=["push cut", "clean cut", "push fall", "lean fade"],
-            c3=["push cut", "push fall", "clean cut", "push swell", "lean lift", "push fade", "clean cut", "push fall"],
-            c4=["push cut", "push lift", "clean cut", "push swell", "clean lift", "push cut", "clean cut", "push fall", "clean cut"], miss=["sigh cut", "sigh fade"])
-SISTER = [(91, .3, .004, 1.1, 0)]
+HOW = dict(v1=(.12, .86, 2.8, .2, .012), c1=(.2, .9, 2.3, .22, .008), v2=(.1, .84, 3.0, .2, .006), c2=(.24, .91, 2.2, .24, .006), who=(.1, .84, 3.1, .2, .014), v3=(.2, .9, 2.3, .22, .004), c3=(.28, .93, 2.0, .25, .002), c4=(.32, .94, 1.9, .26, 0), miss=(.08, .82, 3.3, .2, .02))
+# how each line comes in and is let go (soundings/voice/manner.py)
+WAYS = dict(v1=["clean cut", "sigh fade", "push cut", "clean fade"], c1=["push cut", "clean fade", "clean cut", "sigh swell", "push cut", "sigh fade", "clean cut", "push fade"],
+            v2=["clean cut", "sigh cut", "clean fade", "push cut", "push fade", "clean cut"], c2=["clean cut", "sigh swell", "clean cut", "push fade", "push cut", "clean cut", "sigh fade"],
+            who=["sigh fade", "clean cut", "sigh cut", "clean fade", "sigh fade", "push cut", "clean swell"], v3=["push cut", "clean cut", "push cut", "sigh fade"],
+            c3=["push cut", "clean fade", "clean cut", "push swell", "push cut", "sigh fade", "clean cut", "push cut"],
+            c4=["push cut", "clean cut", "clean cut", "push swell", "push cut", "push cut", "clean cut", "push cut", "clean swell"], miss=["sigh cut", "sigh fade"])
+# whose throat: size of it, seeds, how dark, where she stands
+THROAT = dict(lead=dict(size=1.0, seed=341, play=841, dark=1.25, pan=0), other=dict(size=1.13, seed=512, play=207, dark=1.7, pan=.26))
+SISTER = (.06, .82, 2.6, .34, -.006)  # she is always a hair early
+LOW = [(171, .92, .012, 1.12, -12), (172, -.92, -.004, 1.18, -12), (173, .6, .022, 1.02, 0), (174, -.6, .008, 1.05, 0), (175, .3, .03, 1.2, -12), (176, -.3, .016, 1.15, -12), (177, .78, .006, .98, -12), (178, -.78, .026, 1.08, -12)]
 
 
 class Alone:
@@ -32,21 +38,57 @@ class Alone:
         self.N, self.U = round(seconds * SR), s.U
 
 
-def she(name, rows, long):
-    """close.lead, one section at a time, each line meant differently. Breath between the lines was tried at two levels and both times a listener heard "sh", like another percussion instrument: none."""
-    bright, wide, low, chest, late = HOW[name]
+def alive(b, rows, begin, seed):
+    """No two notes in a row begin the same way or are held as long, and a held note is nearly still. A hum that starts every note alike is a puppet; one that shakes on every long note is a theatre."""
+    rng, t = np.random.default_rng(seed), np.arange(len(b.pitch)) / RATE + begin
+    pitch, force, calm, before = b.pitch.copy(), b.force.copy(), blur(b.pitch, .1), ""
+    for r in rows:
+        for j, (a, p, d, w, k) in enumerate(r):
+            u, tied = t - a, w.strip("*^!<_\\/=") == "~"
+            nxt = r[j + 1] if j + 1 < len(r) else None
+            if d > .3:  # still, except now and then
+                on = ramp((u - .1) / .08) * ramp((d - .06 - u) / .06) * (.9 if rng.random() < .75 else .35)
+                pitch += (calm - pitch) * on
+            scoop = ramp((u + .05) / .03) * ramp((.16 - u) / .06)  # nobody swoops up into a word when they are talking to you
+            pitch = np.where((scoop > .5) & (pitch < p - .45) & (u > 0), p - .45, pitch)
+            if tied:
+                continue
+            kind = rng.choice([q for q in ("plain", "soft", "caught", "leant") if q != before])
+            before = kind
+            here = (u > -.12) & (u < d)
+            if kind == "soft":
+                force = np.where(here, force * (.3 + .7 * ramp((u + .03) / rng.uniform(.08, .2))), force)
+            elif kind == "caught" and j:
+                force = force * (1 - .95 * ramp((u + .075) / .03) * ramp((-.004 - u) / .02))
+            elif kind == "leant":
+                force = np.where(here, force * (1 + .22 * np.exp(-np.maximum(u, 0) / .08)), force)
+            if d > .2 and nxt and nxt[3].strip("*^!<_\\/=") != "~" and rng.random() < .5:  # some words are let go early, and then there is a hole
+                z = d * rng.uniform(.55, .82)
+                force = force * (1 - .97 * ramp((u - z) / .05) * ramp((d - .03 - u) / .03))
+    return replace(b, pitch=blur(pitch, .006), force=np.clip(blur(force, .006), 0, 1.2))
+
+
+def she(who, name, rows, long):
+    """One of them, one section at a time."""
+    q = THROAT[who]
+    bright, wide, low, chest, late = HOW[name] if who == "lead" else SISTER
     a, z = close.span(rows)
     a = max(0, a)
-    b, _ = mean(Gestures().perform(rows, a, z - a, 841, late, mouth=1.0, clean=1.0, vary=.55, reach=.032), rows, a, WAYS[name])
-    y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.1, fat=.3, air=.6)
-    h = hum.close(b, low=chest, wide=.55, clear=.2, edge=.06, air=.4)
+    b, _ = mean(Gestures().perform(rows, a, z - a, q["play"], late, mouth=1.0, clean=1.0, vary=.45, reach=.032, much=.7), rows, a, WAYS[name] if who == "lead" else ["clean cut", "push fade"])
+    b = alive(b, rows, a, q["play"] + sum(map(ord, name)))
+    y = singer.sing(b, q["seed"], size=q["size"], bright=bright, open_=wide, dark=q["dark"], fat=.45, air=.5)
+    if who == "lead":
+        h = hum.close(b, low=chest, wide=.5, clear=.2, edge=.05, air=.3)
+    else:
+        one, under = hum.sing(b, 611, size=1.1, wide=.45, clear=.12, edge=.03), hum.sing(replace(b, force=b.force ** .8), 613, octave=-1, size=1.05, wide=.4, clear=.1, edge=.03)
+        h = (one + chest * under)[:, None].repeat(2, 1)
     n = min(len(y), len(h))
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
     out = silence(round(long * SR))
-    put(out, close.even(y, -22), a)
-    return fx(out, bell(300, -1, .8), bell(820, -1.5, .7), bell(2400, 1.5, .8))
+    put(out, close.even(y, -22), a, 0, q["pan"])
+    return fx(out, bell(820, -2, .7), bell(1500, -1.5, .8))
 
 
 def sing(job):
@@ -54,13 +96,16 @@ def sing(job):
     a = max(0, rows[0][0][0] - 1.0)
     long = rows[-1][-1][0] + rows[-1][-1][2] + 1.5 - a
     here = [[(t - a, p, d, w, k) for t, p, d, w, k in r] for r in rows]
-    key = hashlib.sha1(repr((who, name, here, HOW.get(name), SISTER, *((3, WAYS[name]) if who == "lead" else (1,)))).encode()).hexdigest()[:16]
+    how = (inspect.getsource(she), inspect.getsource(alive), THROAT[who], HOW[name], WAYS[name], SISTER) if who in THROAT else (LOW if who == "choir" else close.CROWD)
+    key = hashlib.sha1(repr((who, name, here, how)).encode()).hexdigest()[:16]
     kept = BUILD / "cache" / f"{who}-{name}-{key}.npy"
     if not kept.exists():
-        if who == "lead":
-            y = she(name, here, long)
+        if who in THROAT:
+            y = she(who, name, here, long)
+        elif who == "choir":
+            y = close.many(Alone(long), here, LOW, .2, 1.9)
         else:
-            y = close.many(Alone(long), here, *((SISTER, .34, 1.7) if who == "other" else (close.CROWD, .45, 1.1)))
+            y = close.many(Alone(long), here, close.CROWD, .25, 1.5)
         kept.parent.mkdir(parents=True, exist_ok=True)
         np.save(kept, y.astype("f"))
     return a, np.load(kept)
@@ -88,13 +133,17 @@ def lead():
 
 
 def other():
-    """Her sister: a little smaller, a little to the right, exactly as close."""
     return everybody("other", others("other"))
 
 
 def crowd():
-    """Everybody who was ever taught it, at the edges."""
+    """The refrain, from the edges."""
     return everybody("crowd", others("crowd"))
 
 
-PLAYERS = dict(lead=lead, other=other, crowd=crowd)
+def choir():
+    """Eight low throats, wide, under the last round."""
+    return everybody("choir", others("choir"))
+
+
+PLAYERS = dict(lead=lead, other=other, crowd=crowd, choir=choir)
