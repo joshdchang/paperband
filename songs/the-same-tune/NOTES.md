@@ -14,3 +14,12 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | `told`, the first one, in the band (52 s) | 23 Dec 2026, about 12:05 | "this sounds good, but make it maybe feel a bit less polished", and a minute later: "and at the same time more polished", then: "like add a little more edge while making it sound more inspired" |
 
 Read as: less polished in the playing (one person who means it, no two words alike, a finger that arrives a little under a note, ends that give out), more polished in the making (three instruments that are truly one, a tone with nothing sticking out, wide and full, a room they share).
+
+## The first `told` and the sketch after his five sentences (`braver.py`), two blind listeners, each heard twice
+
+| | Listener 1 | Listener 2 | In their words |
+| --- | --- | --- | --- |
+| The sketch | 7.5, first both times | 8, first both times | "a more personal, vulnerable performance"; the climb into the chorus "is terrific"; grain that "belongs beautifully to the sound" |
+| The first `told` | 6 | 6.5 | "a little too stately", "a hint of several strings playing together", "more aware of the beautiful sound being made than of somebody having something to say" |
+
+Both asked for the same thing next: not more effects, but which word matters. "Let two or three of them almost disappear into one another, then let one arrive with real weight." Both heard a scratch before the first note (the mixer; mended) and a wobble in the verse that is overdone. The clips were 29 s: the end of the chorus and the ending have not been judged.
