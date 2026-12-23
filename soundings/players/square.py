@@ -24,7 +24,7 @@ from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
-CUSHION, VERSION = .4, 1  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .4, 2  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -64,6 +64,8 @@ def bank(folder=str(PEOPLE), whole=.95):
             q = np.arange(int(len(x) / SR * GRID)) / GRID
             k = np.clip(np.searchsorted(clock, q), 0, len(p) - 1)
             p = p[k]
+            p = p - 12 * np.round((p - midi) / 12)  # the ear is an octave out now and then; what was asked for says which
+            p = np.where(np.abs(p - midi) < 2.5, p, np.nan)
             live = np.isfinite(p)
             if live.mean() < .4 or abs(np.nanmedian(p) - midi) > 1.5:
                 continue
@@ -166,7 +168,7 @@ def _line(job):
     return out
 
 
-def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
+def side(s, rows, people, about=(), name=None, vol=-20, bright=10., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
     """(near, walls). walls: how loud the room is against the people, dB. about: what to hand bank()."""
     folder = Path(about[0]) if about else PEOPLE
     known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
@@ -189,7 +191,7 @@ def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=
     for (row, *_), y in zip(jobs, got):
         put(near, y[0], row[0][0] - CUSHION)
         put(far, y[1], row[0][0] - CUSHION)
-    near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2700, bright, .7), shelf(7000, 2), comp(-22, 2.5, 4, 80))
+    near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2900, bright, .75), shelf(7500, 1), comp(-22, 2.5, 4, 80))
     wet = room(far, rt, .62, dark)[: s.N] + .5 * room(far, .28, .3, 7500)[: s.N]
     wet = band(wet, 140, 9000)
     singing = np.abs(near).max(1) > 1e-3

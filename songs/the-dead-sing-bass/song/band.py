@@ -31,13 +31,13 @@ def square():
 
 def keyer():
     """One man gives the note, low and unhurried, to nobody in particular."""
-    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), name="keyer", bright=1, scoop=.8)
+    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), name="keyer", bright=6, scoop=.8)
     return y + .8 * wet
 
 
 def bass_side():
     """The side nobody has heard: close, on the right, and for one line only."""
-    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), name="basses", bright=2, scoop=.7)
+    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), name="basses", bright=8, scoop=.7)
     return y + .7 * wet
 
 
@@ -62,7 +62,7 @@ def stab():
     class T:
         N = len(one)
     for who, p, pan, seed in (("treble", 72, -.4, 21), ("treble", 77, .4, 22), ("tenor", 65, .1, 23), ("tenor", 60, -.2, 24), ("tenor", 53, 0, 25)):
-        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=4)
+        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=10)
         one = one + y + .8 * wet
     one = fx(band(one, 190, 8000), comp(-24, 5, 2, 80))[round(.045 * SR):]
     one = np.tanh(one * 2.2 / np.abs(one).max()).astype("f") * .3
