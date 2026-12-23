@@ -31,11 +31,11 @@ from .takes import KEPT, Take, dB, hear, loud, pitch
 TAKES, OUT, VOICE = ROOT / "private" / "takes", ROOT / "private" / "sung", ROOT / "private" / "voice" / "himself.wav"
 GRID = 200
 LOUD = -14.5  # the finished thing while he sings, dB
-# How he is finished, where that differs from desk.KINDS["folk"]. That kind is for a man the model sings, whose every note is already round; this one is for somebody at home with a laptop, and does what a record does to a real voice:
-# notes steadied and put right, every word held at one height by hand and then by two compressors, a full chest, the doubles close and wide from the first verse, a plate behind him and an echo you notice only when it stops.
-# He said of the folk finish on himself: "this first pass isn't very good... smooth out some of the issues in my voice while still making it sound sort of natural and having some of the rasp... much prettier, much fuller"
-FINISH = dict(places=desk.FOLK | dict(left=(-.55, -5, 0), right=(.55, -5, 0), up=(-.7, -7, .5), up2=(.7, -7, .5)), thin=(60, 80), chest=(1, 0), box=(-1, -2), edge=(0, .5), top=(0, .5), warm=(.4, .6), under=(-14, -12), squeeze=1.5,
-              near=(-19, -17), plate=(-25, -18), slap=(-34, -27), breath=-22., lips=-13, gap=.08, air=-4., lift=2., loose=.35, tune=.85, ride=.35, front=.8)
+# How he is finished, where that differs from desk.KINDS["folk"]. That kind is for a man the model sings, whose every note is already round; this one is for somebody at home with a laptop: notes steadied and put right (ready), a full chest,
+# the doubles close and wide from the first verse, a plate behind him and an echo you notice only when it stops. He asked for "much prettier, much fuller", with "some of the rasp". Of five finishes a listener who wasn't told put the two first that
+# brighten him least ("lovely low-level rasp... the most inviting") and wanted more chest still; the brightest was last, "slightly metallic", so he goes half the way to the records' balance and no further.
+FINISH = dict(places=desk.FOLK | dict(left=(-.55, -5, 0), right=(.55, -5, 0), up=(-.7, -7, .5), up2=(.7, -7, .5)), thin=(60, 75), chest=(2, 1), box=(-1, -1.5), ring=1, edge=(-.5, 0), top=(0, 0), warm=(.5, .7), under=(-14, -12), squeeze=1.5,
+              near=(-19, -17), plate=(-25, -18), slap=(-34, -27), breath=-25., lips=-13, gap=.08, air=-6., lift=2., loose=.35, tune=.85, ride=.35, front=.55)
 READER = .03  # a word is read from its first letter, and the letters before a vowel belong before its note
 
 
@@ -253,7 +253,7 @@ def alone(h, before=.55, after=.4, down=-18., breath=-7., first=.2):
     e = dB(desk.power(y, 1500, 9000, .02) + 1e-9)
     c = h.take.start + (np.arange(len(e)) + .5) / GRID
     air = e > np.percentile(e[e > -120], 10) + 9 if (e > -120).any() else e > 0
-    g = np.where(air, breath, down)
+    g = np.where(air & (c < h.said[-1].end), breath, down)  # a breath after the last word is for the next line, and that one has its own
     for b, s in zip([None, *h.said], h.said):
         rest = b is None or s.start - b.end > .25
         g[(c > (s.start - first if rest else b.end - .01)) & (c < s.end + .03)] = 0
@@ -326,7 +326,7 @@ def turns(lead):
     row, at = sorted(lead), {}
     for a, b in zip(row, row[1:]):
         end, new = lead[a].said[-1].end, lead[b].said[0].start
-        at[a] = new if new < end + .03 else float(np.clip(new - .2, end + .03, end + .4))  # the letters before the next line's first note are its own, and they are sung in that fifth of a second
+        at[a] = new if new < end + .03 else float(np.clip(new - .55, end + .03, end + .2))  # the breath and the letters before the next line's first note are its own
     return {a: (at.get(b, -1e9), at.get(a, 1e9)) for b, a in zip([None, *row], row)}
 
 

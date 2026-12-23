@@ -5,6 +5,7 @@ soundings audition FROM LONG a.wav b.wav ...    the same passage of several vers
 soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
 python -m soundings.listen.blind players a.wav ...   different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
 soundings audition singing FROM LONG a.wav ...  the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
+soundings audition finished FROM LONG a.wav ... the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
 python -m soundings.listen.blind flaws FROM TO a.wav   one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
@@ -82,6 +83,20 @@ Listen once through each before you compare. Then for each one, in plain words a
 4. Is the voice full or thin, bright or dull, close or far?
 
 Then rank them twice: by how clean and natural the voice sounds, and by which you would most want in a finished record. Say how sure you are of each step, and name any that sound the same to you.
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+FINISHED = LISTEN + """They are versions of the same lines, sung by a man who sings at home and recorded on a laptop, each finished a little differently for an acoustic pop song (a guitar and a small band will be round him; they are not here). Some may be
+identical. Don't judge his singing; judge what the finish does to his voice. What is wanted: a full, warm, beautiful man's voice, close, that still sounds like a real person with some rasp, the way the best folk pop records do it.
+
+Listen once through each before you compare. Then for each one, in plain words and with times:
+1. Is he full or thin, warm or cold, dull, clear, harsh or nasal, near or far? What is there too much of, and what is missing?
+2. Is there anything crinkly, watery, metallic or digital, 0 (none) to 10? Anything that hisses, booms or bites?
+3. Is it a real person, 0 to 10? Is his rasp still there, and is it nice?
+4. How beautiful is the sound of the voice itself, 0 to 10?
+
+Then rank them by which you would put on the record, saying how sure you are of each step, and name any that sound the same to you. Last: what would you still change about the best one, largest first? Be exact: which part of the voice, more or
+less, and where.
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
 """
@@ -265,6 +280,6 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    asks = dict(playing=PLAYING, singing=SINGING)
+    asks = dict(playing=PLAYING, singing=SINGING, finished=FINISHED)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
          flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()
