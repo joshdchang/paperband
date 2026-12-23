@@ -9,14 +9,15 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=dict(kick=0, snare=-2, tick=-17, split=-10, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
+BUS = dict(drums=dict(kick=0, snare=-2, tick=-9, split=-6, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, after2=6, bridge=(-6, 6), h3=8, end=(-3, -8)),
-    far=dict(ice=2, cabin=-2, v1=-4, v2=-2, end=(-3, -10)),
+    far=dict(ice=2, cabin=-2, v1=-4, h1=5, v2=-2, h2=5, h3=5, end=(-3, -10)),
     bass=dict(h1=5.5, after1=6, v2=2, h2=6, after2=5, h3=6.5),
-    steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-5, after1=-4, v2=-4, h2=-7, after2=-7, bridge=-3, h3=-6, end=(-1, -2)),
+    steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-8, after1=-8, v2=-4, h2=-9, after2=-9, bridge=-3, h3=-8, end=(-1, -2)),
     glass=dict(h1=-5, after1=1, h2=-5, after2=1, h3=-4),
+    arp=dict(pre1=(-16, -8), h1=-.5, after1=1, v2=-9, h2=-1.5, after2=1, bridge=(-16, -6), h3=-1),
     drip=dict(v2=-9, h2=-8, h3=-7),
     moan=dict(v1=-13, pre1=-10, h1=-5, after1=-5, v2=-9, h2=-4, after2=-6, bridge=(-8, -4), h3=-3, end=-10),
     other=dict(bridge=-5, h3=-4))
@@ -29,9 +30,9 @@ def treat(x, d):
     """One thing at a time, and each only once."""
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=dict(fingers=-.08), yields=USUAL["yields"] | dict(moan=6, glass=4, drip=4, fingers=4), hall=USUAL["hall"] | dict(glass=.12, snare=.1, pew=.25, tom=.1, two=.12, split=.12), near=USUAL["near"] | dict(fingers=.05, two=.1),
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=dict(fingers=-.08), yields=USUAL["yields"] | dict(moan=6, glass=4, drip=4, arp=3, fingers=4), hall=USUAL["hall"] | dict(glass=.12, arp=.06, snare=.1, pew=.25, tom=.1, two=.12, split=.12), near=USUAL["near"] | dict(fingers=.05, two=.1),
             stops=STOPS, loud="h2", asis=("drums", "air", "far"), crew=("other",), treat=treat, throw=-19, goal=-10.5,
-            duck=dict(bass=3, moan=2), clear=dict(bass=5, moan=4, glass=2, drip=2, steel=2), sides=.3, wide_from=125, lifts=page.lifts(), wide=dict(moan=5, glass=3, drip=5, tom=2, pew=3, tick=2))
+            duck=dict(bass=3, moan=2), clear=dict(bass=5, moan=4, glass=2, drip=2, arp=2, steel=2), sides=.3, wide_from=125, lifts=page.lifts(), wide=dict(arp=4, moan=5, glass=3, drip=5, tom=2, pew=3, tick=2))
 
 if __name__ == "__main__":
     DESK.build()

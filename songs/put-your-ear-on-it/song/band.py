@@ -41,8 +41,18 @@ def glass():
     if not row:
         return silence(s.N)
     a = _ice(keys("synth", row, p.secs(s), seed=5, who="glass", patch="glass"), 16)
+    c = keys("synth", row, p.secs(s), seed=6, who="glass", patch="beam")
     b = ice.voice(s, row, metres=22, tilt=1.5, odd=.5, seed=7, quiver=(.07, 5), fade=.16, attack=.007)
-    return a / (a.std() + 1e-9) * .05 + b / (b.std() + 1e-9) * .028
+    return a / (a.std() + 1e-9) * .035 + c / (c.std() + 1e-9) * .04 + b / (b.std() + 1e-9) * .028
+
+
+def arp():
+    """The machine learns what the guitar has been picking and plays it in sixteenths. On the page 1 to 4 are the chord from the bottom and 5 to 8 the same an octave up. It comes in shut under "take your hat off", and somebody opens it."""
+    at = lambda k, bar=0: s.at(s.S(k, bar), 0)
+    hand = [(0, .16), (at("pre1", 2), .16), (at("h1"), .5), (at("h1", 1), .62), (at("after1"), .6), (at("after1", 3), .78), (at("v2"), .3), (at("v2", 8), .26), (at("h2"), .62), (at("h2", 7), .7), (at("after2", 1), .74), (at("bridge"), .16),
+            (at("bridge", 7), .16), (at("h3"), .66), (at("h3", 8), .72), (at("h3", 15), .84), (at("end"), .84)]
+    row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (12 if int(e.what) < 5 else 24), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
+    return keys("synth", row, p.secs(s), seed=11, who="arp", patch="pluck", knob=hand) if row else silence(s.N)
 
 
 def drip():
@@ -93,4 +103,4 @@ def drums():
     return {f"{k}": got.get(k, silence(s.N)) for k in ("kick", "snare", "tick", "split", "tom", "pew")}
 
 
-PLAYERS = dict(fingers=fingers, bass=bass, glass=glass, drip=drip, moan=moan, drums=drums)
+PLAYERS = dict(fingers=fingers, bass=bass, glass=glass, arp=arp, drip=drip, moan=moan, drums=drums)

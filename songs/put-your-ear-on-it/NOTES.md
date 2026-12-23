@@ -33,7 +33,9 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 
 - Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/players/ice.py`).
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
-- SINGS rings, then the band stops for two beats before "when it's holding": a small hole in every chorus. Only in the last chorus is SING! cut short, and the bar after it is empty of band and voice. It is the ending, in small.
+- The band stops for "when it's holding" and the lake answers in the hole. In the last chorus SING! is cut short and the bar after it is empty of band, voice and lake. It is the ending, in small.
+- The machine arrives at 0:40.3: the synthesiser has learned what the guitar was picking and plays it in sixteenths; it comes in shut under "take your hat off" and is opened.
+- The second voice is a man, an octave under, and makes no sound before "you're allowed now".
 - The last chorus says "I only sing when I'm holding". Then he stops singing.
 - The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the song's first bar again, step, step, in the same places: they have both stood up, and where the lake cracked before, it doesn't.
 
@@ -42,6 +44,10 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 ## The hook
 
 Eleven, then six, then four (`song/hooks/`). Round one: listeners kept a bare fall with silence after it, and an upward flick; nobody kept "when it's holding". Round two: "hole" first, "High. I can hear the opening and the answer independently… the only one where I felt the distance between the two people". Its one change: give HOLDing the two notes of LIE DOWN. Round three (four hooks and a hidden duplicate): "high", which does that, and its duplicate came first with moderate confidence; "hole" was very close: "Its ending is the most emotionally convincing of the five". So chorus one keeps "hole"'s low, calming ending, and two and three go high. Taken from the same listener: let SINGS ring through beat 2, then two beats empty. Not solved: "I don't think any of the five has an unforgettable second half yet".
+
+Round four, the second half only (twenty written, `song/hooks/4-twenty.txt`; seven heard, `5-seven.txt`, one of them twice). "Said twice, a step lower" and its duplicate came first, high confidence: "Two quick little runs up the hill, the second landing lower… the one I expect to find myself humming in the kitchen… The repetition sounds like the speaker has seen that the frightened person hasn't understood yet." What we had came last: "easy and flowing… then my attention wandered". Third was a hole before SINGS: "real nerve in leaving that much space".
+Its one change, taken: "-ing" falls to the low note and is let go of after an eighth, "then leave the rest of the chorus empty… Let the ice answer." So HOLD-ing is now LIE DOWN's fall, the band is gone under it, and a crack is what comes back. The first half was lowered so that SINGS is the top of the song.
+In the last chorus the words are said once: "I only sing!", cut off, and where everybody expects the second one there is nothing.
 
 ## Verdicts
 
