@@ -21,6 +21,8 @@ mouth.SAID.update({"horse": "aw", "breath": "eh", "job": "ah", "up": "uh","n't":
 # name: (lowest note, as a bass plays it; [the chord, low to high]). The lake at Yellowstone moans on a note a little under D, so the song is in D.
 CHORDS = {"D": (38, [57, 62, 66, 69]), "D/F#": (30, [57, 62, 66, 69]), "G": (31, [55, 59, 62, 67]), "Gmaj7": (31, [55, 59, 62, 66]), "A": (33, [57, 61, 64, 69]), "Asus": (33, [57, 62, 64, 69]), "Bm": (35, [54, 59, 62, 66]), "Em": (28, [55, 59, 64, 67]),
           "Em7": (28, [55, 59, 62, 64]), "F#m": (30, [54, 57, 61, 66]), "C": (36, [55, 60, 64, 67]), "Dsus": (38, [57, 62, 64, 69])}
+K = -2  # the whole song a tone under where it was written, for the man who sings its words: in D the choruses made him young. The guitar takes its capo off and moves nothing else
+CHORDS = {k: (low + K, [n + K for n in up]) for k, (low, up) in CHORDS.items()}
 SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS)
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []  # real silence: (bar, beat, beats of nothing)

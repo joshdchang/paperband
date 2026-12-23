@@ -7,7 +7,7 @@ from scipy.ndimage import uniform_filter1d
 from soundings.players import ice
 from soundings.players.field import whole
 from soundings.sound import SR, band, bell, fx, put, room, shelf, silence, trim
-from .score import SCORE as s, SHEET as page
+from .score import K, SCORE as s, SHEET as page
 
 S = s.S
 GONE = (S("end", 5), 2)  # the lake stops here
@@ -65,7 +65,7 @@ def runs():
 def lake():
     """The real one, at Yellowstone, in December (National Park Service). Under everything, and then not."""
     y = band(whole("singinglake"), 110, 1500)
-    r = 2 ** (1 / 12)
+    r = 2 ** ((K + 1) / 12)
     n = s.N
     k = np.arange(n) * r + 52 * SR
     y = np.stack([np.interp(k % (len(y) - 1), np.arange(len(y)), c) for c in y.T], 1).astype("f")

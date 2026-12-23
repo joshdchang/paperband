@@ -87,6 +87,13 @@ Turn two, the rounds after that (a new listener each time, hidden duplicate alwa
 - The first line leapt to the hook's top note, and the first entrance was "a slightly comic little woodwind": it now stays low and LIE has that note to itself. Slight preference, low confidence, "more like someone humming". Only that stretch and the measurements were checked after this change, not the whole song again.
 - Still wrong, by every whole-song listener: the lead; verse two wanders (1:06 to 1:22); the first crack is bigger than what follows it.
 
+Real words, 23 Dec, before dawn (`soundings/voice/worded.py`): a made-up man sings the page on the hum's own line, an octave down. Three blind listens put him first, 6.5 to 7 for a person against 0 to 1.
+- In the choruses he "sounds younger and more like a woman". The whole song went a tone down, D to C: the guitar takes its capo off and nobody's fingers change. One listen, the old key three times against it: 7 for a person and 8 to play again, against 6.5 and 7; "a little more weight and character in the lower voice". Now "a man, roughly 25 to 35".
+- Still said of him: "the low 'I say' and the high 'lie down' feel like two different mouths".
+- "Stay", the first word, was heard as "stick": twice as long now. "Two of us standing" in even eighths. "HAT" squeezed on the hook's top note: lowered, so LIE is the first high note of the song. ONE is a 5th of the key: an octave down it ground on the guitar's root.
+- The other one has words too: a made-up woman (treble), an octave over him, where the page is written.
+- The desk was set for a flute. Without its corrections, and with the plucks giving way more, the choruses are as bright as records above 1 kHz for the first time.
+
 ## Sounds used
 
 | Sound | Source | Licence |
@@ -94,4 +101,5 @@ Turn two, the rounds after that (a new listener each time, hidden duplicate alwa
 | The lake (under everything, and the held chords) | "Singing Lake", NPS / Jennifer Jerrett, [nps.gov](https://www.nps.gov/yell/learn/photosmultimedia/sounds-singinglake.htm) | Public domain on nps.gov; credit National Park Service. A copy on acousticatlas.org is marked CC BY-NC: ours is the park's own |
 | Cracks inside the drums | FSD50K 262635 (j_p_higgins), 135446 (jwb4) | CC0 |
 | Steps in snow | FSD50K 420552 (MarcMatthewsMusic) | CC0 |
+| Both singers | made-up people, `voice/worded.py`, from the talkers in `banks/people` | CC BY 4.0. Print: Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower or faster, and sung anew by a model as other people) |
 | Guitar, synthesiser, ice | ours | the guitar's body measured by R. Mores: credit in `banks/README.md` |

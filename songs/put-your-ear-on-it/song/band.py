@@ -11,9 +11,9 @@ from soundings.players import ensemble as p, ice, sampler
 from soundings.players.field import whole
 from soundings.sound import SR, band, bell, fx, keys, put, room, shelf, silence
 from . import world
-from .score import SCORE as s, SHEET as page, TUNE
+from .score import K, SCORE as s, SHEET as page, TUNE
 
-CAPO = 2
+CAPO = 2 + K
 SHAPE = {"D": "x32010", "D/F#": "032010", "G": "133211", "Gmaj7": "103210", "A": "320003", "Asus": "330013", "Bm": "x02210", "Em": "xx0231", "Em7": "xx0211", "F#m": "022000", "C": "x13331", "Dsus": "x30010"}
 LOW = {"G": "6", "Gmaj7": "6", "A": "6", "Asus": "6", "F#m": "6", "D/F#": "6", "Em": "4", "Em7": "4"}
 HEARS = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .8) for _, r in TUNE]
@@ -21,7 +21,7 @@ HEARS = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .8) for _, r in TUNE]
 
 def fingers():
     """The cabin: wood, nail and flesh. Alone it breathes; when the lake comes in it keeps time like the third machine."""
-    return p.pick(s, SHAPE, page.pick("fingers", LOW), CAPO, 4, "fingers", tune=[(b, q, m, d, v) for b, q, m, d, v in page.notes("tune", 62, .7)], body="measured", hears=HEARS, sway=.05)
+    return p.pick(s, SHAPE, page.pick("fingers", LOW), CAPO, 4, "fingers", tune=[(b, q, m, d, v) for b, q, m, d, v in page.notes("tune", 62 + K, .7)], body="measured", hears=HEARS, sway=.05)
 
 
 def _ice(y, metres, thick=.25):
@@ -38,7 +38,7 @@ def bass():
 
 def glass():
     """One lead. It says one thing at a time, and it is the only thing up there."""
-    row = [(s.at(b, q), n, s.long(b, q, d), v) for b, q, n, d, v in page.notes("glass", 74, .65)]
+    row = [(s.at(b, q), n, s.long(b, q, d), v) for b, q, n, d, v in page.notes("glass", 74 + K, .65)]
     if not row:
         return silence(s.N)
     a = _ice(keys("synth", row, p.secs(s), seed=5, who="glass", patch="glass"), 16)
@@ -59,16 +59,16 @@ def arp():
 
 def drip():
     """The third machine: short high notes, the same few over and over, that never quite line up with her."""
-    row = [(s.at(b, q), n, s.long(b, q, min(d, .3)), v) for b, q, n, d, v in page.notes("drip", 62, .5)]
+    row = [(s.at(b, q), n, s.long(b, q, min(d, .3)), v) for b, q, n, d, v in page.notes("drip", 62 + K, .5)]
     return _ice(keys("synth", row, p.secs(s), seed=9, who="drip", patch="sequence", cutoff=900, env=2.2, low=180, voices=4, wide=.6), 30) if row else silence(s.N)
 
 
 def moan():
-    """The lake itself, held by strings tuned to the chord (National Park Service, public domain). A little fast, so that its own note is our D."""
+    """The lake itself, held by strings tuned to the chord (National Park Service, public domain). A little slow, so that its own note, about C sharp, is our C."""
     spans = [(s.at(e.bar, e.beat), s.at(e.bar, e.beat) + s.long(e.bar, e.beat, e.beats), s.chord(e.bar)[1]) for e in page.events("moan")]
     if not spans:
         return silence(s.N)
-    y, r = whole("singinglake"), 2 ** (1 / 12)
+    y, r = whole("singinglake"), 2 ** ((K + 1) / 12)
     k = np.arange(0, min(len(y) - 1, s.N * r), r)
     y = np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f")
     y = np.pad(y, ((0, max(0, s.N - len(y))), (0, 0)), mode="wrap")[: s.N]
@@ -105,8 +105,8 @@ def drums():
         for e in page.events(name):
             side = 0 if what in ("kick", "snare") else (.45 if round(e.beat * 4) % 4 else -.35) if what == "tick" else -.3
             row.append((s.at(e.bar, e.beat), what, int(e.what) / 9, None, None, side))
-    for b, q, n, d, v in page.notes("tom", 50, .7):
-        row.append((s.at(b, q), "tom", v, n, 60 + 40 * d, np.clip((n - 50) / 14, -.7, .7)))
+    for b, q, n, d, v in page.notes("tom", 50 + K, .7):
+        row.append((s.at(b, q), "tom", v, n, 60 + 40 * d, np.clip((n - 50 - K) / 14, -.7, .7)))
     got = ice.drums(s, row, real=REAL)
     return {k: got.get(k, silence(s.N)) for k in ("kick", "snare", "tick", "split", "tom")} | dict(pew=_far())
 
