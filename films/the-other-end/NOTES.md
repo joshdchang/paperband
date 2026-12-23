@@ -41,3 +41,5 @@ Free clips from Mixkit, each page read as free for commercial use on 23 Dec 2026
 - A small face needs finer thread, not more of it. Shirt, tie and jacket have to be told apart or the tie is a stain.
 - Whoever is being unpicked stops moving. The holes are only true if they are where the stitches were.
 - The red thread works best when it already belongs to the thing: a swing's rope, a kite's string, a violin's string.
+- Whatever is true of the quilt is true in every shot of it: when it is turned over, the marks of the ones who are gone and his own back have to be there in the next shots of the back too.
+- Look at the finished drawings in order (`contact.py`), and compare each with the ones either side: a pose that jumps when the unpicking starts does not show in any single still.

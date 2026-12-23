@@ -9,6 +9,7 @@ The way the thread goes: us, fisher, dog, swing, kite, phone, sitter, violin, ca
 """
 import os, sys, numpy as np
 import cast, ground, turn
+from functools import lru_cache
 from cloth import *
 from stage import *
 
@@ -133,22 +134,23 @@ und = lambda a, b, T, e=1.: (lambda t: a + (b - a) * np.clip(t / T, 0, 1) ** e)
 gone_ = lambda *n: {w: 1. for w in n}
 steps = lambda a, b, n: (lambda t: a + (b - a) * min(1., (np.floor(t / beat) + out((t % beat) / (.8 * beat))) / n))  # a bit more with every beat
 shot(40, 0, "pop1", eye("violin", "hand", 330, k=40, tilt=44, turn=16, open_=.45), who={"violin": lambda t: 40}, gone={"violin": steps(0., .12, 4)}, tug={"violin": many(beats[:4], 1.)})
+caught = lambda w: cast.LEFT[w] - 1  # so that nobody jumps when the first stitch goes
 shot(41, 0, "undo_violin", eye("violin", wide=1900, tilt=11, turn=5), eye("violin", wide=1780, tilt=11, turn=3), who={"violin": lambda t: 40}, gone={"violin": steps(.10, .66, 4)}, tug={"violin": many(beats[:4], 1.)})
 shot(42, 0, "cat3", eye("cat", "face", 1050, tilt=14, turn=-7, dx=-160, open_=.3), who={"cat": 92}, gone=gone_("violin"), more=Loose(mouth, pulled([0, beat]), yank([0, beat])))
 shot(42, 2, "undo_violin2", eye("violin", wide=1500, tilt=16, turn=-6), who={"violin": lambda t: 40}, gone={"violin": steps(.66, 1.02, 2)}, tug={"violin": many(beats[:2], 1.)})
-shot(43, 0, "undo_sitter", eye("sitter", wide=1850, tilt=11, turn=-5), eye("sitter", wide=1750, tilt=11, turn=-3), who={"sitter": 40}, gone={"sitter": steps(0, 1.02, 4), "violin": 1.}, tug={"sitter": many(beats[:4], 1.)})
-shot(44, 0, "undo_phone", eye("phone", wide=1800, tilt=10, turn=5), eye("phone", wide=1680, tilt=10, turn=3), who={"phone": 30}, gone={"phone": steps(0, .8, 4), "sitter": 1., "violin": 1.}, tug={"phone": many(beats[:4], 1.)})
-shot(45, 0, "pop2", eye("phone", (290, 985), 420, tilt=30, turn=-14, open_=.45), who={"phone": lambda t: 52}, gone={"phone": steps(.80, 1.02, 2), "sitter": 1.}, tug={"phone": many(beats[:2], 1.)})
+shot(43, 0, "undo_sitter", eye("sitter", wide=1850, tilt=11, turn=-5), eye("sitter", wide=1750, tilt=11, turn=-3), who={"sitter": caught("sitter")}, gone={"sitter": steps(0, 1.02, 4), "violin": 1.}, tug={"sitter": many(beats[:4], 1.)})
+shot(44, 0, "undo_phone", eye("phone", wide=1800, tilt=10, turn=5), eye("phone", wide=1680, tilt=10, turn=3), who={"phone": caught("phone")}, gone={"phone": steps(0, .8, 4), "sitter": 1., "violin": 1.}, tug={"phone": many(beats[:4], 1.)})
+shot(45, 0, "pop2", eye("phone", (290, 985), 420, tilt=30, turn=-14, open_=.45), who={"phone": lambda t: 52}, gone={"phone": lambda t: .74 + .185 * (t / (2 * beat)) + (.1 if t > 1.9 * beat else 0), "sitter": 1.}, tug={"phone": many(beats[:2], 1.)})
 shot(45, 2, "cat4", eye("cat", "face", 700, tilt=12, turn=8, dx=-40, open_=.35), who={"cat": 118}, gone=gone_("violin"), more=Loose(mouth, pulled([0, beat]), yank([0, beat], 1.2)))
 g3 = gone_("phone", "sitter", "violin")
-shot(46, 0, "undo_kite", eye("kite", wide=1850, tilt=12, turn=-5), eye("kite", wide=1700, tilt=12, turn=-3), who={"kite": 20}, gone=dict(g3, kite=steps(0, 1.02, 4)), tug={"kite": many(beats[:4], 1.1)})
-shot(47, 0, "undo_swing", eye("swing", wide=1850, tilt=12, turn=5), eye("swing", wide=1700, tilt=12, turn=3), who={"swing": 20}, gone=dict(g3, kite=1., swing=steps(0, 1.02, 4)), tug={"swing": many(beats[:4], 1.1)})
+shot(46, 0, "undo_kite", eye("kite", wide=1850, tilt=12, turn=-5), eye("kite", wide=1700, tilt=12, turn=-3), who={"kite": caught("kite")}, gone=dict(g3, kite=steps(0, 1.02, 4)), tug={"kite": many(beats[:4], 1.1)})
+shot(47, 0, "undo_swing", eye("swing", wide=1850, tilt=12, turn=5), eye("swing", wide=1700, tilt=12, turn=3), who={"swing": caught("swing")}, gone=dict(g3, kite=1., swing=steps(0, 1.02, 4)), tug={"swing": many(beats[:4], 1.1)})
 g4 = dict(g3, kite=1., swing=1.)
-shot(48, 0, "undo_dog", eye("dog", wide=1900, tilt=12, turn=-5), eye("dog", wide=1750, tilt=12, turn=-3), who={"dog": 10}, gone=dict(g4, dog=steps(0, 1.02, 4)), tug={"dog": many(beats[:4], 1.1)})
-shot(49, 0, "undo_fisher", eye("fisher", wide=1950, tilt=13, turn=5), eye("fisher", wide=1600, tilt=13, turn=2), who={"fisher": 30}, gone=dict(g4, dog=1., fisher=steps(0, 1.02, 7)), tug={"fisher": many(beats, 1.1)})
+shot(48, 0, "undo_dog", eye("dog", wide=1900, tilt=12, turn=-5), eye("dog", wide=1750, tilt=12, turn=-3), who={"dog": caught("dog")}, gone=dict(g4, dog=steps(0, 1.02, 4)), tug={"dog": many(beats[:4], 1.1)})
+shot(49, 0, "undo_fisher", eye("fisher", wide=1950, tilt=13, turn=5), eye("fisher", wide=1600, tilt=13, turn=2), who={"fisher": caught("fisher")}, gone=dict(g4, dog=1., fisher=steps(0, 1.02, 7)), tug={"fisher": many(beats, 1.1)})
 g5 = dict(g4, dog=1., fisher=1.)
 shot(51, 0, "nobody", whole(5400, turn=-3), whole(5900, turn=-1), who={"man": 60, "cat": 60}, gone=g5, tug={"all": slack}, more=merge2(billow(.5), Loose(mouth, pulled(beats[::2]), yank(beats[::2]))), fine=1.35)
-shot(53, 0, "undo_cat", eye("cat", wide=1900, tilt=11, turn=4), eye("cat", wide=1780, tilt=11, turn=2), who={"cat": 84}, gone=dict(g5, cat=steps(0, 1.03, 4)), more=Loose(mouth, pulled(beats[:4]), yank(beats[:4], 1.1)))
+shot(53, 0, "undo_cat", eye("cat", wide=1900, tilt=11, turn=4), eye("cat", wide=1780, tilt=11, turn=2), who={"cat": caught("cat")}, gone=dict(g5, cat=steps(0, 1.03, 4)), more=Loose(mouth, pulled(beats[:4]), yank(beats[:4], 1.1)))
 shot(54, 0, "drop", eye("cat", "patch", 1500, dx=280, tilt=20, turn=-6), who={"cat": 107}, gone=dict(g5, cat=1.03), more=Loose(lambda t, h: h["cat"] if t < beat else None, lambda t: 1.02, yank([0], 1.)))
 
 
@@ -170,18 +172,22 @@ def strands(side=1.):
     return o
 
 
+@lru_cache(None)
+def reverse(man=66):
+    """Everybody seen from behind: the marks of those who were unpicked, and his own back, the same threads from the other side."""
+    h = {w: figure(w, cast.LEFT[w], 1.)[2] for w in CAST if w != "man" and cast.here(w)}; return turn.under(figure("man", man)[0][0], 40, 2.), np.concatenate([np.c_[turn.flip(q[:, :2]), q[:, 2]] for q in h.values()])
+
+
 def side(back, small, man=66):
     """All of one side, lit, flat: what is turned over."""
     box = (0, 0, turn.QW, turn.QH); k = 2 * .93 * lens.W / turn.QW * (small if small < 1 else 1.); st = [(turn.on if back else ground.on)(box)]; p, q = lead(); red = rows19(np.c_[p, q], RED, RR * fat(6190), .5, seed=5); st.append(turn.under(red) if back else red); sh = Sheet(box, k, np.concatenate(st), turn.linen if back else cast.linen); figs, ropes, holes = [], [], []
     for w in CAST:
-        if not cast.here(w): continue
+        if back or not cast.here(w): continue
         f, hand, h = figure(w, cast.LEFT.get(w, man), 0. if w == "man" else 1.)
-        if w == "man":
-            if not back: figs.append(f)
-            else: b = turn.under(f[0], 40, 2.); figs.append((b, None, None))  # his own back: the same threads, seen from behind
-        else: holes.append(np.c_[turn.flip(h[:, :2]), h[:, 2]] if back else h)
-        if not back and w in ORDER and w != "cat": l = Line(hole(w), hand, 1.3, 40, .7, seed=zlib.crc32(w.encode()) % 99, bend=1.2); [l.step(hole(w), hand) for _ in range(6)]; ropes.append((thick(l.p), RR * fat(6190), RED))
-    if back: ropes = [(thick(q), RR * fat(6190), RED) for q in strands()]
+        if w == "man": figs.append(f)
+        else: holes.append(h)
+        if w in ORDER and w != "cat": l = Line(hole(w), hand, 1.3, 40, .7, seed=zlib.crc32(w.encode()) % 99, bend=1.2); [l.step(hole(w), hand) for _ in range(6)]; ropes.append((thick(l.p), RR * fat(6190), RED))
+    if back: b, h = reverse(man); figs, holes, ropes = [(b, None, None)], [h], [(thick(q), RR * fat(6190), RED) for q in strands()]
     im = sh.draw((0, 0, 1.), figs, ropes, np.concatenate(holes) if holes else None); h, w = im.shape[:2]; x, y = np.meshgrid(np.linspace(0, turn.QW, w // 8), np.linspace(0, turn.QH, h // 8)); e = 6.; hx, hy = (lens.relief(x + e, y) - lens.relief(x - e, y)) / 2 / e, (lens.relief(x, y + e) - lens.relief(x, y - e)) / 2 / e; g = np.clip((.52 + hx * .6 + hy * .62) / np.sqrt(1 + hx * hx + hy * hy) / .52, .12, 2.2); return im * cv2.resize(g.astype(np.float32), (w, h))[..., None]
 
 
@@ -198,7 +204,9 @@ def trail(names, wide, T0=0., **q):
     f = {a: (p, z) for a, b, p, z in turn.floats(cast.LEFT)}; pts = np.array([v for a in names if a in f for v in f[a]]) if any(a in f for a in names) else np.array([[2000., 1000.], [3000., 1200.]]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
     def go(t, T): u = smooth((t / T) * .9 + .05) * d[-1]; return dict(dict(at=(np.interp(u, d, pts[:, 0]), np.interp(u, d, pts[:, 1])), wide=wide, tilt=34, turn=-8, roll=0, sharp=.05, open_=.4), **q)
     return go
-strung = lambda t, k, e, h, th: dict(ropes=[(thick(q), RR, RED) for q in STR()])
+def strung(t, k, e, h, th):
+    b, q = reverse(); x0, y0, x1, y1 = e.box(); near = lambda p: (p[:, 0] > x0 - 90) & (p[:, 0] < x1 + 90) & (p[:, 1] > y0 - 90) & (p[:, 1] < y1 + 90); b, q = b[near(b)], q[near(q)]
+    return dict(ropes=[(thick(p), RR, RED) for p in STR()], figs=[(b, None, None)] if len(b) else [], holes=[q] if len(q) else [])
 def STR(m={}): return m.setdefault("s", strands())
 shot(62, 0, "back1", trail(["fisher"], 1150), back=True, more=strung)
 shot(63, 0, "back2", trail(["kite"], 1250, tilt=30, turn=9), back=True, more=strung)
@@ -209,11 +217,12 @@ shot(65, 0, "creep", dict(at=(1920 + 1040, 2160 - 40), wide=1150, tilt=24, turn=
 inhand = lambda t, h: h["man"]
 shot(66, 0, "his", eye("man", "hand", 760, k=150, tilt=16, turn=-8, dy=-30, open_=.35), eye("man", "hand", 700, k=150, tilt=16, turn=-5, dy=-30, open_=.35), who=dict(left, man=143), gone=gone, more=Loose(inhand, lambda t: 1.14 - .14 * smooth((t - .9) / .8), lambda t: .5 * smooth((t - 1.) / .7)))
 # ---- and he gives it a pull
-w2 = lambda w, k, tn: dict(who={w: k}, tug={w: tug(0, 1.2, .6)}, gone={w: lambda t: 1.02 - 1.05 * out(t / (1.7 * beat))}, **tn)
+back_ = lambda t: 1.02 - 1.05 * out(t / (1.7 * beat)); whole_at = next(t for t in np.arange(0, 2, .01) if back_(t) <= 0)
+w2 = lambda w, tn: dict(who={w: lambda t: cast.LEFT[w] + max(0, t - whole_at) * FPS / 2}, tug={w: tug(0, 1.2, .6)}, gone={w: back_}, **tn)
 shot(67, 0, "heave", eye("man", wide=1700, dy=60, tilt=11, turn=5), who={"man": 150}, gone=dict(gone), more=Loose(inhand, lambda t: 1.0, yank([0, beat], 1.3)), tug={"all": slack})
-for i, (w, k) in enumerate((("violin", 60), ("sitter", 70), ("phone", 60), ("kite", 60), ("swing", 60), ("dog", 14), ("fisher", 40), ("cat", 20))):
-    shot(67 + (i + 1) // 2, 2 * ((i + 1) % 2), "again_" + w, eye(w, wide=1850, tilt=12, turn=(-1) ** i * 6), eye(w, wide=1780, tilt=12, turn=(-1) ** i * 4), **w2(w, k, dict(more=Loose(inhand if False else (lambda t, h: corner("man") + [900, 700]), lambda t: 1.0, yank([0], 1.))) if w == "cat" else {}))
-alive = {w: 30 + 7 * i for i, w in enumerate(CAST)}; tohim = lambda whens, hard=.8: Loose(inhand, pulled(whens), yank(whens, hard))
+for i, w in enumerate(("violin", "sitter", "phone", "kite", "swing", "dog", "fisher", "cat")):
+    shot(67 + (i + 1) // 2, 2 * ((i + 1) % 2), "again_" + w, eye(w, wide=1850, tilt=12, turn=(-1) ** i * 6), eye(w, wide=1780, tilt=12, turn=(-1) ** i * 4), **w2(w, dict(more=Loose(inhand if False else (lambda t, h: corner("man") + [900, 700]), lambda t: 1.0, yank([0], 1.))) if w == "cat" else {}))
+alive = dict({w: 30 + 7 * i for i, w in enumerate(CAST)}, cat=24); tohim = lambda whens, hard=.8: Loose(inhand, pulled(whens), yank(whens, hard))
 shot(71, 2, "all2", whole(5300, turn=-4), whole(6000, turn=-1), who=dict(alive, man=206), tug={w: many(beats[i % 2::2], .9) for i, w in enumerate(ORDER)}, more=merge2(billow(.8), tohim(beats[::2])), fine=1.35)
 P = lambda bar, b, name, w, k, what="face", wide=1100, tl=None, **q: shot(bar, b, name, eye(w, what, wide, k=k, **dict(dict(tilt=14, turn=6, open_=.3), **q)), who={w: k}, tug={w: tl or tug(0, 1.1, .4)}, more=tohim([0]) if w == "man" else None)
 P(73, 2, "p_phone", "phone", 80, wide=1000, turn=-7)

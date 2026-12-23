@@ -5,7 +5,7 @@ from cast import CAST, ORDER, corner, figure, hole
 from cloth import *
 from lens import Eye, Sheet, between, look
 
-BAR, ZERO, FPS, END = 4 * 60 / 126, .085, 24, 175.75
+BAR, ZERO, FPS, END, RING = 4 * 60 / 126, .085, 24, 175.75, 3.4  # RING: the last note dies away over black
 at = lambda bar, beat=0.: ZERO + (bar - 1) * BAR + beat * BAR / 4  # seconds
 smooth = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
 out = lambda x: 1 - (1 - np.clip(x, 0, 1)) ** 3
@@ -108,8 +108,8 @@ def keep(im, where, name, k, only=None, gain=2.1):
 
 def join(to="out/film.mp4", first=None, last=None, song=None):
     """The film, or from one shot to another of it, with the song under it."""
-    song = song or os.path.expanduser("~/Downloads/While-It-Catches/While It Catches, the whole song.mp3"); names = [s["name"] for s in SHOTS]; a, b = names.index(first) if first else 0, names.index(last) if last else len(SHOTS) - 1; t0 = SHOTS[a]["t"] if first else 0.; t1 = SHOTS[b]["t"] + length(b) + (0 if last else .6)
-    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1920x1080", "-r", str(FPS), "-i", "-", "-ss", str(t0), "-i", song, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-tune", "grain", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "320k", "-t", str(t1 - t0), "-movflags", "+faststart", to], stdin=subprocess.PIPE); miss = []; black = np.zeros((1080, 1920, 3), np.uint8)
+    song = song or os.path.expanduser("~/Downloads/While-It-Catches/While It Catches, the whole song.mp3"); names = [s["name"] for s in SHOTS]; a, b = names.index(first) if first else 0, names.index(last) if last else len(SHOTS) - 1; t0 = SHOTS[a]["t"] if first else 0.; t1 = SHOTS[b]["t"] + length(b) + (0 if last else RING)
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1920x1080", "-r", str(FPS), "-i", "-", "-ss", str(t0), "-i", song, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-tune", "grain", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-af", f"afade=t=out:st={t1 - t0 - 1.2 if not last else t1 - t0 - .05}:d={1.2 if not last else .05}", "-c:a", "aac", "-b:a", "320k", "-t", str(t1 - t0), "-movflags", "+faststart", to], stdin=subprocess.PIPE); miss = []; black = np.zeros((1080, 1920, 3), np.uint8)
     if not first: p.stdin.write(black.tobytes() * round(SHOTS[0]["t"] * FPS))
     for i in range(a, b + 1):
         n, f = drawings(i)
@@ -117,5 +117,5 @@ def join(to="out/film.mp4", first=None, last=None, song=None):
             im = cv2.imread(f"out/frames/{SHOTS[i]['name']}/{k:04d}.jpg")
             if im is None: miss.append((SHOTS[i]["name"], k)); im = black
             p.stdin.write(im.tobytes() * min(2, f - 2 * k))
-    if not last: p.stdin.write(black.tobytes() * round(.6 * FPS))
+    if not last: p.stdin.write(black.tobytes() * round(RING * FPS))
     p.stdin.close(); p.wait(); print("missing", len(miss), miss[:8])
