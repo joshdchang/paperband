@@ -131,7 +131,7 @@ used in `NOTES.md`.
 | Electric piano | `instruments.play("rhodes", ...)` | CC BY 4.0: credit "jRhodes3d by Jeffrey Learman" |
 | Studio kit: soft and tight kicks, snares, rim, hats, shaker, tambourine, claps, snaps, brushes, mallets | `ensemble.drums`, or `drums.play(events, seconds)` | CC0 |
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
-| **An electric guitar somebody is playing** (a string model on a plank, `guitar/solid.py`). Tapped and picked clean, in F A C G C E or any tuning | `clean.tapped(s.N, notes, seed, pickup="middle")`; a second guitar gets another pickup | ours |
+| **An electric guitar somebody is playing** (a string model on a plank, `instruments/guitar/solid.py`). Tapped and picked clean, in F A C G C E or any tuning | `clean.tapped(s.N, notes, seed, pickup="middle")`; a second guitar gets another pickup | ours |
 | the same, pushing a song along in eighths, and singing over it with bends | `driven.eighths(s, play, seed, pan)`, twice, a side each, `driven.lead(s, line, seed)` | ours |
 | the same, strummed through fuzz with the arm in the hand: the wall | `arm.dips`, `arm.strummed`, `arm.stack` | ours |
 | The older electric guitar, and a picked bass, with amplifiers | `electric.strings` then `electric.amp` (also inside `ensemble.ring`, `mutes`, `chime`); for songs already made with it | CC0 |
@@ -245,7 +245,7 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
 - **Its page still has to be written by somebody.** Every listener's last word on the electric was the accompaniment: "the lead has personality, but the backing keeps hammering out a fixed pulse". A part that
   goes round without a breath, every eighth or a ring of six notes, stays at 4 or 5 with any guitar. Leave notes out, lean on different ones each bar, ease off under the lead.
 - **`play` takes beats** in `ensemble.mutes` and `driven.eighths`, and sixteenths in `ensemble.pick` and `strum`. The wrong one doesn't fail, it stacks bars on each other.
-- **The steel's high notes** go still: "an almost electrically pure tone". The same hand on the strings of `guitar/solid.py` (`played(..., bar=)` from `electric.travel`, hardly any loss) was liked more twice, but by a
+- **The steel's high notes** go still: "an almost electrically pure tone". The same hand on the strings of `instruments/guitar/solid.py` (`played(..., bar=)` from `electric.travel`, hardly any loss) was liked more twice, but by a
   point at most, 5 to 6 and 5 to 4 for a person playing, so it is not in. `pedalsteel` on the same high phrase had 3 to 4: piercing. What is missing is the string changing while it slides.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
