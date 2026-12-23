@@ -183,6 +183,22 @@ v.save("build/parts")                                 # lead.wav is the WHOLE vo
 **What he said of that one, 22 Dec 2026:** "he sounds bored and like he is trying too hard", "he still sounds too singery, like music theatery instead of raw folksy". VocalSet is all trained singers, so none of them is ever raw: the example has to come from people who are not singers, talking. Both at once is what an exercise sounds like, and every example we have is one: a trained singer going up and down a chord. The nearest he has come to liking a man is the breathy `m6b` ("much better"), whose faults were the holes and the thinness, not the manner.
 So: the quiet manner with the words held; strength that comes and goes inside a line, never evened out; less tuning; and the way Josh himself moves when he hums, which is the only singing we have by somebody who means it. Ask a listener "does he mean it, is he bored, is he trying?" and hide `h1N-Z76` among the clips.
 
+## A real person's own recording
+
+`soundings sung` (`person/himself.py`) for finding his best tries and laying them over the band; `person/leaning.py` for making him mean it. The song's file, `loops/SONG.sing.json`, says what the words need:
+`"words": {"went": 3, "that": -0.5}` in dB, `"moved": {"at a": -0.07}` and `"held": {"goes": 0.12}` in seconds.
+
+What seven listens said about Josh singing eight lines of Static at a laptop, late at night:
+
+- **Leave him alone in the middle.** Everything done to the whole of his voice (all of its timing, all of it sung again by the model, a heavier hand on its colour) cost more than it gave. His own sound had 9 for a real person, and that is what people
+  liked.
+- **What he didn't give, two more of him give at the sides.** The same model that makes a poor lead makes a good double: the example is a few seconds of his most open words with the records' balance, 2.5 dB under him, only in the choruses.
+- **A word moves only if it is more than a tenth of a second out,** and then the words after it have to be looked at: squeezing "the" swallowed the "of" before it.
+- **Breath goes down, never out.** At -18 dB nobody mentions it. At -24 one listener missed "the feeling that he is there".
+- Listeners can't hear small changes to a voice, so a win by one listener on a small change is nothing. Hide the version he has twice and ask again.
+
+What no tool gives him is a louder take: a loud one can be made soft and a soft one can't be made loud.
+
 ## Who makes what
 
 | Part | Files | What it has to do |

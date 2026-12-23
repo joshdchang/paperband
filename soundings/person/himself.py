@@ -6,7 +6,10 @@ It goes over the song's own band.
 The recording is his, and so is the voice made from it. Both stay in private/, sing nothing but what he hears himself, and never go into git; what is made here goes to him and nobody else. A listener may hear it:
 he asked for that when he heard a crackle in it that nothing here had measured ("Use the listener model").
 
-A song says how it wants to be sung in loops/SONG.sing.json:  "full": {part: 0 to 1}, "clear": {part: dB he is over the band}, "hum": {part: dB the page's hum is under him}"""
+What he held back is let out at his sides and not in him (leaning.py).
+
+A song says how it wants to be sung in loops/SONG.sing.json:  "full": {part: 0 to 1}, "clear": {part: dB he is over the band}, "hum": {part: dB the page's hum is under him},
+"words": {word: dB it stands over or under the others, "to$" where it ends a line}, "moved": {word, or "word next": seconds later}, "held": {word: seconds longer}"""
 import hashlib
 import json
 import pickle
@@ -24,7 +27,7 @@ from scipy.signal import butter, istft, sosfiltfilt, stft
 
 from .. import PAGES, ROOT, SR
 from ..sound import comp, db, fx
-from . import Line, change, desk, engine
+from . import Line, change, desk, engine, leaning
 from .follow import tries
 from .takes import KEPT, Take, dB, hear, loud, pitch
 
@@ -34,8 +37,9 @@ LOUD = -14.5  # the finished thing while he sings, dB
 # How he is finished, where that differs from desk.KINDS["folk"]. That kind is for a man the model sings, whose every note is already round; this one is for somebody at home with a laptop: notes steadied and put right (ready), a full chest,
 # the doubles close and wide from the first verse, a plate behind him and an echo you notice only when it stops. He asked for "much prettier, much fuller", with "some of the rasp". Of five finishes a listener who wasn't told put the two first that
 # brighten him least ("lovely low-level rasp... the most inviting") and wanted more chest still; the brightest was last, "slightly metallic", so he goes half the way to the records' balance and no further.
-FINISH = dict(places=desk.FOLK | dict(left=(-.55, -5, 0), right=(.55, -5, 0), up=(-.7, -7, .5), up2=(.7, -7, .5)), thin=(60, 75), chest=(2, 1), box=(-1, -1.5), ring=1, edge=(-.5, 0), top=(0, 0), warm=(.5, .7), under=(-14, -12), squeeze=1.5,
-              near=(-19, -17), plate=(-25, -18), slap=(-34, -27), breath=-25., lips=-13, gap=.08, air=-6., lift=2., loose=.35, tune=.85, ride=.35, front=.55)
+FINISH = dict(places=desk.FOLK | dict(left=(-.62, -2.5, 0), right=(.62, -2.5, 0), up=(-.8, -4.5, .5), up2=(.8, -4.5, .5)), thin=(60, 75), chest=(2, 1), box=(-1, -1.5), ring=1, edge=(-.5, 0), top=(0, 0), warm=(.5, .7), under=(-14, -12), squeeze=1.5,
+              near=(-19, -17), plate=(-25, -18), slap=(-34, -27), breath=-29., lips=-13, gap=.08, air=-6., lift=3., loose=.35, tune=.85, ride=.12, front=.55)
+ARRIVE = (-2.5, -.5, 0.)  # how the others come in over the lines of a part that opens up: behind his first line, nearly there by the second, all there after. dB
 READER = .03  # a word is read from its first letter, and the letters before a vowel belong before its note
 
 
@@ -245,9 +249,9 @@ def as_sung(h):
     return [Line("", j, tuple(n)) for j, n in by.items()]
 
 
-def alone(h, before=.55, after=.4, down=-18., breath=-7., first=.2):
+def alone(h, before=.55, after=.4, down=-40., breath=-18., first=.2):
     """Nothing but him. A laptop's microphone hears the room 30 dB under him, and half of that is gone once he is as bright as a record: it was there after every held word and then switched off, which a listener heard as him being cut.
-    So where he doesn't sing it sinks away behind him, `down` dB, as slowly as a note dies; a breath he takes stays, a little lower; and what is before the line and after it (a chair, a finger on the button, the next line) goes altogether.
+    So where he doesn't sing it sinks away behind him, `down` dB, as slowly as a note dies; a breath he takes stays, well under him (he asked for less of it; with none left, listeners said he was less of a person); and what is before the line and after it (a chair, a finger on the button, the next line) goes altogether.
     first: the letters before a first note are his from this many seconds before it."""
     y = h.take.y
     e = dB(desk.power(y, 1500, 9000, .02) + 1e-9)
@@ -463,20 +467,29 @@ def sing(name, takes=None, about=None, how=None, out=None, up=None, crew=4, say=
             some = [h for h, o in tried if o == octave] or [h for h, _ in tried]
             best[at] = [pool.submit(ready, h, scale) for h in sorted(some, key=liked, reverse=True)[:4]]
         best = {at: [f.result() for f in some] for at, some in best.items()}
-        lead = dict(zip(best, pool.map(whole, best.values())))
+        ear = leaning.loudness(hum[: int((max(best) + 30) * SR)].mean(1))
+        lead = {at: leaning.nudged(leaning.weights(h, ear), moved=how.get("moved", {}), held=how.get("held", {})) for at, h in zip(best, pool.map(whole, best.values()))}
         chord = chords(how["chords"], up) if "chords" in how else None
         plan = [(at, *q) for at, some in best.items() if chord and full(at) >= .5 for q in above(at, some, chord)]
     sung = engine.again_as([(h.take.y, seed) for _, _, seed, h in plan], likeness([h for some in best.values() for h in some])) if plan else []
     behind = {}
     for (at, place, _, h), y in zip(plan, sung):
         behind.setdefault(at, {})[place] = [replace(h, take=Take(h.take.name, y, h.take.start))]
-    v, parts, report = desk.Vocal(len(band), about["beat"], kind="folk", strength=0, say=lambda *_: None), [], []
+    big = [at for at in best if full(at) >= .5]
+    like = leaning.example([lead[at] for at in big], VOICE.with_name("let-out.wav")) if big else None
+    for i, side in enumerate(("left", "right"), 1):
+        for at, h in (leaning.let_out({at: best[at][i] for at in big if len(best[at]) > i}, like, seed=i + 1) if big else {}).items():
+            behind.setdefault(at, {})[side] = [h]
+    v, parts, report = leaning.Fader(len(band), about["beat"], kind="folk", strength=0, say=lambda *_: None, words=how.get("words", {})), [], []
     v.how = v.how | FINISH
-    span = turns(lead)
+    span, places, opening = turns(lead), v.how["places"], 0
     for at, h in lead.items():
         part, first = part_of[at], best[at][0]
-        h = within(h, *span[at])
-        layers = {k: [within(q, *span[at]) for q in some] for k, some in (dict(zip(("left", "right"), ([b] for b in best[at][1:3]))) | behind.get(at, {})).items()}
+        opening = opening + 1 if full(at) >= .5 else 0
+        come = ARRIVE[min(opening, len(ARRIVE)) - 1] if opening else 0.
+        v.how = v.how | dict(places={k: (pan, under + come, needs) for k, (pan, under, needs) in places.items()})
+        h = within(leaning.opened(leaning.softened(h, 1.5 if opening else 1.)), *span[at])
+        layers = {k: [within(alone(q, breath=-24., down=-28.), *span[at]) for q in some] for k, some in (dict(zip(("left", "right"), ([b] for b in best[at][1:3]))) | behind.get(at, {})).items()}
         v.section(as_sung(h), [h], layers, full=full(at))
         parts.append((part, h.said[0].note.start - .3, max(s.end for s in h.said) + .5))
         report.append(dict(part=part, words=" ".join(q.note.word for q in h.said), tries=len(by[at]), kept=first.take.name, wrong=[w[2] for w in first.wrong], off=round(float(np.nanmedian([abs(q.off) for q in first.said])), 2), with_him=sorted(layers)))
