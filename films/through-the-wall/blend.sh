@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blender's own Python, a few threads, low priority:  ./blend.sh building.py SHOT ...
+cd "$(dirname "$0")" && export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 LD_LIBRARY_PATH="$PWD/.venv/syslib/x/usr/lib/x86_64-linux-gnu" && exec nice timeout ${LONG:-300} .venv/bin/python "$@"
