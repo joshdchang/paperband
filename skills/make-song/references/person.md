@@ -49,13 +49,18 @@ and the last line "feels like he's neatly finishing an exercise when it ought to
 
 ## The man
 
-Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. Two of VocalSet's men, m7 on "ah" and m6 on "oh", go up and down a chord one after the other. The model is told they are one man
-and sings a page written for this as him. That take, kept warm up high and silent until he starts, is the example. Straight tone makes `ease`, breath makes `quiet`.
+Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. Two of VocalSet's men, m7 on "ah" and then m6 on "oh", go up and down a chord, about four seconds each. The model is told they are
+one man and sings every song straight from that. Straight tone makes `ease`, his usual manner; breath makes `quiet`. No other processing.
+
+**He is nobody.** A take of him (`h1N`, at ease) is at most .48 like anything either man sang or said in words, by a speaker model where two different men are usually .52 and one man in two songs .72. Against the isolated artists
+the most is .39. Check a take with `python -m soundings.person.who far A.wav`.
 
 **Tried and lost.**
 
 - *Averaging throats* (three to five men sing the same page, the shape of their mouths is averaged moment by moment). The furthest from anybody by number, and a listener put all three last: "soft and almost blurry", "slightly processed". It takes the grain away.
 - *Two men in turn* keeps it. Made from m11 and m4, belting, it beat m11 alone, and the hidden pair tied (`cedar-241`: "a working folk-rock singer in his forties"). Josh had just called m4 "too nasaly and old" and "opera", so that man is gone. The listeners before that had not been asked about age or nose. Always ask, and hide `m4p`.
+- *Singing him into being* (the model sings a folk page as him, and that take is the example). Stiff: "a slightly over-rounded, almost instructed way of making the vowels", "somebody demonstrating how to sing a low note"
+  (`inlet-608`), behind plain m7, who was sung straight from his vowels. Each time the model copies itself it gets smoother.
 - *Belting.* Never again. In raw vowels m4 and m11 have about the most energy of the men from 2 to 5 kHz, and m6 and m7 about the least.
 - *People who aren't singers.* Two volunteers from vocadito (CC BY 4.0, folk songs, agreed to public release) gave clear words, but "40 to 50, weathered, more talking than singing" and "hollow and distant": the model copies a phone's microphone as well. VCTK's talkers (CC BY 4.0) were cut and lined up but never sung.
 - *Quiet, by who breathes* (`quartz-765`): m7 "24 to 29, warm, low, slightly rough, convincing songwriter"; m6 "23 to 28, clean, young"; "could easily be the same man"; m4 nasal on "home" and "rain".
