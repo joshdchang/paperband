@@ -77,6 +77,8 @@ def play(notes, seconds, seed=0, tremble=.3, rate=5.5, drive=.25, pedal=None, ne
 def singing(lines, seconds, seed=0, graces=2, **how):
     """The hand is the piano's (piano.py). The reed answers it with colour: a leaned word barks a little, a thrown-away one is nearly a sine."""
     from .piano import sung
-    rows, feet = sung(lines, np.random.default_rng([seed, 3]), False, False, graces)
-    how = dict(tremble=.18, drive=.4) | how
-    return play([(a, m, b - a, v, min(fall, .3)) for a, m, b, v, fall in rows], seconds, seed, people=False, pedal=[(a, b) for a, b, far in feet if far == 1], **how)
+    rows, _ = sung(lines, np.random.default_rng([seed, 3]), False, False, graces)
+    how = dict(tremble=.18, drive=.2) | how
+    begins = np.array([r[0] for r in rows])
+    rows = [(a, m, min([b, *(begins[begins > a + .09] + .025)[:1]]), v, min(fall, .09)) for a, m, b, v, fall in rows]  # one reed hands over to the next: two at once buzz in the amplifier, "an electronic malfunction"
+    return play([(a, m, b - a, v, fall) for a, m, b, v, fall in rows], seconds, seed, people=False, **how)
