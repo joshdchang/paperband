@@ -280,3 +280,31 @@ Recordings of real drummers got 6 to 8 and 4 to 6 from these listeners, so 7 or 
 
 **The band together**, half a minute of `show.together`, the last round's against this one's, one of them there twice: before the loud strokes differed the old one won, 6 against 5.5, 5.5; then 5 against **6, 6**, and 6, 6 against **7** once the bass, the
 piano's hands and the tambourine's arm wandered too. "They give the performance extra movement." First thing to fix, every time: the snare, "the repeated acoustic fingerprint of the drum". Then the tambourine's even subdivision and the horns arriving as one.
+
+## Round four (23 Dec 2026): the drummer
+
+**The snare.** Alone, blind, beside two loops by real drummers (CC0, 144480 and 144484, which got 8, 9 and then 8.5, 9): ours **5**, "switching between hits". Its low note rang three times too long and came and went from stroke to
+stroke; stopped as a real one stops (`cloth`), 7 and **7.5**. In a band nobody could tell. What a band leaves of a snare is another matter. On three of the four records measured the drum's body (120 to 300 Hz) stands 12 to 22 dB over
+everybody else at the stroke (War: 2 or 3); ours stood 4 over, and the next two octaves were 8 under. Every listener for three rounds had said "short, papery". With that body given back (`weight`), two listeners put both strengths of it
+above the third Together, 5, 5, 5 against 4 and 6, 6 against 5, 5, and found the twins: "a pleasingly substantial thwack" against "a thinner, more papery crack". Both sticks on some backbeats (`flams`): 7, 7 against 5.
+
+What lost, each against the snare as it was: crack, shell and wires each moving on their own, 4 against 7, 7, and half as much of it with fuller ghosts, 4 against 7, 7; a longer ring, no difference; more soft strokes between the
+backbeats of Together, 5, 5 against 6 (they took the loud ones' accents away, and that was what people liked). A big room behind a gate on the loud strokes, 4 dB and 9 dB under the snare: nobody heard it, 5, 5, 5 both times. "The repeated acoustic fingerprint" is still the first thing every listener would fix.
+
+**Parts with a shape** (`grooves.shaped`), asked "does your head move?" The minute that builds, `gathering`: alone 7 to 7.5 however it was changed; beside a plain beat under the same band **8 against 6**, "more reasons to keep moving",
+where the plain one "gets a little repetitive in the second half". The fast one, `racing`: alone 7 to 7.5 too, and beside a plain beat it lost, **6 against 8 and 8**. It stopped twice and took the foot away before the chorus: "the
+quieter passage pulls my attention away from the pulse". Rebuilt so the foot and the backbeat never stop: **8.5 against 7 and 7**, then 8 and 8 against 6. Two more tries from there: the rolling kept for the last two
+beats only, 7 and 7 against 8, though a listener had asked for it; a two-bar figure for the foot in the chorus, 8 and 8 against 7 from one listener and 7 against 8 and 8 from another. Neither was kept.
+
+What listeners taught, over some twenty-five reports. Always put a part beside the plain beat; its mark alone hid the loss. When it is fast the pulse never stops and everything else is added on top; one beat of nothing before the chorus is
+enough, and is the moment everybody waited for. When it is slow and long, holding back works: hold one figure, clear the bar before anything is added, take nearly everything away once before the last return. A foot that plays with
+the bass goes under the bass: double the pushes on the toms, or have the bass leave them out. Soft little strokes were heard as "fidgety" every time; so was the rolling under the last chorus by anybody who had only that
+to go by, and beside the version without it, it won.
+
+**Horns** (`apart=1.6`): eight bars, as they were 5 and 5, half as far apart 7, all the way **8**, "the clearest impression of three individuals". In the full band nobody notices. The first try cut the slides between notes that
+touch, and two listeners missed them without knowing what they were. **Tambourine**: a sparser one in Together lost to the busier (4, 4 against 4.5); it now has four patterns, and is still called "regular".
+
+**Together, fourth time**: the horns apart, the snare's body back (`weight=8`), some flams, four tambourine patterns. 7 against the third's 6 and 6. Before the body went back in, the same page tied with the third four times out of six, won once and
+lost once by half a mark, so the snare's weight is what people hear. A heavier one yet (`weight=12`) won one and lost the other by half a mark.
+
+The records were only measured: levels of the drums against the rest, nothing kept. The CC0 loops (144480 to 144485, 419201) were for measuring and for listening beside ours; none is in a sound.
