@@ -9,7 +9,7 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=dict(kick=0, snare=-2, tick=-17, split=-10, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-10, runs=16, lake=-8, night=0))
+BUS = dict(drums=dict(kick=0, snare=-2, tick=-17, split=-10, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, after2=6, bridge=(-6, 6), h3=8, end=(-3, -8)),

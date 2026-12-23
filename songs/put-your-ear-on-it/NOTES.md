@@ -35,7 +35,7 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
 - SINGS rings, then the band stops for two beats before "when it's holding": a small hole in every chorus. Only in the last chorus is SING! cut short, and the bar after it is empty of band and voice. It is the ending, in small.
 - The last chorus says "I only sing when I'm holding". Then he stops singing.
-- The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the first one, a step on snow: somebody has stood up.
+- The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the song's first bar again, step, step, in the same places: they have both stood up, and where the lake cracked before, it doesn't.
 
 - On the bottom of the lake there was a car with its lights still on. Another of the night's songs has lights left on in a car, so it is a horse, still standing up, which is better: standing is what you must not do here. "You're not cold, you're counting" became "you're holding your breath. That's its job" for the same reason, and because holding is the hook's word.
 
@@ -48,11 +48,21 @@ Eleven, then six, then four (`song/hooks/`). Round one: listeners kept a bare fa
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
 
+## Listeners
+
+The two ends, 23 Dec, fresh listeners each time with a hidden duplicate (always heard as the same):
+- The second and third cracks as one clean fall each: "almost a little laser whistle". As heaps of breaks with a shore behind them: "a rougher, broken-up attack", "harder to settle into the tune", ranked under the clean ones. Now shorter heaps, no shore, out of the way before the guitar plays, and one crack instead of two before the voice.
+- A breath held after the last step: "a conspicuous rush of breath that sounds detached from the singing". Out.
+- Hiss in the night air: heard. Now almost only low.
+- The last step alone, with weight under it: "a distracting low bump". Now two whole steps from another recording with nothing under them.
+- With all that done, the opening beat the version with clean falls ("its effects leave more room for the music"; the clean ones "feel cartoonish"). The two last steps were noticed but "break the quiet quite abruptly", and one listener preferred the quieter ending: they are 7 dB lower since. Nobody has heard that yet.
+- Every listener says the voice alone in the ending is "more like a flute or a synthesized hum than a person". That is the stand-in. Still the weakest thing.
+
 ## Sounds used
 
 | Sound | Source | Licence |
 | --- | --- | --- |
 | The lake (under everything, and the held chords) | "Singing Lake", NPS / Jennifer Jerrett, [nps.gov](https://www.nps.gov/yell/learn/photosmultimedia/sounds-singinglake.htm) | Public domain on nps.gov; credit National Park Service. A copy on acousticatlas.org is marked CC BY-NC: ours is the park's own |
 | Cracks inside the drums | FSD50K 262635 (j_p_higgins), 135446 (jwb4) | CC0 |
-| Steps in snow | FSD50K 422630 (Aurelon), 94322 (Ryding) | CC0 |
+| Steps in snow | FSD50K 420552 (MarcMatthewsMusic) | CC0 |
 | Guitar, synthesiser, ice | ours | the guitar's body measured by R. Mores: credit in `banks/README.md` |

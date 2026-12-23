@@ -9,7 +9,7 @@ HOOK = ["Lie down.", "Put your ear on it.", "Lie down.", "Put your ear on it.", 
 TEXT = dict(
     v1=["Stay ten feet off me.", "It is-n't that.", "Two of us stand-ing is one too man-y.", "Walk like you've al-read-y left.", "There's a horse on the bot-tom", "still stand-ing up.", "No-bod-y's on it.", "I'd say."],
     pre1=["That's the good noise.", "Take your hat off."], h1=HOOK,
-    v2=["Say some-thing heav-y.", "See if it minds.", "I-da drove a pi-an-o o-ver.", "It hard-ly cleared its throat.", "You're hold-ing your breath.", "That's its job.", "Don't thank it.", "It'll ask what for."], h2=HOOK,
+    v2=["Say some-thing hea-vy.", "See if it minds.", "I-da drove a pi-an-o o-ver.", "It hard-ly cleared its throat.", "You're hold-ing your breath.", "That's its job.", "Don't thank it.", "It'll ask what for."], h2=HOOK,
     bridge=["Near-er.", "You're al-lowed now.", "Ly-ing down we hard-ly weigh.", "It can't tell which is which of us.", "Don't you tell it."],
     h3=HOOK + HOOK[:4] + ["I on-ly sing", "when I'm hold-ing."], end=["When did you last hear it?", "Say some-thing"])
 MOMENTS = [("ice", 0, 3, "A crack runs the whole width of the lake, from one ear to the other, and the far shore gives it back."), ("cabin", 0, 0, "The cracks turn out to be in time. The guitar was waiting for them."),
@@ -27,4 +27,4 @@ def _hits():
     return sorted(out)
 
 
-CUE = dict(hits=_hits(), near=s.at(s.S("bridge")), gone=s.at(s.S("end", 5), 2), step=s.at(s.S("end", 10), 1), end=s.at(s.S("end")))
+CUE = dict(hits=_hits(), near=s.at(s.S("bridge")), gone=s.at(s.S("end", 5), 2), step=s.at(s.S("end", 10), 0), end=s.at(s.S("end")))
