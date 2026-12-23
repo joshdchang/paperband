@@ -1,4 +1,4 @@
-"""The room. A wooden chair on the right at the start; the same chair at the end, with somebody sitting down on it. And one low note the building has had all along."""
+"""The room. A wooden chair on the right at the start; the same chair at the end, taking a weight. And one low note the building has had all along."""
 import numpy as np
 import soundfile as sf
 import soxr
@@ -19,9 +19,9 @@ def chair():
     y = cut("c188204", 24.97, 25.95, 70, 10000)  # dragged into its place and put down, one recording, nothing cut inside it
     put(out, y / np.abs(y).max() * .42, .0, 0, .55)
     sit = s.at(s.S("gap"), .9)
-    y = cut("R17-41-Wooden-Chair", 3.7, 5.2, 90, 9000)  # and at the end it takes somebody's weight
-    y = soxr.resample(y, SR, SR * 1.3).astype("f")  # slower, so heavier
-    put(out, y / np.abs(y).max() * .15, sit, 0, .5)
+    y = cut("c188204", 25.12, 25.95, 60, 5000)  # at the end the same chair again, softly, as it moves under somebody
+    y = soxr.resample(y, SR, SR * 1.2).astype("f")
+    put(out, y / np.abs(y).max() * .13, sit, 0, .5)
     return out + .7 * room(out, .95, .62, 6200)[: s.N]
 
 

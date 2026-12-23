@@ -5,7 +5,7 @@
 A bank is a folder of made-up people singing one syllable at a time (raw goes from the people lane, or anything written the same way: NAME-*.wav beside NAME-*.json with
 {"start": s, "units": [[syllable, midi, seconds, which go, when], ..]}). Nobody in it is a real singer.
 
-The first on a bench is somebody you can follow: nearer, a little late, holding on longest. The rest run out of breath and come back. What makes it a square and not a choir: straight notes, no vibrato, hard fronts, everybody a little early or late in their own way, some a few cents under, and nobody blending. Each person is one
+The first on a bench is somebody you can follow: nearer, a little late, holding on longest. One is always early. The rest run out of breath and come back. What makes it a square and not a choir: straight notes, no vibrato, hard fronts, everybody a little early or late in their own way, some a few cents under, and nobody blending. Each person is one
 throat (size), one habit of time, one place on the bench, and never sings the same recording twice running."""
 import hashlib
 import json
@@ -24,7 +24,7 @@ from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
-CUSHION, VERSION = .5, 7  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 10  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -110,7 +110,7 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
         first = i == 0 and n > 2
         mouth = tuple((float(f * rng.uniform(.75, 1.3)), float(rng.uniform(-8, 8))) for f in (480, 1100, 2600))
         late = float(np.clip(rng.normal(.008, .034), -.05, .085)) * loose
-        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .14) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first, float(rng.uniform(.18, .5)) if i % 3 == 1 else 0.))
+        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .14) * build[i]), rng.normal(-3, 13) * loose, .035 if first else -.1 if i == 3 else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first, float(rng.uniform(.18, .5)) if i % 3 == 1 else 0.))
     return out
 
 
@@ -143,15 +143,21 @@ def sung(u, target, long, rng, scoop=0., size=1., cents=0., rough=0.):
         push = rough * np.interp(s, [0, u.on + .05, u.on + .15, u.on + .6 * long, u.on + long], [0, .2, 1, rng.uniform(.3, 1), rng.uniform(.2, 1.2)])
         y = (y * (1 + push * np.sin(np.pi * np.cumsum(f) / SR + rng.uniform(0, 6)))).astype("f")
     stop = u.on + long
-    front = .22 if u.syl in ("sol", "sha") else .8  # thirty people's s is a spray
+    front = .1 if u.syl in ("sol", "sha") else .8  # thirty people's s is a spray
     swell = rng.uniform(.7, 1.15, 3)  # nobody leans on a note in the same place as his neighbour
     e *= np.interp(s, [0, .01, u.on - .02, u.on + .02, u.on + .35 * long, stop - .03, stop + tail * .7, stop + tail], [0, front, front, *swell, .12, 0]).astype("f")
     return y * e
 
 
+NEAR = dict(la=("fa", "aa", "ah"), fa=("la", "aa", "ah"), ah=("aa", "la", "fa"), sol=("ow", "oh", "doh"), oh=("ow", "sol"), ooh=("uw", "oh", "ow"), mi=("iy",))  # who hasn't sung the syllable sings what is closest to it
+
+
 def choose(units, who, syl, midi, last, rng):
     mine = [u for u in units if u.who in who] or units
-    same = [u for u in mine if u.syl == syl.lower()] or [u for u in mine if u.syl in ("la", "fa", "sol")] or mine
+    say = syl.lower()
+    same = next((got for w in (say, *NEAR.get(say, ())) if (got := [u for u in mine if u.syl == w])), None) or [u for u in units if u.syl == say] or mine
+    if say in ("la", "fa") and rng.random() < .3:  # not everybody's mouth is on the same letter
+        same = same + [u for u in mine if u.syl in ("aa", "fa", "la")]
     pool = sorted(same, key=lambda u: abs(u.midi - midi) + rng.uniform(0, 1.8))[:4]
     pool = [u for u in pool if u is not last] or pool
     return pool[0]
@@ -173,13 +179,13 @@ def _line(job):
             u = last = choose(units, seat.who, syl.strip(".,!?"), p, last, rng)
             long, wait, odd = d * rng.uniform(.62, 1.12), 0., rng.random()
             if seat.front:
-                long = d * 1.06
+                long = d + min(.3, .3 * d)
             elif d > .6 and odd < .28:  # out of breath
                 long = d * rng.uniform(.4, .65)
             elif d > .6 and odd < .4:  # was still breathing, and comes in on the same vowel after the others
                 wait = d * rng.uniform(.15, .35)
                 long -= wait
-            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size * rng.uniform(.96, 1.04), seat.cents, seat.rough)
+            y = sung(u, p, long, rng, scoop * rng.uniform(.6, 1.6) * rng.choice([1, 1, -.6]) if rng.random() < .45 else .08, seat.size * rng.uniform(.96, 1.04), seat.cents, seat.rough)
             if seat.mouth:
                 y = fx(np.repeat(y[:, None], 2, 1).astype("f"), *(bell(f, g, 1.1) for f, g in seat.mouth))[:, 0]
             when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .011) - u.on + .006 * seat.far + wait
@@ -196,7 +202,8 @@ def _line(job):
 def side(s, rows, people, about=(), name=None, vol=-20, bright=10., rt=.95, dark=6200, scoop=.5, crew=3, walls=-7.):
     """(near, walls). walls: how loud the room is against the people, dB. about: what to hand bank()."""
     folder = Path(about[0]) if about else PEOPLE
-    known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
+    whose = {w for q in people for w in q.who}
+    known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav")) if p.name.split("-")[0] in whose], {}, []
     for row in rows:
         rel = [(round(t - row[0][0], 4), p, round(d, 4), w, k) for t, p, d, w, k in row]
         k = repr(rel)

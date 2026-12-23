@@ -11,7 +11,7 @@ CAPO = 1
 # two bars, played once at 138 and heard at 170. The first is plain; in the second the last snare comes a sixteenth late twice over, and that is the one people remember
 PLAYED = dict(kick="9.....7...8.....|9.6.......7.....", snare="....9..2.2..9..3|.2..9..2.3.2..9.", hat_half="6...4.3.5...4..3|5...4.3.5.2.3...")
 # who sits where, from the middle, facing the tenors: trebles left, altos behind, and nobody on the right
-SIDES = dict(treble=dict(who=("treble", "girl", "treble", "gran"), n=8, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("alto", "high", "gran", "treble", "tenor"), n=7, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "rough", "high", "uncle", "treble"), n=10, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, 0)))
+SIDES = dict(treble=dict(who=("treble", "alto", "girl", "gran"), n=5, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("alto", "high", "treble", "gran", "tenor"), n=5, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "rough", "alto", "uncle", "high", "treble"), n=8, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, -12, 0)))
 
 
 def here(who):
@@ -28,7 +28,7 @@ def bench(name):
     how = SIDES[name] | dict(who=here(SIDES[name]["who"]))
     rows, z = page.sings(name, 56), s.at(s.S("break")) - .1
     y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how), name=name)
-    y1, wet1 = side(s, [r for r in rows if r[0][0] < z], seats(**how | dict(n=how["n"] + 5, wide=how["wide"] * 1.25, seed=how["seed"] + 50, size=how.get("size", 1) * 1.03, loose=.35)), name=name, bright=7, scoop=.1, walls=-3, rt=1.5)
+    y1, wet1 = side(s, [r for r in rows if r[0][0] < z], seats(**how | dict(n=how["n"] + 4, wide=how["wide"] * 1.25, seed=how["seed"] + 50, size=how.get("size", 1) * 1.03, loose=.6)), name=name, bright=4, scoop=.2, walls=-3, rt=1.5)
     return y + y1, wet + wet1
 
 
@@ -40,7 +40,7 @@ def square():
 
 def keyer():
     """One man gives the note, low and sure, to people who have been doing this for fifty years."""
-    y, wet = side(s, page.sings("keyer", 56), seats(here(("uncle", "deep"))[:1], 1, .12, 0, seed=2, size=1.05, down=(-24,), loose=.3), name="keyer", bright=1, scoop=.2, walls=-6, rt=1.5)
+    y, wet = side(s, page.sings("keyer", 56), seats(here(("uncle", "deep"))[:1], 1, .12, 0, seed=2, size=1.08, down=(-12,), loose=.3), name="keyer", bright=1, scoop=.2, walls=-6, rt=1.5)
     return y + wet
 
 
@@ -55,12 +55,14 @@ def bass_side():
             long = min(end - t, rng.uniform(1.1, 2.1))
             row.append((t, q, long, say, 0))
             t, say = t + long + rng.uniform(.12, .3), "ah" if i % 3 else "ooh"
-        rows.append((row, seats(here(("deep", "uncle")), 2, .45, .4, seed=60 + i, size=1.04, down=(-12, -24) if i % 2 else (-12, -12), loose=.6)))
+        rows.append((row, seats(here(("deep", "uncle")), 2, .45, .4, seed=60 + i, size=1.04, down=(-12, -12), loose=.6)))
     y = silence(s.N)
     for row, who in rows:
-        near, wet = side(s, [row], who, name="basses", bright=1, scoop=.3, walls=-9, rt=1.5)
+        near, wet = side(s, [row], who, name="basses", bright=3, scoop=.3, walls=-11, rt=1.5)
         y += (near + wet) / 3
-    return fx(y, shelf(1500, -5), bell(160, 3, .8))
+    end = b + e
+    fade = np.interp(np.arange(s.N) / SR, [end - 1.6, end - .1], [1, 0]).astype("f")[:, None]  # out of breath, not cut
+    return fx(y * fade, shelf(1800, -4), bell(160, 3, .8))
 
 
 def dead():
@@ -114,14 +116,14 @@ def stab():
 
 def brk():
     """The break, and under its big strokes one clean kick and one clean snare, so that it lands as well as rattles."""
-    src = breakbeat.source(PLAYED)
+    src = breakbeat.source(PLAYED, ring=(1612, 1188, 6135, 3220))
     got = drummer.play(breakbeat.heard(s, page, "brk", src), s.N / SR, 3, note=62, tone=205, long=.09, room=.3)
     return dict(brk=breakbeat.chop(s, page, "brk", src), kick=got["kick"][: s.N], snare=(got["snare"] + .5 * got["air"])[: s.N])
 
 
 def cellar():
     """The same break, played by whoever is under the floor: the boards keep the top of it, and it comes up through the whole room."""
-    y = breakbeat.chop(s, page, "under", breakbeat.source(PLAYED))
+    y = breakbeat.chop(s, page, "under", breakbeat.source(PLAYED, ring=(1612, 1188, 6135, 3220)))
     y = band(y, 45, 650)
     return fx(y * 2.2 + 1.5 * room(y, .9, .5, 1000)[: s.N], bell(70, 4, .9), comp(-26, 3, 6, 120))
 

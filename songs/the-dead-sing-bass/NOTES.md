@@ -52,6 +52,10 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - The middle, first listener (heath-737): "a funeral procession that breaks into a dance, and eventually the dead get to lead it", 7.5 of 10, weakest 1:04 to 1:24. A rewind there read as "a playback malfunction": gone. One man on the empty side who can't wait came in
   instead, just before "you're in before the tune". Under "who's that keeping time" the break itself comes up through the boards.
 
+- Heard beside seven other openings and endings, ours was "the funniest of the record, at both ends": three tentative la's, and "one last rather pathetic la and a final emphatic blow". That is the wrong song; calling the dead in has to raise the hair. So the keyer
+  is one man on one low breath, the answer is there before he has finished and all on the note at once, and the side that comes in at the end is eighteen people, low and soft and near, on her own two notes, with nothing after them. Breaths are kept for the empty
+  side only; everybody else has feet. In verse two whoever is there low under her lines says "ooh" and not "la".
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
