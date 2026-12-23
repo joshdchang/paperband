@@ -129,32 +129,6 @@ def right():
     return p.side(clean.tapped(s.N, player((2, 4, 5), 12) + elsewhere() + dodge()[1], 12, "right", pickup="bridge", blend=.45), .62)
 
 
-# What the band has to say once the two of them have gone by each other: one tune, on one guitar, in octaves. (beat of the line, note, beats)
-AFTER = (((0, 72, 3), (3, 71, 1), (4, 69, 3), (7, 67, 1), (8, 69, 2), (10, 72, 3)),
-         ((0, 76, 3), (3, 74, .9), (9, 77, 1), (10, 79, 2.5)))
-STEPS = (0, 2, 4, 5, 7, 9, 11)
-
-
-def under(m):
-    """A third below, in the key."""
-    k = STEPS.index(m % 12) - 2
-    return 12 * (m // 12 + k // 7) + STEPS[k % 7]
-
-
-def tune():
-    """Shoved hard, two strings at once with a dead one in between, the pick going through all three. The second time through somebody joins in a third under it, from the other side."""
-    rng, notes, second = np.random.default_rng(21), [], []
-    for j, (line, bar) in enumerate(zip(AFTER, lines("cross")[1:])):
-        for q, m, d in line:
-            b, at = where(bar, q)
-            t, long = s.at(b, at) + rng.normal(0, .006), d * 60 / 172
-            v = float(rng.uniform(.85, 1.05))
-            notes += [(t, m - 12, long, v, 3, "pick"), (t + .006, m, long, v * .9, 5, "pick")]
-            if j:
-                second.append((t + rng.normal(.008, .008), under(m), long, v * .9, 4, "pick"))
-    return p.side(clean.tapped(s.N, notes, 21, "tune", drive=7), .2) + .7 * p.side(clean.tapped(s.N, second, 22, "tune", pickup="neck", drive=7), -.45)
-
-
 RING = {"C": [48, 55, 60, 64, 67, 72], "C/E": [40, 48, 55, 60, 64, 67], "F": [41, 48, 53, 57, 60, 67], "Am": [45, 52, 57, 60, 64, 71], "G": [43, 50, 55, 57, 62, 67]}
 
 
@@ -167,7 +141,7 @@ def bass():
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live", loose=.9, ghosts=.4, own=.5, weight=8, flams=.4)
+    return p.drums(s, page.drums(), kit="live", loose=.9, ghosts=.4, own=.5, weight=6, flams=.2)
 
 
-PLAYERS = dict(left=left, right=right, tune=tune, ring=ring, bass=bass, drums=drums)
+PLAYERS = dict(left=left, right=right, ring=ring, bass=bass, drums=drums)

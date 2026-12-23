@@ -25,7 +25,7 @@ STRIKES = (("219051", (.04, 2.62), 574.), ("219048", (.18, 2.75, 5.32), 574.), (
 
 
 def fired():
-    """All six at once, twelve times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
+    """All six at once, fourteen times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
     return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k, b in SQUARE for n in ROUNDS]
 
 
@@ -59,14 +59,10 @@ def walls():
 
 
 def oak():
-    """"Look to": the first bell is pulled off its balance. One knock of oak, and the treble heard backwards up to the blow, which is what waiting for it is like."""
+    """"Look to": the first bell is pulled off its balance. One knock of oak, and a breath."""
     out = silence(s.N)
     y = trim(whole("wood")[round(91.532 * SR):][: round(.7 * SR)].copy(), .001, .3)
     put(out, y / np.abs(y).max() * .3, .1)
-    y = bells.strike(STRIKES, BELLS[1], 0, 6.)[round(.012 * SR):][: round(.6 * SR)][::-1].copy()
-    y *= np.linspace(0, 1, len(y)) ** 2.2
-    y = np.stack([y, y], 1) / np.abs(y).max() * .16
-    put(out, y, s.at(s.S("rounds"), 0) - len(y) / SR - .004)
     return out + .5 * bells._in(out, bells.stone(2.2, .6))
 
 

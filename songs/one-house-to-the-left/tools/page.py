@@ -9,7 +9,7 @@ bpm 172
 key C
 middle 60
 beats 4 4 5
-form open 1, rounds 6, v1 9, c1 9, v2 6, c2 6, cross 9, days 9, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, there 2, part 3, c3 3, home 6, last 3
+form open 1, rounds 6, v1 9, c1 9, v2 6, c2 6, cross 6, days 9, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, again 2, there 2, part 3, c3 3, home 6, last 3
 """
 Z4, Z5 = ". . . . . . . .", ". . . . . . . . . ."
 OUT = []
@@ -102,22 +102,17 @@ say("v2 1-6", "Dm Bb F/A Dm Bb C", f"""6:RAN - 5:all 6:NIGHT - - - . | . . 3:it 
 # The second time nobody comes in with her: only the guitars, a bass holding on, and the one next door through the wall. The band is a line late.
 say("c2 1-6", "Bb Bb F/A C Bb C", C2.replace("yet . . .", "yet . . 1:you"), f"{BACK} | {Z4} | {Z4} | {Z5}", **lay(dict(floor="................|................|................6.8."), dict(FAST, crash="9...............|................|....................")),
     bass="|".join(["r---------------|r---------------|r-------------------", B1]), ring="|".join([EMPTY, "9---------------|9---------------|9-----------------.."]))
-# They go by each other twice in here, at rows 27 and 33, and the tower rings those eight rows at double speed: four rows to a line instead of two. The band arrives on the first of them, and her "name" is on the second.
-WASH = dict(kick="9.....6.8.......|9...6...8.......|9.....6.8.......8...", snare="....9.......9...|....9.......9.6.|....9.......9...9...", wash="8...7...8...7...|8...7...8...7...|8...7...8...7...8...", crash="9...............|................|9...................", tom1="................|................|................7.6.", floor="................|................|................6.8.")
-R3 = "9---------------|9---------------|9-----------------.."
-say("cross 1-9", "Dm Dm Bb Bb Bb F/A Dm Dm C", f"""5:WENT - - 3:BY - - 2:in 1:the | 3:NIGHT - - - . 1:i 2:had 3:my | 6:HAND - 5:UP - - - . . . . | {Z4} | {Z4} | {Z5} |
- . . . . . . 1:i - | 3:SAID - - 2:your 5:NAME - - - | - - . . . 1:and 2:the 3:DOG 2:CAME -""",
-    **lay(dict(kick="9...............|................|....................", crash="7...............|................|...................."), WASH,
-          dict(WASH, crash="9...............|........9.......|9...............9...", snare="....9.......9...|....9...9.......|....9...........9...", tom1="................|................|....................", floor="................|................|....................")),
-    bass="|".join([EMPTY.replace("................", "r---------------", 1), B1, "r---------r-----|r---------r-----|r---------r-----r..."]), ring="|".join([EMPTY, R3, R3]))
-# Then everything is gone at once, and she is lower than she has been: just telling you. Nothing gathers under it.
+# They go by each other twice in here, at rows 27 and 33, and the tower rings those eight rows in one line, four times as fast as they are rung: it goes past the window. No band. It isn't heard again until they are next door.
+say("cross 1-6", "Dm Dm Bb Dm Bb C", f"""5:WENT - - 3:BY - - 2:in 1:the | 3:NIGHT - - - . 1:i 2:had 3:my | 6:HAND - 5:UP - - - . . . . |
+ . . . . . . 1:i - | 3:SAID - - 2:your 5:NAME - - - | - - . . 1:and 2:the 3:DOG 2:CAME . .""", bass="|".join(["r---------------|----------------|--------------------", "r---------------|----------------|--------............"]))
+# She is lower than she has been: just telling you. Nothing gathers under it.
 say("days 1-9", "Dm Dm Bb F/A F/A F/A Bb C C", f"""1:TUES - 6,:day 5,:i 6,:BAKE - 5,:the 1:BREAD | - - . 1:WEDNES - 6,:day 1:i'm 2:a | 3:WI - 2:dow - - . . . . 3:i |
  5:LEAVE - 3:the 6:KEY - 5:in 3:the 5:DOOR | - - . . 1:for 2:who 5:EV - | 3:er 2:I - 3:AM - - - . . . |
  5:THREE - 3:WALLS - - . . . | . . . . 6:TWO - 5:WALLS - | - - - . . . . . . 5:it's""",
     bass="|".join([EMPTY, "r---------------|----------------|--------------------", "r---------------|----------------|--------------------"]))
 say("dodge 1-6", "Dm Bb F F F F/A", f"""6:THURS - - 5:day - - . . | . . . . 1':ONE - - - | 6:WALL - - - - - . . . . |
  . . . 1:i 2:can 3:HEAR - 2:you | 1:RUN - 2:the 5:BATH - - - . | . . . . . . . . 5:un -""")
-# The pattern stops for the two of them, side by side. Twelve square bars, the only ones, and all six bells struck together: ringers call it firing, and do it at weddings.
+# The pattern stops for the two of them, side by side. Fourteen square bars, the only ones, and all six bells struck together: ringers call it firing, and do it at weddings.
 say("unpack 1-2", "Bb C", "1':PACK - - - - - . . | . . . . . . 5:un -", "1':PACK - - - - - . . | . . . . . . 5:un -",
     kick="9...............|9...............", crash="9...............|9...............", crash2="9...............|................", floor="9...............|8.......5.6.7.8.", snare="8.......9.......|8.......9.......", wash="....7...8...7...|8...7...8...7...", bass="r---------------|r---------------", ring="9---------------|9---------------")
 say("still 1-2", "Dm F", "3:PACK - - - 2:~ - - - | 1:~ - - - - - . .", "3:PACK - - - 2:~ - - - | 1:~ - - - - - . .",
@@ -130,6 +125,8 @@ say("yours 1-2", "C F", "5:~ - - - 2:~ - - - | 1:~ - - - - . . .", "5:~ - - - 2:
 # The one note above all the others, once.
 ITS, IS = "1':IT'S - - - 3':YOU - - - | - - - - 2':~ - 1':~ -", "1':~ - - - 6:~ - - - | 5:~ - . . . . . ."
 say("you 1-2", "Bb F/A", ITS, ITS, kick="9...9...9...9...|9.8.9...9.8.9...", snare="8...9.7.8...9.7.|9.7.7.9.7.7.9.7.", floor="9.......9.......|9...8...9...8...", crash="9.......9.......|9.......9.......", crash2="....8.......8...|....9.......9...", bass="r-------r-------|r-------r-------", ring="9-------9-------|9-------9-------")
+AGAIN = ". . 1':it's - 3':YOU - - - | 2':~ - - - 1':~ - - -"
+say("again 1-2", "C Bb", AGAIN, AGAIN, kick="9...9.8.9...9...|9.8.9.8.9...9.8.", snare="8.7.9.7.8...9.7.|9.7.7.9.7.9.7.9.", floor="9...8...9...8...|9...9...9...9...", crash="9.......9.......|9.......9.......", crash2="....8.......8...|....9.......9...", bass="r-------r-------|r-------r-------", ring="9-------9-------|9-------9-------")
 say("there 1-2", "Dm C", IS, IS, kick="9...9.8.9...9.8.|9...............", snare="9.9.7.9.9.7.9.9.|9...............", floor="9...9...9...9...|9...............", crash="9...9...9...9...|9...............", crash2="..8...8...8...8.|9...............", bass="r---r---r---r---|r---............", ring="9---9---9---9---|9---............")
 say("part 1-3", "Dm Bb C")
 # After that nobody plays loud again. The tower has ten rows left: eight go by in one line while she says it once more, four times as fast as they are rung, and the last two bring it home with nobody singing.
