@@ -356,7 +356,7 @@ def comp(heard, order=(), want=None, used=None):
     n, m = len(said[0]), len(heard)
     assert all(len(s) == n for s in said), "takes of different lines"
     a0, z0 = min(h.take.start for h in heard), max(h.take.end for h in heard)
-    first = min(range(m), key=lambda i: (sum(k is not None for k, *_ in heard[i].wrong) * 100 + rank[names[i]]))
+    first = names.index(order[0]) if order and order[0] in names else min(range(m), key=lambda i: (sum(k is not None for k, *_ in heard[i].wrong), rank[names[i]]))
     y = np.zeros((m, int((z0 - a0) * SR) + 1), "f")
     ref = mend(heard[first])
     for i, h in enumerate(heard):
@@ -375,7 +375,8 @@ def comp(heard, order=(), want=None, used=None):
     for j, h in enumerate(heard):
         for i in range(n):
             was = (used or {}).get(" ".join(words[lines[i]]), ())
-            cost[i, j] = 12 * bool([w for w in h.bad(i) if "last consonant" not in w]) + .25 * min(rank[names[j]], 4) + 2 * (names[j] in was)
+            heard_it = order and names[j] == order[0]  # somebody listened and chose it: that is believed over a reader of letters, which was wrong about a favourite once in twelve
+            cost[i, j] = 12 * bool(not heard_it and [w for w in h.bad(i) if "last consonant" not in w]) + .25 * min(rank[names[j]], 4) + 2 * (names[j] in was)
         for (a, z), who in (want or {}).items():
             if who != names[j]:
                 cost[a: z + 1, j] += 9

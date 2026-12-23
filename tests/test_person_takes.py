@@ -54,7 +54,7 @@ def test_another_take_is_laid_on_the_lead():
 
 def test_a_wrong_word_comes_from_another_take_and_the_join_is_in_the_gap():
     good, other = voice(ROWS, 2), voice(ROWS, 2, seed=1)
-    one, cuts = comp([heard("a", good, [(1, .8, "'two' is not there")]), heard("b", other)], order=("a", "b"))
+    one, cuts = comp([heard("a", good, [(1, .8, "'two' is not there")]), heard("b", other)])
     assert [n for _, n, _ in cuts][:2] in (["a", "b"], ["b"])
     assert all(not a < t < z for _, _, t in cuts[1:] for a, z, _ in ROWS)
     assert np.abs(np.diff(one.y)).max() < 1.3 * np.abs(np.diff(good)).max()
@@ -104,3 +104,19 @@ def test_a_bigger_man_on_the_same_note_is_darker():
     big = desk.move(y, p, size=1.1)
     assert middle(big) == pytest.approx(middle(y), abs=.05)
     assert mean(big) < .97 * mean(y)
+
+
+def test_a_listeners_favourite_is_believed_over_the_reader():
+    a, b = heard("a", voice(ROWS, 2), [(1, .8, "'two' is not there")]), heard("b", voice(ROWS, 2, seed=1))
+    assert [n for _, n, _ in comp([a, b], order=("a",))[1]] == ["a"]
+    assert "b" in [n for _, n, _ in comp([a, b])[1]]
+
+
+def test_a_folk_chorus_is_narrower_and_drier_than_a_pop_one():
+    def made(kind):
+        v = desk.Vocal(4 * SR, .5, say=lambda s: None, kind=kind)
+        v.section(LINES, [heard("a", voice(ROWS, 2.2))], dict(left=[heard("b", voice(ROWS, 2.2, .1))], right=[heard("c", voice(ROWS, 2.2, -.1))]), full=1)
+        x = v.total()
+        return (x[:, 0] - x[:, 1]).std() / x.sum(1).std(), np.sqrt((x[int(2.4 * SR):] ** 2).mean()), v.stems
+    (wide, tail, _), (narrow, dry, stems) = made("pop"), made("folk")
+    assert narrow < .8 * wide and dry < .3 * tail and "slap" not in stems

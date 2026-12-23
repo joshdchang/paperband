@@ -9,6 +9,8 @@ lead: the takes of the lines as written (takes.Heard, best first): they are comp
     left, right     the same notes, sung again: wide, a little quieter, and without his s's and t's, which only the lead says
     up, up2         harmony(lines, chords), sung twice and spread. top, top2: a second one over it, for the last choruses
     low             an octave down. whisper: the same words whispered
+    high            octave(lines, 12): the tune an octave up in a light voice (folk)
+kind: "pop" is the big one, wide, bright, plate and echoes. "folk" is a man at ease in a room with a few soft voices round him: near the middle, warm, breath left in, nothing that sounds like a studio.
 full: 0 is a verse, dry and close, nobody else there; 1 is a chorus with everything open. In between, the layers and the plate come in by degrees.
 
 What each step is for, and what was measured on the records he loves, is in person.md under "Takes and finish"."""
@@ -30,8 +32,14 @@ import pedalboard as pb
 GRID = 200  # every curve here has a point each 5 ms
 PLACES = dict(left=(-.9, -7.5, .25), right=(.9, -7.5, .25), up=(-.62, -8, .5), up2=(.62, -8, .5), top=(-.35, -13, .85), top2=(.35, -13, .85), low=(0, -13, .5), whisper=(.12, -17, .4))  # where he stands, how far under the lead at full, and how full it has to be before he is there
 
-LATE = dict(left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
-SIZE = dict(left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
+FOLK = dict(left=(-.3, -8.5, .25), right=(.3, -8.5, .25), up=(-.5, -9, .5), up2=(.5, -9, .5), top=(-.6, -13, .85), top2=(.6, -13, .85), high=(.14, -15.5, .5), low=(0, -14, .5), whisper=(-.1, -18, .4))
+PLACES["high"] = (.1, -15, .7)
+# how each kind is finished, first for a verse and then for a chorus; dB unless it says otherwise
+KINDS = dict(
+    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3.),
+    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, 0), box=(-.5, -1), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-19, -15), plate=(-40, -31), slap=None, breath=-15., lips=-9, gap=.3, air=None))
+LATE = dict(high=.012, left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
+SIZE = dict(high=.97, left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
 LOOSE = .3  # how much of his own timing a layer keeps
 
 
@@ -300,11 +308,11 @@ def stand(y, pan):
 
 
 class Vocal:
-    def __init__(self, N, beat, strength=.75, close=1.0, say=print):
+    def __init__(self, N, beat, strength=.75, close=1.0, say=print, kind="pop"):
         """beat: seconds. strength: how far the lead is tuned; the layers always more. close: how much of the low, near part of the voice is left in a verse."""
         self.N, self.beat, self.strength, self.close, self.say = N, beat, strength, close, say
-        self.stems, self.notes, self.used = {}, [], {}
-        self.rooms = dict(near=plate(.28, 3, 8000, .004), plate=plate(1.9, 7, 6500, .045), far=plate(3.0, 11, 4200, .02))
+        self.stems, self.notes, self.used, self.how = {}, [], {}, KINDS[kind]
+        self.rooms = dict(near=plate(.28, 3, 8000, .004) if kind == "pop" else plate(.5, 5, 4800, .007), plate=plate(1.9, 7, 6500, .045), far=plate(3.0, 11, 4200, .02))
 
     def put(self, name, y, at, end=None):
         out = self.stems.setdefault(name, np.zeros((self.N, 2), "f"))
@@ -333,10 +341,10 @@ class Vocal:
         s, v = power(y, 4000, 11500, .004), power(y, 100, 2500, .015)
         if name != "whisper":  # where there is more hiss than voice
             much = np.clip((dB(s) - dB(v) + 6) / 10, 0, 1)
-            y = y * grow(db(-15 * gaussian_filter1d(much, 1.5)), len(y))
-        y = y * grow(np.where(gaussian_filter1d(sung.astype(float), 6) > .05, 1, .05), len(y))
+            y = y * grow(db(self.how["lips"] * gaussian_filter1d(much, 1.5)), len(y))
+        y = y * grow(np.where(gaussian_filter1d(sung.astype(float), 6) > .05, 1, self.how["gap"]), len(y))
         x = np.stack([y, y], 1).astype("f")
-        low = dict(left=170, right=170, low=70, whisper=600).get(name, 220)
+        low = dict(left=170, right=170, low=70, whisper=600, high=300).get(name, 220)
         x = fx(x, pb.HighpassFilter(low), pb.HighpassFilter(low), bell(350, -2.5, .8), comp(held(y) - 4, 3, 4, 90), bell(2800, -2, .7), shelf(7000, -2 if name != "whisper" else -6))
         y = x[:, 0]
         return y * db(-22 - held(y))
@@ -353,17 +361,19 @@ class Vocal:
         y = move(y, p, tune(y, at, lines, self.strength, p))
         raw = y
         y = y * db(-22 - held(y))
-        y = ride(y, at, said)
+        how = {name: v[0] + (v[1] - v[0]) * full if isinstance(v, tuple) else v for name, v in self.how.items()}
+        y = ride(y, at, said, breath=how["breath"])
         y = soften(y)
         x = np.stack([y, y], 1)
-        x = fx(x, pb.HighpassFilter(60 + 45 * full), pb.HighpassFilter(60 + 45 * full), bell(210, (-1.5 - 2 * full) / max(self.close, .3), .8), bell(420, -1.5 * full, .9))
-        x = fx(x, comp(-24, 2, 18, 140))  # three gentle hands instead of one hard one
-        y = warm(x[:, 0], .35 + .4 * full)
+        x = fx(x, pb.HighpassFilter(how["thin"]), pb.HighpassFilter(how["thin"]), bell(210, how["chest"] / max(self.close, .3), .8), bell(420, how["box"], .9))
+        x = fx(x, comp(-24, how["squeeze"], 18, 140))  # three gentle hands instead of one hard one
+        y = warm(x[:, 0], how["warm"])
         x = np.stack([y, y], 1).astype("f")
         hard = fx(x, comp(-38, 6, 2, 70))
-        x = x + hard * db(-9 + 3 * full)  # what is quiet comes up, what is loud stays
-        x = fx(x, bell(3000, 1. + 1.5 * full, .7), shelf(8000, 1 + 1.5 * full), comp(-20, 1.6, 30, 200))
-        y = air(soften(x[:, 0], .75, -11))
+        x = x + hard * db(how["under"])  # what is quiet comes up, what is loud stays
+        x = fx(x, bell(3000, how["edge"], .7), shelf(8000, how["top"]), comp(-20, 1.4 if how["slap"] is None else 1.6, 30, 200))
+        y = soften(x[:, 0], .75, -11)
+        y = y if how["air"] is None else air(y, how["air"])
         y = y * db(-22 - held(y))
         self.put("dry", y, at)
         c = np.arange(len(y) // 240) / GRID + at
@@ -372,7 +382,7 @@ class Vocal:
             sung |= (c > s.start - .06) & (c < max(s.end, s.note.end) + .15)
         back = np.zeros((len(y), 2), "f")
         for name, takes in (layers or {}).items():
-            pan, under, needs = PLACES[name]
+            pan, under, needs = self.how["places"][name]
             if full < needs or not takes:
                 continue
             q = self.layer(name, takes, takes.lines if hasattr(takes, "lines") else self.lines_of(takes, lines), raw, at, sung)
@@ -381,16 +391,17 @@ class Vocal:
             self.put(name, stand(q, pan) * db(g), at)
             back += stand(q, pan) * db(g)
         # where he is standing
-        self.put("near", through(y, self.rooms["near"]) * db(-22 + full), at)
+        self.put("near", through(np.stack([y, y], 1) + (back if how["slap"] is None else 0), self.rooms["near"]) * db(how["near"]), at)
         send = np.stack([y, y], 1) + back * 1.3
         send = band(send * grow(db(-8 * (power(y, 5000, 11000, .01) > power(y, 200, 3000, .01))), len(y))[:, None], 260, 7000)
-        wet = through(send, self.rooms["plate"]) * db(-25 + 9 * full)
-        slap = np.zeros((len(y) + SR, 2), "f")
-        for ear, ms in ((0, 105), (1, 128)):
-            k = int(ms * SR / 1000)
-            slap[k: k + len(y), ear] += band(np.stack([y, y], 1), 300, 4200)[:, 0]
+        wet = through(send, self.rooms["plate"]) * db(how["plate"])
         self.put("plate", wet, at)
-        self.put("slap", slap * db(-30 + 6 * full), at)
+        if how["slap"] is not None:
+            slap = np.zeros((len(y) + SR, 2), "f")
+            for ear, ms in ((0, 105), (1, 128)):
+                k = int(ms * SR / 1000)
+                slap[k: k + len(y), ear] += band(np.stack([y, y], 1), 300, 4200)[:, 0]
+            self.put("slap", slap * db(how["slap"]), at)
         for w in throws:
             hit = [s for s in said if plain(s.note.word) == plain(w)]
             if hit:
@@ -471,20 +482,20 @@ def lend(h, lines, other):
     return Heard(Take(f"{h.take.name}-lent", move(h.take.y, p, s), h.take.start), said, h.text)
 
 
-def produce(song, plan, folder, borrow=True, name="lead"):
+def produce(song, plan, folder, borrow=True, name="lead", kind="pop"):
     """The whole vocal of a song from files. song: its song.score module. plan: {section: dict(start=, lead=[paths, best first], left=[..], right=[..], up=[..] ..., full=, down=, throws=, hold=, order=)}.
     start: the song's second at the files' first sample. down: semitones under the page these takes were sung (0 for a chorus sung out, 12 for the quiet verse).
     borrow: where nobody has sung a harmony, the doubles are lent to it, moved to its notes. Returns the Vocal; lead.wav is in folder."""
     from . import as_written
     from .takes import hear_all
-    v = Vocal(song.SCORE.N, song.SCORE.U)
+    v = Vocal(song.SCORE.N, song.SCORE.U, kind=kind)
     chords = chords_of(song.SHEET, song.CHORDS)
     for section, how in plan.items():
         how = dict(how)
         start, down = how.pop("start"), how.pop("down", 0)
         lines = [l for l in as_written(song.TUNE, down) if l.section == section]
         above = harmony(lines, chords, 1, 74 - down, 45 - down)
-        asked = dict(left=lines, right=lines, up=above, up2=above, top=harmony(above, chords, 1, 77 - down, 45 - down), low=octave(lines), whisper=lines)
+        asked = dict(left=lines, right=lines, up=above, up2=above, top=harmony(above, chords, 1, 77 - down, 45 - down), low=octave(lines), high=octave(lines, 12), whisper=lines)
         asked["top2"] = asked["top"]
         lead = hear_all(how.pop("lead"), start, lines)
         layers = {k: hear_all(how.pop(k), start, asked[k]) for k in PLACES if how.get(k)}
