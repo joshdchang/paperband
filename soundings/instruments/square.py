@@ -19,7 +19,7 @@ from .. import BUILD, SR, ledger
 from ..sound import band, bell, comp, db, fx, put, room, silence
 from ..voice import people as folk
 
-CUSHION, VERSION = .5, 23  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 25  # seconds kept round a line; change the number when a line would come out differently
 
 
 @dataclass
@@ -48,7 +48,7 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1., roam=2
         first = i == 0 and n > 2
         late = float(np.clip(rng.normal(.008, .03), -.045, .08)) * loose
         out.append(Seat(who[i % len(who)], size * (1 + (.0 if first else .075) * build[i]), float(rng.normal(-3, 10)) * loose, .03 if first else -.09 * loose if i == 3 else late, float(np.clip(pan + wide * spread[i], -.95, .95)),
-                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 4.5 if first else float(rng.uniform(-3.5, 1)), first, i == 4, roam * float(rng.uniform(.6, 1.5))))
+                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 2.5 if first else float(rng.uniform(-3.5, 1)), first, i == 4, roam * float(rng.uniform(.6, 1.5))))
     return out
 
 
@@ -63,12 +63,23 @@ def middle(x, vowel, long, rng, much):
     coarse = np.arange(t[0], t[-1] + .01, .005)
     slow = lambda size: np.interp(t, coarse, gaussian_filter1d(np.interp(coarse, at, np.r_[0, rng.normal(0, size, k - 1)]), 10))
     cents = slow(17 * much)
+    if rng.random() < .2 * much:  # a long way up, and he hears that he isn't there yet
+        cents = cents - rng.uniform(50, 140) * np.exp(-np.maximum(t - .04, 0) / rng.uniform(.07, .2))
     x = np.interp(np.arange(n) + np.cumsum(2 ** (cents / 1200) - 1), np.arange(n), x)
     x = x * db(np.clip(slow(3.2 * much), -9, 5))
     f = rng.uniform(.85, 1.2)
     other = fx(np.repeat(x[:, None], 2, 1).astype("f"), bell(520 * f, -7, 1.), bell(1050 * f, 5, 1.2), bell(2500 * f, -6, 1.) if rng.random() < .5 else bell(2700 * f, 5, 1.2))[:, 0]
     turn = np.clip(.35 + slow(.5 * much) + rng.uniform(-.35, .35), 0, 1)
     return x * (1 - turn) + other * turn
+
+
+def says(syl, seat, rng):
+    """Everybody has his own mouth for "la": wide, plain or nearly "law". A bench that all says the same vowel is a keyboard."""
+    syl = syl.strip(".,!?").lower()
+    his = np.random.default_rng([seat.seed, 5]).random()
+    if syl == "la":
+        return "fa" if his < .2 else "ah" if rng.random() < .15 else "la"
+    return "oh" if syl == "sol" and his > .75 else syl
 
 
 def _line(job):
@@ -95,7 +106,8 @@ def _line(job):
                 long -= wait
             hard = (1. if lean else .86) * rng.uniform(.9, 1.08)
             who = folk.Who(seat.who)
-            y, on = folk.one(seat.who, folk.reach(who, p + seat.down), syl.strip(".,!?").lower(), max(.12, long), hard, seat.size, seat.cents, .7, j + seat.seed + again, seat.seed * 7 + again)
+            size = seat.size * rng.uniform(.98, 1.02)
+            y, on = folk.one(seat.who, folk.reach(who, p + seat.down), says(syl, seat, rng), max(.12, long), hard, size, seat.cents, .7, j + seat.seed + again, seat.seed * 7 + again)
             y = y * np.interp(np.arange(len(y)) / SR, [on - .02, on + .01], [.45 if syl.lower().startswith("s") else .8, 1])  # twenty people's s is a spray
             y = middle(y, on, long, rng, seat.roam)
             when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .01) - on + .006 * seat.far + wait

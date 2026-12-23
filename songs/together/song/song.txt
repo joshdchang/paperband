@@ -27,7 +27,7 @@ left!    5     3   3     |5     3     3   |5     3     3   |5     3     3
 harp     ................|......1-2-7,----|................|......1-2-3-----
 harp!                    |      4 5 7     |                |      4 5 8
 
-# The whole of his tune, still through the wall. In the fifth bar he opens the door, and plays it low, as you do with somebody in front of you.
+# The whole of his tune, still through the wall. The second time he plays it low, as you do when you have noticed somebody is there. The door stays shut until everybody is on the stairs.
 == v1 1-4
 chords   D|A|G|D
 harp     ..1-2-3---------|..1-2-7,--------|..1-2-5-----3---|2---1---------..
@@ -40,8 +40,8 @@ fingers  l..3.2..1..3.2..|%|%|l..2.1.3.2..1...
 == v1 5-8 like v1 1-4
 harp!      5 5 6         |  5 5 6         |  5 6 7     6   |6   6   5
 harp     ..1-2-3---------|..1-2-7,--------|..1-2-6-----5---|3---2---1-......
-squeeze  ................|........2---3---|................|........5-3-2-1-
-squeeze! ................|        5   6   |                |        5 5 6 7
+squeeze  5,--------------|----------------|6,--------------|5,------........
+squeeze! 4               |                |4               |4
 
 # Up a stair at a time, and one beat with nobody in it.
 == lift1 1-4
@@ -81,13 +81,16 @@ piano    ................|........5-3-2-1-|................|....6-5-3-2-1---
 piano!                   |        5 4 4 5 |                |    5 5 4 4 6
 upright  1---------5,----|5,--------2-----|4,--------1-----|1---------5,----
 fingers  l..3.2..1..3.2..|%|%|l..2.1.3.2..1...
-# the second time they ask it higher, and she finishes their sentence for them, and they say yes
+# the second time they ask it higher, and stand on it, and he answers from further up
 == v2 5-8 like v2 1-4
 chords   Em|G|D|A
-horns    1-------7,1-2---|--------........|................|........2-3-5---
-horns!   7       5 6 8   |                |                |        6 6 8
-piano    ................|........6-5-3-2-|3-------2-3-5,--|--------........
-piano!                   |        5 4 4 5 |7       4 4 6
+horns    1-------7,1-2---|--------........|3-------2-3-5---|------------....
+horns!   7       5 6 8   |                |8       6 7 9   |
+piano    ................|........6-5-3-2-|................|................
+piano!                   |        5 4 4 5
+harp     ................|................|................|..2-3-5---3-2---
+harp!                    |                |                |  6 7 8   7 7
+fingers  off
 upright  2,--------2,----|4,--------1-----|1---------1-----|5,--------5,----
 # No stairs this time: two bars of leaning on the door
 == lift2 1-2
@@ -165,19 +168,29 @@ strum    D...d.u...u.d.u.|%|%|%
 piano    1.....1...1.....|2.....2...2.....|1.....1...1.....|1.....1...1.....
 piano!   7     5   6     |%|%|%
 claps    ....8.......8...|%|%|%
-# Both, all the way through, and it is people singing hers, which nobody had thought of. He stops, to hear it
+# His, by the whole building, and nothing in front of it. Under it people are holding the long notes of hers, which nobody had thought of. The guitar stops, to hear it
 == c3 9-12 like c3 5-8
 chords   Bm|A|G|D
 lead     off
-crowd    1-------7,1-5,--|--------........|6,------5,6,3,--|------------....
+glow     off
+glow.2   off
+piano    off
+strum    off
+crowd    1-----------5,--|----------......|6,----------3,--|----------......
 squeeze  ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
-squeeze! ..8.8.9.        |  8 8 8         |  8   9     8   |8   8   7
+squeeze! ..8.8.9.        |  8 8 9         |  8   9     8   |9   8   7
+harp     ..1-2-3---------|..1-2-7,--------|..1-..6-----5---|3---2---1-------
+harp!    ..8.8.9.        |  8 8 9         |  8   9     8   |9   8   7
 horns    ................|................|................|........5.5.6-5-
 horns!                   |                |                |        7 7 9 7
 # they ask, he answers, and the sigh goes up, and there is nothing else to say
 == c3 13-16 like c3 9-12
 chords   Bm|A|G|A
 crowd    1-------7,1-3---|--------........|6,------5,6,1---|2---------......
+harp     off
+strum    D...d.u...u.d.u.|%|%|%
+piano    1.....1...1.....|2.....2...2.....|1.....1...1.....|1.....1...1.....
+piano!   7     5   6     |%|%|%
 lead     ................|........5,6,1---|6,------5,6,1---|2---------......
 lead!                    |        7 8 9   |9       8 8 9   |9
 horns    1-------------..|2-------------..|1-------------..|2-----2-2-2-....

@@ -78,6 +78,11 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
   man at the end. So: verse one begins with no break at all; in the lines about who sits where each side answers from its own place when she names it, and nobody names the fourth; feet and the chord hit "I've got your NOTE" with her; the man who couldn't wait is in every
   chorus by name; the last four bars of the shapes are feet and people only; and at the end three pairs stay on her first note while the rest go up to her second.
 
+- Whole song, pine-728: 8. Ends, thistle-861: the open fifth at the end, 8 of 10 sure, "Moved, 8 ... unexpectedly communal"; the last of three rounds in a row that kept the new ending. Weakest is verse one still, 0:17 to 0:37, "I was waiting for the people to come
+  back". "Know your part, it's one long line" is cut (a good line in the slackest place). After "nobody in it" a man on the empty side breathes in, a bar goes by, nobody sings, and she says "come in".
+- The choir again (umber-456): everybody with his own mouth for "la", some climbing up to the note, and 5 dB more of the room: 5 to 6 of 10, first for being human and first for a record. The one who stands out front on each bench was "a small brass instrument" when he
+  was 4.5 dB over the rest; 2.5 now.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

@@ -39,6 +39,9 @@ def breath():
             z = np.interp(k, np.arange(len(y)), y[:, 0]).astype("f")
             z = trim(z * np.linspace(.2, 1, len(z), dtype="f") ** 1.3, .08, .05)
             put(out, z, when + rng.uniform(-.05, .06), 20 * np.log10(g * rng.uniform(.5, 1.1)), np.clip(pan + rng.uniform(-.4, .4), -.9, .9))
+    z = np.interp(np.arange(0, len(y) - 1, .62), np.arange(len(y)), y[:, 0]).astype("f")  # one man fills his chest on the empty side after "nobody in it", and thinks better of it
+    z = trim(z * np.linspace(.12, 1, len(z), dtype="f") ** 1.5, .06, .02)
+    put(out, z, s.at(s.S("v1", 3), 3.6), 20 * np.log10(.16), .6)
     for name, pan in (("dead", .4),):  # and only the empty side, before it comes in: everybody else has feet
         last = -9
         for row in page.sings(name, 56):

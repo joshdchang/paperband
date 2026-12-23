@@ -6,7 +6,7 @@
 # feet: everybody's, on the wood. below: the same feet from under the floor. brk: our break, cut up (instruments/breakbeat.py). sub: 6, is home, 44 Hz. stab: the square, one chord, as a sampler would play it.
 bpm 170
 key Ab
-form open 2, square 4, break 6, v1 8, pre1 6, c1 16, after1 4, v2 8, pre2 4
+form open 2, square 4, break 6, v1 7, pre1 6, c1 16, after1 4, v2 8, pre2 4
 form , c2 16, floor 8, window 8, c3 16, shapes 12, out 8, dead 6, gap 2, last 4
 
 # A chair is put down on the right. One man, low and sure, gives them home on one breath, and everybody is there before he has finished.
@@ -47,26 +47,13 @@ alto:    LA LA SOL SOL SOL LA SOL LA
 tenor    3'--6'------....|................|................|..............2'|3'----1'--------|6---------......
 tenor:   LA LA SOL LA FA LA
 
-# She is talking to a chair. The break dances with its top shut in; the feet are half as fast.
-== v1 1-4
-chords   F5|F5|Eb|Eb
-sing     3---5-6-----5-6-|1'--6-----......|5---6-1'--6-2'--|1'6-5---3-....5-
-words    TAKE your SHOES off the TA- ble LEAVE a CHAIR with NO- bo- dy IN it you
-feet     9.......5.......|%|%|%
-brk      0---------------|0---4-0---a-c---|................|................
-
-== v1 5-8
-chords   F5|F5|Ab|C5
-sing     6---5-6-----..1'|2'--1'--3'----..|3'--1'--6-5-6---|5-3---..6-----..
-words    KNOW your PART it's ONE LONG LINE COME IN when i PUT my FOOT! DOWN
-feet     9.......5.......|%|%|........9.......
-brk      0---4-0---a-c-c-|g---------------|0---4-0-4---a-c-|0---............
-treble   ................|....3'----------|................|................
-treble:  LA
-alto     ................|....6-----------|................|................
-alto:    LA
-tenor    ................|....6-----------|................|................
-tenor:   LA
+# She is talking to a chair, and there is nothing under her but feet. After "nobody in it" somebody on that side breathes in, a bar goes by, and nobody sings. So she says it: come in.
+== v1 1-7
+chords   F5|F5|Eb|Eb|Eb|Ab|C5
+sing     3---5-6-----5-6-|1'--6-----......|5---6-1'--6-2'--|1'6-5---3-......|................|3'--1'--6-5-6---|5-3---..6-----..
+words    TAKE your SHOES off the TA- ble LEAVE a CHAIR with NO- bo- dy IN it COME IN when i PUT my FOOT! DOWN
+feet     9.......5.......|%|%|9...............|................|9.......5.......|........9.......
+brk      0-..............|................|................|................|................|0---4-0-4---a-c-|0---............
 
 # Everybody has a side, and each side answers from where it sits when she names it. One is left over, and nobody says so.
 == pre1 1-6
