@@ -10,7 +10,7 @@ from dataclasses import replace
 import numpy as np
 
 from soundings import BUILD, SR, ledger
-from soundings.sound import band, put, silence
+from soundings.sound import band, fx, put, shelf, silence
 from soundings.voice import close, hum, people, singer
 from soundings.voice.gesture import Gestures
 from soundings.voice.manner import mean
@@ -18,7 +18,7 @@ from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.5, .94, 1.4, .18, .006), c1=(.6, .95, 1.3, .18, .003), v2=(.48, .93, 1.6, .18, .005), c2=(.62, .96, 1.3, .2, .002), who=(.42, .9, 1.9, .16, .01), v3=(.6, .95, 1.4, .2, 0), c3=(.65, .97, 1.2, .22, 0), c4=(.7, .98, 1.1, .24, -.002), miss=(.36, .88, 2.1, .15, .015))
+HOW = dict(v1=(.5, .94, 1.4, .18, .006), c1=(.6, .95, 1.3, .18, .003), v2=(.48, .93, 1.6, .18, .005), c2=(.42, .92, 1.7, .2, .016), who=(.42, .9, 1.9, .16, .01), v3=(.6, .95, 1.4, .2, 0), c3=(.65, .97, 1.2, .22, 0), c4=(.85, 1.0, .9, .26, -.004), miss=(.36, .88, 2.1, .15, .015))
 # how each line comes in and is let go (soundings/voice/manner.py)
 WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cut", "lean fade", "clean cut", "sigh fall", "clean cut", "sigh fade", "clean cut", "push fall"],
             v2=["clean cut", "clean fall", "lean fade", "push cut", "sigh fade", "clean cut"], c2=["clean cut", "sigh swell", "clean cut", "lean fade", "push cut", "clean cut", "sigh fall"],
@@ -38,7 +38,7 @@ class Alone:
 
 
 TIE = lambda w: w.strip("*^!<_\\/=") == "~"
-AIR = dict(lead=.11, other=.08)  # how much of the breath is heard through the note
+AIR = dict(lead=.17, other=.12)  # how much of the breath is heard through the note
 
 
 def clean(b, rows, begin):
@@ -65,7 +65,7 @@ def colour(b, rows, begin, seed):
             if TIE(w):
                 continue
             here, u = (t > a - .05) & (t < (r[j + 1][0] if j + 1 < len(r) else a + d + .2)), np.clip((t - a) / max(d, .1), 0, 1)
-            bright[here] = .28 * rng.normal() + (.22 if k else -.2) - .35 * u[here] * (d > .4)
+            bright[here] = -.035 * max(0, p - 61) + .28 * rng.normal() + (.22 if k else -.2) - .35 * u[here] * (d > .4)
             wide[here] = .1 * rng.normal() + (.05 if k else -.08)
             air[here] = .35 + .5 * rng.random() + (-.2 if k else .25) + .6 * u[here] ** 2 * (j + 1 == len(r)) * spent
     return blur(bright, .03), blur(wide, .03), np.clip(blur(air, .03), .1, 1.6)
@@ -91,7 +91,7 @@ def she(who, name, rows, long):
     more, open_, air = colour(b, rows, a, q["play"] + sum(map(ord, name)))
     y = singer.sing(b, q["seed"], size=q["size"], bright=np.clip(bright + more, .05, 1.1), open_=np.clip(wide + open_, .6, 1.05), dark=q["dark"], fat=.3, air=.6)
     if who == "lead":
-        h = hum.close(b, low=chest, wide=.55, clear=.35, edge=.08, air=.4)
+        h = hum.close(b, low=chest, wide=.55, clear=.3, edge=.03, air=.4)
     else:
         one, under = hum.sing(b, 611, size=1.1, wide=.45, clear=.12, edge=.03), hum.sing(replace(b, force=b.force ** .8), 613, octave=-1, size=1.05, wide=.4, clear=.1, edge=.03)
         h = (one + chest * under)[:, None].repeat(2, 1)
@@ -99,6 +99,7 @@ def she(who, name, rows, long):
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
+    y = fx(y.astype("f"), shelf(2300, -6))  # up there a throat is mostly air; what is tone sounds like a kazoo
     y = (y / y.std() + AIR[who] * breathy(b, air, n, q["seed"])).astype("f")
     out = silence(round(long * SR))
     put(out, close.even(y, -22), a, 0, q["pan"])
@@ -161,7 +162,7 @@ def choir():
     rng, notes = np.random.default_rng(6), []
     for _, r in rows:
         for j, (t, p, d, w, k) in enumerate(r):
-            notes.append((t, p - 12, d + (.05 if j + 1 < len(r) else 0), "ooh" if w.strip("*^!<_\\/=").upper() in ("OO", "~", "YOU", "ME", "TO") else "la", .95 if k else .75))
+            notes.append((t, p - 12, d + (.05 if j + 1 < len(r) else 0), "ooh", .95 if k else .75))
     men = [replace(w, part="all") for w in people.crew([("all", "deep", float(rng.uniform(.9, 1.1)), pan, far, 0) for pan, far in zip((-.95, .95, -.7, .7, -.45, .45, -.2, .2, 0), (.3, .35, .1, .15, .5, .45, .7, .75, .9))])]
     out = people.sing(s.N, dict(all=notes), men, "square", wet=-11, seed=4)[: s.N]
     old = everybody("choir", rows)

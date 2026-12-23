@@ -10,8 +10,8 @@ from . import SLUG, TITLE
 from .band import MISSED
 from .score import SCORE as s, STOPS
 
-BUS = dict(hands=dict(clap=0, own=6, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(drawer=0, house=0),
-           sister=dict(other=0), crowd=dict(crowd=0), choir=dict(choir=0), wood=dict(table=0), far=dict(far=0), many=dict(many=0), voice=dict(lead=0))
+BUS = dict(hands=dict(clap=4, own=10, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(drawer=0, house=0),
+           sister=dict(other=0), crowd=dict(crowd=0), choir=dict(choir=0), wood=dict(table=0), far=dict(far=5), many=dict(many=4), voice=dict(lead=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     hands=dict(open=(3, 6), fall=-1, v1=-1, c1=3, v2=0, c2=4, who=-4, v3=2, c3=4, c4=(3, 4), miss=4),
@@ -22,7 +22,7 @@ PLAN = dict(
     teeth=dict(v2=-9),
     sister=dict(who=-1, v3=1, c3=0, c4=0),
     crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), c1=-3, v2=(-7, -4), c2=-1, c3=1, c4=(3, 6.5)), wood=dict(c3=-6, c4=(-3, -7)), far=dict(c4=-6), many=dict(c3=-5, c4=(0, -1)))
-SING = dict(v1=2.5, c1=5, v2=3, c2=6, who=1, v3=5, c3=7.5, c4=10.5, miss=-1)
+SING = dict(v1=2.5, c1=5, v2=3, c2=5.2, who=1, v3=5, c3=7.5, c4=10.5, miss=-1)
 FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)
 
 

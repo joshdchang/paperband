@@ -23,7 +23,7 @@ import soxr
 from scipy.signal import butter, sosfilt
 
 from .. import BANKS, SR
-from ..sound import band, put, room, trim
+from ..sound import band, bell, fx, put, room, trim
 
 HOME = BANKS / "guests" / "people"
 WHO = dict(left="clapD", right="clapE", flat="clapF", soft="body")
@@ -74,6 +74,8 @@ class Hands:
             up = float(np.clip(12 * np.log2(hz / own), -2.5, 2.5)) + self.rng.normal(0, .12)
         q = np.arange(0, len(y) - 1, 2 ** (up / 12))
         y = np.interp(q, np.arange(len(y)), y).astype("f")
+        if not hz:  # not tuned: then the bottle is half stopped, or two hands are two blocks of wood
+            y = fx(y[:, None].repeat(2, 1), bell(own * 2 ** (up / 12), -9, 1.1))[:, 0]
         if hz and amount:
             y = ring(y, hz, amount)
         return band(y[:, None], lo, dark or 15000)[:, 0]
@@ -96,11 +98,18 @@ class Hands:
             return [("meet", self.one("soft", 5, None, 0, 5200, 700), n(0, .1), n(0, .001), .42 * g), ("meet", self.one("soft", 7, None, 0, 6000, 900), n(0, .1), .006 + abs(n(0, .003)), .3 * g)]
         if what in "TX":
             # a flat hand on a clothed leg: mostly slap, a little meat. Pitched far down it is a drum ("a drum machine"), and a cupped clap pitched down is a bonk ("a comic sound effect")
-            down, top, lo = (-2, 1700, 130) if what == "T" else (-8, 1300, 120)
-            return [("body", self.one("soft", down + n(0, .8), None, 0, top, lo), PLACE[w] * .8, n(0, 1.6 * loose), .8 * g * self.rng.uniform(.75, 1.1)) for w in ("left", "right")]
+            low, high = (620, 2600) if what == "T" else (380, 1500)
+            return [("body", self.pat(low, high), PLACE[w] * .8, n(0, 1.6 * loose), .8 * g * self.rng.uniform(.75, 1.1)) for w in ("left", "right")]
         if what == "M":
             return [("meet", self.air(), 0, -.03, .5 * g), ("meet", self.one("soft", 9, None, 0, 7000, 1500), .1, .012, .1 * g)]
         raise SystemExit(f"hands: no move called {what!r}")
+
+    def pat(self, low, high):
+        """A flat hand on cloth and what is under it: dull, short, and no note in it at all."""
+        t, z = np.arange(int(.09 * SR)) / SR, self.rng.standard_normal((int(.09 * SR), 1)).astype("f")
+        y = band(z, 90, low)[:, 0] * np.exp(-t / self.rng.uniform(.012, .018)) + .55 * band(z, low, high)[:, 0] * np.exp(-t / .006)
+        y = y * np.minimum(t / .0012, 1)
+        return (y / np.sqrt((y[: int(.03 * SR)] ** 2).mean())).astype("f")
 
     def air(self):
         """A hand that was sure of meeting another one, going past."""

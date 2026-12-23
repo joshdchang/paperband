@@ -56,6 +56,8 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 14. **Whole song** (another listener). "The sudden absence of the knocks and that enormous low note made me lean in"; the end "the strongest feeling in the song for me". Not "childish" any more, but "a rubbery, almost cartoon trombone quality to the lead"; the bridge wandered; the last chorus cluttered. The bridge lost a bar and got a new second line and a heart; the last bars lost table and grain.
 15. **How she gets from note to note, three ways, blind.** No difference heard at all. So it is not the movement.
 16. **The tone itself, three ways, blind.** A mouth of its own for every word, and breath inside the note in puffs from the throat, beat the even tone, fairly confidently, at both strengths: "suggests someone humming", "a convincing singing gesture". Measured, the voice is within 2 dB of the records' range up to 8 kHz for the first time. This is the voice now.
+17. **Whole song** (another listener). "The bass arriving in that space felt unusually satisfying"; believed a person humming in the low passages. Bad: the short high "MISS!" was a "squeak... a novelty instrument being demonstrated"; the men's "la" "almost talking... quite funny at what otherwise feels like the big finish"; the hands "hollow wooden"; the lead "a kazoo" up high.
+   Changed: "MISS!" in the last line is low now; the men sing "ooh"; the clap's own bottle note is notched out and a thigh is a pat with no note in it; above two kilohertz her voice is mostly air; chorus two quieter and later, the last one wide open.
 
 ## Sounds used
 
