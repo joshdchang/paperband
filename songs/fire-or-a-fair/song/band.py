@@ -169,17 +169,17 @@ def steel():
     for c, under in ((S("c1"), 63), (S("c2"), 63), (S("c3"), 63)):
         leap(c, 66, 3.8, .7, under)
         leap(c + 2, 68, 4.4, .75, 64, 3.5)
-        leap(c + 6, 71, 7.4, .8, 63 if c == S("c3") else 64)
-    for c in (S("c1", 12), S("c2", 8), S("c3", 12)):
+        leap(c + 6, 71, 7.4, .8, 63 if c == S("c3") else 64, then=((4, 64),) if c == S("c3") else ())
+    for c in (S("c1", 12),):
         leap(c, 66, 1.9, .7, 63)
         leap(c, 68, 2.4, .75, 64, 3.5)
         leap(c + 2, 73, 7.0, .85, 67, .5, then=((3.4, 66),))
+    leap(S("c3", 12), 73, 7.0, .85, 67, .5, then=((3.4, 66),))
     leap(S("go"), 71, 7.6, .7, 66)
     leap(S("go", 2), 68, 6.5, .65, 63)
     # the bridge is the two of them: she says a thing and it looks where she is looking
     leap(br + 1, 69, 3.4, .6, 62, 1.5)
-    leap(br + 2, 73, 3.0, .6, 69, 3)
-    leap(br + 3, 71, 4.0, .7, 68, 2.5)
+    leap(br + 3, 71, 1.4, .7, 68, 2.5)
     leap(br + 5, 69, 3.4, .6, 62, 1.5)
     leap(br + 7, 73, 4.0, .7, 66, 1)
     leap(br + 8, 66, 3.6, .5, 64, 1)

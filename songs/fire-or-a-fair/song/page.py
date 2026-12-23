@@ -8,11 +8,11 @@ TEXT = dict(
     v1=["Let go of the wheel.", "The road won't e-ven no-tice.", "The wheat leans in", "to see who it is.", "Roll yours down."],
     pre=["There's a light where there's no town. Is that a fire or a fair?"],
     c1=["Ei-ther way, drive.", "Is that a fire or a fair?", "Ei-ther way, drive.", "Is that a fair or a fire?", "Ei-ther way, drive.", "There's noth-ing from here to there.", "Ei-ther way, drive.", "Ei-ther way, drive.", "Ei-ther way,", "drive."],
-    v2=["I can smell su-gar.", "I can smell smoke.", "You try to count them.", "They won't hold still.", "Is that a fire or a fair?"],
-    c2=["Ei-ther way, drive.", "Is that a fire or a fair?", "Ei-ther way, drive.", "Is that a fair or a fire?", "Ei-ther way, drive.", "Ei-ther way, drive.", "Ei-ther way, drive.", "Ei-ther way,", "drive."],
+    v2=["I can smell su-gar, I can smell smoke.", "You try to count them.", "They won't hold still.", "Is that a fire or a fair?"],
+    c2=["Ei-ther way, drive.", "Is that a fire or a fair?", "Ei-ther way, drive.", "Is that a fair or a fire?", "Ei-ther way, drive.", "Ei-ther way,", "ei-ther way,", "ei-ther way,", "drive."],
     bridge=["There's a ring of peo-ple,", "dark on their backs,", "light on their fa-ces,", "and one of them's wa-ving", "like they know who it is."],
-    c3=["Ei-ther way, drive.", "Is that a fire or a fair?", "Ei-ther way, drive.", "Is that a fair or a fire?", "Ei-ther way, drive.", "There's sing-ing from here to there.", "Ei-ther way, drive.", "Ei-ther way, drive.", "Ei-ther way,", "drive."],
-    home=["Ei-ther way, drive.", "Is that a fire or a fair?"],
+    c3=["Ei-ther way, drive.", "Is that a fire or a fair?", "Ei-ther way, drive.", "Is that a fair or a fire?", "Ei-ther way, drive.", "There's sing-ing from here to there.", "Ei-ther way,", "drive."],
+    home=["Ei-ther way, drive."],
     end=["Ei-ther way.", "Ei-ther way."])
 MOMENTS = [("open", 2, 0, "Somebody a long way off answers the guitar."), ("c1", 8, 0, "There is nothing from here to there."), ("c3", 8, 0, "The same bar. Now there is singing."), ("home", 0, 0, "Home, for the first time."), ("end", 4, 0, "She says either way. They say drive.")]
 LOOK = dict(ground="#141a2b", line="#33405c", dim="#a3a9bd", text="#ece4d6", bright="#fff6e6", light="#ffc071", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")

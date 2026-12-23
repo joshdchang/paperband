@@ -21,7 +21,7 @@ PLAN = dict(
     asks=dict(c2=-2),
     self=dict(c1=-10, c2=-9, c3=-8, home=-9),
     after=dict(v1=-8, pre=-7, c1=-6, v2=-8, bridge=-8))
-SING = dict(v1=2.4, pre=3.4, c1=6.2, v2=3, c2=6.8, bridge=1, c3=8, home=6.6, end=2)
+SING = dict(v1=2.4, pre=3.4, c1=6.2, v2=3, c2=7.4, bridge=1, c3=8, home=6.6, end=2)
 FADE = dict(open=(-1.8, -1), v1=-1, pre=-.6, c1=-.8, go=(-.4, -.6), v2=(-1, -.3), bridge=(-1.6, -.6), c2=-.3, c3=.6, home=(1.2, .6), end=(-1.5, -2))
 PAN = dict(fingers=-.2, twelve=.35, mandolin=.45, banjo=-.5, cello=.12)
 # The key went down a fourth and took the light with it: 1 to 4 kHz sat 6 dB under Stay Till the Static. The shine is the strings ringing (from 1.5 kHz up, in shelves), never the pick; the mud under 300 goes.

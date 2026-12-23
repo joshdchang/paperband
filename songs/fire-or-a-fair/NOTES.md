@@ -8,11 +8,11 @@
 
 **What is withheld, and when it arrives:** the widest leap, and home. "Drive" goes up to 5, then 6, then 1', and then 2', over a chord that has gone dark (B minor over D). It never lands on 1' over the home chord until the last chorus is over.
 
-## The whole song (23 Dec 2026, 3:08)
+## The whole song (23 Dec 2026, 3:04)
 
 - **The opening** is the guitar asking and people a long way off answering, with the note that hurts, four seconds in. **The ending** is the same, close to: she says "either way" and they say "drive", and it is home. So there were people. That is all the answer there is.
 - **Chorus one:** "there's NOTHING from here to there", and the band is gone for that bar. **The last chorus:** "there's SINGING", same bar, everybody in.
-- **Second verse,** half as long: "I can smell sugar. I can smell smoke." It runs straight into the chorus. **Second chorus:** the others sing her question back; new chords under each "drive".
+- **Second verse,** half as long: "I can smell sugar. I can smell smoke." It runs straight into the chorus. **Second chorus:** the others sing her question back; new chords under each "drive"; and its second half falls where every other one climbs.
 - **The bridge** goes to live in the chord that was dark (D major), and it is warm: "a ring of people, dark on their backs, light on their faces". The figure goes in threes that never come out even.
 - **The last chorus:** the bass walks down under a tune that stays, and somebody sings a part above hers for the first time.
 - **The key is F sharp,** a fourth under where it was written. From A4 up the hum is a flute. Her highest note is A flat 4 now, her lowest F sharp 3, so the question no longer drops under 1.
@@ -51,6 +51,8 @@ Every listener is a model that had `taste/card.md` in front of the brief. Nobody
 | Key and guitars: B as he has it, F sharp with the guitar high, F sharp with it low; a verse into a chorus | umber-249 | High guitar first, both copies: "the delicate high notes against that low hum give the opening a lovely wistfulness". Low guitar second, B last: "the two start competing", "fluting" | F sharp, guitar high |
 | v9 (opened up) against v8 (dark), bridge into the last chorus | yarrow-291 | v9 first in both copies, moderately sure: "more emotional lift without asking the voice to push". A touch crowded | v8 had 1 to 4 kHz 16.4 dB under the whole; v9 has 12.9. Shelves on the strings and piano, soft hats and one cymbal, bass and kick down |
 | v9, the whole song | maple-664 | 7.5 of 10, lift 7, "I would play this again"; best 0:34 to 0:46, the opening and the last fifteen seconds. Worst 1:53 to 2:03, the bare low hum in the bridge ("rubbery"), and 2:46 to 2:56, "finished before it actually finishes". Second chorus "rather similar to the first" | v10: "home" halved; the others hum under the bridge and the pulse is back sooner; a part above hers in the last chorus; steel down; second verse higher; the guitars' four bars begin with nobody else in |
+| v10 against v9, bridge into the last chorus | yarrow-197 | v10 first in both copies: "makes the return of the tune feel more emotionally satisfying". Too many pretty things behind her at the start of the bridge | Strings and the others wait until "faces" |
+| v10, the whole song | inlet-423 | 7.5 of 10, "I would play this again"; best 0:44 to 0:53; the ending worth waiting for; the beat carries it. "How little the tune changes once I've fallen for it"; the second verse in little stopped phrases; one trip too many at 2:35 | v11: the second verse climbs in one breath and stops early; the second half of chorus two comes all the way down, 1' to 1, and nobody answers; the last chorus two bars shorter, straight to 2' |
 
 ## Verdicts
 
