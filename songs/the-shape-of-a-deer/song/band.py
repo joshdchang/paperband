@@ -16,7 +16,7 @@ def drums():
 NEAR = {"Dm": [50, 57], "Gm/D": [50, 58], "Am/D": [52, 57], "F": [53, 60], "C/F": [55, 60], "Am/F": [52, 57], "G/F": [50, 55], "C": [55, 60], "Am": [52, 57], "G": [50, 55]}  # two strings for the guitar on the left; in the verses they hardly move
 PICK = {"Dm": 69, "Gm/D": 70, "Am/D": 67}
 OVER = {"F": [60, 69], "C/F": [60, 67], "Am/F": [60, 69], "G/F": [59, 67], "C": [60, 67], "Am": [60, 69], "G": [59, 67]}
-WIDE = {"F": [53, 57, 60, 64]}  # he sings an E over the road's F, so nobody up there holds the F against him
+WIDE = {"F": [48, 57, 60, 64]}  # he sings an E over the road's F, so nobody holds the F beside it against him
 FAR = {"F": (77, 81), "G": (79, 83), "C": (79, 76), "Am": (76, 81), "C/F": (79, 76), "Am/F": (76, 81), "G/F": (79, 83)}
 
 

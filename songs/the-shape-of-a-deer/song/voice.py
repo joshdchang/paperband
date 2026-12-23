@@ -1,4 +1,4 @@
-"""Who sings. The driver is the hum he likes, low and half spoken; the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
+"""Who sings. The driver is a man who doesn't exist, low and half spoken, with the words (hum() is the same without them); the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
 
 The road is cut out of notes a made-up bass man really held (stairwell.doom); the three above him are the voices lane's people (soundings/voice/people.py). Who they are is WHERE."""
 import os
@@ -10,28 +10,38 @@ from soundings.players import stairwell
 from soundings.players.field import found, whole
 from soundings.sound import SR, shelf, band, bell, comp, fx, put, room, silence, trim
 from soundings import ledger
-from soundings.voice import airy, close, people
+from soundings.voice import airy, close, people, worded
 from .band import WIDE
 from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, joints
 
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat). In the verses he is nearly talking: dark, mostly chest
-HOW = dict(v1=(.25, .88, 2.2, .44, .01), pre1=(.27, .89, 2.1, .44, .01), c1=(.56, 1.05, 1.25, .34, 0), v2=(.27, .89, 2.1, .44, .01), c2=(.58, 1.05, 1.2, .34, 0), dark=(.18, .85, 2.6, .5, .014), c3=(.66, 1.08, 1.05, .32, 0))
-HARD = dict(v1=(.72, .76, .86, .76), pre1=(.78, .8), c1=(1.1, .98, 1.1), v2=(.76, .8, .76, .78, .8), c2=(1.1, .92, 1.1, 1, .84, .72, .74, 1.12, 1.12), dark=(.6, .56, .6, .56, .6, .5), c3=(1.15, .98, 1.14, 1.04, 1.1, .96, 1.18, 1.14))
-TALK = dict(v1=.7, pre1=.72, v2=.7, dark=.7)  # how much of a short note he bothers to hold
+HOW = dict(away=(.25, .88, 2.2, .44, 0), v1=(.25, .88, 2.2, .44, .01), pre1=(.27, .89, 2.1, .44, .01), c1=(.56, 1.05, 1.25, .34, 0), v2=(.27, .89, 2.1, .44, .01), c2=(.58, 1.05, 1.2, .34, 0), dark=(.18, .85, 2.6, .5, .014), c3=(.66, 1.08, 1.05, .32, 0))
+HARD = dict(away=(.62,), v1=(.72, .76, .86, .76, .6), pre1=(.78, .8), c1=(1.0, .82, .95, .92), v2=(.76, .8, .82, .76, .6, .74), c2=(1.08, .96, .92, 1.1, .88, .72, .74, 1.0, 1.12), dark=(.6, .56, .6, .56, .6, .5), c3=(1.14, 1.02, 1.0, 1.15, 1.08, 1.0, 1.16, 1.14))
+TALK = dict(away=.8, v1=.7, pre1=.72, v2=.7, dark=.7)  # how much of a short note he bothers to hold
 
 
 def _said(rows, k):
     """The same tune from somebody who isn't showing it to you: a short word is let go of early, a long one a little early too."""
-    keep = TALK.get(k, .9)
+    keep = TALK.get(k, .8)
     return [(t, p, d * (keep if d < .36 else 1 - (1 - keep) * .5), *rest) for t, p, d, *rest in rows]
 
 
-AIR = dict(v1=.12, pre1=.11, c1=.08, v2=.12, c2=.08, dark=.14, c3=.07)  # how much of him is breath: most when he is nearest. At .5 it was heard as something being dragged
+AIR = dict(away=.12, v1=.12, pre1=.11, c1=.08, v2=.12, c2=.08, dark=.14, c3=.07)  # how much of him is breath: most when he is nearest. At .5 it was heard as something being dragged
+
+
+def _asked():
+    return dict(tune=[(k, _said(r, k)) for k, r in TUNE], how=HOW, vary=.6, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
 
 
 def lead():
-    y = close.lead(s, [(k, _said(r, k)) for k, r in TUNE], HOW, vary=.6, reach=.03, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
+    """The driver: a man of about thirty who doesn't exist, with the words, moving the way the hum moved."""
+    return worded.lead(s, who="tenor", **_asked())
+
+
+def hum():
+    """The same without words, for whoever is going to sing it: soundings render hum, and mix it in his place."""
+    y = close.lead(s, **_asked())
     at = [(s.at(s.S(k)) + o, v) for k, v in sorted(AIR.items(), key=lambda q: s.S(q[0])) for o, v in ((-.4, v), (s.at(s.S(k) + s.form[k][1]) - s.at(s.S(k)) - .5, v))]
     much = np.interp(np.arange(len(y)) / 48000, *zip(*at)).astype("f")[:, None]
     # and a throat is never even: a little grit where a note starts and where it is let go
@@ -42,7 +52,7 @@ def lead():
 
 def road_says():
     """What the bass man sings, as breaths: da-DUM on every joint from the third on, straight from the road's own times."""
-    out, js, drop = [], joints(), s.at(s.S("lock", 2))
+    out, js, drop = [], joints(), s.at(s.S("lock", 1))
     for (t0, v0, a), (t1, v1, b) in zip(js[::2], js[1::2]):
         nxt = 1.6 if t1 >= FOOT + 1.9 else .8 / max(v1, .3)
         i = len(out)
@@ -50,8 +60,8 @@ def road_says():
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1 + .045, 41, 1.34, "DUM", 1.12)])
         elif abs(t1 - drop - .8) < .1:
             out.append([(t1 + .75 * .8, 41, .13, "da", .35)])
-        elif s.lead + 1.4 < t0 < drop - .3:  # no two alike before that, and one joint he lets the road say by itself: eight the same were heard as somebody pressing a button
-            long, hard = ((.4, .7), (.62, .85), (.34, .6), (.66, 1.0), (.5, .75), None, (.64, 1.0), (.36, .65), (.58, .9), (.44, .7))[i % 10] or (0, 0)
+        elif s.lead + 4.6 < t0 < drop - .3:  # no two alike before that, and one joint he lets the road say by itself: eight the same were heard as somebody pressing a button
+            long, hard = ((.6, .95), (.44, .75), (.62, .9), (.66, 1.0), (.5, .75), None, (.64, 1.0), (.36, .65), (.58, .9), (.44, .7))[i % 10] or (0, 0)
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5 * hard), (t1, 41, long, "DUM", hard)] if long else [(t0, 41, .05, "da", .02)])
         elif t0 >= drop - .3:
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1, 41, min((.42, .48, .4, .56, .45)[i % 5], .7 * nxt), "DUM", 1.0)])
@@ -65,24 +75,16 @@ BESIDE = {"F": (48, 57, 60), "Dm/F": (50, 57, 62), "Dm": (50, 57, 62), "Gm/D": (
 
 def corner():
     """Street corner, not stairwell: three more men in the car with him, close and dry. None of them does what the bass man does: a second voice on every joint was heard as 'bah, bah' by five people running. They hum, each with breaths of his own, until the driver talks; then they answer the road, round and soft."""
-    a, k, rows = s.S("away"), s.S("lock"), dict(two=[], three=[], four=[])
-    rows["two"] += [(s.at(a + 4, .5), 48, s.at(a + 7, .3) - s.at(a + 4, .5), "ooh", .5), (s.at(a + 7, 1.2), 48, s.at(k + 1, .4) - s.at(a + 7, 1.2), "ooh", .7),
-                    (s.at(k + 1, 1.3), 48, s.at(k + 1, 3.7) - s.at(k + 1, 1.3), "ooh", .8), (s.at(k + 2, .1), 50, s.at(k + 3, 1.2) - s.at(k + 2, .1), "ooh", .95), (s.at(k + 3, 1.9), 50, s.long(k + 3, 1.9, 1.7), "ooh", .75)]
-    rows["three"].append((s.at(a + 6, .75), 57, s.long(a + 6, .75, 3.0), "ooh", .5))
-    for b in range(k, k + s.form["lock"][1]):
-        lo, mid, hi = BESIDE[s.bars[b]]
-        rows["three"].append((s.at(b, .75), mid, s.long(b, .75, 2.8 - .3 * (b % 2)), "ooh", .75))
-        if b > k:
-            rows["four"].append((s.at(b, 1), hi, s.long(b, 1, 2.3 + .3 * (b % 2)), "ooh", .65))
-    for n in ("v1", "pre1", "on1", "v2"):
+    k, rows = s.S("lock"), dict(two=[], three=[], four=[])
+    for n in ("lock", "v1", "pre1", "on1", "v2"):
         for b in range(s.S(n), s.S(n) + s.form[n][1]):
             lo, mid, hi = BESIDE[s.bars[b]]
             for q in (0, 2):
                 last = q == 2 and (b - s.S(n)) % 2 == 1  # every other bar they hold on to the last one
                 says, long = "ooh", .56 if last else .4
-                rows["two"].append((s.at(b, q + 1), lo, long, says, .8))
-                rows["three"].append((s.at(b, q + 1), mid, long, says, .8))
-                rows["four"].append((s.at(b, q + 1), hi, long, says, .7))
+                for i, (who, note, hard) in enumerate((("two", lo, .8), ("three", mid, .8), ("four", hi, .7))):
+                    if b >= k + i:  # one more of them every bar
+                        rows[who].append((s.at(b, q + 1), note, long, says, hard))
     for r in rows.values():
         for t, n, d, *_ in r:
             ledger.note("corner", t, n, d)
@@ -111,9 +113,9 @@ def man():
     rows = road_says()
     *rows, _ = rows
     y = np.repeat(stairwell.doom(s, rows, _held())[:, None], 2, 1)
-    o = s.at(s.S("lock", 2))
-    # the back wheel turns out to be a mouth: shut, then humming, then open, over a dozen joints, and never on one of them. When the car brakes it shuts again, and he is a road
-    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 1.4, s.lead + 3.2, s.lead + 5.4, o - .1, o + .1, FOOT + .1, FOOT + 1.1], [0, .4, .5, .53, 1, 1, .1]).astype("f")[:, None]
+    o = s.at(s.S("lock", 1))
+    # the back wheel turns out to be a mouth: shut, then humming, then open, from the joint that answers the driver. When the car brakes it shuts again, and he is a road
+    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 4.6, s.lead + 5.4, o - .1, o + .1, FOOT + .1, FOOT + 1.1], [.5, .53, .6, 1, 1, .1]).astype("f")[:, None]
     shut, hums, opened = band(y, 45, 150), band(y, 45, 480), band(y, 45, 2400)
     y = band(np.where(lips < .5, shut * (1 - 2 * lips) + hums * 2 * lips, hums * (2 - 2 * lips) + opened * (2 * lips - 1)), 45, 2800).mean(1)  # his oohs have a hiss at 4 to 8 kHz, which was heard as "tss" on every beat
     # the last joint is only gone over by the front wheels, so he gets as far as "da", under his breath. Said out loud it was a punchline
@@ -187,4 +189,4 @@ def driver():
     return out
 
 
-PLAYERS = dict(corner=corner, everybody=everybody, driver=driver, lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)
+PLAYERS = dict(hum=hum, corner=corner, everybody=everybody, driver=driver, lead=lead, man=man, low=low, mid=mid, top=top, seat=seat)

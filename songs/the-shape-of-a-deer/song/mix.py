@@ -12,13 +12,13 @@ from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import FOOT, SCORE as s, SHEET as page, STILL, STOPS
 
-BUS = dict(drums=KIT | dict(clap=KIT["clap"] - 11, kick=7, snare=7.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, cry=2), lights=dict(night=0, lamps=-3), corner=dict(corner=0), four=dict(low=0, mid=0, top=0), crowd=dict(everybody=0), man=dict(man=0), seat=dict(seat=-3, driver=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
+BUS = dict(drums=KIT | dict(clap=KIT["clap"] - 11, kick=7, snare=7.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, cry=2), lights=dict(night=0, lamps=-3), corner=dict(corner=0), four=dict(low=0, mid=0, top=0), crowd=dict(everybody=0), man=dict(man=0), seat=dict(seat=-3, driver=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0, plate=0, window=0, engine=0), voice=dict(lead=0))
 PLAN = dict(drums=dict(lock=2, v1=3, pre1=4, c1=6, on1=4, v2=4, c2=6.5, clouds=(5.5, 8), c3=8), bass=dict(lock=2, v1=1, pre1=2, c1=4, on1=2, v2=2, c2=4, clouds=4, c3=5),
             guitars=dict(pre1=-4, c1=1, on1=-4, v2=-5, c2=1, clouds=(0, 5), c3=1), lights=dict(c1=-2, c2=-1.5, clouds=(-6, 2), c3=3), crowd=dict(clouds=(-7, 0), c3=5), corner=dict(away=0, lock=1, v1=-3, pre1=-4, on1=-3, v2=-5), four=dict(v1=-3, pre1=-4, c1=.5, v2=-5, c2=1, clouds=(3, 5), c3=5, brake=-2))
-SING = dict(on1=2.2, v1=3.2, pre1=4, c1=5.2, v2=3.8, c2=5.4, dark=2.5, c3=6.8)
+SING = dict(away=2, on1=2.2, v1=3.2, pre1=4, c1=6.6, v2=4.2, c2=6.7, dark=2.5, c3=6.8)
 FADE = {}
 TONE = dict(hats=lambda y: fx(y, shelf(6000, 5)), over=lambda y: fx(y, shelf(5000, 7)), air=lambda y: fx(y, shelf(5000, 4)), snare=lambda y: fx(y, shelf(4000, 5)), lamps=lambda y: fx(y, bell(330, -3), shelf(4000, 5)), left=lambda y: fx(y, bell(350, -4), shelf(3500, 6)), right=lambda y: fx(y, bell(350, -4), shelf(3500, 6)),
-            bass=lambda y: fx(y, bell(260, -2), bell(1500, 3), shelf(3000, 3)), clap=lambda y: fx(y, shelf(3500, -6)), lead=lambda y: fx(y, bell(330, -2, .7), bell(2500, 2.5, .8), shelf(5500, 5)))
+            bass=lambda y: fx(y, bell(260, -2), bell(1500, 3), shelf(3000, 3)), clap=lambda y: fx(y, shelf(3500, -6)), lead=lambda y: fx(y, bell(1100, -1.5, .9)))
 
 
 def gone_at(d, t, fall):
@@ -31,7 +31,7 @@ def treat(x, d):
         if k in x:
             x[k] = stairwell.stairs(x[k], .5)
     if "man" in x:
-        far = d.curve(np.interp(d.clock, [s.lead + 1.4 - skip, s.lead + 5.6 - skip], [.45, 1]))
+        far = d.curve(np.interp(d.clock, [s.lead + 4.6 - skip, s.lead + 6.4 - skip], [.8, 1]))
         y = x["man"] * far
         # over the bass's D his own F two notes up would grind at the bottom: there he is only his voice, without the floor under it
         for a, b in ((s.S("v1"), s.S("c1")), (s.S("on1"), s.S("c2"))):
@@ -64,7 +64,7 @@ def treat(x, d):
             x[k] = x[k] * gone_at(d, FOOT - skip + .06, .1)
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=USUAL["tone"] | TONE, yields=USUAL["yields"] | dict(low=3, mid=4, top=3, everybody=3, night=3), hall=USUAL["hall"] | dict(lead=.05), near=USUAL["near"], stops=STOPS, loud="c1", asis=("drums", "road"), crew=("corner", "four", "crowd", "man"), treat=treat, throw=-30,
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=USUAL["tone"] | TONE, yields=USUAL["yields"] | dict(low=4.5, mid=5.5, top=4.5, everybody=4, night=4, corner=2, tyres=2.5, sings=3, window=3), hall=USUAL["hall"] | dict(lead=.035), near=USUAL["near"], stops=STOPS, loud="c1", asis=("drums", "road"), crew=("corner", "four", "crowd", "man"), treat=treat, throw=-30,
             duck=dict(bass=2.5), clear=dict(bass=5, four=1.5, guitars=2, lights=2, crowd=1), sides=.25, wide_from=125, lifts=page.lifts(), wide=dict(low=4, mid=4))
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ The joint sound itself is real engineering: a tyre slaps the far side of the gap
 - **The name is never said.** "The road says your name in two pieces" is the only clue, and the bass man has been saying it since the first second.
 - **The ending.** The car takes 2.94 slabs to stop, so the front wheels go over the last joint and the back ones don't. The road stops in the middle of the name: "da". Nothing. The engine ticks as it cools, each wait longer than the last. When you are waiting for a tick that doesn't come, somebody says the other half,
   very quietly, not in the stairwell and not under the floor: from the passenger seat. Before that the brakes cut the chorus one word short, "who left the lights on in", so the word everybody is waiting for is the one that comes from the seat.
-- Planted for it: the belt light "says there's somebody there", the girl at the toll booth charges for two.
+- Planted for it: the belt light "says there's somebody there", the girl at the toll takes money for two.
 - **What is in the seat is a lamp.** It was a coat until the parent agent, reading all eight songs, found five with a coat in. A table lamp with the belt on sits up better than a person did, trips the belt light, and makes the hook plain: somebody left the lights on in it.
 - **Something interrupts the question every time, on the highest note there is:** the moon in the seat, the lamp in the car, the peach in the door, and in the end a real deer in the road, to the same four notes.
 - The shape of a deer is cut off twice: in the dark, "the shape of a", and the lights come back on.
@@ -126,10 +126,31 @@ strengths, one is left out, and his mouth stays half shut until the floor goes. 
 **Last (`grove-537`, `fjord-168`, the opening).** With the bass man's mouth kept shut until the drop, `grove-537` could not tell it from the one before and still heard "bah, bah… a separate short ah answers him". That was the second man, doubling every joint. He hums one long line now. `fjord-168`, pair identical, put it first, "quite confident":
 "Much more serious and mysterious. Nothing particularly cute or jolly… The entrance feels bigger here because the preceding sound leaves more room for it… In B and C I keep wondering what's making that sound and where I am." Against: the lead "somewhere between a singer and a soft horn", and once more the wish for one human catch at 0:22.
 
-**Weakest thing left:** the lead. Everybody hears the feeling in the tune and nobody is sure there is a man. A real take, or a better person on the high notes, would change this song more than anything in the arrangement. After it: the second verse, 0:48 to 1:04, where both listeners to the whole song drifted a little.
+**Weakest thing left at the end of turn two:** the lead. Everybody hears the feeling in the tune and nobody is sure there is a man. A real take, or a better person on the high notes, would change this song more than anything in the arrangement. After it: the second verse, 0:48 to 1:04, where both listeners to the whole song drifted a little.
 
 From other lanes tonight: the verse and first-chorus guitars listen to the singer (`accompany.Part`), and the snare has its body back (`weight=8`).
 
+## Turn three, 05:15: he has the words
+
+The voices lane had him sing this page on the hum's own line; two blind listens put him over the hum (6 and 7 of 10 for a person, the hum 1 to 2). The hummed one is `versions/v7`, and `voice.hum()` still makes it.
+
+**What was asked.** The question in the chorus should be asked and not followed; shorter long notes; "toll booth charged me" was misheard; and the opening, last of eight side by side ("the first 11 seconds repeat the same ominous promise… in a familiar film-score way… put the first sharp metallic crack at about 4 seconds, leaving an unexpected
+hole in the next pulse"), should have something only this song has by four seconds.
+
+**The opening now.** A window down an inch, a real engine, rubber on joints without the boom under them. The fifth joint is a steel plate (`score.PLATE`), the sixth isn't there (`score.GAP`), and in the hole he says, under his breath, "say it again". The road does, and that is the first time it is a voice. He winds the window up to hear better. The long hums before
+the band are gone: the three men come in one a bar, answering the road as they do in the verse, with a snap. `ember-104` heard it against "the moon's in the passenger seat" in the same place. Pair apart by one step, ranking 60% sure. It first: "**4.4 seconds.** 'Say again' immediately requires another person… I want to hear the missing half of the conversation."
+Of the moon line: "a lovely, lonely image… I decided to stay at 5 seconds"; it is still the first line of the verse. Asked for two seconds less before the verse: the men have three bars now and not four.
+
+**The question.** `heath-527`, three ways, the pair heard as identical.
+- As the hum sang it: "mostly asking… the second question feels like a very faithful repetition of the first".
+- Said as if about the car, "in you" added after a gap, then LIGHTS leaned on, too early: last. "Lights, ON, in you has such pronounced individual placements that the sentence briefly comes apart… a little theatrical."
+- Turned over slowly, then late and left unfinished, then to somebody: first. "The most convincing person asking somebody a question… it feels like he loses his nerve or lets the other person finish it… I found myself supplying the words in the gap." Its last "on in you" had a joint in it, so that one goes in one breath again.
+
+**So the rule for the whole song:** he varies when he starts, what he holds and whether he finishes. He never puts a gap inside a sentence he does finish. Each chorus has its own order; the second leaves one unfinished before "I could read the map by you", and in the last the brakes finish it for him. "Seat", "car", "door" and "road" are a third shorter, because long
+even vowels are where the machine shows.
+
+"The girl at the toll took money for two", on the same notes.
+
 ## Sounds
 
-All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.
+All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the made-up man in `soundings/voice/worded.py`; the steel plate is `clanks` from `banks/trains`; bass, drums and guitars are ours.

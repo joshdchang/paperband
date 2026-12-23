@@ -9,7 +9,7 @@ from soundings.voice import mouth
 
 mouth.SAID.update({"doo": "oo", "loo": "oo", "shoo": "oo", "goo": "oo", "ooh": "oo", "ahh": "ah", "da": "ah", "dum": "uh", "moon's": "oo", "ma": "ei", "con": "ih", "peach": "ee", "hun": "uh", "gry": "ee", "pie": "ee", "ces": "ih", "ruth": "oo", "toll": "oh", "booth": "oo", "charged": "ah", "belt": "eh", "deer": "ih", "road": "oh", "shape": "ei", "lights": "ai",
                    "coat": "oh", "piece": "ee", "face": "ei", "wheels": "ee", "yours": "aw", "who": "oo", "left": "eh", "look": "uu", "know": "oh", "says": "eh", "name": "ei", "two": "oo", "hole": "oh", "still": "ih", "where": "eh", "did": "ih", "that": "ae", "ger": "er", "pas": "ae", "sen": "ih", "ry": "ee", "sits": "ih", "bo": "uh", "dy": "ee", "ev": "eh",
-                   "moon": "oo", "lamp": "ae", "girl": "er", "seat": "ee", "map": "ae", "read": "ee", "could": "uu", "tell": "eh", "ing": "ih", "turn": "er", "off": "aw", "see": "ee", "some": "uh", "half": "ae", "hind": "ai", "be": "ee", "car": "ah", "door": "aw", "light": "ai", "me": "ee", "for": "aw", "no": "oh", "there": "eh", "of": "uh", "keep": "ee"})
+                   "moon": "oo", "lamp": "ae", "girl": "er", "seat": "ee", "map": "ae", "read": "ee", "could": "uu", "tell": "eh", "ing": "ih", "turn": "er", "off": "aw", "see": "ee", "some": "uh", "half": "ae", "hind": "ai", "be": "ee", "car": "ah", "door": "aw", "light": "ai", "me": "ee", "for": "aw", "no": "oh", "there": "eh", "of": "uh", "keep": "ee", "took": "uu", "mo": "uh", "ney": "ee", "say": "ei", "gain": "eh"})
 
 # name: (lowest note, as a bass plays it; [the chord, low to high]). The verses stand on D and the choruses on F, the road's own note
 F, D = 29, 38
@@ -46,10 +46,16 @@ def fast(t):
     return 1.0 if t < FOOT else max(0.0, 1 - (t - FOOT) / BRAKE)
 
 
+PLATE = 4  # the fifth joint is a steel plate over a hole somebody dug
+GAP = 5  # and after it there is no joint where one should be. That is where he talks
+
+
 def joints():
     """Every joint the car goes over: (seconds, how fast, "front" or "back"). The last one is only gone over by the front wheels."""
     out = []
     for i in range(round((FOOT - SCORE.lead) / SLAB)):
+        if i == GAP:
+            continue
         t = SCORE.lead + i * SLAB
         out += [(t - .125 * SLAB, "front"), (t, "back")]
     out += [(FOOT - .125 * SLAB, "front"), (FOOT, "back"), (FOOT + braking(.875), "front"), (FOOT + braking(1), "back"), (FOOT + braking(1.875), "front"), (FOOT + braking(2), "back"), (FOOT + braking(2.875), "front")]
