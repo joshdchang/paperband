@@ -1,0 +1,55 @@
+"""Levels against the singer, and the only build there is: how far away the town is. soundings mix [final]"""
+
+import numpy as np
+
+from soundings.mixer import Desk
+from soundings.world import distance
+from soundings import SR
+from . import SLUG, TITLE
+from .score import SCORE as s, STOPS
+
+TOWN = ("snares", "tenors", "basses", "cymbals", "tune", "low", "feet", "crowd")
+BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle=-2), nails=dict(nail=0), bass=dict(bass=0), hums=dict(hum=0), harmony=dict(high=0), after=dict(joiners=0),
+           town=dict(snares=1, tenors=-5, basses=2, cymbals=-7, tune=1, low=-1, feet=-9, crowd=-1), breath=dict(breath=0), room=dict(bed=0, night=-10), voice=dict(lead=0))
+PLAN = dict(
+    tap=dict(open=2, stay=1),
+    whisper=dict(open=0, stay=0),
+    thump=dict(v1=-1, c1=3, v2=0, c2=3, stairs=-5, c3=3, c4=3),
+    nails=dict(v1=-15, c1=-13, v2=-15, c2=-13, c3=-12, c4=-12),
+    bass=dict(v1=1, c1=3, v2=1, c2=3.5, stairs=0, c3=5, c4=5.5),
+    hums=dict(v1=-8, stairs=-7),
+    harmony=dict(c1=-7, c2=-5, c3=-3, c4=-3),
+    after=dict(v1=-10, v2=-10, stairs=-11),
+    town=dict(open=(-9, -10), v1=(-15, -11), c1=(-9, -8), v2=(-7, -5), c2=(-2, 0), stairs=(-10, -5), c3=(7, 8), c4=(8, 9)),
+    breath=dict(stay=-4),
+    room=dict(open=(-24, -22), v1=-26, c1=-26, v2=-26, c2=-26, stairs=-24, stay=-26))
+SING = dict(open=0, v1=1, c1=3, v2=1.5, c2=4, stairs=.5, c3=6, c4=6.5)
+FADE = dict(open=0, stay=0)
+at = lambda name, bar=0, beat=0: s.at(s.S(name, bar), beat)
+# Where they are. Nothing else in the song gets bigger.
+WALK = [(0, "valley"), (at("v1", 3), "valley"), (at("c1", 3), "hill"), (at("v2", 0), "hill"), (at("v2", 4), "lane"), (at("v2", 7), "lane"), (at("c2", 1), "street"), (at("c2", 6), "street"), (at("stairs") - .25, "garden"), (at("stairs"), "stairs"), (at("c3") - .02, "stairs"), (at("c3"), "room")]
+SIDE = [(0, .55), (at("c1"), .45), (at("v2", 6), -.25), (at("c2", 6), -.1), (at("stairs"), .4), (at("c3") - .3, .3), (at("c3"), 0)]
+
+
+def treat(x, d):
+    skip = d.skip / SR
+    town = sum(x[k] for k in TOWN if k in x)
+    for k in TOWN:
+        x.pop(k, None)
+    names = [k for k in d.order if k in d.plan["town"]]
+    y = distance.walk(town, [(t - skip, p) for t, p in WALK], [(t - skip, v) for t, v in SIDE])
+    times, gains = [], []
+    for name in names:  # distance changes the tone; how loud it is was decided above
+        a, z = d.score.edges(name)
+        i, j = round(a * SR), round(z * SR)
+        times += [a, z - .05]
+        gains += [np.sqrt((town[i:j] ** 2).mean()) / (np.sqrt((y[i:j] ** 2).mean()) + 1e-9)] * 2
+    y = y * np.interp(np.arange(len(y)) / SR, times, gains).astype("f")[:, None]
+    x["town"] = y
+
+
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, hall=dict(high=.02, joiners=.05), near=dict(high=.03, hum=.05), stops=STOPS, loud="c4", asis=(), crew=("harmony", "after", "whisper"), treat=treat, throw=None, goal=-13,
+            yields=dict(tune=4, snares=2, low=2, tenors=2, hum=5), sides=.3, duck=dict(bass=2), wide=dict(high=3))
+
+if __name__ == "__main__":
+    DESK.out(SLUG, TITLE)

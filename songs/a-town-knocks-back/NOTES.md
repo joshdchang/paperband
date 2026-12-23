@@ -1,0 +1,51 @@
+# A Town Knocks Back
+
+After a quarrel, lying an inch from somebody who is pretending to be asleep, I tap on the pillow for an answer; a whole town, nine miles off, answers instead, and starts walking.
+
+## Josh's words (23 December 2026, for all eight songs of the night)
+
+> "8 different concepts. They should be completely different… I want each of them to be a fusion of something… Something that taking 2 elements and going really deep and confidently into each of them… not overdoing it… I want you to try sort of crazy things, interesting things that haven't been tried before. And then instead of giving up when the 1st round originally sounds shit, which always will, going through deep rounds of iteration and getting to the point of pure sophistication, really well thought out in every moment. I think the most important part is the intro, and the ending, and everything else can come through, through that. Every one of these needs to be really ambitious… They should feel momentous, like something you kind of are just hooked immediately."
+
+> "I think you're making your lyrics too, like, sappy in narrative. Instead of something sort of interesting and direct. And mystical almost."
+
+## The idea
+
+- The two worlds touch at **distance**. One phrase, played twice: a finger on a pillow, then sixty people. The only build in the song is that the town comes nearer; nobody "comes in". The town plays from the first minute.
+- The words are always orders, questions or something you could see out of the window. Nobody says what they feel. The quarrel is never told.
+- **Knock twice if you're awake. Once if you're asleep.** It is what people ask the dead, and it can't be answered honestly: whoever knocks once is awake. The ending is that one knock, from the other side of the bed.
+- The hook's rhythm (KNOCK TWICE . if you're a WAKE) is what is tapped, whispered, drummed, blown and sung. The hole after AWAKE has room for two knocks and the town fills it. The hole after ASLEEP is empty for everybody, every time, until the end.
+
+## World A: singing an inch from an ear
+
+- Sung sitting on the bed; "very tight and intimate and closed and quiet"; harmonies "equal in level to the lead". [Mix on Finneas](https://www.mixonline.com/recording/finneas-on-producing-billie-eilishs-number-one-album-in-his-bedroom)
+- "Almost devoid of high-frequency content and reverb"; reverb only in particular places; silence cut between words; one microphone; noises they recorded themselves. [Sound On Sound](https://www.soundonsound.com/node/4920338)
+- Silence is "an instrument in its own right"; a word may be sung fifty times; deep controlled bass and no big kick. [Audiofanzine](https://en.audiofanzine.com/sound-technique/editorial/articles/instruction/the-mixing-secrets-of-billie-eilish-and-finneas.html)
+- Four sets of voices, the doubles thinned in the middle, all dry. [Producer Hive](https://producerhive.com/blueprints/billie-eilish-bad-guy-vocal-sound/)
+- What outsiders get wrong: they add air and reverb. Close is dull, dry and has more bottom, and it isn't shy: it is as loud as anything else.
+
+So: no reverb on anything in the bed. The kit is the heel of a hand on the mattress, a knuckle on the wall, fingernails on the sheet. The bass is felt.
+
+## World B: a marching band
+
+- A drumline is one player with many hands: snares 14 by 12 inches with heads like a table, tenors (10, 12, 13, 14 inches and a small one) on one person, five bass drums of 18 to 32 inches, a person each, who share a phrase out one stroke at a time. The centre snare leads and taps off. [Marching percussion](https://en.wikipedia.org/wiki/Marching_percussion)
+- They speak in rudiments: flam, diddle, paradiddle, ratamacue, buzz. [Drum rudiment](https://en.wikipedia.org/wiki/Drum_rudiment)
+- How high the stick is lifted is how loud it is: 1, 3, 6, 9 inches; bass drums play all together, then split in twos, threes and fours. [Grand Valley bass packet](https://www.gvsu.edu/cms4/asset/DCF1A76F-ABC0-CB0B-BDD4BCEFBF06C88A/gv_2021_bass_packet.pdf), [James Madison battery packet](https://www.jmu.edu/mrd/join-us/2026_jmu_mrd_battery_packet.pdf)
+- People at the front "listen back" and people at the back play ahead, so the sound arrives together: sound crosses a little less than a football field in an eighth note at 120. [Playing in time](https://regiment.org/playing-in-time/)
+- You hear a whistle first, then drums, then music. [Drum major](https://en.wikipedia.org/wiki/Drum_major_(marching_band)), [Sousaphone](https://en.wikipedia.org/wiki/Sousaphone)
+- What outsiders get wrong: a snare sample played fast. It is eight people, taps an inch off the head between accents at nine, and the space between those two is the groove. And brass held like an organ: it is tongued, short, and ends together.
+
+## Distance, which is the instrument
+
+- Air takes about 5 dB a kilometre at 1 kHz, 10 at 2, 30 at 4, over 100 at 8. [ISO 9613-1, worked](https://dougjam.github.io/demos/atmospheric-absorption/); wind and warmth move it by up to 20 dB. [SFU handbook](https://www.sfu.ca/sonic-studio-webdav/handbook/Sound_Propagation.html)
+- Two free recordings of real marching bands, by octave from 31 Hz to 16 kHz: near -23 0 -1 -10 -8 -10 -11 -12 -12; far -28 -1 0 -12 -18 -24 -30 -35 -37. Those are the two ends our town is held to.
+- Not found in any source: what the whistle signals mean, how a band is halted. So the song has no whistle.
+
+## Decisions
+
+- F major, C4 to F5, 78 a minute, which the band feels at 156.
+- The voice is `voice.close`, dry. The whispers are made of shaped breath (`voice/whisper.py`): the one thing here with real words in it, because the joke of the first ten seconds is a sentence.
+- The band is recordings, all free: see `banks/README.md`, marching, and `found/SOURCES.md`.
+
+## Listeners, round by round
+
+1. **Twelve tunes for the hook** (blind, one of them twice). First, twice over and indistinguishable from its twin: *late*, now the chorus. "The third climbing higher, followed by that low answer, gave me a pang." "The thing worth protecting is the distance between the bright, almost playful instructions and the smallness of the confession." Next: *vowels*, "the strongest immediately recognizable musical hook", now its second half. Against: "by the end of 'asleep' I know exactly how the phrase will resolve"; "I don't think any of these is quite unforgettable yet."

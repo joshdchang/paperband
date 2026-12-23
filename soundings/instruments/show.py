@@ -1,4 +1,4 @@
-"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.instruments.show FOLDER [harmonium accordion people felt tape synth drums bass harmonica horns together ...] [solo]
+"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.instruments.show FOLDER [harmonium accordion people felt tape glitter cold drums bass harmonica horns together ...] [solo]
 
 Run it before and after changing one of them. solo also writes the instrument by itself. The music is ours and belongs to no song."""
 
@@ -13,6 +13,7 @@ from ..score import Score
 from .. import SR, instruments
 from ..measure import level
 from ..sound import band, comp, db, fx, limit, room, silence
+from . import synth
 
 # Everything is written in D; a piece says how many frets up it is.
 SHAPE = {"D": "xx0232", "Bm": "x24432", "G": "320033", "A": "x02220", "Em": "022000", "F#m": "244222", "D/F#": "200232", "Gmaj": "320002", "Asus": "x02230"}
@@ -76,7 +77,7 @@ def beat(s, rows, start=0, stop=99, **kit):
 
 
 def people(s, stomps, claps, start=0, seed=3):
-    from .kit import play
+    from .small_kit import play
     ev = []
     for name, way in (("stomps", stomps), ("claps_all", claps)):
         ways = way.split("|")
@@ -157,15 +158,39 @@ def tape():
                          kit=(beat(s, dict(kick_soft="x.....o.x.......", snare_low="....o.......o...", hat="o.-.o.-.o.-.o.-."), 2, 8), -21, 0.08))
 
 
-def synth():
-    s, up = score(116, "Bm Bm G G D D A A Bm G"), 3
-    eighths = [(b, q / 2, ROOT[c] + (12 if ROOT[c] < 30 else 0) + (12 if q in (3, 6) and b % 2 else 0), 0.42 if q % 2 else 0.5, 0.78 if q % 4 == 0 else 0.6) for b, c in enumerate(s.bars[:-1]) for q in range(8)] + [(9, 0, 31, 3.5, 0.8)]
-    pads = [(0, 0, [59, 62, 66, 69], 7.8, 0.45), (2, 0, [59, 62, 67, 69], 7.8, 0.55), (4, 0, [57, 62, 66, 69], 7.8, 0.62), (6, 0, [57, 61, 64, 71], 7.8, 0.75), (8, 0, [59, 62, 66, 74], 3.9, 0.85), (9, 0, [59, 62, 67, 74], 4, 0.8)]
-    knob = [(0, 0.34), (s.at(4), 0.5), (s.at(7, 3), 0.68), (s.at(8), 0.6), (s.at(10), 0.4)]
-    lo, hi = instruments.play("synth_bass", notes(s, up, eighths), s.N / SR, 1, ), instruments.play("synth_poly", notes(s, up, pads), s.N / SR, 2, filter=knob)
-    solo = lo * db(-19 - level(lo)) + hi * db(-21 - level(hi))
-    return s, solo, dict(solo=(solo, -18, 0.1), picks=(picked(s, up, "l.3.2.3.l.2.3.2.|l.2.3.l.3.2.3.2.", 2), -22, 0.1),
-                         kit=(beat(s, dict(kick="x...x...x...x...", snare="....x.......x...", hat="o.-.o.-.o.-.o.--"), 2, 9), -20, 0.07))
+def glitter():
+    """Wide and sincere: the chords are held back behind a closed filter while a small figure runs, the bass answers the kick, and then it all opens."""
+    s, up = score(136, "Bm G D A Bm G D A Bm G D A Bm G D D"), 0
+    T, held = s.N / SR, {"Bm": [59, 62, 66, 71], "G": [59, 62, 67, 71], "D": [57, 62, 66, 69], "A": [57, 61, 64, 69]}
+    line = lambda patch, ns, seed, **k: instruments.play("synth", ns, T, seed, patch=patch, **k)
+    kicks = [s.at(b, q) for b in range(4, 15) for q in range(4) if (b, q) not in ((7, 2), (7, 3))]
+    chords = notes(s, up, [(b, 0, held[s.bars[b]], 3.95, .7) for b in range(14)] + [(14, 0, held["D"], 7.5, .8)])
+    stack = line("glitter", chords, 1, knob=[(0, .1), (s.at(6), .3), (s.at(7, 3.5), .55), (s.at(8), .56), (s.at(14), .62), (s.at(16), .2)], gate=synth.steps(s, "x.xx.xx.x.xx.xx.", 0, 8) + [(s.at(8), T, .85)])
+    run = line("pluck", synth.arp([(t, m + 12, d, v) for t, m, d, v in chords], synth.steps(s, "x.ox.ox.x.ox.oxo", 0, 14), "0213", 2), 2, knob=[(0, .3), (s.at(8), .6), (T, .5)])
+    tune = [(0, 0, 78, 1.5), (0, 1.5, 81, 1.0), (0, 2.5, 78, 1.5), (1, 0, 74, 1.5), (1, 1.5, 76, 1.0), (1, 2.5, 78, 1.5), (2, 0, 81, 2.5), (2, 2.5, 83, .5), (2, 3, 81, 1), (3, 0, 76, 2.5), (3, 2.5, 78, .5), (3, 3, 76, 1)]
+    lead = line("beam", notes(s, up, [(8 + 4 * r + b, q, m, d, .7 + .05 * r) for r in (0, 1) for b, q, m, d in tune if (r, b) != (1, 3)]), 3)
+    lead = lead + synth.echo(lead, s.long(0, 0, .75))
+    low_ = line("offbeat", synth.offbeats(s, lambda b: up + ROOT[s.bars[b]] + 12 * (ROOT[s.bars[b]] < 30), 4, 14), 4)
+    kit = beat(s, [(4, 7, dict(KICK="x...x...x...x...")), (7, 8, dict(KICK="x...x...", SNARE="........o.o.xxxx")), (8, 14, dict(KICK="x...x...x...x...", SNARE="....x.......x...", HAT_OPEN="..o...o...o...o.")), (8, 9, dict(CRASH="x...............")), (14, 15, dict(KICK="x...............", CRASH="x..............."))])
+    lean = lambda y, deep: synth.breathe(y, kicks, deep)
+    solo = lean(stack, 8) * db(-20 - level(stack)) + run * db(-26 - level(run)) + lead * db(-20 - level(lead)) + low_ * db(-19 - level(low_))
+    return s, solo, dict(stack=(lean(stack, 8), -19.5, .25), run=(lean(run, 4), -24, .3), lead=(lead, -19, .25), low=(low_, -18, 0), kit=(kit, -17, .04))
+
+
+def cold():
+    """Early eighties and unheated: a sequence that never stops, a plain drummer, a string machine, and somebody playing a glassy tune with one hand; last a sub that slides."""
+    s, up = score(126, "Em Em G G D D A A Em Em G G D D A Em Em"), 0
+    T, held = s.N / SR, {"Em": [64, 67, 71], "G": [62, 67, 71], "D": [62, 66, 69], "A": [61, 64, 69]}
+    line = lambda patch, ns, seed, **k: instruments.play("synth", ns, T, seed, patch=patch, **k)
+    root = lambda b: ROOT[s.bars[b]] + 12 * (ROOT[s.bars[b]] < 30)
+    seq = line("sequence", [(t, root(s.where(t + .01)[0]) + (0, 0, 12, 0, 0, 7, 12, 10)[i % 8], d * .8, v) for i, (t, d, v) in enumerate(synth.steps(s, "x.o.x.o.x.o.x.o.", 0, 16))], 1, knob=[(0, .35), (s.at(4), .5), (s.at(12), .6), (T, .4)])
+    pad = line("machine", notes(s, up, [(b, 0, held[s.bars[b]], 7.9, .6) for b in (4, 6, 8, 10, 12)] + [(14, 0, held["A"], 3.9, .6), (15, 0, held["Em"], 7, .6)]), 2)
+    tune = [(4, 0, 71, 1), (4, 1, 69, .5), (4, 1.5, 66, 2), (5, 0, 69, 2.5), (5, 3, 66, .5), (5, 3.5, 64, .5), (6, 0, 64, 1), (6, 1, 69, 2.5), (8, 0, 71, 1), (8, 1, 74, .5), (8, 1.5, 76, 2), (9, 0, 71, 2.5), (9, 3, 69, .5), (9, 3.5, 71, .5), (10, 0, 74, 1), (10, 1, 71, 2.5), (12, 0, 69, 1), (12, 1, 74, .5), (12, 1.5, 78, 2), (13, 0, 76, 2.5), (13, 3, 74, .5), (13, 3.5, 73, .5), (14, 0, 73, 1), (14, 1, 76, 2.5), (15, 0, 76, 6)]
+    lead = line("glass", notes(s, up, [(b, q, m, d, .7) for b, q, m, d in tune]), 3)
+    deep = line("sub", notes(s, up, [(b, 0, ROOT[s.bars[b]], 6, .8) for b in (8, 10, 12)] + [(9, 2, 40, 2, .7), (11, 2, 43, 2, .7), (13, 2, 45, 2, .7), (14, 0, 33, 4, .8), (15, 0, 28, 7, .85)]), 4)
+    kit = beat(s, [(2, 15, dict(KICK="x.....x.x.x.....", SNARE="....x.......x...", HAT="o.o.o.o.o.o.o.o."))])
+    solo = seq * db(-19 - level(seq)) + pad * db(-23 - level(pad)) + lead * db(-20 - level(lead)) + deep * db(-20 - level(deep))
+    return s, solo, dict(seq=(seq, -18.5, .03), pad=(pad, -23, .25), lead=(lead, -20, .25), deep=(deep, -20, 0), kit=(kit, -19.5, .06))
 
 
 def drums(kit="live"):
@@ -278,7 +303,7 @@ def together():
             way += [(.75, "stomps", .45 * (b % 2)), (2.5, "stomps", .6), (3.5, "claps_all", .5), (2.25, "claps_all", .4 * (b % 2))]
         floor += [(b, q, n, v * far) for q, n, v in way if v]
     floor += [(36, 0, "stomps", 1), (36, 0, "claps_all", .9)]
-    from .kit import play
+    from .small_kit import play
     crowd_ = sum(play([(s.at(b, q), n, v) for b, q, n, v in floor], T, 6).values())
     fast = dict(KICK="x..x..x.x.....x.|x..x..x...x.x...", SNARE="....x.......x...")
     rows = [(14, 15, dict(FLOOR="o.o.o.o.x.x.x.x.", SNARE="........o.o.xxxx")), (15, 16, dict(KICK="x...............", CRASH="x...............")), (16, 23, fast | dict(HAT="x.o.x.o.x.o.x.o.")), (23, 24, dict(KICK="x..x..x.........", SNARE="....x...o.xoxxxx", HAT="x.o.x.o.........")), (16, 17, dict(CRASH="x...............")),
@@ -314,7 +339,7 @@ def together():
     return s, solo, parts
 
 
-PIECES = dict(harmonium=harmonium, accordion=accordion, people=crowd, felt=felt, tape=tape, synth=synth, drums=drums, bass=bass, harmonica=harmonica, horns=horns, together=together)
+PIECES = dict(harmonium=harmonium, accordion=accordion, people=crowd, felt=felt, tape=tape, glitter=glitter, cold=cold, drums=drums, bass=bass, harmonica=harmonica, horns=horns, together=together)
 
 
 def save(path, y):

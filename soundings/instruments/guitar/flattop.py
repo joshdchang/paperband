@@ -10,7 +10,7 @@ body      body.npz. A small hammer struck a real guitar's bridge at three places
           his archive, CC BY 4.0). It was a nylon-string guitar, so its balance, not its detail, was brought to that of the 375 steel notes.
 No recording is played. Forces are in newtons, places are shares of the open string from the bridge."""
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,11 +22,27 @@ from ... import SR, engine
 from ...sound import band, filtered_noise
 
 MODES, ROW = 128, 4
-MASS = np.array([10.6, 6.8, 3.9, 2.15, 1.02, .573]) * .648e-3  # kg, an ordinary light set
-STIFF = 5.3e-5, 4.6e-5, 3.6e-5, 1.9e-5, 5.0e-5, 2.4e-5  # how fast the overtones run sharp, open
-LOSS = (.6, 1.1, 1.8), (.55, .9, 1.85), (.55, .55, 2.05), (.5, .42, 1.45), (.6, .55, 1.35), (.75, .6, 1.1)  # a + b kHz^p, a second
-STRETCH = 880., 860., 830., 720., 620., 590.  # what tension does to pitch
-ACROSS = 0, 0, 1, 1, 2, 2  # which of the three struck places a string stands beside. Mixing two of them cancels whole notes: 14 dB gone at 720 Hz
+
+
+@dataclass(frozen=True)
+class Kind:
+    """What makes one plucked instrument another. One entry a string, low to high."""
+    mass: tuple        # kg between nut and bridge
+    stiff: tuple       # how fast the overtones run sharp, open
+    loss: tuple        # (a, b, p): an overtone dies at a + b kHz^p, a second
+    stretch: tuple     # what tension does to pitch
+    across: tuple      # which of the three struck places a string stands beside. Mixing two of them cancels whole notes: 14 dB gone at 720 Hz
+    drain: tuple = ((190, 45, .9), (108, 20, .5))  # where the top moves easily and takes a string's movement away: (Hz, how wide, how much)
+    twin: tuple = ()   # semitones from each string to a second one the same finger and pick take with it
+    size: float = 1.   # of the box: 1 is the guitar that was struck, .5 one that sounds an octave higher
+    ring: float = 9.   # seconds the box may go on for, as a limit on what was struck
+    colour: tuple = ()  # (Hz, dB), ...: what is left between the struck box and this instrument
+
+
+STEEL = Kind(mass=tuple(m * .648e-3 for m in (10.6, 6.8, 3.9, 2.15, 1.02, .573)),  # an ordinary light set
+             stiff=(5.3e-5, 4.6e-5, 3.6e-5, 1.9e-5, 5.0e-5, 2.4e-5),
+             loss=((.6, 1.1, 1.8), (.55, .9, 1.85), (.55, .55, 2.05), (.5, .42, 1.45), (.6, .55, 1.35), (.75, .6, 1.1)),
+             stretch=(880., 860., 830., 720., 620., 590.), across=(0, 0, 1, 1, 2, 2))
 
 
 @dataclass(frozen=True)
@@ -44,30 +60,47 @@ class Touch:
 
 
 @lru_cache(None)
-def body():
+def body(kind=STEEL):
     with np.load(Path(__file__).with_name("body.npz")) as f:
-        return f["air"], f["give"] * .18  # steel strings stand on a stiffer top: with the whole of it a string would die seven times faster than they do
+        air, give = f["air"], f["give"] * .18  # steel strings stand on a stiffer top: with the whole of it a string would die seven times faster than they do
+    if kind.size != 1:
+        at = np.arange(air.shape[2]) / kind.size
+        air = np.apply_along_axis(lambda z: np.interp(at, np.arange(len(z)), z, right=0), 2, air).astype("f")
+        give = np.interp(at, np.arange(len(give)), give, right=0).astype("f")
+    if kind.ring < 1:
+        air = air * np.exp(-np.arange(air.shape[2]) / (kind.ring * SR)).astype("f")
+    if kind.colour:
+        hz, gain = np.array(kind.colour).T
+        size = 16384
+        f = np.maximum(np.fft.rfftfreq(size, 1 / SR), 20)
+        fold = np.r_[1, np.full(size // 2 - 1, 2), 1, np.zeros(size // 2 - 1)]
+        h = np.fft.irfft(np.exp(np.fft.rfft(np.fft.irfft(np.interp(np.log(f), np.log(hz), gain) / 20 * np.log(10)) * fold)))[:4096]
+        air = signal.oaconvolve(air, h[None, None], axes=2)[..., :air.shape[2]].astype("f")
+    return air, give
 
 
-def modes(s, midi, open_, damp, worn, odd):
+def modes(s, midi, open_, damp, worn, odd, kind=STEEL):
     """What a string at this fret does: [Hz, loss across, loss along, out of tune], how many, its length. damp: a hand on it. worn: 1 is new strings, 2 a year old."""
     fret, k = midi - open_, np.arange(1, MODES + 1)
-    b = STIFF[s] * 2 ** (fret / 6)
+    b = kind.stiff[s] * 2 ** (fret / 6)
     f = 440 * 2 ** ((midi - 69) / 12) * k * np.sqrt((1 + b * k * k) / (1 + b))
     many = max(8, int((f < 13500).sum()))
-    lo, hi, p = LOSS[s]
+    lo, hi, p = kind.loss[s]
     q = f / 1000
     slow = lo + worn * hi * q ** p + (.15 + .3 * q if fret else 0)
     # Where the top moves easily it takes the string's movement away faster: that is also why some notes are louder and shorter.
-    fast = slow * 1.15 + .9 * np.exp(-((f - 190) / 45) ** 2) + .5 * np.exp(-((f - 108) / 20) ** 2) + .15
+    fast = slow * 1.15
+    for at, wide, much in kind.drain:
+        fast = fast + much * np.exp(-((f - at) / wide) ** 2)
+    fast = fast + .15
     slow = slow * (1 + .18 * odd[0])
     return np.stack([np.minimum(f, 22000), fast * (1 + .1 * odd[1]) + damp * (1 + q), slow + damp * (1 + q), odd[2] * 9e-4 * (.4 + 1 / k ** .5)], 1), many, 2 ** (-fret / 12)
 
 
-def bend(n, s, spans, touches, base, open_, worn, rng):
+def bend(n, s, spans, touches, base, open_, worn, rng, kind=STEEL):
     """One string from beginning to end: forces on the bridge (n, 3)."""
     odd = rng.normal(0, 1, (3, MODES))
-    rows = [modes(s, m, open_, d, worn, odd) for _, m, d in spans]
+    rows = [modes(s, m, open_, d, worn, odd, kind) for _, m, d in spans]
     at = np.array([[max(0, t * SR), long, many] for (t, _, _), (_, many, long) in zip(spans, rows)])
     table = np.ascontiguousarray(np.stack([r[0] for r in rows]))
     what = [[max(0, e.start - e.rest), max(0, e.start - .75 * e.rest), e.start, e.slip, e.place, e.width, np.cos(e.angle), np.sin(e.angle), e.force, e.damp, e.rub, rng.integers(1, 2 ** 31)] for e in touches]
@@ -78,7 +111,7 @@ def bend(n, s, spans, touches, base, open_, worn, rng):
     what = np.array(what, float).reshape(-1, 12)
     out = np.zeros((n, 3), "f")
     base = None if base is None else np.ascontiguousarray(base, "f")
-    engine.call("snd_string", n, at, len(at), table, what, len(what), MASS[s] / 2, STRETCH[s], base, out)
+    engine.call("snd_string", n, at, len(at), table, what, len(what), kind.mass[s] / 2, kind.stretch[s], base, out)
     return out
 
 
@@ -111,6 +144,20 @@ def left(s, grips, stops, hammered, open_, end):
         if q[0] < end and q[1:] != clean[-1][1:]:
             clean.append((max(q[0], clean[-1][0] + .0004), *q[1:]))
     return clean
+
+
+def doubled(touches, grips, tuning, stops, hammered, kind, rng):
+    """Strings that stand in pairs: one finger holds both, the pick meets one just before the other, and they are never quite in tune."""
+    off = rng.normal(0, .022, 2 * len(tuning))
+    pair = lambda row: tuple(None if m is None else m + up + off[2 * s + k] for s, m in enumerate(row) for k, up in enumerate((0, kind.twin[s])))
+    out = []
+    for e in touches:
+        first = int(np.sin(e.angle) > 0) if e.force else 0  # the way the pick is going
+        late, lean = rng.uniform(.0008, .0032), rng.uniform(.6, 1.05)
+        out += [replace(e, string=2 * e.string + first), replace(e, string=2 * e.string + 1 - first, start=e.start + late, force=e.force * lean, place=e.place + rng.normal(0, .004))]
+    twice = lambda v: tuple(x for x in v for _ in (0, 1))
+    return (sorted(out, key=lambda e: e.start), [(t, pair(g)) for t, g in grips], pair(tuning), [(a, b, tuple(2 * s + k for s in who for k in (0, 1)), how) for a, b, who, how in stops],
+            [(t, 2 * s + k) for t, s in hammered for k in (0, 1)], replace(kind, twin=(), across=twice(kind.across)))
 
 
 @lru_cache(4)
@@ -161,29 +208,32 @@ def squeak(n, grips, tuning, rng):
     return y
 
 
-def play(touches, grips, tuning=STANDARD, n=None, seed=0, stops=(), hammered=(), worn=.9, near=1., space=.9, hand=1., parts=False):
+def play(touches, grips, tuning=STANDARD, n=None, seed=0, stops=(), hammered=(), worn=.9, near=1., space=.9, hand=1., parts=False, kind=STEEL):
     """stops: (seconds, until, strings, how much). hammered: when a left finger sounds a string by itself. worn: see modes(). space: how much of the room. hand: how much of the
-    noise a hand makes. parts: also return every string's own force."""
+    noise a hand makes. parts: also return every string's own force. kind: which instrument."""
     rng = np.random.default_rng(seed + 811)
-    air, give = body()
+    if kind.twin:
+        touches, grips, tuning, stops, hammered, kind = doubled(touches, grips, tuning, stops, hammered, kind, np.random.default_rng(seed + 77))
+    six = range(len(tuning))
+    air, give = body(kind)
     end = n / SR
-    lanes = [sorted((e for e in touches if e.string == s and e.start < end - .01), key=lambda e: e.start) for s in range(6)]
-    spans = [left(s, grips, [(a, b, how) for a, b, who, how in stops if s in who], [t for t, k in hammered if k == s], tuning[s], end) for s in range(6)]
-    seeds = rng.integers(1, 2 ** 31, 6)
-    run = lambda s, base: bend(n, s, spans[s], lanes[s], base, tuning[s], worn, np.random.default_rng(seeds[s]))
+    lanes = [sorted((e for e in touches if e.string == s and e.start < end - .01), key=lambda e: e.start) for s in six]
+    spans = [left(s, grips, [(a, b, how) for a, b, who, how in stops if s in who], [t for t, k in hammered if k == s], tuning[s], end) for s in six]
+    seeds = rng.integers(1, 2 ** 31, len(tuning))
+    run = lambda s, base: bend(n, s, spans[s], lanes[s], base, tuning[s], worn, np.random.default_rng(seeds[s]), kind)
     with ThreadPoolExecutor(3) as crew:
-        alone = list(crew.map(lambda s: run(s, None), range(6)))
+        alone = list(crew.map(lambda s: run(s, None), six))
         # The bridge moves with every string, and moves the others. Strings nobody plucked answer.
         moved = list(crew.map(lambda f: signal.oaconvolve(f[:, 0], give)[:n].astype("f"), alone))
         whole = np.sum(moved, axis=0)
-        pull = list(crew.map(lambda s: run(s, whole - moved[s]), range(6)))
+        pull = list(crew.map(lambda s: run(s, whole - moved[s]), six))
 
         def out(s):
             f = pull[s]
-            h = air[ACROSS[s]]
+            h = air[kind.across[s]]
             x = f[:, 0] + .35 * f[:, 1] + .012 * band(f[:, 2], 120, 9000)
             return np.stack([signal.oaconvolve(x, h[e])[:n] for e in (0, 1)], 1)
-        y = np.sum(list(crew.map(out, range(6))), axis=0)
+        y = np.sum(list(crew.map(out, six)), axis=0)
     if hand:
         rub = squeak(n, grips, tuning, rng) * .012 * hand
         y = y + np.stack([signal.oaconvolve(rub, air[1][e])[:n] for e in (0, 1)], 1)

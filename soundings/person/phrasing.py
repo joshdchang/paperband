@@ -103,7 +103,7 @@ def _shuts(line, how):
 
 
 def _how_hard(line, w, again):
-    """What he leans on. On the records a little word is 4 to 8 dB under the one it leads to, and the end of a line 5 to 10 under its beginning, less where it is sung out. The desk puts this back last (desk.weigh),
+    """What he leans on. On the records a little word is 4 to 8 dB under the one it leads to, and the end of a line 5 to 10 under its beginning, less where it is sung out. The desk puts this back last (vocal.weigh),
     because everything a finish does to a voice evens it out. A high note is no louder than the line it is in."""
     a, z, out, twice = line.start, line.end, [], _asked_again(line, again)
     inside = {i for b, e in group([n.word for n in line.notes]) for i in range(b + 1, e)}

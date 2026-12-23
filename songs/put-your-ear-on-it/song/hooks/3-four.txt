@@ -1,0 +1,25 @@
+# Round three. hole won round two. The others give HOLD ing the two notes of LIE DOWN, which is what a listener asked for: the comfort is the same fall as the fright.
+scene Two people are out in the middle of a frozen lake at night. The ice cracks. One is frightened. The other one, some way off, says this.
+bpm 120
+key D
+form hole 8, hold 8, high 8, under 8
+
+== hole 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-2'--1'6-..|..5-5-6-1'----..|............5-6-|3---------2-----|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS! when it's HOLD ing
+
+== hold 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-2'--1'6-..|..5-5-6-1'----..|............5-6-|1'--5-----------|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS! when it's HOLD ing
+
+== high 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-1'--7-6-..|..5-5-6-2'----..|..........5-6-1'|--5-------------|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS! when it's HOLD ing
+
+== under 1-8
+chords   Bm|G|D|A|G|A|Bm|D/F#
+sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-2'--1'6-..|..5-5-6-2'----..|............5-6-|1'--5-----------|----............
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS! when it's HOLD ing

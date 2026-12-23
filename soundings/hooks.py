@@ -61,7 +61,8 @@ def page(path, chords):
         last = i == s.score.form[k][1] - 1
         for who, row in USUAL.items():
             if (who, k) not in own:
-                s.cells[who, bar] = "." * 16 if i == 0 and len(s.cells.get(("sing", bar), "").strip(". ")) < 9 else row if not (last and who in ("hat", "strum")) else row[:8] + "." * 8  # bar 1 is for a pickup
+                full = "." * 4 * (s.beats(bar) - 4)  # an uneven bar is filled up
+                s.cells[who, bar] = "." * 16 + full if i == 0 and len(s.cells.get(("sing", bar), "").strip(". ")) < 9 else row + full if not (last and who in ("hat", "strum")) else row[:8] + "." * 8 + full  # bar 1 is for a pickup
     return s
 
 

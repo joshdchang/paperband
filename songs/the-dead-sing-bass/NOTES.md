@@ -1,0 +1,54 @@
+# The Dead Sing Bass
+
+**The idea:** a square of singers with one side empty keeps calling "come in" to it, and leaves a hole the size of the answer; by the end the call is coming from the empty side.
+
+**Somebody wants something:** one person on the tenor bench wants the people in the empty chairs to come in on time. She is never sad about it. She says to them what you say to anybody: come in, don't get up.
+
+**He asked for** (23 Dec 2026, of all eight songs tonight): "I want each of them to be a fusion of something. As Pharrell Williams likes to talk about it. Reese's peanut butter cup. Something that taking 2 elements and going really deep and confidently into each of them… not overdoing it." "I want you to try sort of crazy things, interesting things that haven't been tried before." "I think the most important part is the intro, and the ending, and everything else can come through, through that." "They should feel momentous, like something you kind of are just hooked immediately." On words: "Instead of something sort of interesting and direct. And mystical almost."
+
+**Where the two touch:** the feet. The tramp on one and three is the half-time of a break at 170, and the break's snares fall on two and four, exactly between the feet. And the bass: the missing side of the square is the sub.
+
+## World A: the hollow square
+
+- Four sides facing each other, nobody listening; the leader stands in the middle facing the tenors, who have the tune, women and men an octave apart ([Wikipedia](https://en.wikipedia.org/wiki/Sacred_Harp), [fasola.org](https://fasola.org/hollowsquare/)).
+- No instrument. The keyer sings the note, each side answers with its own first note, and it starts at once (Wikipedia). The keynote of a minor tune is la ([Ginnie Ely's guide](https://home.olemiss.edu/~mudws/ely/)).
+- The shapes come first, then the words. Fa sol la fa sol la mi. A minor tune ends on la, so ours is written in A flat and comes home to 6: what the square sings here are the right names for the notes.
+- Down on one, up on three, forearm and feet; "Songs are generally sung in strict time, without pauses at the ends of phrases"; downbeats are louder.
+- Full voice, hardly any vibrato, "The goal is not delicacy but presence" ([Tom Daniel](https://drtomdaniel.substack.com/p/why-is-sacred-harp-so-loud)). Fourths and fifths before thirds. "the sound comes back at you."
+- A room tapping its feet together is normal; one person stamping is frowned on ([USM capstone](https://aquila.usm.edu/cgi/viewcontent.cgi?article=1284&context=dnp_capstone)). "a half-hundred people stomped their feet."
+- The memorial lesson: the names of those who died since last time are read out, and a song is sung for them ([Fyffe 1959](https://archive.culturalequity.org/field-work/southern-us-1959-and-1960/fyffe-959/memorial-lesson-united-sacred-harp-convention), [fasola minutes](https://fasola.org/minutes/search/?n=4198)). An empty chair or an empty side is NOT a custom I found anywhere; that is ours.
+- What outsiders get wrong: making it a choir (blend, sweetness, swells), a church service, or a show.
+
+## World B: jungle
+
+- A break is cut into single strokes or sixteenths and put back in another order; the big snares stay put and everything else moves from bar to bar; the roll comes from the ghost notes between ([freshwax](https://freshwax.co.uk/blog/jungle-drum-pattern/), [KAN](https://kansamples.com/blogs/learn/how-to-chop-amen-break)).
+- 136 played at 165 is about three semitones up: that, 12 bits and a squeeze are the colour ([Reverb, by a search summary; the page refused us](https://reverb.com/news/the-samplers-behind-90s-jungle-and-drum-and-bass)). Bars that delay a snare or leave the first beat empty are what people remember ([Amen break](https://en.wikipedia.org/wiki/Amen_break)).
+- Bass from reggae: a tune of its own, at half the speed of the drums.
+- Not read anywhere, my own reading: things are taken away more than added, and the sub has nothing else near it.
+- Ours is played by `band/drummer.py` at 138, two bars, and cut up on the page. No famous break is anywhere in it.
+
+## What is withheld, and when it arrives
+
+Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the first time, on "bass" (first chorus) → the sub singing the two notes back → her, when it is the sub that calls (last chorus) → nobody (the end). Nobody on the right-hand side is heard as a person until the last line of the song.
+
+## Decisions
+
+- Made-up people only, from the voices lane's syllables (`VOICES/people`), through `players/square.py`. No real singer.
+- The hook, three rounds, listeners told only the scene. Round 1, twelve: "come in, come in" first, "don't get up" second. "The person in the empty chair actually has somewhere to come in." So the second call is sometimes left empty. Round 2, six: "come in, come in, the dead sing bass, don't get up, don't get up" first, both times it was in the pile; "send the second *up* to the high note and cut it dead". Round 3, four, one of them the second half of the chorus: "come in / (hole) / the dead come in from underneath" first, both times it was in the pile ("I can summon the whole call-and-answer shape immediately"); then the clipped "up"; the old version last. "Put *in* an octave below its first appearance and cut it off… for just an instant, she's singing their part." Done: cut off in the first two choruses, and in the last one she stays down there. The chorus is the clipped "up" half and then this.
+- One word changes in the last chorus: "I kept the low one warm" is "you kept the low one warm".
+- The title first got a big falling tune of its own (`plunge`). It came tenth of twelve. It is now the line the call lands on.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+
+## Sounds used
+
+| Sound | Source | Licence |
+| --- | --- | --- |
+| The break, kick, snare | the live kit, `banks/drums`; hands from the Groove MIDI Dataset | CC0; CC BY 4.0 (credit in banks/README.md) |
+| Feet | `banks/guests/people` | CC0 |
+| Chair, breath, a step | FSD50K, see `found/SOURCES.json` | CC0 |
+| The square | people who don't exist, made in the voices lane from VCTK talkers | CC BY 4.0 (VCTK) |
+| Sub | ours, `players/floor.py` | ours |

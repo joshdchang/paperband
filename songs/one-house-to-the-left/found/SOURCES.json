@@ -1,0 +1,51 @@
+{
+ "bell1": {
+  "by": "dsp9000",
+  "file": "bell1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 76405",
+  "title": "Old Church Bell.wav"
+ },
+ "bell2": {
+  "by": "Thejack288",
+  "file": "bell2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 153580",
+  "title": "Church Bell sound.wav"
+ },
+ "bell3": {
+  "by": "Ittaisha",
+  "file": "bell3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 383192",
+  "title": "Church Bell"
+ },
+ "bell4": {
+  "by": "suonidigenova",
+  "file": "bell4.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 55044",
+  "title": "church_bell.wav"
+ },
+ "bell5": {
+  "by": "Julien Matthey",
+  "file": "bell5.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 127858",
+  "title": "JM_AMB_EXT_Church Bell - 06PM.wav"
+ },
+ "ship": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "ship.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Creaks",
+  "title": "R28-03-Large Wood Ship Creaking"
+ },
+ "wood": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "wood.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_3",
+  "title": "R22-45-Big Wood Creaks"
+ }
+}

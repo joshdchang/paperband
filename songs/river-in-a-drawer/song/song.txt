@@ -1,0 +1,160 @@
+# River in a Drawer. Everything that plays is on this page except the first six seconds, which are a game with no bars in it (band.py, "opening").
+#
+# Two sisters, face to face. The rule is "don't you miss me". The hands meet on MISS, every time. The third time her voice is late for them.
+# hands: T thighs, O own, R right to right, L left to left, B both, K backs, A only her own, M the miss. soundings/players/hands.py
+# bass: a note where it is struck; "bend" is where it slides to without being struck again. 2 is home, D.
+bpm 88
+key C
+form open 2, fall 1, v1 8, c1 8, v2 8, c2 8, who 8, v3 8, c3 8, c4 8, miss 3
+
+== open 1-2
+chords   Dm|Dm
+
+# The floor goes. The game starts again as if nothing had happened, slowly.
+== fall 1
+chords   Dm
+bass     2'--------------
+bend     ..2.............
+hands    ........O...R...
+sing     ..............2-
+words    my
+
+# Fourteen syllables a line, the oldest line there is. RIVer and DRAWer come early, and then the hands meet.
+== v1 1-4
+chords   Dm|Am|F|Am
+sing     6--56-76---54-3-|5--43-23----..2-|6--56-71'--65-4-|5--46-56---.....
+words    MO ther had a RIV er and she KEPT it in a DRAWER / she FED it with a TEA spoon and the RIV er WAN ted MORE
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...|T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...
+bass     2-----..2---....|................|2-----..2---..2-|................
+bend     ................|................|................|................
+door     8...............|................|8.........5.....|................
+== v1 5-8
+chords   F|C|G|Dm
+sing     1'-7-6-5-----.5-|6--5-4-3---.2-3-|4--34-51'--65---|4--31-2---..1-2-
+words    ONE for the SALT and ONE for the DOOR / and you NEV er put your HAND in to SEE what it's FOR / don't you
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.O.L.O.|T.O.R.O.B.......|........B.RLB...
+bass     4-----..4---....|1-----..1---....|5---------------|2---............
+bend     ................|................|............2...|................
+door     8.....5.........|8.....5.........|8...............|................
+
+# The hands answer her: one, and three. She asks who it is.
+== c1 1-4
+chords   F|C|Bb|F
+sing     6---5-3-....2-3-|1'--6-5-....5-1'|..4'--2'1'--6---|2'--6-1'--......
+words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
+hands    B.....O.B.RLB...|B.....O.B.RLB...|B.....O.B.O.R.O.|T.O.R...B.RLB...
+bass     4-----..4---4-..|1-----..1---1-..|7b,-------------|4-----..4---....
+bend     ................|................|........4.......|................
+door     9.....6...7.....|9.....6...7.....|9...............|8.....6...7.....
+spoon    ................|..5...5...5...5.|................|..5...5...5...5.
+== c1 5-8
+chords   C|F|Bb|Dm
+sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----..........2-
+words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM my
+hands    T.O.R.O.L.O.....|B.....O.B.RLB...|B.........O.....|....O.O.OROLOROL
+bass     1-----..1-------|4-----..4---4-..|7b,...1---------|2'--------------
+bend     ................|................|................|..2.............
+door     8.....6...7.....|9.....6...7.....|9...8...........|9...............
+spoon    ..5...5...5...5.|..5...5...5...5.|................|................
+
+# Her sister's button. The bass walks now, and there is a click of a button against teeth.
+== v2 1-4
+chords   Dm|Am|F|Am
+sing     6--71'-65--43-2-|4---5---3-----2-|6--71'-65---4-3-|4---3-1-2-----..
+words    SIS ter had a BUT ton / off a DROWNED man's COAT / she KEPT it in her CHEEK and it WENT DOWN her THROAT
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...|T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...
+bass     2--.2-..2---5-6-|6,-----.6,--..1-|2--.2-..2---5-6-|6,---...........
+bend     ................|................|................|................
+door     9.....6...6.....|9...............|9.....6...6.....|9...............
+teeth    ................|............6.4.|................|............6.45
+== v2 5-8
+chords   F|C|G|Dm
+sing     1'-7-6-5----4-5-|6--5-4-3-----.3-|4--34-51'---6-5-|4--31-2---..1-2-
+words    TWO for the FER ry and NONE for the BOAT / and EV ery TIME she LAUGHS you can HEAR some thing FLOAT / don't you
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.O.L.O.|T.O.R.O.B.......|........B.RLB...
+bass     4--.4-..4---....|1--.1-..1---....|5---------------|2---............
+bend     ................|................|............2...|................
+door     9.....6...6.....|9.....6...6.....|9...............|................
+
+== c2 1-4 like c1 1-4
+words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
+crowd    6---5-3-........|1'--6-5-........|..4'--2'1'--6---|................
+crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
+== c2 5-8 like c1 5-8
+sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----............
+words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM
+crowd    ................|6---5-3-........|4'..4-3---1-2---|----............
+crowd:   MISS me ~ MISS! you HAVE to SWIM
+
+# Nobody plays but the backs of their hands. Then for the first time the other one answers.
+== who 1-4
+chords   Dm|Dm|Bb|Am
+sing     6-5-3-2-4---3---|6-5-3-2-5---7b--|4-6---4-1'--....|7b6-5-3-------..
+words    SAY it with your HANDS SHUT_ / SAY it with your MOUTH FULL_ / my HAND / your HAND NOTH ing be TWEEN
+hands    ....K.......K...|....K.......K.K.|....K.......K...|....K...........
+bass     2---------------|................|7b,-------------|6,--------------
+bend     ................|................|................|................
+door     5...............|................|................|................
+== who 5-8
+chords   Bb|Bb|Dm|Dm
+sing     2'--6-1'--......|4-5-6-1'2'----..|................|..............2-
+words    WHO'S it NOW WHO was it THEN ~ i
+other    ............2---|--..............|....2'------1'6-|----............
+other:   YOU ME ~ ~
+hands    ................|................|................|....O.O.OROLOROL
+bass     7b,-------------|----........----|2---------------|2'--------------
+bend     ................|................|................|..2.............
+door     8...............|................|................|9...............
+
+# Straight now, too quick for anything else. They take a line each. Both of them have a sister.
+== v3 1-4
+chords   Dm|Am|F|Am
+sing     6-5-6-7-1'6-5-4-|5-4-3-----......|................|................
+words    HAD a SIS ter and my SIS ter HAD one TOO
+other    ................|................|6-5-6-7-1'6-5-6-|1'6-5-4-6-------
+other:   ONE of them was FAST er and the OTH er one was YOU
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...|T.O.R.O.B.O.L.O.|T.O.R.O.B.RLB...
+bass     2-....2-2---2-..|6,-....6,6,-----|4-....4-4---4-..|6,-....6,6,-----
+bend     ................|................|................|................
+door     9.....7...7.....|9.....7...7.....|9.....7...7.....|9.....7...7.....
+spoon    ..5...5...5...5.|%|%|%
+== v3 5-8
+chords   F|C|Bb|Dm
+sing     1'6-7-5---4-....|1'7-6-4-----..3-|4-5-6-2'------5-|4---3-1-2---1-2-
+words    ONE for the TEA spoon ONE for the SHOE / i PUT up my HAND and YOUR hand GOES THROUGH / don't you
+other    ................|................|..............5-|4---3-1-2-------
+other:   and YOUR hand GOES THROUGH
+hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.O.L.O.|T.O.R.O.B.......|A.......A.......
+bass     4-....4-4---4-..|1-....1-1---1-..|7b,-------------|2---............
+bend     ................|................|................|................
+door     9.....7...7.....|9.....7...7.....|9...............|................
+spoon    ..5...5...5...5.|%|................|................
+
+== c3 1-4 like c2 1-4
+other    ................|................|................|............2---
+other:   YOU
+== c3 5-8 like c2 5-8
+sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----........1-2-
+words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't you
+other    ........2'--....|................|................|................
+other:   ME
+# The last time round nobody waits for anybody.
+== c4 1-4 like c3 1-4
+hands    B.O.R.O.B.RLB.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.RLB.O.
+door     9.....7...8...6.|9.....7...8...6.|9.....7...8...6.|9.....7...8...6.
+spoon    5.5.5.5.5.5.5.5.|%|%|%
+== c4 5-8 like c3 5-8
+chords   C|F|Bb|Bb
+sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------......5-1'
+words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM don't YOU
+hands    B.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|BOROBOLOBOROBOLO
+bass     1-----..1-------|4-----..4---4-..|7b,...1---------|7b,---..7b,-5-6-
+door     9.....7...8...6.|9.....7...8...6.|9...8.....8...6.|9...7...8...8.8.
+crowd    ................|6---5-3-........|4'..4-3---1-2---|------......5-1'
+crowd:   MISS me ~ MISS! you HAVE to SWIM don't YOU
+spoon    5.5.5.5.5.5.5.5.|%|%|%
+
+# Where the word would be, the hands miss. Then one of them goes on. The holes are where the other hand was.
+== miss 1-3
+chords   Dm|Dm|Dm
+hands    M...............|A...........A...|........A.......

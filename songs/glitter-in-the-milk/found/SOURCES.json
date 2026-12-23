@@ -1,0 +1,142 @@
+{
+ "bottlenoise": {
+  "by": "sgarrison2127",
+  "file": "bottlenoise.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 174749",
+  "title": "bottle noise.aif"
+ },
+ "compressor": {
+  "by": "lmbubec",
+  "file": "compressor.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 118804",
+  "title": "15_Air_Compressor_On_Off.wav"
+ },
+ "cowshed": {
+  "by": "swiftoid",
+  "file": "cowshed.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 182506",
+  "title": "Cow Shed with Birds"
+ },
+ "door": {
+  "by": "Qat",
+  "file": "door.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 107640",
+  "title": "door-open.wav"
+ },
+ "fridge": {
+  "by": "Snake16547",
+  "file": "fridge.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 433998",
+  "title": "Retro Fridge"
+ },
+ "gendown": {
+  "by": "ReadeOnly",
+  "file": "gendown.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 186938",
+  "title": "engine2_down.wav"
+ },
+ "genoff": {
+  "by": "simplen00b",
+  "file": "genoff.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 182328",
+  "title": "gen_off.wav"
+ },
+ "glasD1": {
+  "by": "prodepha",
+  "file": "glasD1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 339640",
+  "title": "Glas D1.wav"
+ },
+ "glasD8": {
+  "by": "prodepha",
+  "file": "glasD8.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 339641",
+  "title": "Glas D8.wav"
+ },
+ "glasH5": {
+  "by": "prodepha",
+  "file": "glasH5.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 339657",
+  "title": "Glas H5.wav"
+ },
+ "glasT1": {
+  "by": "prodepha",
+  "file": "glasT1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 339654",
+  "title": "Glas T1.wav"
+ },
+ "glasT5": {
+  "by": "prodepha",
+  "file": "glasT5.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 339656",
+  "title": "Glas T5.wav"
+ },
+ "gymlights": {
+  "by": "OBXJohn",
+  "file": "gymlights.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 262510",
+  "title": "Gym Lights Powering Up"
+ },
+ "knocks": {
+  "by": "RutgerMuller",
+  "file": "knocks.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 103998",
+  "title": "Wood_Knocks.aif"
+ },
+ "knocks2": {
+  "by": "RutgerMuller",
+  "file": "knocks2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 103999",
+  "title": "Wood_Knocks_2.aif"
+ },
+ "knocks3": {
+  "by": "RutgerMuller",
+  "file": "knocks3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 104000",
+  "title": "Wood_Knocks_3.aif"
+ },
+ "milkbottles": {
+  "by": "waterboy920",
+  "file": "milkbottles.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 67041",
+  "title": "Milk bottles_1.wav"
+ },
+ "pump": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "pump.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Machines_1",
+  "title": "R16-26-Water Pump"
+ },
+ "slide3": {
+  "by": "Sandermotions",
+  "file": "slide3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 234303",
+  "title": "Slidingdoor open 3 times.WAV"
+ },
+ "slideclose": {
+  "by": "Sandermotions",
+  "file": "slideclose.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 234304",
+  "title": "Slidingdoor close.WAV"
+ }
+}

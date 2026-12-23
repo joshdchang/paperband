@@ -25,7 +25,7 @@ from typing import Callable, NamedTuple
 
 from .. import ledger
 
-HOMES = "keys small_kit big_kit reeds felt strips horns harp bassist guests".split()  # looked through in this order the first time a name is asked for
+HOMES = "keys small_kit big_kit reeds felt strips horns harp bassist synth".split()  # looked through in this order the first time a name is asked for
 KNOWN = {}
 
 

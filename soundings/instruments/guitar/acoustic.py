@@ -1,8 +1,8 @@
 """Acoustic guitar, and one electric that glides.
 
-For a new song say body="wood" to strum: the string model under a hand that phrases, with the tone the records he loves share. One picked guitar that carries a song, alone or
-under a singer, is body="measured": guitar/flattop.py, six strings with fingers on them and a measured body. Picked guitars behind another guitar are "wood" too. The defaults are the older instruments, kept because
-finished songs are played on them. Recorded strings, every fret at three strengths from 24-bit originals, were built and heard against "wood" four times and lost every time:
+For a new song say body="wood" to strum: the string model under a hand that phrases, with the tone the records he loves share. One picked guitar that carries a song, alone,
+under a singer or behind another guitar, is body="measured": guitar/flattop.py, six strings with fingers on them and a measured body, and "twelve" is that with twelve. The measured strings,
+strummed, lost every listen to "wood", about eighteen of them. The defaults are the older instruments, kept because finished songs are played on them. Recorded strings, every fret at three strengths from 24-bit originals, were built and heard against "wood" four times and lost every time:
 "different recorded sound triggered", "an electric, amplified twang". One string at a time is not a guitar.
 
 strum    a steel-string guitar recorded one string at a time, and a wrist
@@ -15,7 +15,7 @@ Hands are written as {chord name: [(sixteenth, shape), ...]}, shapes low string 
 moves one finger, which is most of what makes a repeated pattern bearable."""
 import json
 from dataclasses import replace
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import numpy as np
 import soundfile as sf
@@ -23,6 +23,7 @@ from scipy.interpolate import PchipInterpolator
 
 from ... import BANKS, ledger
 from ..guitar import STANDARD, Pluck, flattop, resonance
+from ..guitar.family import TWELVE
 from ..guitar.flattop import Touch
 from ..guitar.hand import Hand, Planned, force
 from ... import SR
@@ -299,8 +300,8 @@ def followed(strokes, grips):
     return out
 
 
-def fingered(strokes, rng, uneven=1.0):
-    """Strokes as fingers on strings. Thumb on the low three, then one finger a string; force, colour and place always move together, as they do in one hand.
+def fingered(strokes, rng, uneven=1.0, whose=(THUMB, THUMB, THUMB, INDEX, MIDDLE, RING)):
+    """Strokes as fingers on strings. whose: the finger each string belongs to, thumb on the low three; force, colour and place always move together, as they do in one hand.
 
     uneven: how unlike each other two notes are. Beside a real player (9 of 10 for a person, ours 4) the fingers were what was missing: that player's notes differ by 4.7 dB from one to
     the next, and in brightness by 20 dB from the dull to the pinched. Some are caught by the nail and choke, some only brushed, and a finger put down early for its next note
@@ -308,7 +309,7 @@ def fingered(strokes, rng, uneven=1.0):
     arm = rng.uniform(0, 6)
     last, out, mood = {}, [], np.zeros(4)
     for i, (t, s, m, down, v, lead) in enumerate(strokes):
-        tip = THUMB if s < 3 else (INDEX, MIDDLE, RING)[s - 3]
+        tip = whose[s]
         place, slip, width, angle, rest = TIPS[tip]
         since = t - last.get(s, t - 2)
         last[s] = t
@@ -333,7 +334,7 @@ def fingered(strokes, rng, uneven=1.0):
     return out
 
 
-def plucked(strokes, grips, tuning, end, seed, begin=0.0, squeeze=1.5, life=1.0, sway=0.0, hears=(), uneven=1.0, **air):
+def plucked(strokes, grips, tuning, end, seed, begin=0.0, squeeze=1.5, life=1.0, sway=0.0, hears=(), uneven=1.0, tone=(), **air):
     """The same strokes, phrased, by four fingers on a guitar that keeps ringing. When a finger comes down on a string that is still ringing, or leaves it, and
     nobody plucks it there, that is a hammer-on or a pull-off: write it as a second shape inside the bar. life, sway, hears: phrased(). uneven: fingered(). The rest goes to flattop.play."""
     rng = np.random.default_rng(seed + 5)
@@ -348,7 +349,7 @@ def plucked(strokes, grips, tuning, end, seed, begin=0.0, squeeze=1.5, life=1.0,
                 hammered.append((t, s))
                 fret = 2 ** (-(max(a, b) - tuning[s]) / 12)
                 touches.append(Touch(s, t + .003, before[-1].force * (.5 if b > a else .4), fret * .955, .0011 if b > a else .0007, .008, .15 if b > a else 1.2, .0025, 0., 0.))
-    return near(flattop.play(touches, grips, tuning, round(end * SR), seed, hammered=hammered, **air), None, squeeze, (bell(740, 5, 1), shelf(1500, 2.5)))
+    return near(flattop.play(touches, grips, tuning, round(end * SR), seed, hammered=hammered, **air), None, squeeze, (bell(740, 5, 1), shelf(1500, 2.5), *tone))
 
 
 def rung(strokes, grips, tuning, end, seed, begin=0.0, air=.16, squeeze=1.5, life=1.0, sway=0.0, hears=(), uneven=1.0):
@@ -397,8 +398,8 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
     """One continuous performance. tune: [(bar, beat, midi, beats, strength 14-46)], a melody the same hand plays on the top strings while the rest goes on. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)] or None.
     misses: a stroke that finds only damped strings still moves the hand, which changes every small unevenness after it. Honey in the Wires and
     Gold in the Throat were played that way.
-    body: "model" is the string model as Static has it. "wood" is the same strings phrased, with the hole in their tone filled: for a guitar with somebody in front of it, takes
-    what rung() takes. "measured" is flattop.py, the picked guitar for whatever it carries, and takes what plucked() takes."""
+    body: "model" is the string model as Static has it. "wood" is the same strings phrased, with the hole in their tone filled, and takes what
+    rung() takes: older than "measured", which beat it everywhere. "measured" is flattop.py, the picked guitar for every new song, and takes what plucked() takes; "twelve" is the same with twelve strings."""
     last = last or score.total
     tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
     begin = max(0, score.at(first) - .4)
@@ -428,7 +429,8 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
         return out
     strokes.sort(key=lambda r: r[0])
     if body != "model":
-        y = dict(wood=rung, measured=plucked)[body](strokes, grips, tuning, score.at(last) - begin + 4, seed, begin=begin, **air)
+        how = dict(wood=rung, measured=plucked, twelve=partial(plucked, kind=TWELVE, tone=(shelf(230, -3), shelf(1900, 5))))[body]
+        y = how(strokes, grips, tuning, score.at(last) - begin + 4, seed, begin=begin, **air)
         put(out, trim(y, .01, 1.2), begin)
         return out
     y = ringing(strokes, grips, tuning, score.at(last) - begin + 2.5, seed)

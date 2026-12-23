@@ -1,0 +1,65 @@
+{
+ "crack1": {
+  "by": "j_p_higgins",
+  "file": "crack1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 262635",
+  "title": "Ice Crack 1"
+ },
+ "crack4": {
+  "by": "j_p_higgins",
+  "file": "crack4.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 262632",
+  "title": "Ice Crack 4"
+ },
+ "deep": {
+  "by": "Ryding",
+  "file": "deep.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 94322",
+  "title": "fotsteg i djupsn\u00f6 1.wav"
+ },
+ "field1": {
+  "by": "jwb4",
+  "file": "field1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 135446",
+  "title": "ice1.wav"
+ },
+ "icestep": {
+  "by": "Anthousai",
+  "file": "icestep.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 405633",
+  "title": "footsteps - ice 02.wav"
+ },
+ "pass": {
+  "by": "Aurelon",
+  "file": "pass.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 422630",
+  "title": "Steps on snow passing by"
+ },
+ "snow6": {
+  "by": "MarcMatthewsMusic",
+  "file": "snow6.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 420552",
+  "title": "Footsteps_Snow_06.wav"
+ },
+ "snowwalk": {
+  "by": "XiiiSamples",
+  "file": "snowwalk.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 382275",
+  "title": "Footsteps in snow.wav"
+ },
+ "singinglake": {
+  "by": "National Park Service / Jennifer Jerrett",
+  "file": "singinglake.mp3",
+  "licence": "public domain (nps.gov Yellowstone Sound Library)",
+  "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-singinglake.htm",
+  "title": "Singing Lake"
+ }
+}

@@ -1,0 +1,130 @@
+"""A milking barn as a band: a row of pulsators, the pump they all hang on, and glass.
+
+A pulsator is a small valve on the vacuum pipe over each stall. It slides one way and back, about 60 to 70 times a minute, and milkers write it down as "kung-cha". Eight of them, each a sixteenth
+after the one before and each with a note of its own, are a sequencer: at 137 beats a minute one pulsation every two beats is 68.5 a minute, which is what a real one does.
+
+stalls   every machine in the row, from the moment it is switched on until it is switched off, each further away than the last
+pump     the hum everything hangs on: it climbs to its note when the switch is thrown, and falls when it is cut
+glass    a real milk bottle set down on a plank, tuned. A full one rings lower and shorter than an empty one"""
+from functools import lru_cache
+
+import numpy as np
+import soundfile as sf
+import soxr
+
+from .. import ledger
+from ..sound import render_voice
+from .. import SR, instruments
+from ..sound import band, bell, both, db, fx, put, room, shelf, silence, trim
+
+
+@lru_cache(None)
+def mono(path):
+    y, sr = sf.read(path, dtype="float32", always_2d=True)
+    return soxr.resample(y.mean(1), sr, SR).astype("f")
+
+
+def _speed(y, rate):
+    return soxr.resample(y, SR * rate, SR).astype("f")
+
+
+def _stroke(note, hard, back, wood, rng, air=.3, bar=.12):
+    """One stroke of a valve on a pipe: a knock, the note the pipe gives it, and the smallest breath of air. The air is over in a twentieth of a second and has nothing over 3 kHz, so it is never a hiss.
+    bar: how much of a real marimba bar is in the note. Much of it and a listening model hears a marimba and no machine."""
+    n = round(.26 * SR)
+    t = np.arange(n) / SR
+    k = np.zeros(n, "f")
+    a = wood[int(rng.integers(len(wood)))]
+    k[: min(n, len(a))] = a[:n]
+    k = band(k, 200, 5200)
+    f = 440 * 2 ** ((note - 69) / 12)
+    pipe = np.zeros(n)
+    for ratio, level, dies in ((.5, .35, .05), (1, 1, .045), (2.76, .3, .018), (5.4, .12, .008)):  # a short iron pipe held at both ends, shut up by the hose on it
+        pipe += level * np.sin(2 * np.pi * f * ratio * t) * np.exp(-t / (dies * (.6 if back else 1)))
+    from scipy.signal import fftconvolve
+    rung = fftconvolve(k * np.exp(-t / .012), pipe)[:n]
+    sung = instruments.play("marimba", [(0.0, note, .2, .35 + .5 * hard)], .4, seed=int(rng.integers(99)), who="stalls")[:n].mean(1) * np.exp(-t / .07) if bar else 0 * t
+    puff = band(rng.standard_normal(n).astype("f"), 600, 2600) * np.clip((t - .012) / .012, 0, 1) * np.exp(-np.maximum(0, t - .024) / (.014 if back else .026))
+    one = lambda x: x / (np.sqrt((x[: SR // 20] ** 2).mean()) + 1e-9)
+    y = one(rung) + (.75 if back else .55) * one(k * np.exp(-t / .02)) + (.5 if back else 1) * air * one(puff) + (bar * one(sung) if bar else 0)
+    return trim(y.astype("f"), .0008, .05) * .1 * hard
+
+
+def stalls(s, notes, on, off, woods, knocks, seed=3, every=2.0, apart=.25, back=-9.0, lean=None, far=1.0, loose=.0025, **stroke):
+    """notes: one for each stall, nearest first. on, off: beats from the start of the song at which each is switched on and off. woods, knocks: a recording of knocks on wood and the seconds they
+    fall at. every: beats a pulsation takes. apart: beats each is behind its neighbour. back: dB of the valve sliding home, half a pulsation later. lean: {stall: dB}. far: how fast the row walks away."""
+    rng, raw = np.random.default_rng(seed), mono(str(woods))
+    wood = [_speed(raw[round(a * SR): round((a + .2) * SR)], r) for a in knocks for r in (1.0, 1.12)]
+    out = silence(s.N)
+    for j, m in enumerate(notes):
+        dry = np.zeros(s.N, "f")
+        takes = {b: [_stroke(m if not b else m - 12, v, b, wood, rng, **stroke) for v in (.75, .85, 1.0)] for b in (0, 1)}
+        k = int(np.ceil((on[j] - j * apart) / every - 1e-6))
+        while (q := k * every + j * apart) < off[j] - 1e-6:
+            for b in (0, 1):
+                beat = q + b * every / 2
+                if beat >= off[j] - 1e-6:
+                    continue
+                t = s.at(0, beat) + rng.normal(0, loose)
+                y = takes[b][int(rng.integers(3))]
+                if not b:
+                    ledger.note("stalls", t, m, .15)
+                i = round(t * SR)
+                if 0 <= i < s.N - len(y):
+                    dry[i: i + len(y)] += y * db(back * b + (lean or {}).get(j, 0) + rng.normal(0, .8) + (2.5 if k * every <= on[j] else 0))
+            k += 1
+        away = far * j
+        y = both(band(dry, 180, max(1800, 11000 * .8 ** away)))
+        side = (-1) ** (j + 1) * .75 * .9 ** away
+        y = y * np.sqrt([1 - side, 1 + side]).astype("f")
+        put(out, y, 0, -1.3 * away)
+        put(out, room(y, 1.3, .9, 4200), 0, -13 + 1.0 * away)
+    return out
+
+
+def pump(s, hum, start, cut, note=36, up=2.4, down=4.2, chug=.3, seed=1, hz=49.4):
+    """hum: a recording of a motor whose lowest note is hz. start, cut: seconds. The tape is slowed and sped, so that everything in it climbs and falls together, as a motor does. chug: how much it leans on every half beat."""
+    raw = band(mono(str(hum)), 35, 900)[SR: -SR]
+    long = cut + down + .2 - start
+    step = 256
+    u = np.arange(0, long + .1, step / SR)
+    full = 440 * 2 ** ((note - 69) / 12) / hz
+    climb = 1 - np.exp(-u / (up / 3.2))
+    away = np.clip((u - (cut - start)) / down, 0, 1)
+    fall = (1 - away) ** 1.5
+    rate = full * np.maximum(.04, climb * fall)
+    need = int(rate.sum() * step) + SR
+    loop = raw
+    while len(loop) < need:  # laid over itself, a second at a time
+        f = np.linspace(0, 1, SR, dtype="f")
+        loop = np.concatenate([loop[:-SR], loop[-SR:] * (1 - f) + raw[:SR] * f, raw[SR:]])
+    y = render_voice(loop, np.stack([rate, np.ones(len(rate))], 1).astype("f"), step, round(long * SR))
+    t = np.arange(len(y)) / SR
+    beat = np.interp(t + start, [s.at(0, q / 2) for q in range(int(s.total * 8) + 2)], np.arange(int(s.total * 8) + 2)) % 1
+    y = y * (1 - chug * np.interp(beat, [0, .12, .8, 1], [0, .1, 1, 0])) * np.interp(t, u, np.clip(climb * 1.4, 0, 1) * np.maximum(0, fall) ** .6)
+    y = np.tanh(2.2 * y / (np.abs(y).max() + 1e-9)) * .12
+    out = silence(s.N)
+    put(out, trim(fx(both(y), bell(130, 2), shelf(1200, -6)), .02, .3), start)
+    return out + .35 * room(out, 1.4, 1.0, 1800)
+
+
+def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5):
+    """rows: [(seconds, midi, how full 0-1, dB, pan)]. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
+    raw, out = mono(str(bottles)), silence(s.N)
+    for j, (t, m, full, g, pan) in enumerate(rows):
+        a = knocks[j % len(knocks)]
+        y = _speed(raw[round((a - .004) * SR): round((a + .11) * SR)], 2 ** ((m - own) / 12))
+        n = round(2.6 * SR)
+        u = np.arange(n) / SR
+        ring = np.zeros(n, "f")
+        ring[: min(n, len(y))] = y[:n]
+        f = 440 * 2 ** ((m - 69) / 12)  # the recording is cut off by the next bottle: its own partials go on for as long as this one would have
+        for ratio, level, dies in ((1, 1, .55), (1.0165, .5, .42), (1.594, .32, .22), (2.42, .1, .1)):
+            ring += (.16 * level * np.sin(2 * np.pi * f * ratio * u + j) * np.exp(-u / (dies * (1 - .75 * full))) * np.clip((u - .001) / .003, 0, 1)).astype("f")
+        ring = band(ring, 300, 14000 * (1 - .7 * full))
+        if wood is not None:
+            k = band(wood[0][round(wood[1] * SR): round((wood[1] + .2) * SR)].copy(), 80, 900)
+            ring[: len(k)] += .35 * k / (np.abs(k).max() + 1e-9) * np.exp(-np.arange(len(k)) / SR / .05).astype("f")
+        put(out, trim(both(ring), .0005, .3) * .25, t, g, pan)
+        ledger.note("glass", t, m, .4)
+    return out + wet * room(out, 1.6, 1.0, 6500)

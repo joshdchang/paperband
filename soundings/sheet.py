@@ -21,7 +21,7 @@ lights going out one by one. On a page you see that before you hear it, and you 
     == hook 3-4 like hook 1-2                       the same page again, except the rows written here; "chime off" takes a player out
 
 Notes are steps of the key, 1 to 7: ' an octave up, , an octave down, # and b as usual, written after the note. They may sit on the dashes: 5'-- is as long as 5---.
-A bar may also be written in 8 or 4 characters when nothing happens faster than that. Rows starting with # are remarks.
+A bar may also be written in 8 or 4 characters when nothing happens faster than that. "beats 4 4 5" at the top makes bars of those lengths in turn, four, two or one characters a beat; "middle 65" says which midi note her 1 is. Rows starting with # are remarks.
 A rest of an eighth or more is a breath. A "/" among the words is a breath with no rest."""
 import re
 from dataclasses import dataclass
@@ -98,8 +98,10 @@ class Sheet:
             else:
                 k, _, v = row.strip().partition(" ")
                 head[k] = head[k] + " " + v if k in head else v
-        self.key = head["key"].strip()
+        self.key, self.uneven = head["key"].strip(), "beats" in head
+        sizes = sorted({4, 8, 12, 16, 24, 32} | {int(q) * k for q in head.get("beats", "4").split() for k in (1, 2, 4)})
         self.tonic = TONIC[self.key[0]] + self.key.count("#") - self.key[1:].count("b")
+        middle = middle if middle is not None else int(head["middle"]) if "middle" in head else None
         self.middle = middle if middle is not None else 48 + self.tonic + (12 if self.tonic < 4 else 0)
         form = [(k, int(v)) for k, v in (q.split() for q in head["form"].split(","))]
         first, at = {}, 0
@@ -155,8 +157,8 @@ class Sheet:
                         c = self.cells.get((name, bars[i] - back), "")
                     if name not in ("chords",) and not name.endswith("~"):
                         under = len(self.cells.get((name[:-1], bars[i]), "")) or 16  # how hard: always in the columns of the notes above it, however short the row was left
-                        width = under if name.endswith("!") and len(c) <= under else next((w for w in (4, 8, 12, 16, 24, 32) if len(c) <= w), None)
-                        if c and len(c) not in (4, 8, 12, 16, 24, 32):
+                        width = under if name.endswith("!") and len(c) <= under else next((w for w in sizes if len(c) <= w), None)
+                        if c and len(c) not in sizes:
                             if name.endswith("!"):
                                 c = c.ljust(width)
                             else:
@@ -167,6 +169,8 @@ class Sheet:
         bars = [self.cells.get(("chords", b)) for b in range(self.total)]
         need(all(bars), lambda: f"no chord for bar {next(self.name(b) for b in range(self.total) if not bars[b])}")
         need(not (gone := [b for b in range(self.total) if bars[b] not in chords]), lambda: f"{path.name}: {self.name(gone[0])} is {bars[gone[0]]!r}, and song/score.py has no chord of that name")
+        if "beats" in head:
+            how["meter"] = [int(q) for q in head["beats"].split()]
         self.score = Score(float(head["bpm"]), form, bars, chords, lead=lead, tail=tail, **how)
         self._tune, self._said = self._sung(words)
 
@@ -195,6 +199,9 @@ class Sheet:
         seen("row", "sing")
         return self._said
 
+    def beats(self, bar):
+        return self.score.meter(bar) if self.uneven else 4
+
     def events(self, name):
         """Everything one row says, in order. A note held over the bar line is one event."""
         out, now = [], None
@@ -203,7 +210,7 @@ class Sheet:
             if not c:
                 now = None
                 continue
-            hard, step = self.cells.get((name + "!", bar), "").ljust(len(c)), 4 / len(c)
+            hard, step = self.cells.get((name + "!", bar), "").ljust(len(c)), self.beats(bar) / len(c)
             for i, ch in enumerate(c):
                 if ch in "-',#b" and (ch != "b" or now):
                     if now:
@@ -328,7 +335,7 @@ class Sheet:
         lines, now, end = [], [], None
         for e in got:
             w, cut = mine[id(e)]
-            q = e.bar * 4 + e.beat
+            q = (float(self.score._b[e.bar]) if self.uneven else e.bar * 4) + e.beat
             if now and (cut or q - end >= .5 - 1e-6):
                 lines.append(now)
                 now = []
@@ -364,14 +371,14 @@ class Sheet:
     def page(self, section, a=1, z=None, wide=4):
         """The page as it plays, every bar written out: her words over her notes over everybody."""
         first, n = self.score.form[section]
-        z, out = z or n, []
+        z, out, col = z or n, [], 4 * max(self.beats(b) for b in range(first, first + n))
         for b0 in range(first + a - 1, first + z, wide):
             bars = range(b0, min(b0 + wide, first + z))
-            rows = [("", "|".join("1...2...3...4..." for _ in bars)), ("chords", "|".join(self.score.bars[b].ljust(16) for b in bars))]
-            line, at = [" "] * (17 * len(bars) + 60), -1
+            rows = [("", "|".join("1...2...3...4...5...6...7...8..."[:4 * self.beats(b)].ljust(col) for b in bars)), ("chords", "|".join(self.score.bars[b].ljust(col) for b in bars))]
+            line, at = [" "] * ((col + 1) * len(bars) + 60), -1
             for e, w in self.said:
                 if e.bar in bars:
-                    i = max((e.bar - b0) * 17 + round(e.beat * 4), at + 1)
+                    i = max((e.bar - b0) * (col + 1) + round(e.beat * 4), at + 1)
                     line[i: i + len(w)] = w
                     at = i + len(w)
             rows += [("words", "".join(line).rstrip())]
@@ -379,19 +386,20 @@ class Sheet:
                 if any(self.cells.get((k + q, b), "").strip(". ") for b in bars for q in ("", "~")):
                     for q in ("", "!", "~"):
                         if any((k + q, b) in self.cells and self.cells[k + q, b].strip(". ") for b in bars):
-                            rows.append((k + q, "|".join(stretch(self.cells.get((k + q, b), ""), q) for b in bars)))
+                            rows.append((k + q, "|".join(stretch(self.cells.get((k + q, b), ""), q, self.beats(b)).ljust(col) for b in bars)))
             out.append(f"== {section} {b0 - first + 1}-{bars[-1] - first + 1}   {self.score.at(b0):.1f} s\n" + "\n".join(f"{k:9s}{v}" for k, v in rows))
         return "\n\n".join(out)
 
 
-def stretch(c, kind=""):
-    """Any bar as 16 characters, so everything lines up."""
+def stretch(c, kind="", beats=4):
+    """Any bar as four characters a beat, so everything lines up."""
+    full = 4 * beats
     if kind == "~":
-        return c.ljust(16)
-    if len(c) in (4, 8):
-        k = 16 // len(c)
+        return c.ljust(full)
+    if len(c) in (beats, 2 * beats):
+        k = full // len(c)
         return "".join(ch + ("-" if ch not in ". " else ch) * (k - 1) for ch in c)
-    return (c or "." * 16).ljust(16, ".")
+    return (c or "." * full).ljust(full, ".")
 
 
 if __name__ == "__main__":  # soundings read SECTION [first-last]

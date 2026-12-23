@@ -1,0 +1,64 @@
+# The Shape of a Deer
+
+Street-corner doo-wop and the German motorway beat. 23 December 2026, one of eight made in one night.
+
+**The idea in one sentence.** The joints in a concrete road go da-DUM under the front and back wheels, and it is a man's voice saying, over and over, the name of whoever isn't in the passenger seat.
+
+## What he asked for
+
+> "I want each of them to be a fusion of something… taking 2 elements and going really deep and confidently into each of them… not overdoing it… I think the most important part is the intro, and the ending, and everything else can come through, through that… They should feel momentous,
+> like something you kind of are just hooked immediately."
+
+> "I think you're making your lyrics too, like, sappy in narrative. Instead of something sort of interesting and direct. And mystical almost."
+
+## Where the two worlds touch
+
+**The arithmetic is true.** A car's wheels are about 2.75 m apart. At 62 mph that is a tenth of a second: a sixteenth note at 150 beats a minute. Slabs of 22 m then come every two beats, 75 times a minute, which is a resting heart and the tempo of a slow doo-wop
+ballad. So one road is both songs at once: the motorway beat at 150 and the stairwell ballad at 75. Slow the car and both gaps shrink together, so it says da-DUM at any speed. The song's clock is the car's speed, even acceleration in, even braking out (`song/score.py`).
+
+**The harmony touches too.** Doo-wop's four chords (I vi IV V) go by over a bass that never leaves one note, which is what the German bands did with a bass. The street groups' chords become weather over a road.
+
+**And the tyres.** The one steady recording of driving we have rings, bent up three and a third semitones, on F, F and A (measured). At full speed the road is in the key; until then it is on its way there.
+
+## The two worlds
+
+**Doo-wop, before the record companies.**
+- Groups rehearsed "in locations that provided echoes": hallways, school bathrooms, under bridges, stairwells, subway platforms between trains. The echo was free and stood in for the band ([Britannica, quoted here](https://www.dailykos.com/stories/2020/6/28/1954859/-Remembering-the-doo-wop-sounds-that-rang-from-every-urban-street-corner), [NPR](https://www.npr.org/2012/09/06/160670863/harmony-teenagers-and-the-complete-story-of-doo-wop)).
+- "In the Still of the Night" was cut in a church basement in New Haven with four of the five singers ([Wikipedia](https://en.wikipedia.org/wiki/In_the_Still_of_the_Night_(The_Five_Satins_song))).
+- The Flamingos' "I Only Have Eyes for You": Terry Johnson had the chords in a dream and woke the others at four in the morning. **Each singer sang a different consonant (goo, boo, loo, shoo) so that nobody could pick out a word.** Backing singers on one microphone, the bass on a pile of
+  phone books to reach it, a great deal of reverb on them and little on the lead; brushes; the piano kept to the fifth of the chord ([Sound on Sound](https://www.soundonsound.com/techniques/classic-tracks-flamingos-only-have-eyes-you)). Used here: `SYL` in `song/voice.py`, and wet voices behind a dry lead.
+- Gerald Gregory's bass line in the Spaniels "actually sounded like an instrument", and was there "to keep everyone on pitch" ([Unca Marvy](https://www.uncamarvy.com/Spaniels/spaniels.html)).
+- What outsiders get wrong: jolly. The best ones are eerie, slow and full of air.
+
+**Motorik.**
+- Klaus Dinger never called it that. He said "lange Gerade" or "endlose Gerade", long straight, endless straight, and "that sounds more like a machine, and it was very much a human beat"; "it's essentially about life, how you have to keep moving" ([Wikipedia](https://en.wikipedia.org/wiki/Motorik), [Far Out](https://faroutmagazine.co.uk/from-neu-to-king-gizzard-what-is-motorik-beat/)).
+- No fills, no showing off, the same bar all the way. So here: **no fill and no stop anywhere between pulling away and braking.** Whatever lifts has to be done by somebody else.
+- "Hallogallo" is "a strong forward movement, and then adding what we called clouds, colours on top"; Conny Plank turned the tape round while Rother was overdubbing, and he played to it backwards ([Electronic Sound](https://www.electronicsound.co.uk/features/landmarks/hallogallo), [The Stranger](https://www.thestranger.com/music/german-guitar-god-michael-rother-goes-deep-on-neu-bandmate-klaus-dinger-producer-conny-plank-hallogallo-and-more-39131187/)).
+- Kraftwerk on "Autobahn": "adjusting the suspension and tyre pressure, rolling on the asphalt… when the wheels go onto those painted stripes" ([Far Out](https://faroutmagazine.co.uk/autobahn-words-of-kraftwerk/)). We start from the joints instead, and with no car door: theirs opens with one.
+- What outsiders get wrong: robots. It is a person who has decided not to stop.
+
+The joint sound itself is real engineering: a tyre slaps the far side of the gap, and drivers notice it over about 40 mph ([FHWA and ACPA papers](https://pure.psu.edu/en/publications/effects-of-contraction-joint-width-fill-condition-faulting-and-be/)).
+
+## Decisions
+
+- **The name is never said.** "The road says your name in two pieces" is the only clue, and the bass man has been saying it since the first second.
+- **The ending.** The car takes 2.94 slabs to stop, so the front wheels go over the last joint and the back ones don't. The road stops in the middle of the name: "da". Nothing. The engine ticks as it cools, each wait longer than the last. When you are waiting for a tick that doesn't come, somebody says the other half,
+  very quietly, not in the stairwell and not under the floor: from the passenger seat. Before that the brakes cut the chorus one word short, "who left the lights on in", so the word everybody is waiting for is the one that comes from the seat.
+- Planted for it: the belt light "says there's somebody there", the girl at the toll booth charges for two.
+- **What is in the seat is a lamp.** It was a coat until the parent agent, reading all eight songs, found five with a coat in. A table lamp with the belt on sits up better than a person did, trips the belt light, and makes the hook plain: somebody left the lights on in it.
+- **Something interrupts the question every time, on the highest note there is:** the moon in the seat, the lamp in the car, the peach in the door, and in the end a real deer in the road, to the same four notes.
+- The shape of a deer is cut off twice: in the dark, "the shape of a", and the lights come back on.
+- The bass stands on F from the lock to 1:31. It moves for the first time when nobody is singing (`clouds`), and again in the last chorus.
+- Nobody dies. The hole in the road is only a shape.
+
+## The hook
+
+Round one, twelve hooks (`song/hooks/1-twelve.txt`), listener `grove-149`. The hidden pair tied and it said they were identical. First: "Who left the lights on in you", "an irresistible little dip and rebound… I think I'd still be singing it in the morning". Second, both times, the coat: "the most convincing human speech here… I find this the most moving
+of the thirteen". Last: "the road says your name in two pieces", so that is a verse line. My own favourite, "Deer in the road, don't look at me like you know me", came in the middle twice. Its advice: leave out the line after the third question and let the last "you" go up and stay.
+
+Round two, eleven versions of that question (`song/hooks/2-eleven.txt`), listener `nettle-816`. It called the hidden pair (`b` and `j`) identical and put them level. First: the one where somebody breaks in with "deer in the road" and then asks again. "The high interruption startled me. When the tune returned, she seemed to be
+addressing somebody else… the return means something different because of what happened in between." Its one change was taken: the very last "you" leaps to the note that began "deer", with nothing after it. Of the version that stops at "on" it said "my mind keeps supplying the missing 'in you'", which is how the song now ends.
+
+## Sounds
+
+All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.

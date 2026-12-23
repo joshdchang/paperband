@@ -62,7 +62,7 @@ Microphones keep their recorded time offsets.
 | `sub_synth` (`sub`) | any | **synthesized**: sine with tanh saturation, every note folded into 30-60 Hz | - |
 
 Seven more answer to the same call and are played by `guests.py`, which says what each takes besides notes: `harmonium` and `accordion` (`bellows`), `piano_felt` (`pedal`), `tape_flutes`,
-`tape_strings`, `synth_bass` and `synth_poly` (`filter`). `kit.play` also knows `stomps` and `claps_all`, a stem each. Their recordings are the bank `guests`.
+`tape_strings` (`wide`, `pedal`). `synth` is a synthesiser, in `synth.py`: ten patches (`patch`), a hand on the filter (`knob`), a `gate`, and any setting turned for once. `kit.play` also knows `stomps` and `claps_all`, a stem each. Their recordings are the bank `guests`.
 `python -m soundings.band.show FOLDER [NAME ..] [solo]` renders each of them in a small band; `python -m soundings.listen.blind players a.wav ..` prepares that for somebody who can hear.
 What blind listeners said is at the end of this page.
 
@@ -223,7 +223,7 @@ and the drums 3 to 5, so that is the bar. A listening model said these things; n
 | `piano_felt` | 7, then 6 to **8** | "Believable differences in emphasis, soft attacks and overlapping ringing notes" |
 | `stomps`, `claps_all` | 7 and 6; 8 and 7; **7 and 6** alone, 3 to 6 under a full kit | "People dancing on a wooden floor in a crowded pub." Too loud, they are "somebody moving furniture" |
 | `tape_flutes`, `tape_strings` | 3, **3** | "Several keys being held down together", which is what it is. Not a stand-in for flutes or strings |
-| `synth_bass`, `synth_poly` | 2, **2** | Heard as a synth, and meant to be: "as a deliberate synthesizer sound, it works" |
+| `synth_bass`, `synth_poly` | 2, **2** | Deleted on 23 Dec 2026: `synth.py` took their place |
 
 ## Built from records: round two (23 Dec 2026)
 

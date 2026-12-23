@@ -1,0 +1,79 @@
+{
+ "R10-03-Noisy-Room-Tone": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "R10-03-Noisy-Room-Tone.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Ambience_2",
+  "title": "R10-03-Noisy Room Tone"
+ },
+ "breath": {
+  "by": "Juandamb",
+  "file": "breath.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 430627",
+  "title": "breath"
+ },
+ "drawer": {
+  "by": "esperri",
+  "file": "drawer.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 119141",
+  "title": "Old Drawer Open.Close.aif"
+ },
+ "drawer2": {
+  "by": "Timmeh515",
+  "file": "drawer2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 413284",
+  "title": "Drawer Open and Close"
+ },
+ "drip": {
+  "by": "TylerAM",
+  "file": "drip.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389656",
+  "title": "Dripping water; close.wav"
+ },
+ "inhale": {
+  "by": "psnflute1984",
+  "file": "inhale.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 219176",
+  "title": "female_inhale_through_nose.MP3"
+ },
+ "inhale2": {
+  "by": "Reitanna",
+  "file": "inhale2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 252225",
+  "title": "deep inhale.wav"
+ },
+ "pour": {
+  "by": "swordofkings128",
+  "file": "pour.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 423488",
+  "title": "pouring water 1.wav"
+ },
+ "slapskin": {
+  "by": "maso25mcnic",
+  "file": "slapskin.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 323464",
+  "title": "slapping chase"
+ },
+ "spoon": {
+  "by": "Cabelin_Brabo",
+  "file": "spoon.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 429494",
+  "title": "Colher na X\u00edcara // Spoon hit cup (Studio)"
+ },
+ "spooncup": {
+  "by": "samplecat",
+  "file": "spooncup.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 11593",
+  "title": "spoon on cup.WAV"
+ }
+}

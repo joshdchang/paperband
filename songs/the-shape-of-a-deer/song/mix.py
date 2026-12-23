@@ -1,0 +1,58 @@
+"""Levels, section by section, in dB against the singer, and what happens once."""
+
+import numpy as np
+
+from soundings import moves  # noqa: F401
+from soundings.mixer import Desk
+from soundings.instruments import stairwell
+from soundings.ensemble import DESK as USUAL, KIT
+from soundings.sound import band, bell, fx, shelf
+from . import SLUG, TITLE
+from .score import FOOT, SCORE as s, SHEET as page, STOPS
+
+BUS = dict(drums=KIT | dict(kick=7, snare=6.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, lamps=0), four=dict(low=0, mid=0, top=-2), man=dict(man=5), seat=dict(seat=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
+PLAN = dict(drums=dict(lock=(-7, -3), v1=0, pre1=1, c1=4, on1=2, v2=1, c2=4.5, clouds=6, dark=-2, c3=6), bass=dict(lock=-3, v1=-1, pre1=0, c1=2, on1=1, v2=0, c2=2, clouds=4, dark=0, c3=4),
+            guitars=dict(v1=-9, pre1=-6, c1=-2, on1=-5, v2=-7, c2=-1, clouds=1, c3=1), four=dict(lock=(5, 0), v1=-6, pre1=-4, c1=1, v2=-5, c2=1.5, clouds=6, dark=-5, c3=3, brake=-2))
+SING = dict(on1=2.6, v1=2.2, pre1=3, c1=4.5, v2=2.6, c2=4.7, dark=0, c3=5.4)
+FADE = dict(away=(-6, -4))
+TONE = dict(hats=lambda y: fx(y, shelf(6000, 5)), over=lambda y: fx(y, shelf(5000, 7)), air=lambda y: fx(y, shelf(5000, 4)), snare=lambda y: fx(y, shelf(4000, 5)), lamps=lambda y: fx(y, bell(330, -3), shelf(4000, 5)), left=lambda y: fx(y, bell(350, -4), shelf(3500, 6)), right=lambda y: fx(y, bell(350, -4), shelf(3500, 6)),
+            bass=lambda y: fx(y, bell(260, -2), bell(1500, 3), shelf(3000, 3)), lead=lambda y: fx(y, bell(330, -2, .7), bell(2500, 2.5, .8), shelf(5500, 5)))
+
+
+def gone_at(d, t, fall):
+    return d.curve(np.interp(d.clock, [t, t + fall], [1, 0]))
+
+
+def treat(x, d):
+    skip = d.skip / 48000
+    for k in ("low", "mid", "top"):
+        if k in x:
+            x[k] = stairwell.stairs(x[k], .55)
+    if "man" in x:
+        lock = s.at(s.S("lock")) - skip
+        far = d.curve(np.interp(d.clock, [lock - 5.2, lock - 2.2, lock - .1], [.12, .5, 1]))
+        x["man"] = stairwell.stairs(x["man"] * far, .3, 1.5)
+    # the road stands in the middle until the voices open; then there are sides
+    lock = s.at(s.S("lock")) - skip
+    for k in ("tyres", "sings", "wheels"):
+        if k in x:
+            narrow = d.curve(np.interp(d.clock, [lock - .02, lock + .05], [1, 0]))
+            x[k] = x[k] * (1 - narrow) + x[k].mean(1, keepdims=True) * narrow
+    # headlights off: everything high goes at once, and is all back on the first word of the last chorus
+    a, b = s.at(s.S("dark")) - skip, s.at(s.S("c3")) - skip
+    if a < d.clock[-1] and b > 0:
+        off = d.curve(np.interp(d.clock, [a - .02, a + .25, b - .05, b], [0, 1, 1, 0]))
+        for k in ("bass", *BUS["drums"]):
+            if k in x:
+                x[k] = x[k] * (1 - off) + band(x[k], 25, 520) * off
+    # the brakes: the band and the driver are gone on the word, not after it
+    for k in ("bass", "lead", *BUS["guitars"], *BUS["drums"]):
+        if k in x:
+            x[k] = x[k] * gone_at(d, FOOT - skip + .06, .1)
+
+
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=USUAL["tone"] | TONE, yields=USUAL["yields"] | dict(low=3, mid=4, top=3), hall=USUAL["hall"] | dict(lead=.16), near=USUAL["near"], stops=STOPS, loud="c1", asis=("drums", "road"), crew=("four", "man"), treat=treat, throw=-17,
+            duck=dict(bass=2.5), clear=dict(bass=5, four=1.5, guitars=2), sides=.25, wide_from=125, lifts=page.lifts(), wide=dict(low=3, mid=3))
+
+if __name__ == "__main__":
+    DESK.out(SLUG, TITLE)

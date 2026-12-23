@@ -46,7 +46,7 @@ def spectrum(x, sr, times):
 
 
 def main(argv):
-    from soundings.band import drummer
+    from soundings.instruments import drummer
     drummer.shape.cache_clear()
     flat = {k: dict(hz=HZ.tolist(), db=[0.] * len(HZ)) for k in ("kick", "snare")}
     drummer.table = lambda: flat

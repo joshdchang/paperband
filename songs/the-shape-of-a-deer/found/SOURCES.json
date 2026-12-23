@@ -1,0 +1,135 @@
+{
+ "carstart": {
+  "by": "alexftw123",
+  "file": "carstart.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 152658",
+  "title": "Car Door Open Ignition Star.wav"
+ },
+ "chirp": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "chirp.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_1",
+  "title": "R03-19-Old Auto Tire Skid"
+ },
+ "concretefist": {
+  "by": "newagesoup",
+  "file": "concretefist.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 369074",
+  "title": "VSH-03-fist-thump-concrete wall-long.wav"
+ },
+ "constant": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "constant.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_3",
+  "title": "R20-37-Constant Fast Car Engine"
+ },
+ "cricketowl": {
+  "by": "jjastr1",
+  "file": "cricketowl.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 134953",
+  "title": "outdoorurbannight.WAV"
+ },
+ "deepthumps": {
+  "by": "eardeer",
+  "file": "deepthumps.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 400997",
+  "title": "Deep Thumps.wav"
+ },
+ "hollow": {
+  "by": "mickyman5000",
+  "file": "hollow.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 340567",
+  "title": "Hollow_Thuds_Many.wav"
+ },
+ "lacetti": {
+  "by": "AlexanderChe",
+  "file": "lacetti.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 362944",
+  "title": "Chevrolet_Lacetti_1.4_engine_start_stop_161018_0279.wav"
+ },
+ "night": {
+  "by": "gthall",
+  "file": "night.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 204484",
+  "title": "NIGHT_AMB-03.wav"
+ },
+ "ping": {
+  "by": "UlfHubert",
+  "file": "ping.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 266947",
+  "title": "tiny ping.wav"
+ },
+ "pipefist": {
+  "by": "newagesoup",
+  "file": "pipefist.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 369082",
+  "title": "VSH-09-fist-thump-metal pipe-med.wav"
+ },
+ "radiator": {
+  "by": "RutgerMuller",
+  "file": "radiator.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 104370",
+  "title": "Metal Radiator Tapped.aif"
+ },
+ "road": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "road.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_2",
+  "title": "R04-02-Car on Road"
+ },
+ "skids": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "skids.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_1",
+  "title": "R03-36-Old Auto Tire Skids"
+ },
+ "slowing": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "slowing.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_2",
+  "title": "R04-04-Car Driving and Slowing to Stop"
+ },
+ "slowthud": {
+  "by": "Walter_Odington",
+  "file": "slowthud.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 25648",
+  "title": "Slow Deep Thud.wav"
+ },
+ "steady": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "steady.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_VEHICLES",
+  "title": "VEHInt_Steady car driving; Could be interior or_CS_USC"
+ },
+ "stops": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "stops.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Cars_3",
+  "title": "R04-12-Car Comes to a Stop"
+ },
+ "tapick": {
+  "by": "qubodup",
+  "file": "tapick.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 67605",
+  "title": "metal_click_17.flac"
+ }
+}

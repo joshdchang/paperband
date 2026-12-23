@@ -1,0 +1,47 @@
+# One House to the Left
+
+**In one sentence:** everybody on the street wakes up one house further along every day, and the person she wants is next door only when the pattern allows, once in the whole song, for about nine seconds.
+
+## What was asked, 23 December 2026 (Josh's words, from the night's brief)
+
+> "I wanted to try overnight. 8 different concepts. They should be completely different… I want each of them to be a fusion of something. As Pharrell Williams likes to talk about it. Reese's peanut butter cup. Something that taking 2 elements and going really deep and
+> confidently into each of them… not overdoing it… I want you to try sort of crazy things, interesting things that haven't been tried before. And then instead of giving up when the 1st round originally sounds shit, which always will, going through deep rounds of
+> iteration and getting to the point of pure sophistication, really well thought out in every moment. I think the most important part is the intro, and the ending… They should feel momentous, like something you kind of are just hooked immediately."
+
+> "From the lyrics perspective… I think you're making your lyrics too, like, sappy in narrative. Instead of something sort of interesting and direct. And mystical almost."
+
+This one: English change ringing x Midwest emo.
+
+## Where the two touch
+
+A permutation. Six bells ringing changes: each may only swap with a neighbour. A twinkling guitar line is six notes; it changes the same way.
+
+- **A line of the song is one whole pull:** two rows of six and the gap ringers leave after every second row (open handstroke leads: thirteen equal intervals, one of them silent). Thirteen beats, 4 4 5. At 172 a blow is .35 s, about what six heavy bells really ring at.
+- **The whole song, from the first verse to the end of the last chorus, is one plain course of Plain Bob Minor:** 60 rows, 30 lines, none twice, and it comes home to rounds by itself. `song/method.py` makes it from the place notation and checks it.
+- **She is bell 3 and the other one is bell 5.** They cross in one blow at rows 3, 9, 18, 27, 33, 41 and 55. In a plain course every two working bells *dodge* with each other exactly once (checked: ten pairs, ten dodges): cross, step back, cross, side by side for four rows. 3 and 5 do it at rows 46 to 49, at the back,
+  the end of the road, end of the fourth lead. That is the heart of the song, 1:55 to 2:06. The walls she counts before it (three, two, one) are the real distances in rows 43 to 46.
+- **Home is not next door.** In rounds 3 and 5 have one bell between them. So when the pattern comes home: "that's all / there's one house between us".
+- **The guitars ring plain hunt at twice the speed,** twelve rows, home every third line, so there is a riff that returns under a course that doesn't. Three bells to each guitar, as a handbell ringer has two: hers is on the left, the other's on the right.
+- **The bells are in C and the band is in F:** one place to the left on the circle of fifths. The tower and the street don't agree where home is.
+- The order "Don't unpack" says stay ready, don't settle in with those people. In the one place they are side by side it is "Unpack."
+
+## The two worlds, read tonight
+
+**Ringing.** One person to a rope; no tunes; rounds, then changes, then rounds. [Open handstroke leads leave a silent thirteenth place on six](https://jaharrison.me.uk/New/Articles/FittingIn.pdf); [Devon call-change ringers leave none ("cartwheeling")](https://callchanges.cccbr.org.uk/docs/040-getting-started/).
+"Look to", "Treble's going", "She's gone" to start, "That's all" when it comes round, "Stand" to stop (from general knowledge: the pages read tonight did not list the calls). [Partials of English bells](https://www.hibberts.co.uk/the-upper-partials-of-bells/). [Change ringing](https://en.wikipedia.org/wiki/Change_ringing).
+Outsiders think it is random, or a tune with mistakes in it, or carillon playing, and leave out the gap.
+
+**Midwest emo.** [American Football's own notes](https://lifeoftherecord.com/american-football-notes): one guitar looping in 13 against another in 7 until they met, after Steve Reich; "I couldn't actually count while I was playing"; melodic, not mathy; a drummer who was a trumpet player first and thinks about each
+part's mood. [Oral history](https://www.vice.com/da/article/never-meant-the-complete-oral-history-of-american-football/): tracked live in a one-room garage in a week, guitars doubled because there was no bass, vocals last. FACGCE. Almost no effects. Outsiders make it busy; it is pretty first.
+
+## Sounds
+
+- Bells: our own model, `soundings/players/bells.py`, set beside a real bell (FSD50K 76405, CC0, measured, not played).
+- Tapped guitars: our own, `soundings/players/clean.py`, the string engine of the acoustic on a solid body with pickups.
+- Oak: USC Red Library "Big Wood Creaks" (CC0), `found/SOURCES.json`.
+- Drums, bass, held guitars: the shared players (`banks/README.md`).
+
+## Hook contest
+
+Round 1, twelve hooks, a blind listener ranked **Don't unpack** first ("the one my mouth wants to repeat", "somebody shouting instructions across the street"), then One House, I Ran All Night, Is It You Yet. The hidden pair came out the same.
+Round 2, six versions: the call-and-answer one first ("like two people calling across the street… the first gap made me want to answer"), the one ending "is it you yet" second ("the best emotional detail in any of them"). The hidden pair came out the same. The hook is those two joined.
