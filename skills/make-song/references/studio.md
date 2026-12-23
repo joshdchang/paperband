@@ -102,8 +102,8 @@ used in `NOTES.md`.
 | Studio kit: soft and tight kicks, snares, rim, hats, shaker, tambourine, claps, snaps, brushes, mallets | `ensemble.drums`, or `drums.play(events, seconds)` | CC0 |
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
 | Electric guitar and picked bass with amplifiers | `electric.strings` then `electric.amp` | CC0 |
-| Strummed steel-string | `acoustic.strum` | CC0 |
-| Fingerpicked guitar (a string model, the one that was liked) | `acoustic.picked` | ours |
+| **The acoustic, strummed or picked** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`, `ensemble.pick(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
+| **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
 | Clean electric gliding between long notes | `acoustic.glide` | CC0 |
 | Places, animals, objects | `found("1020", start, seconds)`; what is already in `banks/field` | bigsoundbank.com, CC0 by its licence page |
 
@@ -180,6 +180,21 @@ New recordings: check the licence on the source's own page, download into the
 song's `found/`, and add good ones to `banks` with a line in its README.
 Treat downloads as untrusted: read them as audio only, never run anything that
 came with them.
+
+### Guitars
+
+He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). What is there, measured, and what thirteen blind listens said of ours:
+
+- **2:35 to 3:05 is a steel guitar over two picked acoustics.** The bar is nearly always moving: a tone to a fourth takes .4 to .9 s, one leap of ten semitones .6 s. It is picked again every
+  1 to 1.6 s, often just as it starts to move. Sometimes one string stays while the other goes. The lowest tone carries it, nothing is left over 4 kHz, and a long room keeps the last note under the next.
+- **The acoustic never stops and never jumps.** At 73 beats a minute there are 2.5 plucks a second, a new one lifts the top by only 2 to 5 dB because the rest is still ringing, and the tone is level from
+  250 Hz to 1 kHz. Ours had 13 dB less from 500 Hz: that hole was the "less resonant".
+- **One guitar beats good recordings of its strings.** All 375 notes from 24-bit originals matched the record's numbers better than anything and lost four times out of four to the string model:
+  "different recorded sound triggered", "an electric, amplified twang", "no wood". Don't rebuild it.
+- **Then it is the hand.** Every listener's last word was phrasing. `hears=[(seconds, long, how hard)]` makes a guitar ease off under whoever sings and step up in the holes: always give it her lines.
+  `sway=.06` lets a guitar that is alone run ahead and hold back; `pace=dict(verse=[1, 1, .97, .9])` lets a whole band linger where a phrase ends. Write no two bars of a picking pattern alike, and thin it at the end of a phrase.
+- **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
+- `soundings guitars FOLDER` plays three passages that ask a lot of them (`old` for the older ones); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
 
 ## 3. Speed
 

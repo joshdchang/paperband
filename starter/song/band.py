@@ -11,7 +11,7 @@ def piano():
 
 
 def strum():
-    return p.strum(s, SHAPE, page.strum("strum"), CAPO)
+    return p.strum(s, SHAPE, page.strum("strum"), CAPO, body="wood")
 
 
 def bass():

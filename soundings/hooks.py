@@ -50,7 +50,7 @@ def _play(job):
         return who, p.drums(s.score, s.drums())
     if who == "bass":
         return who, p.bass(s.score, s.bass(), sub=.8, smooth=True)
-    return who, p.strum(s.score, band.SHAPE, s.strum(), band.CAPO)
+    return who, p.strum(s.score, band.SHAPE, s.strum(), band.CAPO, body="wood")
 
 
 def page(path, chords):
