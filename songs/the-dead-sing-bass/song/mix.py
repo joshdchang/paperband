@@ -10,7 +10,7 @@ from .score import SCORE as s, SHEET as page, STOPS
 
 BUS = dict(drums=dict(brk=0, kick=5, snare=1), floor=dict(sub=0), tramp=dict(feet=0, below=1), sides=dict(treble=-1.5, alto=-2, tenor=0, walls=-2), man=dict(keyer=0), right=dict(bass_side=0), under=dict(lows=0), hits=dict(stab=0), place=dict(chair=0, breath=0, hum=0), voice=dict(lead=0))
 PLAN = dict(
-    drums={"break": 6, "v1": -1, "pre1": (0, 4), "c1": 6, "after1": 6.5, "v2": -2, "pre2": (0, 4), "c2": 7, "window": (-6, 5), "c3": 7.5, "shapes": 8, "out": (5, -1)},
+    drums={"square": 6, "break": 6, "v1": -1, "pre1": (0, 4), "c1": 6, "after1": 6.5, "v2": -2, "pre2": (0, 4), "c2": 7, "window": (-6, 5), "c3": 7.5, "shapes": 8, "out": (5, -1)},
     floor={"c1": 7, "after1": 7.5, "v2": 3, "pre2": 4, "c2": 7.5, "floor": 6, "window": 5, "c3": 8, "shapes": 8.5, "out": 7, "dead": 7},
     tramp={"open": 2, "square": 4, "break": 3, "v1": 0, "pre1": 0, "c1": 0, "after1": 1, "v2": -5, "pre2": 0, "c2": 0, "floor": 5, "window": 1, "c3": 1, "shapes": 2, "out": 2, "dead": 4, "last": 4},
     sides={"open": 2, "square": 7, "break": 5, "after1": 4, "c2": -3, "c3": 0, "shapes": 6, "out": 0},

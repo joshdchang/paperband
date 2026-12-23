@@ -1,15 +1,33 @@
-"""The listening page: what it says and what it looks like. soundings page builds and hosts it."""
+"""The listening page: a hollow square from above, three sides full and one not. soundings page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import SCORE
+from .score import SCORE as s, SHEET
 
-IDEA = "One or two sentences: what the song is, and that the voice is a stand-in humming the vowels."
-NAMES = dict(open="Opening", verse="Verse", lift="Lift", end="End")  # section: what to call it on the bar at the bottom
-# The words as a person reads them, one string per breath, in the order she sings them. "gar-den" marks the syllables of one word.
+IDEA = "Three sides of a hollow square sing, and the bass side is empty chairs. She is asking somebody on it to come in on time. The voice is a stand-in that only sings the vowels; sing it over the top."
+NAMES = dict(open="A chair", square="Three sides", v1="Shoes", pre1="Who sits where", c1="Come in", after1="In shapes", v2="Cold or low", pre2="The door", c2="Come in", floor="Under the floor", window="Nobody", c3="It asks her", shapes="Everybody", out="One side at a time", dead="The dead", last="Your turn")
+CHORUS = ["Come in,", "come in,", "the dead sing bass.", "Don't get up,", "don't get up!", "I kept the low one warm.", "Come in,", "the dead come in from un-der-neath.", "Come in,", "I can feel you in my teeth."]
 TEXT = dict(
-    verse=["This is where the words go.", "Say it like you'd say it.", "Leave some room to breathe,", "and then stop."],
-    lift=["Hold the long ones.", "Let the short ones run.", "Hold the long ones.", "Let it go."])
-MOMENTS = [("lift", 0, 0, "Say what to listen for here.")]  # (section, bar, beat, one plain sentence)
-# Colours and type belong to this song, not to the last one.
-LOOK = dict(ground="#101418", line="#2f3942", dim="#9aa7b0", text="#dfe6ea", bright="#ffffff", light="#ffffff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
-# Anything the picture needs from the music, in seconds. song/scene.js gets it as `cue`.
-CUE = dict(lift=SCORE.at(SCORE.S("lift")))
+    v1=["Take your shoes off the ta-ble.", "Leave a chair with no-bo-dy in it.", "You know your part, it's one long line.", "Come in when I put my foot down."],
+    pre1=["Tre-ble by the win-dow,", "al-to by the stove,", "ten-or with your back to the door."],
+    c1=CHORUS,
+    v2=["Is it cold or is it on-ly low?", "Some-thing's brea-thing on the spoons.", "You were late to your own wed-ding,", "you're in be-fore the tune."],
+    pre2=["Win-dow's o-pen.", "Stove's gone out.", "Some-bo-dy get the door."],
+    c2=CHORUS,
+    floor=["Who's that keep-ing time un-der the floor?", "Who's that keep-ing time un-der the floor?", "I put my foot down", "and some-bo-dy put it back."],
+    window=["No-bo-dy at the win-dow.", "No-bo-dy at the stove.", "Don't get up,", "I'll get the door."],
+    c3=["Come in,", "the dead sing bass.", *CHORUS[3:5], "You kept the low one warm.", *CHORUS[6:]],
+    out=["Come in,", "the dead sing bass.", "Come in,", "the dead sing", "Come in,", "the dead"])
+MOMENTS = [("open", 0, 0, "Somebody puts a chair down on the right. Nobody sits on it."), ("square", 1, 0, "A hole the size of an answer. Only their feet are in it."), ("square", 3, 0, "Now something else is in it, and it fits between their feet."),
+           ("c1", 3, 0, "The low note. The floor has been humming it, too quietly to hear, since the chair."), ("c1", 9, 0, "It says her two notes back to her."), ("floor", 9, 2, "She puts one foot down. The answer comes from underneath."),
+           ("c3", 0, 0, "This time it asks and she comes in."), ("dead", 0, 0, "The living have stopped."), ("last", 0, 0, "The side nobody has heard. The hole after it is yours.")]
+LOOK = dict(ground="#17120e", line="#3a2e24", dim="#a3917d", text="#eadfce", bright="#fff8ea", light="#f0b35a", title="'Big Caslon','Caslon Antique',Baskerville,'Libre Baskerville',Georgia,serif", body="'Gill Sans','Gill Sans MT',Cabin,'Liberation Sans',sans-serif")
+
+
+def _notes(name, base):
+    return [[round(s.at(b, q), 2), round(d * s.U, 2), p] for b, q, p, d, _ in SHEET.notes(name, base)]
+
+
+def _hits(name):
+    return [round(s.at(e.bar, e.beat), 2) for e in SHEET.events(name)]
+
+
+CUE = dict(treble=_notes("treble", 56), alto=_notes("alto", 56), tenor=_notes("tenor", 56), basses=_notes("basses", 56), sub=_notes("sub", 32), feet=_hits("feet"), below=_hits("below"), brk=_hits("brk"), stab=_hits("stab"), sit=round(s.at(s.S("gap"), 3.9), 2), end=round(s.at(s.total), 2))

@@ -8,7 +8,7 @@ from .score import FOUND, SCORE as s
 
 
 def cut(name, a, z, lo=60, hi=12000):
-    y, sr = sf.read(FOUND / f"{name}.wav", dtype="float32", always_2d=True, start=0)
+    y, sr = sf.read(next(FOUND.glob(f"{name}.*")), dtype="float32", always_2d=True, start=0)
     y = y[round(a * sr): round(z * sr)].mean(1)
     y = soxr.resample(y, sr, SR)
     return trim(band(np.repeat(y[:, None], 2, 1), lo, hi), .004, .03)
@@ -16,16 +16,11 @@ def cut(name, a, z, lo=60, hi=12000):
 
 def chair():
     out = silence(s.N)
-    scrape = cut("c188204", 9.35, 9.78, 90, 9000)  # the last of its slide across the boards
-    put(out, scrape / np.abs(scrape).max() * .16, .02, 0, .55)
-    for t, a, z, g in ((.40, .80, 1.02, .34), (.445, 2.25, 2.5, .2)):  # and its feet arriving, one after the other
-        y = cut("c168258", *((.13, .42) if t < .43 else (2.22, 2.5)), 50, 6000)
-        put(out, y / np.abs(y).max() * g, t, 0, .55)
-    sit = s.at(s.S("gap"), 4.6)
-    creak = cut("c159645", .72, 1.2, 120, 9000)
-    put(out, creak / np.abs(creak).max() * .3, sit, 0, .55)
-    y = cut("c168258", .13, .42, 50, 5000)
-    put(out, y / np.abs(y).max() * .12, sit + .36, 0, .5)
+    y = cut("c188204", 24.97, 25.95, 70, 10000)  # dragged into its place and put down, one recording, nothing cut inside it
+    put(out, y / np.abs(y).max() * .42, .0, 0, .55)
+    sit = s.at(s.S("gap"), 3.5)
+    y = cut("R17-41-Wooden-Chair", 3.7, 5.2, 90, 9000)  # and at the end it takes somebody's weight
+    put(out, y / np.abs(y).max() * .3, sit, 0, .55)
     return out + .7 * room(out, .95, .62, 6200)[: s.N]
 
 
