@@ -76,6 +76,16 @@ More instruments are in `/home/t3code/Music/Soundings/assets` (`front`, `groove`
 `models/rvm.onnx` finds the people in a clip (`soundings film clip NAME FILE --person`). It is Robust Video Matting, `rvm_mobilenetv3_fp32.onnx` from the
 releases of github.com/PeterL1n/RobustVideoMatting. Its code is GPL-3.0. Only its answers, black and white shapes, are ever in a film.
 
+## What the acoustic guitar is measured from
+
+`soundings/guitar/flattop.py` plays no recording. Two sets of measurements are in it, and they need a credit where credits are given:
+
+- **The body** (`soundings/guitar/body.npz`, made by `banks/tools/body.py`): R. Mores, "Archive for the acoustical documentation of classical Spanish guitars, flamenco guitars and romantic guitars",
+  bridge mobility, https://zenodo.org/records/4604577, CC BY 4.0. Guitar 19, changed: its balance was brought to that of a steel-string guitar.
+- **How long each overtone rings, and that balance**: fitted to the 375 single notes of Meta Steel Guitar v1.0.1, https://github.com/facebookincubator/Meta-open-sound, CC0.
+
+Five solo guitars from FSD50K (90062, 33189, 180633, 369676, 369427, all CC0) were measured for how a hand keeps time and how unlike each other its notes are. None of them is in anything.
+
 ## What is in `guests`
 
 Each licence was read on the source's own page or in its own files on 23 Dec 2026, and all are CC0 1.0. None needs credit; the line is there for whoever wants to give it.

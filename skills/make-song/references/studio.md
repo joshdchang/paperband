@@ -107,7 +107,8 @@ used in `NOTES.md`.
 | Studio kit: soft and tight kicks, snares, rim, hats, shaker, tambourine, claps, snaps, brushes, mallets | `ensemble.drums`, or `drums.play(events, seconds)` | CC0 |
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
 | Electric guitar and picked bass with amplifiers | `electric.strings` then `electric.amp` | CC0 |
-| **The acoustic, strummed or picked** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`, `ensemble.pick(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
+| **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
+| **The acoustic, strummed; or two picked behind another guitar** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`, `ensemble.pick(..., body="wood", hears=its_lines)`. Without `body` you get the older guitars, for songs already made with them | ours |
 | **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
 | Clean electric gliding between long notes | `acoustic.glide` | CC0 |
 | Places, animals, objects | `found("1020", start, seconds)`; what is already in `banks/field` | bigsoundbank.com, CC0 by its licence page |
@@ -188,7 +189,7 @@ came with them.
 
 ### Guitars
 
-He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). What is there, measured, and what thirteen blind listens said of ours:
+He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). What is there, measured, and what some forty blind listens said of ours:
 
 - **2:35 to 3:05 is a steel guitar over two picked acoustics.** The bar is nearly always moving: a tone to a fourth takes .4 to .9 s, one leap of ten semitones .6 s. It is picked again every
   1 to 1.6 s, often just as it starts to move. Sometimes one string stays while the other goes. The lowest tone carries it, nothing is left over 4 kHz, and a long room keeps the last note under the next.
@@ -197,7 +198,14 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
 - **One guitar beats good recordings of its strings.** All 375 notes from 24-bit originals matched the record's numbers better than anything and lost four times out of four to the string model:
   "different recorded sound triggered", "an electric, amplified twang", "no wood". Don't rebuild it.
 - **Then it is the hand.** Every listener's last word was phrasing. `hears=[(seconds, long, how hard)]` makes a guitar ease off under whoever sings and step up in the holes: always give it her lines.
-  `sway=.06` lets a guitar that is alone run ahead and hold back; `pace=dict(verse=[1, 1, .97, .9])` lets a whole band linger where a phrase ends. Write no two bars of a picking pattern alike, and thin it at the end of a phrase.
+  `sway` lets a guitar that is alone run ahead and hold back (.13 for one by itself, .03 with others); `pace=dict(verse=[1, 1, .97, .9])` lets a whole band linger where a phrase ends. Write no two bars of a picking pattern alike, and thin it at the end of a phrase.
+- **Nobody aims at a grid.** Five real players alone (CC0) were 12 to 15 % off from one gap to the next and did not make it up on the next note; so is the record. Ours was 8 % and did. Small
+  errors round a beat are what "programmed" sounds like; time that drifts and is gathered in slowly is not. The hand does this now.
+- **And no two notes alike.** From one note to the next a real player moved by 4.7 dB, ours by 2; some notes choke, some barely speak, some stop early. A noise before every note is the
+  opposite: "a repeated effect". Keep it rare.
+- **Two guitars, for two places.** The one built from measurements (`body="measured"`) went from 3 or 4 of 10 to 7 by itself, and from 4 to 8 carrying Before the Lights Come On under the voice.
+  Two of it behind a steel guitar, and as a strum, it loses every time to the plainer strings, which ring into each other: "fuller, warmer". Don't swap them.
+- **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays three passages that ask a lot of them (`old` for the older ones); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
 

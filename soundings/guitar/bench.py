@@ -43,7 +43,7 @@ def fingers(s, seed=4, light=1.0, which=0, tune=(), **k):
 
 def picked(**k):
     s = Score(76, [("verse", 8)], ["E", "C#m", "A", "Am", "E/G#", "F#m", "Bsus", "E"], CHORDS, lead=.3, tail=2.5, pace=dict(verse=[.96, 1.0, 1.03, .88, 1.02, 1.05, .92, .8]))
-    return fingers(s, tune=TOP, **(dict(sway=.06) | k if k.get("body", "model") != "model" else k))
+    return fingers(s, tune=TOP, **(dict(sway=.13) | k if k.get("body", "model") != "model" else k))
 
 
 def strummed(**k):
@@ -54,7 +54,7 @@ def strummed(**k):
 
     def hand(bar):
         return [(q, int(h) / 10, "u3" if c == "u" and int(h) < 3 else c, 1) for q, (c, h) in enumerate(zip(way[bar], hard[bar])) if c != "."]
-    return p.strum(s, SHAPE, hand, CAPO, **k)
+    return p.strum(s, SHAPE, hand, CAPO, **(dict(sway=.035) | k if k.get("body", "cut") != "cut" else k))
 
 
 # (bar, beat, [(beats in, midi) ..], where it is let go, how hard) for the steel, and the second voice under some of it
@@ -98,7 +98,7 @@ def main(argv):
         if "old" in argv:
             y = made[k](**(dict(old=True) if k == "slid" else {}))
         else:
-            y = made[k](**({} if k == "slid" else dict(body="wood")))
+            y = made[k](**({} if k == "slid" else dict(body="measured" if k == "picked" else "wood")))
         y = y * db(-17 - level(y))
         y = y * min(1, .95 / np.abs(y).max())
         sf.write(out / f"{k}.wav", y, SR, subtype="PCM_16")

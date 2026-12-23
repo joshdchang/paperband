@@ -122,13 +122,52 @@ def amp(di, drive, cab="brit", tight=130, push=6, bite=0.0, seed=0, sag=0.0):
     return out
 
 
+def travel(lane, end, rng, shake):
+    """Where the bar is, in semitones, every 16 samples. It leaves late, arrives a little off and settles; it rocks only after it has rested a while, and wider the longer it rests."""
+    step = 16 / SR
+    c = np.arange(int(np.ceil(end / step)) + 1) * step
+    pitch = np.full(len(c), float(lane[0][1][0][1]))
+    for j, (t, path, long, v) in enumerate(lane):
+        stop = lane[j + 1][0] if j + 1 < len(lane) else end
+        here, now = c >= t - .001, pitch[max(0, np.searchsorted(c, t) - 1)]
+        if j and abs(now - path[0][1]) > .1:  # carried over while the palm is down
+            u = np.clip((c - t + .1) / .085, 0, 1)
+            pitch += (path[0][1] - now) * (.5 - .5 * np.cos(np.pi * u))
+        elif not j:
+            pitch[:] = path[0][1]
+        base, off = np.full(here.sum(), float(path[0][1])), 0.
+        x = c[here] - t
+        for (a, p), (b, q) in zip(path, path[1:]):
+            if p == q:
+                continue
+            wide = b - a
+            a = a + rng.uniform(0, .22) * wide
+            b = a + wide * rng.uniform(.62, 1.02)
+            u = np.clip((x - a) / max(.05, b - a), 0, 1) ** np.exp(rng.normal(-.05, .28))
+            off = float(np.clip(rng.normal(-.12, .2), -.42, .24)) * min(1, abs(q - p) / 3) * np.sign(q - p)
+            base += (q - p + off) * (.5 - .5 * np.cos(np.pi * u))
+            base -= off * (.5 - .5 * np.cos(np.pi * np.clip((x - b - .02) / rng.uniform(.12, .34), 0, 1)))
+        pitch[here] = base
+    speed = np.abs(np.gradient(pitch, step))
+    rest, r = np.zeros(len(c)), 0.
+    for i, moving in enumerate(speed > 1.2):
+        r = 0. if moving else r + step
+        rest[i] = r
+    grow = np.clip((rest - .3) / 1.1, 0, 1) ** 1.3
+    grow = np.convolve(np.pad(grow, 150, "edge"), np.hanning(301) / 150, "valid")
+    rate = 5.0 + .35 * np.interp(c, np.arange(0, end + 2, 1.), rng.normal(0, 1, len(np.arange(0, end + 2, 1.))))
+    rock = shake * 1.5 * grow * (np.sin(2 * np.pi * np.cumsum(rate) * step) - .25)
+    drift = np.interp(c, np.arange(0, end + 1, .3), rng.normal(0, .018, len(np.arange(0, end + 1, .3))))
+    return c, pitch + rock + drift, speed
+
+
 def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, seconds=2.8):
     """A steel guitar: a bar sliding on strings that were picked once, a foot on the volume, an amplifier, a long room. (samples, 2)
 
     lanes: one list for each string that sounds, usually one or two, of picks [(seconds, [(seconds in, midi) ..], seconds long, how hard 0-1)]. The bar is moving most of the time:
     each pick is a path through notes, and between two of its points the pitch leaves and arrives slowly. On the record this was measured from, a step of a tone to a fourth took .4 to .9
     seconds, a new pick came every 1 to 1.6 seconds and often just before the bar moved, and one string stayed while the other moved under it.
-    shake: semitones of the hand's rocking once it has arrived. swell: how slowly the foot lets a pick through. far: how much of the room, which keeps the note just left sounding under the next.
+    shake: semitones of the hand's rocking once it has rested. swell: how slowly the foot lets a pick through. far: how much of the room, which keeps the note just left sounding under the next.
     """
     tune = json.loads((BANKS / "electric" / "tuning.json").read_text())
     have = sorted({int(k.split("_")[0]) for k in tune})
@@ -136,6 +175,9 @@ def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, s
     for lane in lanes:  # each string gets its own path through the amplifier: together they ground on each other, "crowded and buzzy"
         di = np.zeros(n, "f")
         lane = sorted(lane, key=lambda r: r[0])
+        if not lane:
+            continue
+        _, bar, moving = travel(lane, n / SR, rng, shake)
         for j, (t, path, long, v) in enumerate(lane):
             stop = min(t + long, lane[j + 1][0] + .02 if j + 1 < len(lane) else 1e9)
             size = round((stop - t) * SR)
@@ -145,24 +187,8 @@ def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, s
                 ledger.note("steel", t + u, m, min(w, stop - t) - u)
             step = 48
             c = np.arange(0, size + 2 * step, step) / SR
-            pitch, still, off = np.full(len(c), path[0][1] + rng.normal(0, .03)), np.zeros(len(c)), 0.
-            for (a, p), (b, q) in zip(path, path[1:]):
-                if p == q:
-                    continue
-                # No two slides alike: she waits, goes, and slows before she is there or runs past it, and the ear puts the last bit right.
-                wide = b - a
-                a = a + rng.uniform(0, .22) * wide
-                b = a + wide * rng.uniform(.62, 1.02)
-                x = np.clip((c - a) / max(.05, b - a), 0, 1) ** np.exp(rng.normal(-.05, .28))
-                off = float(np.clip(rng.normal(-.12, .2), -.42, .24)) * min(1, abs(q - p) / 3) * np.sign(q - p)
-                pitch += (q - p + off) * (.5 - .5 * np.cos(np.pi * x))
-                pitch -= off * (.5 - .5 * np.cos(np.pi * np.clip((c - b - .02) / rng.uniform(.12, .34), 0, 1)))
-            rock = shake * rng.uniform(.3, 1.6)
-            speed = np.abs(np.gradient(pitch, c))
-            for i in range(1, len(c)):  # the hand only rocks where the bar rests, and needs a moment to begin
-                still[i] = min(1, still[i - 1] + step / SR / .8) if speed[i] < 1 else still[i - 1] * .9
-            wander = np.interp(c, np.arange(0, c[-1] + .5, .25), rng.normal(0, .02, len(np.arange(0, c[-1] + .5, .25))))
-            pitch += wander + rock * still * np.sin(2 * np.pi * np.cumsum(4.7 + .5 * np.interp(c, [0, c[-1]], rng.normal(0, 1, 2))) * step / SR)
+            here = np.minimum(round(t * SR / 16) + 3 * np.arange(len(c)), len(bar) - 1)
+            pitch, speed = bar[here], moving[here]
             near = min(have, key=lambda b: abs(b - pitch.max()))
             key = f"{near}_{1 + j % 2}"
             raw, _ = sf.read(BANKS / "electric" / f"{key}.flac", dtype="float32")
