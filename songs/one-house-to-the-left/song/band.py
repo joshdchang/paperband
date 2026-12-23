@@ -4,7 +4,7 @@ import numpy as np
 
 from soundings.players import accompany, clean, ensemble as p
 from soundings.sound import silence
-from .method import AT, ME, ROUNDS, YOU, hunt
+from .method import AT, HEART, ME, ROUNDS, RUNS, SQUARE, YOU, hunt
 from .score import SCORE as s, SHEET as page
 
 HUNT = hunt()[1:]
@@ -35,8 +35,8 @@ def rung(section):
     """[(row, [when each of its six is struck], which line)] of the course in one section."""
     out, bars, at = [], lines(section), 0
     for j, bar in enumerate(bars):
-        fast = section == "cross" and j in (1, 2)
-        for r in range(4 if fast else 2):
+        fast = RUNS[section][j] == 4
+        for r in range(RUNS[section][j]):
             row = AT[section][at]
             at += 1
             out.append((row, [s.at(*where(bar, (i + 6 * r + r // 2) * .5 if fast else i + 6 * r)) for i in range(6)], j))
@@ -47,7 +47,7 @@ def rung(section):
 def weave():
     """[(seconds, bell, midi, how hard, which of its row)] for the whole song: everything the pattern asks for. player() decides what a hand would leave out."""
     out = []
-    for section, hard in dict(rounds=.6, v1=.62, c1=.85, v2=.64, c2=.9, cross=.8, days=.66, c3=1.).items():
+    for section, hard in dict(rounds=.6, v1=.62, c1=.85, v2=.64, c2=.9, cross=.8, days=.66, c3=.5).items():
         for j, bar in enumerate(lines(section)):
             if (section, j) in (("rounds", 0), ("c3", 0), ("cross", 3)):  # somebody else is talking
                 continue
@@ -56,7 +56,7 @@ def weave():
                 for i, k in enumerate(row):
                     beat = (i + 6 * r + r // 2) * .5
                     b, q = where(bar, beat)
-                    if section == "days" and j == 0 and beat < 6.5 or section == "v2" and b - s.S("v2") == 8 or section == "cross" and 0 < j and i % 3:
+                    if section == "days" and j == 0 and beat < 6.5 or section == "v2" and b - s.S("v2") == 8 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
                         continue
                     note = NOTES[s.bars[b]][k - 1]
                     if section == "v1" and k in (2, 4, 5) and s.bars[b] in SOUR:
@@ -64,15 +64,17 @@ def weave():
                     if section == "rounds" and (k not in LEFT or r > 1):  # the one who is home, while the bells ring again
                         continue
                     out.append((s.at(b, q), k, note, hard * (1.12 if i == 0 else .9 if i % 2 else 1), i))
-    for k in ("unpack", "still", "coat", "yours"):  # everybody at once, and then the six of them in order: the only bars in the song where the two guitars and the tower agree where one is
-        for b in (s.S(k), s.S(k, 1)):
-            have = NOTES[s.bars[b]]
-            out += [(s.at(b, 0) + .012 * (6 - n), n, have[n - 1], 1.1, 0) for n in ROUNDS] + [(s.at(b, 1 + .5 * i), n, have[n - 1], .85, 0) for i, n in enumerate(ROUNDS)]
+    for k, nth in SQUARE:  # everybody at once, and then the six of them in order: the only bars in the song where the two guitars and the tower agree where one is
+        b = s.S(k, nth)
+        have = NOTES[s.bars[b]]
+        out += [(s.at(b, 0) + .012 * (6 - n), n, have[n - 1], 1.1, 0) for n in ROUNDS] + [(s.at(b, 1 + .5 * i), n, have[n - 1], .85, 0) for i, n in enumerate(ROUNDS)]
+        if (k, nth) == ("there", 1):  # and stop
+            out = out[:-6]
     return sorted(out)
 
 
 # how big each section is to somebody accompanying her
-LISTENS = accompany.Part(s, page.tune, dict(v1=.35, c1=.8, v2=.35, c2=.85, cross=.7, days=.5, dodge=.3, c3=.9))
+LISTENS = accompany.Part(s, page.tune, dict(v1=.35, c1=.8, v2=.35, c2=.85, cross=.7, days=.5, dodge=.3, c3=.3))
 
 
 def player(mine, seed):
@@ -85,7 +87,7 @@ def player(mine, seed):
         where_ = s.section(s.where(t + .01)[0])[0]
         late = .7 * late + rng.normal(0, .0035)
         how = "tap" if rng.random() < .6 else "pull"
-        if where_ in ("unpack", "still", "coat", "yours"):
+        if where_ in HEART:
             how = "pick"
         out.append((t + late, m, 1.5, float(np.clip(v * rng.uniform(.82, 1.12), .2, 1.1)), STRING[k], how))
     return LISTENS.answer(out)
@@ -157,7 +159,7 @@ RING = {"C": [48, 55, 60, 64, 67, 72], "C/E": [40, 48, 55, 60, 64, 67], "F": [41
 
 
 def ring():
-    return p.ring(s, RING, page.ring("ring"), drive=8, cab="chime", push=2, bite=.35)
+    return p.ring(s, RING, page.ring("ring"), drive=8, cab="chime", push=2, bite=.2)
 
 
 def bass():

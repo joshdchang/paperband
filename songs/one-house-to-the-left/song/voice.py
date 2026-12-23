@@ -10,16 +10,17 @@ from soundings import SR, ledger
 from soundings.sound import band, bell, comp, fx, put, room, silence
 from soundings.voice import close, hum, people, singer
 from soundings.voice.throat import RATE, blur
+from .method import HEART
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.18, .88, 2.8, .14, .01), c1=(.3, .92, 2.1, .16, .002), v2=(.2, .88, 2.7, .14, .008), c2=(.36, .94, 1.8, .18, 0), cross=(.16, .86, 2.9, .13, .014), days=(.18, .88, 2.8, .14, .01), dodge=(.16, .86, 2.9, .13, .012), c3=(.42, .95, 1.6, .22, -.002), unpack=(.5, .96, 1.5, .22, 0), still=(.42, .95, 1.7, .22, .004), coat=(.52, .97, 1.4, .24, .002), yours=(.3, .92, 2., .2, .006), home=(.24, .9, 2.4, .15, .006), last=(.12, .84, 3.0, .13, .02))
-HARD = dict(v1=(.8, .7, .8, .85, .8, .85, .75), c1=(.95, .85, .9, .9, 1, .6), v2=(.75, .8, 1, .7, .8, .75), c2=(1, .85, .95, .9, 1.05, .6), cross=(.7, .6, .7, .65), days=(.6, .7, .6, .8, .7, .9, 1), dodge=(.9, .6, .7, .55), c3=(.85, .75, 1, .95, 1.05, 1.05, 1), unpack=(1.1,), still=(1.05,), coat=(1.12,), yours=(.9,), home=(.75, .6), last=(.42,))
+HOW = dict(v1=(.18, .88, 2.8, .14, .01), c1=(.3, .92, 2.1, .16, .002), v2=(.2, .88, 2.7, .14, .008), c2=(.36, .94, 1.8, .18, 0), cross=(.16, .86, 2.9, .13, .014), days=(.18, .88, 2.8, .14, .01), dodge=(.16, .86, 2.9, .13, .012), c3=(.2, .88, 2.6, .14, .01), unpack=(.5, .96, 1.5, .22, 0), still=(.42, .95, 1.7, .22, .004), coat=(.52, .97, 1.4, .24, .002), yours=(.3, .92, 2., .2, .006), you=(.55, .98, 1.3, .24, 0), there=(.5, .97, 1.4, .24, 0), home=(.24, .9, 2.4, .15, .006), last=(.12, .84, 3.0, .13, .02))
+HARD = dict(v1=(.8, .7, .8, .85, .8, .85, .75), c1=(.95, .85, .9, .9, 1, .6), v2=(.75, .8, 1, .7, .8, .75), c2=(1, .85, .95, .9, 1.05, .6), cross=(.7, .6, .7, .65), days=(.6, .7, .8, .7, .9, 1), dodge=(.9, .6, .7, .55), c3=(.7, .65, .6), unpack=(1.1,), still=(1.05,), coat=(1.12,), yours=(.9,), you=(1.2,), there=(1.15,), home=(.75, .6), last=(.42,))
 
 
 # Nearly every note starts where it is. These are the ones she means, and how: / slid up into, _ let fall, = barely said and then opened. Which one of its kind in the section, from 0.
-MEANT = {("v1", "fits", 0): "/", ("c1", "you", 0): "=", ("v2", "night", 0): "/", ("cross", "name", 0): "=", ("days", "am", 0): "/", ("dodge", "bath", 0): "_", ("c3", "you", 1): "/", ("last", "this", 0): "_"}
-LATE = {("c1", "you", 0): .07, ("v1", "good", 0): .06, ("v2", "enough", 0): .08, ("cross", "name", 0): .1, ("c3", "you", 1): .08}  # seconds after everybody expects it
+MEANT = {("v1", "fits", 0): "/", ("c1", "you", 0): "=", ("v2", "night", 0): "/", ("cross", "name", 0): "=", ("days", "am", 0): "/", ("dodge", "bath", 0): "_", ("c3", "you", 0): "_", ("last", "this", 0): "_"}
+LATE = {("c1", "you", 0): .07, ("v1", "good", 0): .06, ("v2", "enough", 0): .08, ("cross", "name", 0): .1, ("c3", "you", 0): .08}  # seconds after everybody expects it
 
 
 def meant(name, rows):
@@ -67,22 +68,23 @@ def lead():
 
 
 def other():
-    """The one next door, who only ever says her own words back. The first time there is a wall in between: what a wall lets through is under 700 Hz. The last time there isn't. Once, when they are side by side,
+    """The one next door, who only ever says her own words back. The first time there is a wall in between: what a wall lets through is under 700 Hz. The last time there are more walls. Once, when they are side by side,
     the two of them sing the same thing at the same time, and are as near as each other."""
     by = {}
     for r in page.sings("other"):
         by.setdefault(s.section(s.where(r[-1][0] + .05)[0])[0], []).append(r)
     one = [(88, .35, .012, 1.1, 0)]
-    wall = band(close.many(s, by["c2"], one, .4, 1.6), 120, 950)
-    beside = [r for k in ("unpack", "still", "coat", "yours") for r in by.get(k, [])]
-    return .9 * wall + .6 * room(wall, .5, .5, 1500) + close.many(s, by["c3"], [*one, (89, .8, .03, 1.02, 0)], .5, 1.0) + 1.9 * close.many(s, beside, [(88, .3, .004, 1.1, 0), (90, .42, .016, 1.05, 0)], .5, 1.2)
+    far = close.many(s, by["c3"], one, .4, 1.6)
+    wall = band(close.many(s, by["c2"], one, .4, 1.6), 120, 950) + .7 * band(far, 140, 600)
+    beside = [r for k in HEART for r in by.get(k, [])]
+    return .9 * wall + .6 * room(wall, .5, .5, 1500) + 1.9 * close.many(s, beside, [(88, .3, .004, 1.1, 0), (90, .42, .016, 1.05, 0)], .5, 1.2)
 
 
 def shout():
     """Somebody at the back of the room who knows the words and has stopped caring how it comes out."""
-    b, notes = s.S("c3"), []
+    b, notes = s.S("you"), []
     say = lambda bar, q, top, hard=1.15: notes.extend([(s.at(b + bar, q), 67, .3, "doh", hard), (s.at(b + bar, q + 1.25), 64, .12, "ah", .9), (s.at(b + bar, q + 1.5) if q < 2.5 else s.at(b + bar + 1, q + 1.5 - 4), top, .75, "ba", hard)])
-    for bar, q, top in ((3, 2.5, 69), (4, 2.5, 72), (9, 2.5, 69), (12, 0, 69), (12, 2.5, 72), (13, 2., 69), (14, 0, 72), (14, 2., 72)):
+    for bar, q, top in ((0, 1, 69), (1, 0, 72), (1, 2.5, 69), (2, 1.5, 72)):
         say(bar, q, top)
     who = people.crew([("all", "tenor", .97, .5, .8, 0), ("all", "uncle", 1.0, -.6, .95, -2)])
     y = people.sing(s.N, dict(all=notes), who, "square", wet=-6, seed=9)
@@ -91,11 +93,11 @@ def shout():
 
 def street():
     """The other four people in the row, holding what is under the two of them. Only then."""
-    chords, notes = dict(unpack=((53, 57, 64, 69), (55, 59, 62, 67)), still=((52, 57, 64, 69), (52, 55, 64, 67)), coat=((52, 57, 64, 69), (53, 57, 65, 69)), yours=((55, 59, 62, 67), (52, 55, 64, 67))), {k: [] for k in "abcd"}
+    chords, notes = dict(unpack=((53, 57, 64, 69), (55, 59, 62, 67)), still=((52, 57, 64, 69), (52, 55, 64, 67)), coat=((52, 57, 64, 69), (53, 57, 65, 69)), yours=((55, 59, 62, 67), (52, 55, 64, 67)), you=((53, 57, 65, 69), (52, 55, 64, 67)), there=((52, 57, 64, 69), (55, 59, 62, 67))), {k: [] for k in "abcd"}
     for k, two in chords.items():
         for b, four in enumerate(two):
             for part, n in zip("abcd", four):
-                notes[part].append((s.at(s.S(k, b), 0), n, 1.25 if (k, b) != ("yours", 1) else 1.7, "ah", 1.05))
+                notes[part].append((s.at(s.S(k, b), 0), n, 1.25, "ah", 1.05))
     return people.sing(s.N, notes, people.crew([("a", "deep", 1., -.7, .4, 0), ("b", "uncle", 1., .7, .4, 0), ("c", "tenor", 1., -.45, .5, 0), ("d", "treble", 1., .5, .55, -1)]), "square", wet=-8, seed=5)
 
 

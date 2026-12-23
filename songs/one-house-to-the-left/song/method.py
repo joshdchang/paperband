@@ -48,9 +48,14 @@ if __name__ == "__main__":
         mark = lambda i: ("+" if beside(ROWS[i]) else " ") + ("x" if i and first(ROWS[i]) != first(ROWS[i - 1]) else " ")
         print(f"lead {k // 12 + 1} line {k % 12 // 2 + 1}   {''.join(map(str, a))}{mark(k + 1)}  {''.join(map(str, b))}{mark(k + 2)}")
 
-# rows of the course by section: two to a line, from the first verse to the end of the last chorus. In the passing the middle two lines have four each: eight rows, 27 to 34, at double speed.
+# Rows of the course to each line of the song, from the first verse until it comes home. Two is a whole pull and a line's length; where the pattern runs, four rows go by in one line, twice as fast:
+# while they pass each other at night (23 to 34), while she leaves the key in the door, and after the two of them have been pulled apart.
+RUNS = dict(v1=(2, 2, 2), c1=(2, 2, 2), v2=(2, 2, 2), c2=(2, 2), cross=(4, 4, 4, 2), days=(2, 4, 2), dodge=(2, 2), part=(2,), c3=(4, 4, 2))
 AT, _k = {}, 1
-for _name, _rows in dict(v1=6, c1=6, v2=6, c2=6, cross=12, days=8, dodge=4, part=2, c3=10).items():
-    AT[_name] = ROWS[_k: _k + _rows]
-    _k += _rows
+for _name, _rows in RUNS.items():
+    AT[_name] = ROWS[_k: _k + sum(_rows)]
+    _k += sum(_rows)
 assert _k == 61 and AT["c3"][-1] == ROUNDS and all(map(beside, ROWS[46:50])) and not beside(ROWS[45]) and not beside(ROWS[50])
+# the square bars between rows 48 and 49, where it stands still for them
+HEART = dict(unpack=2, still=2, coat=2, yours=2, you=2, there=2)
+SQUARE = [(k, b) for k, n in HEART.items() for b in range(n)]

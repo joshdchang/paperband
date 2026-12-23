@@ -6,7 +6,7 @@ from soundings.players import bells
 from soundings.players.field import whole
 from soundings.sound import SR, band, put, room, silence, trim
 from .band import BELLS, rung, where
-from .method import ME, ROUNDS, YOU
+from .method import ME, ROUNDS, SQUARE, YOU
 from .score import SCORE as s
 
 
@@ -25,8 +25,8 @@ STRIKES = (("219051", (.04, 2.62), 574.), ("219048", (.18, 2.75, 5.32), 574.), (
 
 
 def fired():
-    """All six at once, eight times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
-    return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k in ("unpack", "still", "coat", "yours") for b in (0, 1) for n in ROUNDS]
+    """All six at once, twelve times, once a bar: "firing". The pattern stands still between rows 48 and 49, while 3 and 5 are side by side, and the handstroke gap before it is the only silence."""
+    return [(s.at(s.S(k, b), 0), BELLS[n], .9 if n in (ME, YOU) else .75) for k, b in SQUARE for n in ROUNDS]
 
 
 def belfry():
@@ -51,7 +51,7 @@ def walls():
     """She counts them, and somebody knocks on each: three through three, two through two, and the last one right beside you. A fist on a plank, from a film library."""
     out, y = silence(s.N), trim(whole("wood")[round(91.532 * SR):][: round(.35 * SR)].copy(), .001, .15)
     y /= np.abs(y).max()
-    for (k, bar), beats, top, g in ((("days", 9), (2.5, 3, 3.5), 420, -3), (("days", 11), (2.5, 3), 800, -2), (("dodge", 2), (3,), 3200, 0)):
+    for (k, bar), beats, top, g in ((("days", 6), (2.5, 3, 3.5), 420, -3), (("days", 8), (2.5, 3), 700, -3), (("dodge", 2), (3,), 1500, -4)):
         for q in beats:
             z = band(y, 60, top)
             put(out, z / np.abs(z).max() * .35, s.at(s.S(k, bar), q), g, .3)
@@ -63,9 +63,9 @@ def oak():
     out = silence(s.N)
     y = trim(whole("wood")[round(91.532 * SR):][: round(.7 * SR)].copy(), .001, .3)
     put(out, y / np.abs(y).max() * .5, .1)
-    y = bells.strike(STRIKES, BELLS[1], 0, 6.)[round(.012 * SR):][: round(.95 * SR)][::-1].copy()
+    y = bells.strike(STRIKES, BELLS[1], 0, 6.)[round(.012 * SR):][: round(.6 * SR)][::-1].copy()
     y *= np.linspace(0, 1, len(y)) ** 2.2
-    y = np.stack([y, y], 1) / np.abs(y).max() * .4
+    y = np.stack([y, y], 1) / np.abs(y).max() * .28
     put(out, y, s.at(s.S("rounds"), 0) - len(y) / SR - .004)
     return out + .5 * bells._in(out, bells.stone(2.2, .6))
 
