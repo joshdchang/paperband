@@ -10,6 +10,7 @@ nine records he sent or loves (Feels Like, Wildest Dreams, Watch, War, Paper Tee
   room    everything goes into the same room at once, close walls first, and what comes back is squeezed so that it breathes with the beat"""
 import json
 from collections import defaultdict, deque
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -224,6 +225,36 @@ def skin(v, rng, note, cloth=0.):
     return (y * (1 - np.exp(-t / .0015))).astype("f")
 
 
+def closed(y, long):
+    """A hat that is shut again after long seconds, if it is still sounding."""
+    if long * SR >= len(y):
+        return y
+    y = y[:round((long + .012) * SR)].copy()
+    y[-600:] *= np.linspace(1, 0, min(600, len(y)), dtype="f").reshape(-1, *[1] * (y.ndim - 1))
+    return y
+
+
+@dataclass(frozen=True)
+class Snare:
+    """How one stroke on the snare differs from the next: dB of its body and of its wires, and how long the wires go on."""
+    body: float
+    snap: float
+    wires: float
+
+    @classmethod
+    def of(cls, v, one):
+        return cls(1.5 * one[0] + 7 * min(0, v - .75), 2.6 * one[1] + 11 * (v - .75), np.exp(.4 * one[2] + 1.6 * np.clip(v - .75, -.4, .25)))
+
+    def under(self, y, u, v, cloth, ghost):
+        """The microphone under it: the wires, stopped."""
+        return y * db(self.snap) * np.exp(-u / ((.07 + .06 * v) * self.wires * (1 - .5 * cloth))) * (.9 if ghost else .62)
+
+    def over(self, y, u, cloth):
+        """The microphone over it: the drum."""
+        low = lowpass(y, 420, 1)
+        return (low * db(self.body) + (y - low) * db(-.4 * self.body)).astype("f") * np.exp(-np.maximum(0, u - .05 + .035 * cloth) / (.17 * self.wires ** .5 * (1 - .75 * cloth)))
+
+
 @instrument("live_kit", struck=(*NAMES, "ghost", "rim", *(k for k in SMALL if k not in ("tom", "rim"))))
 def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6, beater=0., weight=0.):
     """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1.
@@ -242,17 +273,15 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6
         if kind == "snare":  # the left hand never lands twice in one place, but where it lands wanders: one stroke is like the last and unlike the tenth
             left = np.clip(.86 * left + .8 * rng.normal(size=4), -2.6, 2.6)
         one = left + .35 * rng.normal(size=4)
-        body, snap, wires = (1.5 * one[0] + 7 * min(0, v - .75), 2.6 * one[1] + 11 * (v - .75), np.exp(.4 * one[2] + 1.6 * np.clip(v - .75, -.4, .25))) if kind == "snare" else (0, 0, 1)
+        drum = Snare.of(v, one)
         for k, (_, _, key, info), gain in struck(name, v, rng, used, .28 + .1 * one[3]):
             gain = np.float32(gain)
             for mic in info["mics"]:
                 y = tilt(tuned(wave(key, mic), cents), bright, 1200)
                 if name == "snare" and k == "crack":  # only the rim's own crack: the drum itself is in the other recording
                     y = highpass(y, 700, 1)
-                if stop and (stop - t) * SR < len(y):
-                    m = round((stop - t + .012) * SR)
-                    y = y[:m].copy()
-                    y[-600:] *= np.linspace(1, 0, min(600, len(y)), dtype="f").reshape(-1, *[1] * (y.ndim - 1))
+                if stop:
+                    y = closed(y, stop - t)
                 y = y if y.ndim > 1 and mic == "oh" else np.repeat(y.mean(1)[:, None] if y.ndim > 1 else y[:, None], 2, 1)
                 u = (np.arange(len(y), dtype="f") / SR)[:, None]
                 if mic == "oh":
@@ -260,12 +289,7 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6
                         y = y * np.exp(-np.maximum(0, u - .03) / (.07 - .035 * cloth))
                     add(out["over"], y, t, gain * (.5 if kind == "kick" else 1))
                 elif kind == "snare":
-                    if mic == "btm":  # the wires, stopped
-                        y = y * db(snap) * np.exp(-u / ((.07 + .06 * v) * wires * (1 - .5 * cloth))) * (.62 if name != "ghost" else .9)
-                    else:
-                        low = lowpass(y, 420, 1)
-                        y = (low * db(body) + (y - low) * db(-.4 * body)).astype("f") * np.exp(-np.maximum(0, u - .05 + .035 * cloth) / (.17 * wires ** .5 * (1 - .75 * cloth)))
-                    add(out["snare"], y, t, gain)
+                    add(out["snare"], drum.under(y, u, v, cloth, name == "ghost") if mic == "btm" else drum.over(y, u, cloth), t, gain)
                 elif mic == "sn":  # the snare drum answering the foot and the toms
                     add(out["snare"], highpass(y, 300), t, gain * .5)
                 else:
@@ -275,7 +299,7 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6
             y = shell(v, rng, note, long)
             add(out["kick"], np.repeat(y[:, None], 2, 1), t, .075 * db(9 * np.log2(max(.05, v))))
         if kind == "snare" and name != "rim":
-            add(out["snare"], np.repeat(skin(v, rng, tone, cloth)[:, None], 2, 1), t, (.13 - .05 * cloth) * db(9 * np.log2(max(.05, v)) + body + 6 * min(0, v - .75) + rng.normal(0, 1.5)))
+            add(out["snare"], np.repeat(skin(v, rng, tone, cloth)[:, None], 2, 1), t, (.13 - .05 * cloth) * db(9 * np.log2(max(.05, v)) + drum.body + 6 * min(0, v - .75) + rng.normal(0, 1.5)))
     out = {k: y[:n] for k, y in out.items()}
     out["kick"], out["snare"] = toned(out["kick"], "kick"), toned(out["snare"], "snare")
     if beater:

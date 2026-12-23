@@ -115,16 +115,59 @@ def foot(y, hold, hide, grow):
     return y * back ** .85 * (1 - hide * np.exp(-u / .075)) * (1 + grow * np.clip(u / 1.1, 0, 1))
 
 
+def string(rng, note, low, hard, by_foot, pick, bright, dies):
+    """One string of its own, picked and left alone: note is where it is, every STEP samples, and low the lowest it goes."""
+    open_ = max((o for o in OPEN if o <= low - 3), default=47)
+    cut = 2 ** (-(note[0] - open_) / 12)  # how much of the string is left in front of the bar
+    f = 440 * 2 ** ((note - 69) / 12)
+    top = min(48, int(10500 / f.min()))
+    k = np.arange(1, top + 1)
+    hz = k * f[0]
+    a = np.sin(np.pi * k * min(.49, PICK * pick * rng.uniform(.95, 1.05) / SCALE / cut)) / k ** .92
+    a *= (1 + (hz / (bright * (1500 + 3300 * hard))) ** 2) ** -.8
+    pair = np.stack([a, a * rng.uniform(.3, .75, top)], 1) * rng.choice([-1, 1], (top, 1))
+    die = dies * (.32 + .0014 * hz)
+    where = np.full(len(note), note[0]) if by_foot else note  # a pedal stretches the string and leaves its length alone: it goes up and keeps its colour. The bar shortens it
+    coil = np.minimum(.49, COIL / SCALE * 2 ** ((where - open_) / 12))
+    y = ring(f, pair, np.stack([die, die * 1.7], 1), np.stack([0 * k, rng.normal(0, .0006, top)], 1), 2.2e-5, np.zeros((top, 2)), coil)
+    return y / (np.abs(y[: SR // 4]).max() + 1e-9)
+
+
+def noise(rng, m, lo, hi):
+    return band(rng.standard_normal(m).astype("f"), lo, hi)
+
+
+def amplifier(strings, touch, drive, scoop, treble, cone, echo, wet, far):
+    """What the pickup hears, and beside it the picks and the bar on the strings, through the amplifier, its spring and the room it stands in: (samples, 2)."""
+    push = 10 ** (drive * 12 / 20)
+    x = strings * .32
+    x = fx(both(x), bell(420, scoop, .6), shelf(1700, treble))[:, 0]
+    x = (np.tanh(push * x + .06) - np.tanh(.06)) / push
+    x = band(x, 85, cone, 3) + band(touch * .32, 300, 7500)  # the strings stop where the loudspeaker does. The picks and the bar don't
+    x = fx(both(x.astype("f")), comp(-22, 2, 12, 180))
+    if echo:
+        for r, side in ((1, .35), (2, -.35)):
+            d = round(echo[0] * r * SR)
+            x[d:] += band(x[:-d], 250, 3400 / r) * echo[1] ** r * np.sqrt([1 - side, 1 + side]).astype("f")
+    s = spring()
+    tank = np.stack([oaconvolve(x[:, e], s[:, e])[:len(x)] for e in (0, 1)], 1).astype("f")
+    tank *= np.sqrt((x ** 2).mean() / ((tank ** 2).mean() + 1e-12))
+    y = x + wet * tank
+    return (y + far * room(y, 2.4, 1.1, 4500)).astype("f")
+
+
 def play(n, strings, seed=0, who="steel", rock=.18, speed=5.1, slow=.25, hold=4.0, hide=.45, grow=0.0, bright=1.0, click=1.3, drive=.35, wet=.5, far=.25, echo=None, falls=.9, scoop=-1.0, treble=2.0, cone=3300, loose=1.0):
     """rock: semitones the bar rolls each way when a note has settled. slow: seconds a pull takes, about. hold: dB the foot has to give. hide: how much of the pick it covers, 0-1. bright: the picks.
     drive: how hard the amplifier is pushed. wet: the spring. far: the room it stands in. echo: (seconds, how loud), once or twice behind the player. falls: how fast the strings die, 1 is a real one's.
     scoop, treble: dB the amplifier takes out at 420 Hz and puts in above 1700. cone: Hz where the loudspeaker stops. loose: how unlike each other the grips are, 0 is a machine."""
     rng = np.random.default_rng(seed)
     t = np.arange(n // STEP + 4) * STEP / SR
-    turn = np.cumsum(speed * (1 + .09 * np.interp(t, np.arange(0, t[-1] + 1, .5), rng.standard_normal(len(np.arange(0, t[-1] + 1, .5)))))) * STEP / SR
+    wander = lambda every, draw: np.interp(t, (at := np.arange(0, t[-1] + 1, every)), draw(len(at)))
+    turn = np.cumsum(speed * (1 + .09 * wander(.5, rng.standard_normal))) * STEP / SR
     bar = np.sin(2 * np.pi * turn)  # one bar for all of them
-    lean = np.interp(t, np.arange(0, t[-1] + 1, .4), rng.normal(0, .025, len(np.arange(0, t[-1] + 1, .4))))
+    lean = wander(.4, lambda k: rng.normal(0, .025, k))
     dry, touch = np.zeros(n, "f"), np.zeros(n, "f")
+    m = round(.012 * SR)  # how long a pick or a finger is on a string
     feet, hands = pedalled(strings), grips(strings, np.random.default_rng(seed + 100), loose)
     for s, row in enumerate(strings):
         row = sorted(row, key=lambda r: r[0])
@@ -136,58 +179,32 @@ def play(n, strings, seed=0, who="steel", rock=.18, speed=5.1, slow=.25, hold=4.
             long = stop - at
             if long < .05 or at < 0 or at + long + .2 > n / SR:
                 continue
-            path = [path[0], *((u * h["when"], m) for u, m in path[1:])]  # it doesn't wait equally long before every slide
-            for (u, m), (w, _) in zip(path, [*path[1:], (long, 0)]):
-                ledger.note(who, at + u, m, min(w, long) - u)
+            path = [path[0], *((u * h["when"], p) for u, p in path[1:])]  # it doesn't wait equally long before every slide
+            for (u, p), (w, _) in zip(path, [*path[1:], (long, 0)]):
+                ledger.note(who, at + u, p, min(w, long) - u)
+            # where it is: pulled there, and rocked once it has settled
             u, note = pulled(path, long + .15, slow * h["slow"] * (.6 if by_foot else 1.1), 0 if by_foot else h["past"])
             still = np.exp(-np.abs(np.gradient(note, u)) / 2.5)
             still = np.convolve(np.pad(still, 90, "edge"), np.ones(181) / 181, "same")[90:-90]
             i = np.minimum(round(at * SR / STEP) + np.arange(len(u)), len(bar) - 1)
             come = np.clip((u - h["wait"]) / .6, 0, 1)
             note = note + rock * h["rock"] * bar[i] * still ** 2 * come + lean[i]
-            f = 440 * 2 ** ((note - 69) / 12)
-            open_ = max((o for o in OPEN if o <= min(m for _, m in path) - 3), default=47)
-            cut = 2 ** (-(note[0] - open_) / 12)  # how much of the string is left in front of the bar
-            top = min(48, int(10500 / f.min()))
-            k = np.arange(1, top + 1)
-            hz = k * f[0]
-            a = np.sin(np.pi * k * min(.49, PICK * h["pick"] * rng.uniform(.95, 1.05) / SCALE / cut)) / k ** .92
-            a *= (1 + (hz / (bright * (1500 + 3300 * hard))) ** 2) ** -.8
-            pair = np.stack([a, a * rng.uniform(.3, .75, top)], 1) * rng.choice([-1, 1], (top, 1))
-            die = falls * h["dies"] * (.32 + .0014 * hz)
-            where = np.full(len(note), note[0]) if by_foot else note  # a pedal stretches the string and leaves its length alone: it goes up and keeps its colour. The bar shortens it
-            coil = np.minimum(.49, COIL / SCALE * 2 ** ((where - open_) / 12))
-            y = ring(f, pair, np.stack([die, die * 1.7], 1), np.stack([0 * k, rng.normal(0, .0006, top)], 1), 2.2e-5, np.zeros((top, 2)), coil)
-            y = y / (np.abs(y[: SR // 4]).max() + 1e-9)
-            m = round(.012 * SR)  # the pick leaves the last string and lands on this one
-            tick = band(rng.standard_normal(m).astype("f"), 1800, 6500) * np.exp(-np.arange(m) / (.0016 * SR))
+            # what it sounds like, and what the foot lets through
+            y = string(rng, note, min(p for _, p in path), hard, by_foot, h["pick"], bright, falls * h["dies"])
+            tick = noise(rng, m, 1800, 6500) * np.exp(-np.arange(m) / (.0016 * SR))  # the pick leaves the last string and lands on this one
             y = foot(y, hold, min(.95, hide * h["hide"] * (1.15 - .4 * hard)), grow + h["swell"])
             q = np.arange(len(y)) / SR
             y *= np.clip(q / .0012, 0, 1) * np.clip((long - q) / .07, 0, 1) ** 1.5
             force, o = .3 + .7 * hard, round(at * SR)
             if not by_foot:
                 slide = np.interp(q, u, np.minimum(np.abs(np.gradient(note, u)) / 14, 1) * (1 - come * .3))
-                touch[o: o + len(y)] += (force * .006 * slide * band(rng.standard_normal(len(y)).astype("f"), 1200, 4200)).astype("f")[: n - o]
+                touch[o: o + len(y)] += (force * .006 * slide * noise(rng, len(y), 1200, 4200)).astype("f")[: n - o]
             dry[o: o + len(y)] += (y * force).astype("f")[: n - o]
             if after and row[j + 1][0] - stop < .2 and row[j + 1][0] - at > .45:
                 e = round(stop * SR)
-                touch[e: e + 4 * m] += (.022 * force * click * band(rng.standard_normal(4 * m).astype("f"), 250, 3800) * np.exp(-np.arange(4 * m) / (.006 * SR))).astype("f")[: n - e]
+                touch[e: e + 4 * m] += (.022 * force * click * noise(rng, 4 * m, 250, 3800) * np.exp(-np.arange(4 * m) / (.006 * SR))).astype("f")[: n - e]
             touch[o: o + m] += (.16 * click * hard * force * tick).astype("f")[: n - o]
-    push = 10 ** (drive * 12 / 20)
-    x = dry * .32
-    x = fx(both(x), bell(420, scoop, .6), shelf(1700, treble))[:, 0]
-    x = (np.tanh(push * x + .06) - np.tanh(.06)) / push
-    x = band(x, 85, cone, 3) + band(touch * .32, 300, 7500)  # the strings stop where the loudspeaker does. The picks and the bar don't
-    x = fx(both(x.astype("f")), comp(-22, 2, 12, 180))
-    if echo:
-        for r, side in ((1, .35), (2, -.35)):
-            d = round(echo[0] * r * SR)
-            x[d:] += band(x[:-d] if r == 1 else x[:-d], 250, 3400 / r) * echo[1] ** r * np.sqrt([1 - side, 1 + side]).astype("f")
-    s = spring()
-    tank = np.stack([oaconvolve(x[:, e], s[:, e])[:n] for e in (0, 1)], 1).astype("f")
-    tank *= np.sqrt((x ** 2).mean() / ((tank ** 2).mean() + 1e-12))
-    y = x + wet * tank
-    return (y + far * room(y, 2.4, 1.1, 4500)).astype("f")
+    return amplifier(dry, touch, drive, scoop, treble, cone, echo, wet, far)
 
 
 @instrument("pedal_steel", 47, 88, ways=("pull",))
