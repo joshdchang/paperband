@@ -170,7 +170,7 @@ class Part:
                 out[float(q)] = Stroke(float(q), "F" if q >= meter - 1 else "m", (.55 + .4 * x) * (.75 + .3 * nxt), .3 + .7 * x, why="digs in: the next section is bigger")
                 self.said.append((bar, float(q), "down", "digs in: the next section is bigger"))
         elif last or k % 8 == 7:
-            q = max((q for q in out if q <= meter - 1.4 and q % 1 == 0), default=None)
+            q = next((q for q in out if q >= meter - 2 and out[q].rings), None) or max((q for q in out if q <= meter - 1.4 and q % 1 == 0), default=None)  # an answer is a stop too
             if q:
                 change(q, "eight bars are over: the hand stops and lets it ring", rings=meter - q, open=1., what="p" if self.fingers else "F")
                 drop(lambda x: x > q, "eight bars are over")

@@ -43,6 +43,11 @@ def test_the_hand_stops_when_eight_bars_are_over_and_digs_in_before_something_bi
     assert max(beats(play, 15)) <= 2.6
 
 
+def test_an_answer_at_the_end_of_eight_bars_is_the_last_thing_heard(s):
+    line = [("c", [(15 * 1.6 + .4 * q, 64, .38, "la", 0) for q in (0, 1)])]
+    assert max(beats(accompany.Part(s, line, dict(c=.8)).eighths(NOTES), 15)) == 2.5
+
+
 def test_every_missing_or_changed_stroke_has_a_reason(s):
     part = accompany.Part(s, TUNE, dict(v=.4, c=.8))
     for hand in (part.strum, part.pick, lambda: part.eighths(NOTES)):

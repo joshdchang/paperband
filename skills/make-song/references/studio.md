@@ -245,7 +245,7 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   has the way somebody who hears her would. `.strum()`, `.pick(LOW)`, `.eighths(NOTES)` and `.answer(notes)` go straight into the four players; `but={(bar, beat): None}` overrules it and `print(part.why(bar, 8))`
   says what it changed and why. Nothing in it is random. 180 real accompaniments (GuitarSet) and the guitars under seven singers: hardly ever thinner under her, only softer; up a decibel or two in the second
   after a line, down two or three as the next begins; a bar like the one before it only one time in six, most like the one two before; 2 and 4 the fullest strokes.
-- **What that was worth, blind and alone, out of 10 for a person playing:** a picked verse 7 against 5 for the same page played straight, driving eighths 4 against 3, 5 against 2 and 4 against 2, a line of
+- **What that was worth, blind and alone, out of 10 for a person playing:** a picked verse 7 against 5 for the same page played straight, driving eighths in a verse 5 against 2, 4 against 2 and 4 against 3, two guitars of them in a chorus 7 against 6, a line of
   tapped notes 4 against 3. A strum that already had a good page of its own: level, three listens each way. The eighths are made from the chords alone, but a strum or a
   picked part made that way had 5 where a written page had 4 to 8: write the page and let this one play it. In the whole mix, under a stand-in voice, a listener chose it three times and couldn't tell twice. What lost: leaving out every note that meets one of her words (the two
   guitars stopped talking to each other), one bass string alone, plucked or picked ("rubbery", "hollow"), accents harder than the page ("splintery").
