@@ -1,0 +1,60 @@
+# Eleven ways to say it, different in kind. The first interval of most of them is a fall, because that is what the lake does.
+scene Two people are out in the middle of a frozen lake at night. The ice cracks. One is frightened. The other one, some way off, says this.
+bpm 120
+key D
+form fall 8, ear 8, octave 8, twice 8, climb 8, plain 8, off 8, last 8, old 8, held 8, mirror 8
+
+== fall 1-8
+chords   Bm|Bm|G|G|D|D|A|A
+sing     1'------5-------|....3-3-5---3-2-|1'------6-------|....3-3-6---5-3-|....5-5-6-1'----|--......5-5-7---|6---------......|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== ear 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     3---1-....2-2-..|6-----5-3-......|3---1-....2-2-..|1'----6-5-......|..5-5-6-1'------|....7-6-5---3-..|................|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== octave 1-8
+chords   D|D|G|G|Bm|Bm|A|A
+sing     1'------1-------|..1-2-3---5-2-..|1'------1-------|..1-2-5---6-3-..|..5-6-1'----7---|6-......2-1---2-|--..............|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== twice 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     5---3---........|....3-5-6---5-3-|5---3---........|....3-5-1'--6-5-|....5-6-2'--1'--|....6-5-3---2---|................|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== climb 1-8
+chords   G|G|A|A|Bm|Bm|G|A
+sing     5-----3---....2-|2-5---3-1-......|6-----5---....3-|3-6---5-2-......|1'----7---....6-|6-2'--1'-7-.....|5-5-6---5---2-3-|5-------2-......
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== plain 1-8
+chords   D|A|Bm|G|D|A|G|A
+sing     5-----1'--7---5-|6---5---3-------|6-----1'--5---6-|2---3---5-------|5---5-1'--..2'--|------..6---5---|3-----2---......|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== off 1-8
+chords   Bm|Bm|G|G|D|D|A|A
+sing     ..1'----6---....|..5-6-5-3---2-..|..1'----5---....|..5-6-1'-6---5-.|..3-5-6---1'----|....6-5-3---2-..|................|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== last 1-8
+chords   G|D|A|Bm|G|D|A|A
+sing     ..5-5-6-1'------|....6-5-3---2-..|................|1'------5-------|....3-3-6---5-2-|--..............|................|................
+words    it ON ly SINGS when it's HOLD ing LIE DOWN put your EAR on it
+
+== old 1-8
+chords   Bm|Bm|A|A|G|G|D|A
+sing     3---1---....1-2-|3---2-7,-.......|2---7,--......1-|2-5---3-2-......|..5-5-6---5-----|..3-2-1---7,----|................|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== held 1-8
+chords   Bm|G|D|A|Bm|G|D|A
+sing     2'--1'----------|....6-5-6---3-5-|1'--5-----------|....6-5-1'--6-5-|..6-1'-2'---1'--|....6-5-3---5---|................|................
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing
+
+== mirror 1-8
+chords   G|D|A|Bm|G|D|A|A
+sing     1'--5-----3-3-..|5---1'--6-......|1'--4-----2-2-..|4---1'--7-......|1'--5-----3-5-..|6---5-3---......|..3-3-5---2-----|..2-3-1---7,----
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it LIE DOWN put your EAR on it it ON ly SINGS when it's HOLD ing

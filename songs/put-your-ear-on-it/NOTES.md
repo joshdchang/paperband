@@ -1,0 +1,56 @@
+# Put Your Ear On It
+
+**The idea:** Lake ice only sings while it is getting thicker, so the noise that frightens one of them is the sound of it holding; when it goes quiet you should be afraid, and at the end it goes quiet.
+
+**The thing underneath:** two people standing close on ice are one too many, so they have to stay ten feet apart. Lying flat spreads the weight. "Lie down" is the only way they can be near each other.
+
+**He asked for** (23 Dec 2026, for all eight of the night): "I want each of them to be a fusion of something… Reese's peanut butter cup. Something that taking 2 elements and going really deep and confidently into each of them… not overdoing it. With "Alaska", by Maggie Rogers, being a good
+example. Although some, in our case, can be bigger, more produced than that… I want you to try sort of crazy things, interesting things that haven't been tried before. And then instead of giving up when the 1st round originally sounds shit, which always will, going through deep rounds of
+iteration and getting to the point of pure sophistication, really well thought out in every moment. I think the most important part is the intro, and the ending… They should feel momentous, like something you kind of are just hooked immediately."
+On words: "I think you're making your lyrics too, like, sappy in narrative. Instead of something sort of interesting and direct. And mystical almost."
+
+## World A: a cabin, one guitar, a voice
+
+- Pink Moon was two nights from about 11 p.m. with one engineer and nobody else; one piano line was added to one song ([Wikipedia](https://en.wikipedia.org/wiki/Pink_Moon)). For Emma was made alone in a hunting cabin in Wisconsin, music first, wordless syllables before words ([Wikipedia](https://en.wikipedia.org/wiki/For_Emma,_Forever_Ago)).
+- The thumb keeps a bass going on the low three strings, the fingers put a tune over it off the beat ([Wikipedia](https://en.wikipedia.org/wiki/Fingerstyle_guitar)). What outsiders get wrong: a pattern that never changes, and calling the pattern the music.
+- Used: C shapes with a capo at the second fret (it sounds in D), a mixolydian tune (the flat seventh, C) of the kind that gets handed down, thumb on every other beat.
+
+## World B: two people, three machines
+
+- Vince Clarke in E&MM, March 1984: chords are "a bit of an easy way out"; he would rather have several melodies, played one note at a time. The 808 because it sounds like a drum machine. Tunes written on a guitar first. Little is quite dry ([muzines](https://www.muzines.co.uk/articles/downstairs-at-erics/1592)).
+- In Sound on Sound, December 1988: one and two bar patterns, "There are no lead breaks in our songs", the voice "occupies a special place" ([muzines](https://www.muzines.co.uk/articles/waiting-for-the-perfect-song/4030)).
+- The electro tom's falling pitch was modelled on Richard James Burgess's own Pearl tom with one lug loosened ([Reverb](https://reverb.com/news/simmons-hexagonal-kit-and-the-dawn-of-e-drums)).
+- What outsiders get wrong: pads to fill it out, too many parts, a wink.
+
+## Where they touch: the ice
+
+- Bending waves in a plate: the high ones go faster, so a far-off crack arrives as a fall. Ice also holds a steady tone, about 48 Hz over its thickness in metres: 240 Hz for 20 cm ([Romeyn et al., The Cryosphere 15, 2021](https://tc.copernicus.org/articles/15/2939/2021/)).
+- The real lake at Yellowstone (National Park Service, 17 Dec 2013), measured here: a moan that sits at 262 to 294 Hz most of the time, commonest about C sharp. Half a step up is D. That is why the song is in D.
+- Two standing people: Minnesota's ice table wants 6 inches for one person standing still, 4 for walking; parked cars go 50 feet apart and are moved every two hours ([Minnesota DNR](https://www.dnr.state.mn.us/safety/ice/thickness.html)).
+- **Not a fact:** nothing I read says noisy ice is safe. A state climatologist says frozen lakes are never 100% safe ([Star Tribune](https://www.startribune.com/what-are-those-loud-pops-booms-and-bangs-in-the-lake-minnetonka-area/600337648)). In the song somebody says it, and by the end you wonder if they knew.
+
+## Decisions
+
+- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/players/ice.py`).
+- LIE DOWN is the fall. HOLDing is sung on the same two notes.
+- After SINGS! she is cut off and the machines with her: for a bar nothing holds. It is the ending, in small, in every chorus.
+- The last chorus says "I only sing when I'm holding". Then he stops singing.
+- The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the first one, a step on snow: somebody has stood up.
+
+## The hook
+
+Eleven, then six, then four (`song/hooks/`). Round one: listeners kept a bare fall with silence after it, and an upward flick; nobody kept "when it's holding". Round two: "hole" first, "High. I can hear the opening and the answer independently… the only one where I felt the distance between the two people". Its one change: give HOLDing the two notes of LIE DOWN.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+
+## Sounds used
+
+| Sound | Source | Licence |
+| --- | --- | --- |
+| The lake (under everything, and the held chords) | "Singing Lake", NPS / Jennifer Jerrett, [nps.gov](https://www.nps.gov/yell/learn/photosmultimedia/sounds-singinglake.htm) | Public domain on nps.gov; credit National Park Service. A copy on acousticatlas.org is marked CC BY-NC: ours is the park's own |
+| Cracks inside the drums | FSD50K 262635 (j_p_higgins), 135446 (jwb4) | CC0 |
+| Steps in snow | FSD50K 422630 (Aurelon), 94322 (Ryding) | CC0 |
+| Guitar, synthesiser, ice | ours | the guitar's body measured by R. Mores: credit in `banks/README.md` |
