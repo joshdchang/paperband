@@ -24,7 +24,7 @@ def bars(*names):
 
 def thumb():
     """Close, low, thumb and the flesh of the fingers. It eases off under her and speaks in the holes."""
-    hears = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .7) for _, r in page.tune]
+    hears = [(r[0][0], r[-1][0] + r[-1][2] - r[0][0], .5) for _, r in page.tune]
     return p.pick(s, SHAPE, page.pick("thumb", LOW, .6), CAPO, 4, "thumb", body="measured", hears=hears, sway=.02)
 
 
@@ -83,7 +83,7 @@ def even(y, vol):
 def deep():
     out = silence(s.N)
     piano, reeds, chord, low, guitar, bells = dry(bars(*WET))
-    y = even(piano, -15) + even(reeds, -33) + even(chord, -46) + even(low, -34) + even(guitar, -13) + even(bells, -20)
+    y = even(piano, -15) + even(reeds, -33) + even(chord, -46) + even(low, -40) + even(guitar, -13) + even(bells, -20)
     y = water.under(y.astype("f"))
     # The line that is there from the first footstep, both times: this same music, backwards, coming up through the boards
     for a in (s.at(S("under")), s.at(S("c3"))):

@@ -1,14 +1,14 @@
 """Who carries the tune, until Josh sings it: instruments heard as one person, saying the words on the page and not only the notes.
 
-She is in the water, talking up at somebody on a dock. It is one pedal steel all through. Talking (verses and the bridge) it is low and near, a felt piano starting every word (soundings/voice/told.py). Calling (choruses) it is
-an octave higher, every word picked where it is, with a cello coming up under the long ones. "A definite singer", a listener said of the calling; three polite players sharing the verse were nobody.
+She is in the water, talking up at somebody on a dock. It is one pedal steel all through. Talking (verses and the bridge) it is close and played with the thumb. Calling (choruses) it is
+picked, over everybody, with a cello coming up under the long ones. "A definite singer", a listener said of the calling; three polite players sharing the verse were nobody.
 All of it is one stem, lead, on the voice bus: without it there is a hole the size of one voice, and nobody in the band has her line."""
 import numpy as np
 
 from soundings import SR, instruments, ledger
 from soundings.instruments.bowed import bow_take
 from soundings.sound import band, bell, comp, db, fx, put, render_voice, room, shelf, silence, trim
-from soundings.voice.told import told
+from . import water
 from .score import SCORE as s, SHEET as page, TUNE
 
 T, STEP = s.N / SR, 48
@@ -129,23 +129,41 @@ def near(y, wide=.35):
     return m + wide * (y - m)
 
 
+def told_close(rows, seed=15):
+    """Somebody telling one other person something. She leans on one word of a line and hurries the little ones after it; a word that ends on a t is over, an open one rings; the end of the line dies away."""
+    rng, notes = np.random.default_rng(seed), []
+    for r in rows:
+        at = [q[0] for q in r]
+        big = max((j for j, q in enumerate(r) if q[4]), key=lambda j: r[j][2] + .05 * r[j][1], default=0)  # what the line is about
+        for j in range(1, len(r)):
+            near = min(r[j - 1][2], r[j][2])
+            at[j] += min(.07 if j == big else .05, .24 * near) * (rng.uniform(.35, 1) if r[j][4] else -rng.uniform(.1, .7))
+        for j, (t, (_, p, d, w, lean)) in enumerate(zip(at, r)):
+            end = at[j + 1] if j + 1 < len(r) else t + d
+            over = w[-1] in "tkpd" and w != "and"
+            hold = (end - t) * (.85 if over else 1.0) + (.35 if j + 1 == len(r) and not over else .03)
+            hard = .82 if j == big else rng.uniform(.5, .62) if lean else rng.uniform(.24, .4)
+            slid = j and not lean and w[0] in SOFT and abs(p - r[j - 1][1]) <= 2 and rng.random() < .4
+            notes.append((t, p, hold, hard, slid))
+    return instruments.play("pedal_steel", [(*n[:4], *(("pull",) if n[4] else ())) for n in notes], T, seed, rock=.07, slow=.2, hide=.6, bright=.5, wet=.18, far=.06)
+
+
 def lead():
-    """One player all through: low and near with fingertips when she talks, an octave up and picked when she calls."""
-    call = words("c1", "c2", "c3")
-    talk = dict(start="piano_felt", begin=.8, vowel=.9, body=.35, size=.15, octave=-12)
-    y = told(s, [q for q in TUNE if q[0] in ("v1", "v2", "down")], how=dict(v1=talk, v2=talk, down=talk | dict(begin=1.0, vowel=.7)))
-    y = loud(y, -21)
-    c = loud(near(steel(call)), -20) + loud(near(only(keys(call, 0, 6, hard=.5), call)), -29) + loud(bow(blooms(call, .7), -12, 8, top=9000), -29)
-    y += fx(only(c, call), comp(-22, 2, 12, 140))
+    """One player all through: close, with the thumb, when she talks; with the pick, over everybody, when she calls."""
+    talk, call = words("v1", "v2", "down"), words("c1", "c2", "c3")
+    y = loud(only(near(told_close(talk), .25), talk), -21)
+    y += loud(near(only(keys(talk, 0, 6, hard=.45), talk)), -32)
+    c = loud(near(steel(call)), -20) + loud(near(only(keys(call, 0, 6, hard=.5), call)), -29) + loud(bow(blooms(call, .7), -12, 8, top=9000), -30)
+    y += only(c, call)
+    y = fx(y, comp(-22, 2, 12, 140))
     return y + .08 * room(band(y, 200, 5000), .5, .5, 4500)
 
 
 def answers():
-    """One fiddle, low, in the water already: what comes back when the line lets go. It belongs to the band and never has her notes."""
-    rows = [[(t, p, d, w, bool(lean)) for t, p, d, w, lean, *_ in r] for r in page.sings("all")]
-    notes = [(t + .01, p, d + .1, .62 if lean else .5) for r in rows for t, p, d, w, lean in r]
-    y = instruments.play("violin", notes, T, 4, lift=.5)
-    return fx(band(y, 190, 6500), bell(1100, -2, .8), shelf(3500, -3))
+    """What comes back when the line lets go: the others, from under the water, on a piano and bells. It belongs to the band and never has her notes."""
+    notes = [(t + .02, p, d + .4, .6 if lean else .48) for r in page.sings("all") for t, p, d, w, lean, *_ in r]
+    y = instruments.play("piano_felt", notes, T, 4) + .8 * instruments.play("vibraphone", [(t, p + 12, d, v * .7) for t, p, d, v in notes], T, 5)
+    return water.under(y.astype("f"), .25)
 
 
 PLAYERS = dict(lead=lead, answers=answers)
