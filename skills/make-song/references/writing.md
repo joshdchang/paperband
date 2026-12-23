@@ -21,6 +21,20 @@ second time.
   who is she singing to, and what does she want from them?
 - Read it aloud. If you wouldn't say it that way, neither would she.
 
+**What he means by strong words.** 23 Dec 2026: "look up the lyrics to some of the [Elias Hix] songs. I think those are extremely strong lyrics. I think you're making your lyrics
+too, like, Sappy in narrative. Instead of something sort of. Interesting and direct. And mystical almost." Read on his *Thinner* (nine songs, on his Bandcamp page). How they work, never what they say:
+
+- **Somebody is being spoken to**, by a plain pet name or none, in questions and small orders. The speaker asks, bargains and half accuses. Hardly a verse goes by without one.
+- **Things and bodies carry it.** Kitchen things, coats, feet, thread, one exact plant instead of "flowers". A feeling is named about once a verse at most, flatly, and never explained.
+- **The strange step is one verb given to the wrong thing.** Weather talks, trees understand, snow does something in a mouth. Everything round it is said as if it were ordinary.
+- **Nobody is introduced.** A name turns up as though you knew them, does one thing and is gone. What happened is never told; you put it together, or you don't.
+- **The refrain is one plain question or one noun, said until it means something else**, and its last line shifts a little each time.
+- Rhyme is loose and often inside the line; a tight run of rhymes is saved for the place that hurts.
+
+So: no story ("then we", "that summer", "I remember"), no lesson, no comfort. Shapes that come out direct and mystical at once: an instruction ("put your ear on it"), a superstition, a bargain, a question
+somebody could answer, a flat impossible fact ("I woke up one house to the left"). Words that turn a line to syrup here: heart, forever, tears, memories, dreams, hold on, miss you, home, broken, always, stars.
+**Then cut:** any line that explains the one before it, any that could sit in somebody else's song, and any that is only pretty.
+
 Write far more than you need, then keep the lines you'd be sorry to lose. A
 usable test for each: is it something you could point at, does it surprise, and
 would anybody else have written it?

@@ -22,6 +22,7 @@ Read these when you reach them:
 | [taste/profile.md](../../taste/profile.md) | **First, every time.** What the evidence says he loves and hates. `soundings taste` for his words song by song |
 | [references/verdicts.md](references/verdicts.md) | **Second, every time.** What each verdict turned out to be about |
 | [references/writing.md](references/writing.md) | Before writing words or a tune |
+| [references/fusion.md](references/fusion.md) | When the song is two things at once, and for how an intro and an ending should be made |
 | [references/arranging.md](references/arranging.md) | Before writing parts or mixing |
 | [references/studio.md](references/studio.md) | Before the first render: instruments, licences, the program, what breaks |
 | [references/listening.md](references/listening.md) | As soon as there is something to hear: having it heard blind, and improving it from that |
