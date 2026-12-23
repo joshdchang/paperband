@@ -16,17 +16,17 @@ BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle
 PLAN = dict(
     tap=dict(open=2, stay=1),
     whisper=dict(open=0, stay=0),
-    words=dict(open=-2, v1=-2, c1=-3, v2=-2, c2=-3, stairs=0, c3=-3, hush=0, lean=-1),  # the whisper that goes with the voice
+    words=dict(open=-2, v1=-2, c1=-6, v2=-2, c2=-5.5, stairs=0, c3=-4, hush=0, lean=-1),  # the whisper that goes with the voice
     thump=dict(v1=0, c1=3, v2=1, c2=4, stairs=-3, c3=6, wall=7, lean=-2),
     nails=dict(v1=-13, c1=-12, v2=-13, c2=-12, c3=-12, lean=-14),
     bass=dict(v1=2, c1=3.5, v2=2.5, c2=4.5, stairs=0, c3=6, lean=0),
     hums=dict(v1=-9, stairs=-8),
-    other=dict(v1=-13),
+    other=dict(v1=-18),
     harmony=dict(c1=-8, c2=-5, c3=-2),
     town=dict(open=(-3, -5), v1=(-9, -7), c1=(-6, -4), v2=(-4, -1), c2=(4, 6), stairs=(-8, -2), c3=(10, 11.5), wall=18, lean=-9),
-    walk=dict(open=-14, v1=(-14, -11), c1=-10, v2=(-7, -5), c2=-4, stairs=-5, c3=1, wall=7, lean=-10),
-    breath=dict(stay=-7),
-    room=dict(open=(-26, -24), v1=-26, c1=-26, v2=-26, c2=-26, stairs=-24, stay=-26))
+    walk=dict(open=-12, v1=(-9, -6), c1=-5, v2=(-3, -2), c2=-1, stairs=-3, c3=3, wall=7, lean=-10),
+    breath=dict(c3=-9, wall=-7, hush=-9, lean=-12, stay=-7),
+    room=dict(open=(-26, -24), v1=-26, c1=-26, v2=-26, c2=-26, stairs=-24, c3=-26, wall=-24, hush=-24, lean=-25, stay=-26))
 SING = dict(open=0, v1=1, c1=2.5, v2=1.5, c2=4, stairs=.5, c3=9.5, hush=0, lean=0)
 FADE = dict(open=-3, v1=-8, c1=-6, v2=-6.5, c2=-2.5, stairs=(-5, -7), c3=0, wall=0, hush=-5, lean=-5, stay=-4)
 at = lambda name, bar=0, beat=0: s.at(s.S(name, bar), beat)

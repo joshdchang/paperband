@@ -229,9 +229,8 @@ class Horn:
         self.cents, self.late, self.last = self.rng.normal(0, 13), self.rng.normal(.01, .017), None
         self.lip, self.puff = self.rng.uniform(0, 45), self.rng.uniform(-.5, .6)  # cents under the note he starts, and whether he leans on the front of a note or on the middle of it
 
-    def note(self, midi, long, v):
-        """Short notes are recordings of short notes; a longer one starts with that and is carried by a held one under it."""
-        have = self.short if long < .42 or not self.held else self.held
+    def pick(self, have, midi, v, cut):
+        """(a recording near that note and about that hard, brought to the note, how loud it was)"""
         near = min(have, key=lambda m: abs(m - midi) + self.rng.uniform(0, 1.6))
         rows = have[near]
         lo, hi = rows[0][1], rows[-1][1]
@@ -239,7 +238,24 @@ class Horn:
         pool = sorted(rows, key=lambda r: abs(r[1] - want) + self.rng.uniform(0, 4))[:2]
         p, at = next((r for r in pool if r[0] != self.last), pool[0])
         self.last = p
-        x = tuned(p, round(10 * (midi - near) + .1 * self.cents + self.rng.normal(0, .35)), long + .07)
+        return tuned(p, round(10 * (midi - near) + .1 * self.cents + self.rng.normal(0, .35)), cut), at
+
+    def note(self, midi, long, v):
+        """Short notes are recordings of short notes; a longer one starts with that and is carried by a held one under it."""
+        x, at = self.pick(self.short, midi, v, long + .07)
+        if long >= .42 and self.held:  # a held recording begins with a swell, and twelve swells are an organ: take its middle, everybody a different stretch, and put a tongue on the front
+            skip, meet = self.rng.uniform(.3, 1.1), round(self.rng.uniform(.05, .11) * SR)
+            y, on = self.pick(self.held, midi, v, long + .07 + skip)
+            y = y[round(skip * SR):]
+            m = meet + round(.05 * SR)
+            if len(x) >= m and len(y) > m:
+                level = lambda q: np.sqrt((q[meet: m] ** 2).mean()) + 1e-6
+                y = y * level(x) / level(y) * .85
+                w = np.clip((np.arange(len(y)) - meet) / (m - meet), 0, 1).astype("f")
+                y = y * np.sin(np.pi / 2 * w)
+                k = min(len(x), m)
+                y[:k] += x[:k] * np.cos(np.pi / 2 * w[:k])
+                x = y
         x = x.copy()
         n = len(x)
         u = np.arange(n, dtype="f") / SR

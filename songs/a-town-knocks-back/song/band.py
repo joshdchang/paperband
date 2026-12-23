@@ -156,7 +156,7 @@ def cymbals():
 
 
 def tune():
-    return m.brass(s, page.notes("tune", 65, .72), dict(trumpet=2, trombone=5, horn=5), up=dict(trombone=-12, horn=-12), who="tune", tight=.014)
+    return m.brass(s, page.notes("tune", 65, .72), dict(trumpet=3, trombone=5, old=6, horn=2), up=dict(trombone=-12, old=-12, horn=-12), who="tune", tight=.014)
 
 
 def low():
@@ -184,8 +184,10 @@ def other():
 
 
 def breath():
+    """In the room there are sixty of them: they breathe in where the hole after ASLEEP is, and when the wall stops they breathe in and don't let go until they lean over."""
     a, d = s.at(s.S("stay")), 4 * s.U
-    return m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .55))
+    hole, stop, lean = s.at(s.S("c3", 1), 2.6), s.at(s.S("wall", 1), 2.4), s.at(s.S("lean"), 0)
+    return m.breathing(s.N, [], hold=(hole, hole + 1.1), seed=31) + m.breathing(s.N, [], hold=(stop, lean + .1), seed=33) + m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .55))
 
 
 PLAYERS = dict(tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)
