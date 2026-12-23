@@ -56,7 +56,7 @@ def treat(x, d):
     x["feet"] = away(d, x["feet"], "walk")
 
 
-TONE = dict(snares=lambda y: fx(y, bell(3400, -3, .8), shelf(6000, -3)), basses=lambda y: fx(y, bell(150, 5, .8), bell(48, -2, .9)), bass=lambda y: fx(y, bell(150, 5, .7)), tune=lambda y: fx(y, bell(480, -2, .8), bell(2600, 4, .7)), low=lambda y: fx(y, bell(170, 3, .8), bell(420, -2, .7), bell(1900, 3, .8)), crowd=lambda y: fx(y, bell(190, 3, .8), bell(760, -4, .7), bell(2400, 2, .7)), lead=lambda y: fx(y, bell(1150, -2.5, .9), bell(3000, 2, .8)))
+TONE = dict(snares=lambda y: fx(y, bell(3400, -3, .8), shelf(6000, -3)), basses=lambda y: fx(y, bell(150, 5, .8), bell(48, -2, .9)), bass=lambda y: fx(y, bell(150, 5, .7)), tune=lambda y: fx(y, bell(480, -2, .8), bell(2600, 4, .7)), low=lambda y: fx(y, bell(170, 3, .8), bell(420, -2, .7), bell(1900, 3, .8)), crowd=lambda y: fx(y, bell(190, 3, .8), bell(760, -4, .7), bell(2400, 2, .7)))
 DESK = Desk(s, BUS, PLAN, tone=TONE, sing=SING, fade=FADE, hall={}, near=dict(hum=.05), stops=STOPS, loud="c3", asis=(), crew=("words", "whisper"), treat=treat, throw=None, goal=-11,
             yields=dict(tune=6, snares=2, low=5, tenors=2, hum=5), sides=.3, duck=dict(bass=2))
 

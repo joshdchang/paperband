@@ -13,7 +13,7 @@ SING = dict(v1=5, c1=5.5, v2=3, c2=6, cross=5.5, days=2, dodge=3, unpack=8, stil
 FADE = dict(open=0, last=0)
 
 # How near the bells are, bar by bar. The first six are the loudest thing until the first chorus; when the band stops at the end there is nothing else.
-BELLS = dict(belfry=[(b, -2) for k in ("c1", "c2") for b in range(s.S(k), s.S(k) + s.form[k][1])] + [(b, 8.5) for b in range(s.S("rounds") + 3)] + [(s.S("rounds", k), 6) for k in (3, 4, 5)] + [(b, .5) for b in range(s.S("v1"), s.S("v1") + 3)] + [(b, -2 if b < s.S("cross", 3) else -4.5) for b in range(s.S("cross"), s.S("days"))] + [(b, 4) for b in range(s.S("unpack"), s.S("part"))] + [(b, 0) for b in range(s.S("part"), s.S("c3"))] + [(b, -5.5) for b in range(s.S("c3"), s.S("home"))] + [(b, -4 if b < s.S("home") + 3 else 5) for b in range(s.S("home"), s.S("last"))] + [(b, 11) for b in range(s.S("last"), s.total)])
+BELLS = dict(belfry=[(b, -2) for k in ("c1", "c2") for b in range(s.S(k), s.S(k) + s.form[k][1])] + [(b, 8.5) for b in range(s.S("rounds") + 3)] + [(s.S("rounds", k), 6) for k in (3, 4, 5)] + [(b, 4) for b in range(s.S("v1"), s.S("v1") + 3)] + [(b, 1.5) for b in range(s.S("v1") + 3, s.S("v1") + 6)] + [(b, -2 if b < s.S("cross", 3) else -4.5) for b in range(s.S("cross"), s.S("days"))] + [(b, 4) for b in range(s.S("unpack"), s.S("part"))] + [(b, 0) for b in range(s.S("part"), s.S("c3"))] + [(b, -5.5) for b in range(s.S("c3"), s.S("home"))] + [(b, -4 if b < s.S("home") + 3 else 5) for b in range(s.S("home"), s.S("last"))] + [(b, 11) for b in range(s.S("last"), s.total)])
 
 
 def treat(x, d):
@@ -37,7 +37,7 @@ def treat(x, d):
 
 
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE,
-            tone=USUAL["tone"] | dict(lead=lambda y: fx(y, bell(330, -2, .7), bell(2500, 3.5, .8), shelf(7000, 1)), belfry=lambda y: fx(y, bell(1700, -3, .7)), ring=lambda y: fx(y, bell(3500, -1, .7), shelf(6500, -1)), street=lambda y: fx(y, shelf(1300, -12)), left=lambda y: fx(y, bell(2800, -3.5, .7), shelf(5000, -4), comp(-20, 2, 4, 90)), right=lambda y: fx(y, bell(3200, -5, .7), shelf(5000, -4), comp(-20, 2, 4, 90)), bass=lambda y: fx(USUAL["tone"].get("bass", lambda z: z)(y), bell(900, -5, .7), shelf(3000, -10))),
+            tone=USUAL["tone"] | dict(lead=lambda y: fx(y, bell(1100, -1.5, .9)), belfry=lambda y: fx(y, bell(1700, -3, .7)), ring=lambda y: fx(y, bell(3500, -1, .7), shelf(6500, -1)), street=lambda y: fx(y, shelf(1300, -12)), left=lambda y: fx(y, bell(2800, -3.5, .7), shelf(5000, -4), comp(-20, 2, 4, 90)), right=lambda y: fx(y, bell(3200, -5, .7), shelf(5000, -4), comp(-20, 2, 4, 90)), bass=lambda y: fx(USUAL["tone"].get("bass", lambda z: z)(y), bell(900, -5, .7), shelf(3000, -10))),
             yields=USUAL["yields"] | dict(left=7, right=7, ring=8, belfry=12, street=6, ropes=4), hall=USUAL["hall"] | dict(left=.05, right=.05), near=USUAL["near"] | dict(left=.08, right=.08), stops=STOPS, loud="you", asis=("drums",),
             crew=("door", "back", "row"), treat=treat, throw=-18, duck=dict(bass=2.5), clear=dict(bass=5, wall=5, guitars=2.5), sides=.3, wide_from=125, lifts=page.lifts() | BELLS | dict(hats=[(b, -2.5) for b in range(s.S("you"), s.S("part"))], over=[(b, -2) for b in range(s.S("you"), s.S("part"))], street=[(b, -2) for b in range(s.S("cross"), s.S("days"))], lead=[(b, -2.5) for b in range(s.S("c2"), s.S("c2") + 3)], left=[(b, -3) for b in range(s.S("days"), s.S("dodge"))], right=[(b, -4) for b in range(s.S("days"), s.S("dodge"))]), wide=dict(ring=4), goal=-9.8)
 

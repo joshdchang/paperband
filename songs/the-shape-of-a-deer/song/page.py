@@ -2,15 +2,16 @@
 from . import SLUG, TITLE  # noqa: F401
 from .score import FOOT, LAST, SCORE as s, STILL, TUNE, joints
 
-IDEA = "The joints in a concrete road go da-DUM under the wheels, and the driver has worked out that it is saying the name of whoever used to sit in the passenger seat. The voices saying da and DUM are people who don't exist; the driver is a stand-in humming the vowels."
-NAMES = dict(away="Pulling away", lock="The road is a man", v1="Verse", pre1="The hole", c1="Who left the lights on", on1="On", v2="The toll booth", c2="Who left the lights on", clouds="Clouds", dark="Lights off", c3="Who left the lights on", brake="The deer", off="Engine off")
+IDEA = "The joints in a concrete road go da-DUM under the wheels, and the driver has worked out that it is saying the name of whoever used to sit in the passenger seat. Everybody in the car is made up: the four men who are the road, and the driver, who sings the words."
+NAMES = dict(away="Pulling away", lock="The road is a man", v1="Verse", pre1="The hole", c1="Who left the lights on", on1="On", v2="The toll", c2="Who left the lights on", clouds="Clouds", dark="Lights off", c3="Who left the lights on", brake="The deer", off="Engine off")
 Q = "Who left the lights on in you?"
 TEXT = dict(
+    away=["Say it a-gain."],
     v1=["The moon's been in the pas-sen-ger seat since Ma-con.", "Your lamp sits up bet-ter than you did.", "There's a peach in the door if you're hun-gry.", "The road says your name", "in two pie-ces."],
     pre1=["There's a hole in the road the shape of a deer.", "Eve-ry-bo-dy goes round it."],
-    c1=[Q, Q, "Moon in the seat,", Q],
-    v2=["The girl at the toll booth charged me for two.", "The seat belt light says there's some-bo-dy there.", "I keep tell-ing it no.", "The road says your name", "in two pie-ces.", "Half of it's be-hind me."],
-    c2=[Q, Q, "Lamp in the car,", Q, Q, "I could read the map by you.", "Peach in the door,", Q],
+    c1=[Q, "Who left the lights on…", "Moon in the seat,", Q],
+    v2=["The girl at the toll took mo-ney for two.", "The seat belt light says there's some-bo-dy there.", "I keep tell-ing it no.", "The road says your name", "in two pie-ces.", "Half of it's be-hind me."],
+    c2=[Q, Q, "Lamp in the car,", Q, "Who left the lights on…", "I could read the map", "by you.", "Peach in the door,", Q],
     dark=["Turn your lights off.", "See if it's still there.", "There's a lamp in the car.", "Is it yours?", "There's a hole in the road", "the shape of a"],
     c3=[Q, Q, "Moon in the seat,", Q, Q, Q, "Deer in the road,", "Who left the lights on in"])
 MOMENTS = [

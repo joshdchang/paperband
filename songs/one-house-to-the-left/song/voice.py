@@ -1,6 +1,6 @@
-"""Who sings: one person, close, who starts by telling you and ends by shouting it down the street. Only vowels until somebody real sings it.
+"""Who sings: one person, close, who starts by telling you and ends by shouting it down the street. He is made up, and has the words (lead); hum() is the same without them, for whoever sings it.
 
-Mostly the hum, low and dark, with a mouth in front of it that says which vowel: the way it is in Stay Till the Static, which every listener here believed sooner than ours. High, ours was an owl; an octave
+The hum is mostly a hum, low and dark, with a mouth in front of it that says which vowel: the way it is in Stay Till the Static, which every listener here believed sooner than ours. High, ours was an owl; an octave
 under that and pushed, a muted trombone. No swoops: a note starts where it is."""
 from dataclasses import replace
 
@@ -8,7 +8,8 @@ import numpy as np
 
 from soundings import SR, ledger
 from soundings.sound import band, bell, comp, fx, put, room, silence
-from soundings.voice import close, hum, people, singer
+from soundings.voice import close, people, singer, worded
+from soundings.voice import hum as humming
 from soundings.voice.throat import RATE, blur
 from .method import HEART
 from .score import SCORE as s, SHEET as page, TUNE
@@ -48,14 +49,55 @@ def person(name, rows, seed=841, mouth=1.05, wet=0):
         hard[(t >= r[0][0] - .12) & (t < r[-1][0] + r[-1][2] + .15)] = HARD[name][j % len(HARD[name])]
     b = replace(b, force=b.force * blur(hard, .05))
     y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=0)
-    h = hum.close(b, low=chest, wide=.55, clear=.18, edge=.05, air=0)
+    h = humming.close(b, low=chest, wide=.55, clear=.18, edge=.05, air=0)
     n = min(len(y), len(h))
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
     return a, close.even(np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std(), -22)
 
 
+TALK = dict(v1=.74, v2=.66, cross=.74, days=.74, dodge=.78, c3=.85, home=.8, last=.85)  # how much of a note he bothers to hold where he is telling you and not singing
+SAID = {"unpack": "AH1 N P AE1 K", "don't": "D OW1 N"}
+
+
+def told(name, rows):
+    """The same lines from somebody who is talking: a little word is let go of early, a long one sooner still and falling. And the "un" of "unpack", which turns the line round, gets the time to be heard."""
+    keep, out = TALK.get(name, 1), []
+    for r in meant(name, rows):
+        r = [list(q) for q in r]
+        for j, q in enumerate(r):
+            if j and q[3].lower() == "un" and q[2] < .2:
+                r[j - 1][2] -= .09
+                q[0], q[2], q[4] = q[0] - .09, q[2] + .09, 2
+        if keep < 1:
+            for j, q in enumerate(r):
+                end, runs_on = j + 1 == len(r), j + 1 < len(r) and (r[j + 1][3].startswith("~") or r[j + 1][3] in PARTS)
+                if runs_on:  # the middle of a word is not let go of
+                    continue
+                if q[2] > .4:
+                    q[2] = min(.62, q[2] * keep) if end else q[2] * (1 + keep) / 2
+                    if end and not set("=/_") & set(q[3]):
+                        q[3] += "_"
+                else:
+                    q[2] *= (1 + keep) / 2
+        out.append([tuple(q) for q in r])
+    return out
+
+
+PARTS = ("day", "bo", "dy's", "er", "ter", "ly", "dow", "NOUGH", "TWEEN")  # what is the rest of a word already begun
+
+
 def lead():
+    """A man who doesn't exist, an octave under the page. From next door to the last word is one go: sung apart, the one who is left at the end was somebody else."""
+    by = {}
+    for k, r in TUNE:
+        by.setdefault(k, []).append(r)
+    rows = [(k, r) for k, rr in by.items() for r in told(k, rr)]
+    return worded.lead(s, rows, HOW, vary=.6, reach=.03, touch={(k, j): HARD[k][j % len(HARD[k])] for k, rr in by.items() for j in range(len(rr))}, who="tenor", sounds=SAID, begins=("unpack",), longest=44.)
+
+
+def hum():
+    """Without the words, to sing over: soundings render hum, and mix it in his place."""
     out, by = silence(s.N), {}
     for k, r in TUNE:
         by.setdefault(k, []).append(r)
@@ -100,4 +142,4 @@ def street():
     return people.sing(s.N, notes, people.crew([("a", "deep", 1., -.7, .4, 0), ("b", "uncle", 1., .7, .4, 0), ("c", "tenor", 1., -.45, .5, 0), ("d", "treble", 1., .5, .55, -1)]), "square", wet=-8, seed=5)
 
 
-PLAYERS = dict(lead=lead, other=other, shout=shout, four=street)
+PLAYERS = dict(lead=lead, hum=hum, other=other, shout=shout, four=street)

@@ -98,7 +98,26 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 19. **One breath, then the knock.** Again tonight: "Yes." "At 12s, when she denies making the sound, I was sold." "This is the first place I was genuinely scared" (Who told them where we sleep). "At 14s it opened up quite beautifully." "It sounds as though the song is still going on somewhere down the road without us." "That last wait is the part I'd remember tomorrow." Against: the first chorus "comes closest to becoming a clever novelty song", "nearly every important word gets stretched, breathed or underlined"; the two bangs are bigger than the chorus: "I want the people to be the biggest sound in the song"; the knocks before "Nobody knock" "a drum machine"; "I couldn't confidently sing back a continuous melody through the whole chorus."
    Done, and not heard by anybody since: the town's voices 2 dB up, the last breath 3.5 dB down.
 
-Where it stands: every listener since round 7 would play it again tonight and none would skip the opening. "Comic" is gone from both ends, the verses and the hush. It is not gone from the first chorus ("spooky nursery song") nor wholly from the peak ("spooky musical-theatre"). What would settle both is a person singing it.
+20. **Should she sing? Three singers, two listeners.** The parent asked for the chorus to be sung with its words (`voice/worded.py`), by the one who has been whispering. Chorus one, today's version hidden twice each time; a person / would play it again, out of ten:
+
+| | person | again | what was said |
+| --- | --- | --- | --- |
+| today's whisper (four times, two listeners) | 8, 8, 8, 8 | 8, 8, 8, 8 | "I felt a pang of loneliness"; spooky; "sinister niiiine" |
+| tenor, an octave under the page | 4 | 6 | "younger, quite nasal"; tune 8 of 10 against 5 |
+| alto, as written | 2 | 2 | "musical theatre for children" |
+| alto, an octave down | 3 | 4 | "characters taking turns in a children's musical"; tune 9 of 10 |
+| aunt, an octave down | 3 | 4 | the same; "the singer keeps turning into somebody else" |
+
+   So she stays a whisper. The sung ones are easier to hum, and lose the person: the whisper is heard as a woman, somebody else takes over, and across the ten semitones of this tune the model changes body. What both listeners asked for instead was a little more real voice on the vowels, no stretched "nine", and no big hits round "I came an inch".
+21. **The whisper with the pantomime taken out**: the plain "nine", "ah ee oh" short and on the home chord, twice as much voice on it, no drum figures, no horns and hardly a drum under the nine miles and the inch. It was the only one the listener could tell from today's (which was there twice, 7 and 7, again 6 and 6): person 8, **again 8**, tune 7. "The one I believe most." "At 14 to 15 s I felt an actual pang. At 16 s the opening out of the voice was a release. At 22 s I wanted the vowels to come back." "Very little theatre." Taken, and its one complaint done: nothing knocks under "but only the vowels".
+
+22. **The peak, with people in it.** Six of the made-up singers sing the town's lines with words, each in the range that person talks in, and the twenty-six stay far behind them. Today's was there twice (people 4 and 4, again 6 and 6, "ghost choir, very distinctly"); the new one: people **7**, again **8**. "The only one where I really hear other people arriving." "At 6 to 7 s I felt the scale of the journey." "I was listening to the people behind her and wondering who they were." "The thing I'd protect above everything is the change in scale between nine miles and an inch." Against: "a little musical theatre in the emphatic collective NINE miles", "a comic male chorus" in the lowest man's long notes, the last line crowded.
+   Done: that man 3 dB down; the town and the band stop after "but only", and she says "the vowels" alone before the two knocks.
+
+23. **The whole of it again, by somebody new.** Again tonight: "Yes." The ending: "Completely… That's a very good ending." "The vowels finally felt like something a whole population might sing." "'You come an inch' got me." The first chorus: "dryly funny", "practically a punchline", "I felt relief at finally getting a pitched phrase to hold onto"; no Halloween, novelty or cute. The peak: "a stage-musical or cinematic ritual quality… The seriousness of the whisper keeps it on the right side for me, just." It asked for one phrase that is the crowd's alone.
+24. **The crowd alone for a phrase, against the crowd with her whisper on top** (the second there twice). Without her: 5 for again, "a comic monks' chorus". With her: 8 and 7.5, people 7 and 7. She stays. "I came an inch hurt." "That tiny voice after the distance travelled by all those people is devastating." Its complaint done, and heard by nobody since: no snare and lighter boots under "they learned your name" at the peak.
+
+Where it stands: every listener since round 7 would play it again tonight, and none would skip the opening. Nobody since round 21 has said cute, Halloween or novelty of the first chorus. "A little musical theatre" is still said of the peak. The tune is remembered as three vowels and a rhythm, not as a melody: 7 of 10.
 
 ## Turn two, as it ended up
 
@@ -109,7 +128,7 @@ Where it stands: every listener since round 7 would play it again tonight and no
 
 ## The crowd that has words
 
-The rule from the voices lane is that the made-up man who sings words is not good enough to lead. She leads, and she is a whisper. The words that are sung out loud belong to twenty-six people with twenty-six mouths, all Kokoro's (Apache 2.0), a speech model's: none of them a singer and none of them anybody.
+The rule from the voices lane is that the made-up man who sings words is not good enough to lead. She leads, and she is a whisper. The words that are sung out loud belong to the town: six made-up singers near enough to tell apart (`song/walkers.py`, SoulX-Singer, Apache 2.0), and twenty-six more behind them, all Kokoro's (Apache 2.0), a speech model's. None of them is anybody.
 
 ## The whisper
 

@@ -215,7 +215,7 @@ Every listener liked how it is phrased, and none believed the sound. Choirs of s
 
 ## Real words on the hum's line (`voice/worded.py`)
 
-What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Ten blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
+What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the model is given the words and the hum's own pitch, timing and loudness, and nothing is moved afterwards. Twelve blind listens, one listener each, the hum there twice every time and always tied with itself. A person / would play it again, out of ten.
 
 | Passage | The man (tenor, an octave under the page) | Others | The hum |
 | --- | --- | --- | --- |
@@ -228,8 +228,9 @@ What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the 
 | One House to the Left, verse into chorus | **7 / 8** | a woman (alto) 4 / 6; said and bent, a whisper 3 / 3 | 1 / 5 |
 | One House, the whole song: chorus into verse two; the loudest part into the end | **7 / 8**; **8 / 8** | | 2 / 5; 1 / 5 |
 | Lower When You Leave, verse into chorus | 7 / 6 | **a woman (girl) 7 / 7**: the page lies high, 62 to 76; said and bent, a whisper 6 / 3 | 1 / 6 |
+| Glitter in the Milk, verse into chorus, two listeners | 5 / 7; 5 / 7 | a woman (girl) 4 / 6; a younger man (boy) 5 / 7; a low woman (alto, an octave down) 4 / 6; a whisper 6 / 4 | 1 / 7; 0 / 5 |
 
-On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests. A small word on a sixteenth is lost even when it turns the line round ("don't unpack" was heard as "don't pack"): give it a quarter of a second and its sounds.
+On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests. A small word on a sixteenth is lost even when it turns the line round ("don't unpack" was heard as "don't pack"): give it a quarter of a second and its sounds. Glitter stopped under 6 with all four people. Both listeners lost words in the same places ("for strangers", "glitter in the milk", on notes of an eighth of a second or so); probably that, and not who sings, is what to change first.
 
 ## Who makes what
 
