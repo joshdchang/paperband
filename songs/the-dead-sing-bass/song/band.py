@@ -24,7 +24,7 @@ def bench(name):
     """The first two times there is no break to hide in, and more of them, and they are frighteningly ready: everybody on the note at once. After that they are people."""
     how = SIDES[name]
     rows, z = page.sings(name, 56), s.at(s.S("break")) - .1
-    y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how | dict(loose=1.35)), name=name)
+    y, wet = side(s, [r for r in rows if r[0][0] >= z], seats(**how | dict(loose=1.7)), name=name)
     y1, wet1 = side(s, [r for r in rows if r[0][0] < z], seats(**how | dict(n=how["n"] + 3, wide=how["wide"] * 1.25, seed=how["seed"] + 50, loose=.6)), name=name, walls=-3, rt=1.5)
     return y + y1, wet + wet1
 
@@ -49,7 +49,7 @@ def bass_side():
     for i in range(10):
         long = e * (1 if i < 2 else rng.uniform(.5, .97))
         row = [(a, p, d, "la", 0), (b, q, long, "la", 0)]
-        near, wet = side(s, [row], seats(("deep", "uncle"), 2, .42, .45, seed=60 + i, size=1.04, down=(-12, -12), loose=.35, roam=1.3), name="basses", bright=0, walls=-9, rt=1.5)
+        near, wet = side(s, [row], seats(("deep", "uncle", "tenor")[i % 3], 2, .4, .55, seed=60 + i, size=1.04, down=(-12, -12), loose=.8, roam=1.6), name="basses", bright=0, walls=-9, rt=1.5)
         y += (near + wet) / 3
         if i > 5:  # back in, under the others
             t = b + long * rng.uniform(.5, .62)

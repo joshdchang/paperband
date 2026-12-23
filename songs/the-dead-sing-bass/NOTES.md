@@ -69,6 +69,11 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - The two ends, slate-672: this opening first, 80% sure, "Moved, 7", people 7 of 10 against 5. The older ending first, 80%: held breaths beat re-entries, "several fellows trying to get a phrase started together". They hold it now, and the few who come back do it on a
   closed mouth. More quiet after it.
 
+- Whole song, birch-285: 7.5. The one man's reply at 0:49 is "my favorite compositional idea in the song", "it grows from one very intelligible fellow to a whole row of basses"; best ten seconds 2:24 to 2:34, "the dead have learned the song and can now sing it
+  themselves". Against it: "darker as it gets bigger", the middle too long round 1:53, the crowd changes vowel together, "teeth" wants a destination. So: she asks the floor once and not twice, and the reply is down there already; the low middle of every bench is
+  thinned and the break's top comes all the way out in the last chorus; the feet stamp "in my TEETH" with her and are silent in the hole before it. The middle is 3 to 4 dB quieter.
+- The ending, pine-785: the new one, 8 of 10 sure, "Moved, 7", comic 1. "Its last phrase feels more human and less like an effect."
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

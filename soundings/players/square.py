@@ -19,7 +19,7 @@ from .. import BUILD, SR, ledger
 from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import people as folk
 
-CUSHION, VERSION = .5, 22  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 23  # seconds kept round a line; change the number when a line would come out differently
 
 
 @dataclass
@@ -48,7 +48,7 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1., roam=2
         first = i == 0 and n > 2
         late = float(np.clip(rng.normal(.008, .03), -.045, .08)) * loose
         out.append(Seat(who[i % len(who)], size * (1 + (.0 if first else .075) * build[i]), float(rng.normal(-3, 10)) * loose, .03 if first else -.09 * loose if i == 3 else late, float(np.clip(pan + wide * spread[i], -.95, .95)),
-                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 3.5 if first else float(rng.uniform(-3.5, 1)), first, i == 4, roam * float(rng.uniform(.6, 1.5))))
+                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 4.5 if first else float(rng.uniform(-3.5, 1)), first, i == 4, roam * float(rng.uniform(.6, 1.5))))
     return out
 
 
@@ -96,6 +96,7 @@ def _line(job):
             hard = (1. if lean else .86) * rng.uniform(.9, 1.08)
             who = folk.Who(seat.who)
             y, on = folk.one(seat.who, folk.reach(who, p + seat.down), syl.strip(".,!?").lower(), max(.12, long), hard, seat.size, seat.cents, .7, j + seat.seed + again, seat.seed * 7 + again)
+            y = y * np.interp(np.arange(len(y)) / SR, [on - .02, on + .01], [.45 if syl.lower().startswith("s") else .8, 1])  # twenty people's s is a spray
             y = middle(y, on, long, rng, seat.roam)
             when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .01) - on + .006 * seat.far + wait
             put(out[0], y, when, seat.hard - 6 * seat.far, seat.pan)

@@ -9,15 +9,15 @@ TEXT = dict(
     v1=["Take your shoes off the ta-ble.", "Leave a chair with no-bo-dy in it.", "You know your part, it's one long line.", "Come in when I put my foot down."],
     pre1=["Tre-ble by the win-dow,", "al-to by the stove,", "ten-or with your back to the door."],
     c1=CHORUS,
-    v2=["Is it cold or is it on-ly (low)", "Some-thing's brea-thing on the spoons.", "You were late to your own wed-ding,", "you're in be-fore the tune."],
+    v2=["Is it cold or is it on-ly", "Some-thing's brea-thing on the spoons.", "You were late to your own wed-ding,", "you're in be-fore the tune."],
     pre2=["Win-dow's o-pen.", "Stove's gone out.", "Some-bo-dy get the door."],
     c2=CHORUS,
-    floor=["Who's that keep-ing time un-der the floor?", "Who's that keep-ing time un-der the floor?", "I put my foot down", "and some-bo-dy put it back."],
+    floor=["Who's that keep-ing time un-der the floor?", "I put my foot down", "and some-bo-dy put it back."],
     window=["No-bo-dy at the win-dow.", "No-bo-dy at the stove.", "Don't get up,", "I'll get the door."],
     c3=["Come in,", "the dead sing bass.", *CHORUS[3:5], "You kept the low one warm.", *CHORUS[6:]],
     out=["Come in,", "the dead sing", "Come in,", "the dead"])
 MOMENTS = [("open", 0, 0, "Somebody puts a chair down on the right. Nobody sits on it."), ("square", 1, 0, "A hole the size of an answer. Only their feet are in it."), ("square", 3, 0, "Now something else is in it, and it fits between their feet."),
-           ("c1", 3, 0, "The low note. The floor has been humming it, too quietly to hear, since the chair."), ("c1", 9, 0, "It says her two notes back to her."), ("floor", 9, 2, "She puts one foot down. The answer comes from underneath."),
+           ("c1", 3, 0, "The low note. The floor has been humming it, too quietly to hear, since the chair."), ("c1", 9, 0, "One of them can't wait."), ("v2", 1, 0, "Low. He says her last word for her."), ("v2", 5, 0, "They are at the end of the tune before she is."), ("shapes", 8, 0, "Each side sings a line, and the empty one sings last."), ("floor", 5, 2, "She puts one foot down. The answer comes from underneath."),
            ("c3", 0, 0, "This time it asks and she comes in."), ("dead", 0, 0, "The living have stopped."), ("last", 0, 0, "The side nobody has heard. The hole after it is yours.")]
 LOOK = dict(ground="#17120e", line="#3a2e24", dim="#a3917d", text="#eadfce", bright="#fff8ea", light="#f0b35a", title="'Big Caslon','Caslon Antique',Baskerville,'Libre Baskerville',Georgia,serif", body="'Gill Sans','Gill Sans MT',Cabin,'Liberation Sans',sans-serif")
 
