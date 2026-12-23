@@ -10,14 +10,14 @@ from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.36, 1.0, 1.35, .2, .004), pre1=(.4, 1.0, 1.25, .2, .002), h1=(.56, 1.0, 1.0, .24, 0), v2=(.42, 1.0, 1.25, .2, .002), h2=(.6, 1.0, .9, .26, 0), bridge=(.32, 1.0, 1.5, .2, .01), h3=(.64, 1.0, .85, .28, 0), end=(.3, 1.0, 1.6, .2, .008))
-HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(.86, .7, .84, .72, .9, .8, .58), v2=(.85, .75, .8, .8), h2=(1, .84, 1.02, .9, 1.02, .9, .7), bridge=(.62, .56, .6, .58, .68), h3=(.6, .52, .64, .6, 1.06, .95, 1.08, 1, 1.08, 1), end=(.55, .42))
+HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(.86, .7, .84, .72, .9, .8, .58), v2=(.85, .75, .8, .8), h2=(1, .84, 1.04, 1, 1.02, .9, .5), bridge=(.62, .56, .6, .58, .68), h3=(.6, .52, .64, .6, 1.06, .95, 1.08, 1, 1.08, 1), end=(.55, .42))
 
 
 class Person(Gestures):
     """His movements, and on top of them the thing a listener missed (it was "a flute" to five of them): no two notes begin alike. Straight in, scooped from under, leaned on, or out of a breath;
     a long one thins or blooms, not both; the shake comes in the last third and only sometimes; a little word is let go of early."""
 
-    WAYS = dict(straight=.52, scoop=.1, lean=.24, breath=.14)
+    WAYS = dict(straight=.56, scoop=.04, lean=.26, breath=.14)
 
     def perform(self, lines, begin, seconds, seed, late=0.0, **rules):
         b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3, much=.55))  # the vowels have to be told apart
@@ -36,6 +36,8 @@ class Person(Gestures):
                 names = [n for n in self.WAYS if n != before and not (n == "breath" and j and d < .4)]
                 odds = np.array([self.WAYS[n] for n in names])
                 way = before = str(rng.choice(names, p=odds / odds.sum()))
+                if way in ("straight", "lean"):  # nearly every note curled up into place, and a listener called it cute: these are simply there
+                    f = np.where((u > (.035 if j else 0)) & (u < min(.22, .6 * d)), np.maximum(f, p - .3), f)
                 if way == "scoop":
                     f -= near * rng.uniform(.7, 1.6) * np.exp(-np.maximum(u, 0) / rng.uniform(.035, .06)) * up((u + .05) / .05)
                     e *= 1 - near * .3 * np.exp(-(np.maximum(u, 0) / .06) ** 2) * (u > -.05)
@@ -72,7 +74,8 @@ def lead():
 
 
 def two():
-    """The other one: a man, an octave under, who hasn't made a sound until he is allowed nearer. One person, not a choir."""
+    """The other one: a man, an octave under, who hasn't made a sound until he is allowed nearer. One person, not a choir. (A made-up tenor from voice/people.py was tried here: it was the only one a listener heard
+    as a voice, and they liked it less, "separate voice samples stitched together".)"""
     rows = page.sings("two")
     return close.many(s, rows, [(75, .3, .018, 1.16, -12)], .3, 1.9) if rows else 0
 

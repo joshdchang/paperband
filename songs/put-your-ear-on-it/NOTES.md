@@ -71,6 +71,14 @@ Turn two, 23 Dec. The whole song, one fresh listener: would play it again "for t
 - The last chorus was sixteen bars, two alike ("I'd heard enough of that pattern"). Now twelve: the two of them quiet over a heartbeat, then everything with EAR as high as LIE, then the turn.
 - Snare "a short blast of tearing paper": shorter, heavier, softer, and nearly gone from verse two.
 
+Turn two, the rounds after that (a new listener each time, hidden duplicate always heard as the same):
+- Whole song, four in a row would play it again. Best: the arrival at 0:35 to 0:43 ("I genuinely wanted to hear what came next"), the unanswered hole and the bridge ("where I feel the most human intention in the music"), the turn at 2:20 ("the strongest emotional payoff"), the ending ("quite solitary").
+- Beside the night's other songs, blind: the opening came second of nine ("I can't reconcile that violent noise with the gentleness of the guitar. I want to hear whether they meet again"), the ending third ("it sounds like someone has left"). "By the third, I was conscious of somebody placing dramatic effects at intervals": so one great crack, one far answer, and the third is the machine's arrival, landing on LIE DOWN. That beat the version without it, "makes the beat land beautifully".
+- Springy plucks after the first chorus "a little like a game soundtrack": the synthesiser is rounder and the guitar has the tune there.
+- The second chorus "sounded very much like the first": now the second LIE and the second EAR are held, and "when it's holding" is said low, to himself, before the hole nothing answers.
+- A made-up tenor as the second person (`voice/people.py`): the only version heard as a voice, and ranked last, "separate voice samples stitched together". The hummed one stayed.
+- The lead "a slightly comic, cute quality… save the big upward slides for particular moments": most notes now begin on the note. Nobody has ever taken it for a person: "a breathy flute crossed with a bowed string instrument". Still the weakest thing.
+
 ## Sounds used
 
 | Sound | Source | Licence |

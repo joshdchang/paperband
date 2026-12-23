@@ -8,19 +8,19 @@ bpm 120
 key D
 form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, bridge 9, h3 12, end 11
 
-# Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. A second answers, higher. A third. They are in time.
+# Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. Something answers from a long way off. Then a guitar, which has nothing to do with that noise until 0:40.
 == ice 1-4
 chords   D|D|D|D
-pew      ................|................|5---............|1'------5-------
-pew!     ................|................|7               |6       4
+pew      ................|................|5---............|................
+pew!     ................|................|6               |
 fingers  ................|................|................|........5...4.3.
 # The guitar has been waiting. The tune is an old one: it goes up to look and comes down. The lake falls in the holes.
 == cabin 1-4
 chords   D|C|G|D
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.2.|l...4.3.l.3.4...|l...4.3.l...4.3.
 tune     3---5---..3-2---|4---2---..1-2---|2---4-----6-5---|3-----..........
-pew      ................|............5---|................|........1'------
-pew!     ................|            5   |                |        4
+pew      ................|............5---|................|................
+pew!     ................|            4   |                |
 kick     ................|................|5.......4.......|5.......4.......
 
 # The one who isn't afraid talks. Facts and orders, ten feet away. The guitar is the walking.
@@ -30,8 +30,6 @@ sing     5-3-1'-6-5-----.|....2-5-32----..|4--346---42-6---|4-2---1-....3-2-
 words    STAY ten FEET off ME it IS n't THAT TWO of us STAND ing is ONE too MAN y WALK like
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.2.4.3.|l...4.3.l.3.4...
 kick     5.......4.......|%|%|%
-pew      ................|............5---|................|................
-pew!     ................|            4   |                |
 == v1 5-9
 chords   D|D|C|G|G
 sing     3-5-6--53---....|..1-2-4---213-2-|..2-4---3-2-....|6--53-4-2---....|..1-2---........
@@ -43,7 +41,7 @@ moan!    ................|................|3               |4               |4
 pew      ................|................|............5---|................|................
 pew!     ................|                |            4   |                |
 
-# It cracks right under them. The guitar stops dead. He says what that was as if it were the weather.
+# The whole sheet groans, right under them. The guitar stops dead. He says what that was as if it were the weather. Then the crack from the beginning comes back, runs at them all through "take your hat off", and gets there on LIE DOWN.
 == pre1 1-3
 chords   G|D|A
 sing     ................|..5-3-6--5--....|5--31'--7-......
@@ -130,11 +128,13 @@ tick     3.2.3.2.3.2.3.2.|4.3.4.3.5.4.5.5.
 bass     r-....r-..r-....|r-r-r-r-r-r-r-r-
 moan     C---------------|C---------------
 
-# Straight in this time, nobody stops.
+# Straight in this time, nobody stops. The second LIE and the second EAR are held: he is listening while he sings it.
 == h2 1-4 like h1 1-4
+sing     1'--5---........|..3-5-6--5-3-...|1'------5-----..|..3-5-7------6-5
 drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|1'5-3-5-1'5-3-5-|2'7-5-7-2'7-5-7-
-# He says it again, everything stops for the lake again, and this time it doesn't answer. Neither of them says so.
+# He says it again, everything stops for the lake again, but "when it's holding" is said low, to himself, and this time it doesn't answer. Neither of them says so.
 == h2 5-8 like h1 5-8
+sing     ..5-5-6-2'----..|..5-5-6-1'----..|....2-3-5-----1-|................
 kick     9.....6...6.....|9.....6...6.....|7...............|................
 arp      1535253515352535|1535253515352535|................|................
 drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|................|................
@@ -174,10 +174,10 @@ bass~    -9|-9|-7|-2
 kick~    -6|-6|-5|0
 moan~    -10|-10|-8|-4
 fingers~ 7|7|6|3
-# Everything, and the tune goes where it hadn't been: EAR is as high as LIE.
+# Everything, and the tune goes where it hadn't been: EAR is as high as LIE, and then LIE is higher. The second time it is the other one who says "put your ear on it", and nobody else does.
 == h3 5-8 like h2 1-4
-sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-1'--7-6-..
-words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it
+sing     1'--5---........|..3-5-1'--6-5-..|2'--5---........|................
+words    LIE DOWN put your EAR on it LIE DOWN
 two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
 snare    ....6.......7...|%|%|%
@@ -201,8 +201,8 @@ chords   D|C|G|D
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.2.|l...4.3.l.3.4...|l...4.3.........
 tune     3---5---..3-2---|4---2---..1-2---|2---4-----6-5---|3-----..........
 kick     8.......5.......|6.......4.......|4...............|................
-pew      ................|............5---|................|........1'--5---
-pew!     ................|            4   |                |        3   3
+pew      ................|............5---|................|................
+pew!     ................|            4   |                |
 moan     C---------------|C---------------|................|................
 == end 5-6
 chords   G|D
