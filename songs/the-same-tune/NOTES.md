@@ -30,6 +30,9 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | What he heard | When | Josh, exactly |
 | --- | --- | --- |
 | `told`, the first one, in the band (52 s) | 23 Dec 2026, about 12:05 | "this sounds good, but make it maybe feel a bit less polished", and a minute later: "and at the same time more polished", then: "like add a little more edge while making it sound more inspired" |
+| The first fiddle (in the band, and "a quick one") | 23 Dec 2026, 13:01 | "The Fiddle sounds robotic and pulsey in the details" |
+
+**The fiddle, measured after he said it.** Between two notes that touch it sinks 7.8 dB (a quarter of the joins over 11.6; 9.2 in the slow tune), where the real violinist behind `bowhand.npz` sinks about 4 to 6 inside a line. Every note is its own swell, borrowed from an unrelated note, so the line pulses where one arm should be carrying it; and between those swells the pitch is a ruler with steps in it. Three blind listeners gave this 8 for a person. He heard it at once.
 
 Read as: less polished in the playing (one person who means it, no two words alike, a finger that arrives a little under a note, ends that give out), more polished in the making (three instruments that are truly one, a tone with nothing sticking out, wide and full, a room they share).
 
