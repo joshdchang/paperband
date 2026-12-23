@@ -131,17 +131,19 @@ def lines_of(about, down=12):
     return as_written([(part, [(t, m, d, w.strip("-,.").lower().replace("i'", "I'"), d > .35) for t, m, d, w in row]) for part, some in about["parts"] for u in some for row in u["lines"]], down)
 
 
-def tries(paths, about, page=None):
+def tries(paths, about, up=0, page=None):
     """What came from the singing page (page/sing.html), which has him sing a line several times and says when each try began: [(the page's lines, [Take, ...]), ...] in the song's order.
-    about: the song in loops.json. page: the lines wanted, if not all of them."""
+    about: the song in loops.json. up: which key, in semitones over the song's own; what was sung in another is left out. page: the lines wanted, if not all of them."""
     import json
     from pathlib import Path
 
     from .takes import Take
-    page = page or lines_of(about)
+    page = page or lines_of(about, 12 - up)
     units, found = [u for _, some in about["parts"] for u in some], {}
     for path in map(Path, sorted(paths, key=str)):
         note = json.loads(path.with_suffix(".json").read_text())
+        if note.get("up", 0) != up:
+            continue
         u = units[note["unit"]]
         lines = [l for l in page if u["lines"][0][0][0] - .05 <= l.notes[0].start <= u["lines"][-1][0][0] + .05]
         whole = Take.read(path, 0).y

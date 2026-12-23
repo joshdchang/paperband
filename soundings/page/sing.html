@@ -34,7 +34,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--on);outline-offs
 .go #dot,.listen #dot,.you #dot{opacity:1}
 label{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}
 input{width:20px;height:20px;accent-color:var(--on);flex:none}
-#sync button{color:var(--text);border:1px solid var(--line);border-radius:18px;padding:5px 14px;min-height:36px;margin:0 2px}
+.set button:disabled{opacity:.35;cursor:default}
+.set button{color:var(--text);border:1px solid var(--line);border-radius:18px;padding:5px 14px;min-height:36px;margin:0 2px}
 #sheet{margin-top:26px}
 #sheet h2{margin:22px 0 4px;font-size:15px;font-weight:400;color:var(--dim)}
 .unit{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;padding:9px 0;min-height:44px;font:600 20px/1.3 var(--serif);color:var(--text);border-top:1px solid var(--line)}
@@ -68,7 +69,8 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 </div>
 <label><input type="checkbox" id="along" checked><span>Keep humming it quietly on my turn</span></label>
 <label><input type="checkbox" id="phones" checked><span>I’m wearing headphones</span></label>
-<p class="dim" id="sync">If the dot and the sound don’t match, move the dot: <button id="earlier">earlier</button> <button id="later">later</button> <span id="nudged"></span></p>
+<p class="dim set">Too low or too high for you? Key: <button id="lower">lower</button> <button id="higher">higher</button> <span id="key"></span></p>
+<p class="dim set">If the dot and the sound don’t match, move the dot: <button id="earlier">earlier</button> <button id="later">later</button> <span id="nudged"></span></p>
 <p class="dim" id="mic" role="status"></p>
 <div id="sheet"></div>
 <div id="bar"><div>
@@ -82,7 +84,7 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 const $ = id => document.getElementById(id), name = location.hash.slice(1), NS = 'http://www.w3.org/2000/svg'
 const say = (b, s) => { $('go').querySelector('b').textContent = b; $('go').querySelector('span').textContent = s }
 const EDGE = .04
-let ctx, song, units = [], band, guide, files, k = 0, turns = null, tape, blocks = [], waiting = 0
+let up = 0, ctx, song, units = [], band, guide, files, k = 0, turns = null, tape, blocks = [], waiting = 0
 
 const loud = () => ({ band: $('phones').checked ? .75 : .32, him: $('phones').checked ? .95 : .5, along: $('along').checked ? ($('phones').checked ? .3 : .12) : 0 })
 
@@ -240,13 +242,14 @@ function keep() {
   send(u, wav(mine.map(b => b.x), tape.rate), { unit: units.indexOf(u), turns: sung.map(t => [+(t.at - first).toFixed(4), +u.lead.toFixed(4), +lasts(u, 1).toFixed(4)]) }, sung.length)
 }
 async function send(u, blob, about, tries) {
+  const key = up
   const tell = s => { u.row.querySelector('em').textContent = s }
   const late = lag ?? ears()
   waiting++
   if (!u.kept) tell('Sending…')
   for (;;) {
     try {
-      const got = await fetch('sing/take', { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Loop': song.name, 'X-Late': late.toFixed(4), 'X-Headphones': $('phones').checked ? '1' : '0', 'X-Turns': JSON.stringify(about) }, body: blob })
+      const got = await fetch('sing/take', { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Loop': song.name, 'X-Late': late.toFixed(4), 'X-Up': key, 'X-Headphones': $('phones').checked ? '1' : '0', 'X-Turns': JSON.stringify(about) }, body: blob })
       if (got.ok) break
       if (got.status < 500) { tell('That one didn’t save'); waiting--; return }
     } catch {}
@@ -254,10 +257,11 @@ async function send(u, blob, about, tries) {
     await new Promise(r => setTimeout(r, 4000))
   }
   waiting--
+  if (key !== up) return
   u.kept = (u.kept || 0) + tries
   u.row.classList.add('kept')
   tell(u.kept === 1 ? '1 try' : `${u.kept} tries`)
-  try { localStorage.setItem('sung-' + song.name, JSON.stringify(units.map(q => q.kept || 0))) } catch {}
+  try { localStorage.setItem(`sung-${song.name}+${key}`, JSON.stringify(units.map(q => q.kept || 0))) } catch {}
 }
 
 async function start(i) {
@@ -341,13 +345,39 @@ setInterval(plan, 150)
   requestAnimationFrame(tick)
 })()
 
+// ---- the key. Every line is counted afresh in a new one, since a song is sung in one key
+function tuneTo(to) {
+  const going = !!turns
+  if (going) { keep(); tape.stop() }
+  up = to
+  band = null
+  try { localStorage.setItem('key', up) } catch {}
+  let before = []
+  try { before = JSON.parse(localStorage.getItem(`sung-${song.name}+${up}`)) || [] } catch {}
+  units.forEach((u, i) => {
+    u.kept = before[i] || 0
+    u.row.classList.toggle('kept', !!u.kept)
+    u.row.lastChild.textContent = !u.kept ? '' : u.kept === 1 ? '1 try' : `${u.kept} tries`
+  })
+  const at = song.keys.indexOf(up)
+  $('lower').disabled = at === 0
+  $('higher').disabled = at === song.keys.length - 1
+  $('key').textContent = up ? `${up} up from the original` : 'the original'
+  files = Promise.all(['', '-guide'].map(async end => { const r = await fetch(`hum/${song.name}${end}+${up}.flac`); if (!r.ok) throw Error(r.status); return r.arrayBuffer() }))
+  files.catch(() => { $('mic').textContent = 'The band didn’t load. Reload the page.' })
+  if (going) { show(k, false); return start(k) }
+  const next = units.findIndex(u => !u.kept)
+  show(next > 0 ? next : 0, false)
+  rest()
+}
+$('lower').onclick = () => tuneTo(song.keys[song.keys.indexOf(up) - 1])
+$('higher').onclick = () => tuneTo(song.keys[song.keys.indexOf(up) + 1])
+
 fetch('hum/loops.json').then(r => r.json()).then(list => {
   song = list.find(l => l.parts && l.name === name) || list.find(l => l.parts)
   if (!song) throw Error('no songs')
   document.title = document.querySelector('h1').textContent = song.title
   document.documentElement.style.setProperty('--on', song.colour)
-  let before = []
-  try { before = JSON.parse(localStorage.getItem('sung-' + song.name)) || [] } catch {}
   for (const [part, some] of song.parts) {
     const h = document.createElement('h2')
     h.textContent = part
@@ -359,16 +389,13 @@ fetch('hum/loops.json').then(r => r.json()).then(list => {
       b.firstChild.textContent = u.lines.map(plain).join(' ')
       b.onclick = () => { if (turns) go(i); else { show(i, false); rest(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) } }
       u.row = b
-      u.kept = before[i] || 0
-      if (u.kept) { b.classList.add('kept'); b.lastChild.textContent = u.kept === 1 ? '1 try' : `${u.kept} tries` }
       units.push(u)
       $('sheet').append(b)
     }
   }
-  const next = units.findIndex(u => !u.kept)
-  show(next > 0 && units.some(u => u.kept) ? next : 0, false)
-  files = Promise.all([song.name, song.name + '-guide'].map(async n => { const r = await fetch(`hum/${n}.flac`); if (!r.ok) throw Error(r.status); return r.arrayBuffer() }))
-  files.catch(() => { $('mic').textContent = 'The band didn’t load. Reload the page.' })
+  let mine = 5
+  try { mine = +(localStorage.getItem('key') ?? 5) } catch {}
+  tuneTo(song.keys.includes(mine) ? mine : song.keys[0])
   $('go').disabled = false
   rest()
 }).catch(() => { $('mic').textContent = 'The song didn’t load. Reload the page.' })

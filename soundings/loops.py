@@ -107,6 +107,19 @@ def _said(row, group):
     return [[round(r[0], 3), r[1], round(r[2], 3), plain(r[3]) + "-" * (k in inside)] for k, r in enumerate(row)]
 
 
+KEYS = (0, 3, 5, 7)  # semitones up from the song's own key. A tune written for a woman and sung an octave down is below most men: "I can't really sing this low"
+
+
+def _raised(job):
+    """The same music in another key and no faster, and on the same sample: Rubber Band, which pedalboard brings with it."""
+    import pedalboard as pb
+    y, up = job
+    if not up:
+        return y
+    out = pb.time_stretch(y.T.astype("f"), SR, 1.0, float(up)).T
+    return np.pad(out, ((0, max(0, len(y) - len(out))), (0, 0)))[: len(y)]
+
+
 def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", most=5.6, ready=1.1):
     """What the singing page is given. A turn is one line, or two short ones that are one thought, and it is whole bars long so that the band never trips where it goes round.
     bars: when every bar begins. most: seconds of singing in a turn. ready: seconds of band before the first word when he is only listening, at least."""
@@ -138,10 +151,12 @@ def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", m
     sung = np.concatenate([np.arange(round(n[0] * SR), round((n[0] + n[2]) * SR)) for _, turns in out for u in turns for row in u["lines"] for n in row])
     g *= 10 ** ((level(y[0][sung]) + 1 - level(np.stack([g[sung]] * 2, 1))) / 20)  # over the whole song the singer is a little louder than the band; the page turns them down from there
     top = max(1, np.abs(g).max() / .97)
-    sf.write(OUT / f"{name}.flac", y[0] / top, SR, subtype="PCM_16")
-    sf.write(OUT / f"{name}-guide.flac", g / top, SR, subtype="PCM_16")
+    both = (y[0] / top, g[:, None] / top)
+    with ProcessPoolExecutor(4) as crew:
+        for (up, end), z in zip([(up, end) for up in KEYS for end in ("", "-guide")], crew.map(_raised, [(x, up) for up in KEYS for x in both])):
+            sf.write(OUT / f"{name}{end}+{up}.flac", np.clip(z, -1, 1), SR, subtype="PCM_16")
     notes = [n[1] for _, turns in out for u in turns for row in u["lines"] for n in row]
-    return dict(name=name, place=0, title=title, colour=colour, beat=bar / beats, low=min(notes), high=max(notes), seconds=len(y[0]) / SR, parts=out)
+    return dict(name=name, place=0, title=title, colour=colour, beat=bar / beats, low=min(notes), high=max(notes), seconds=len(y[0]) / SR, keys=KEYS, parts=out)
 
 
 def d_load(d, y, k):

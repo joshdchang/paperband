@@ -20,7 +20,7 @@ start
 hum first
   loops [NAME ..]                play loops/NAME.txt round and round with nobody singing, and put it on the humming page
   take [NAME ..]                 what he hummed: no name lists them; a name sings it back in the program's voice and writes its notes as a page writes them
-  sung SONG                      what he sang on the singing page, the best try of every line, finished and put over the song's own band (private/sung)
+  sung SONG [KEY]                what he sang on the singing page, the best try of every line, finished and put over the song's own band (private/sung/SONG+KEY). KEY: semitones over the song's own, as the page has it; the one he sang in last if left out
   gestures [FOLDER ..]           measure how he moves from everything he has hummed, so that she can sing any tune that way (close.lead(gestures=Gestures()))
 
 write

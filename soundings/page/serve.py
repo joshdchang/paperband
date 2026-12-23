@@ -67,11 +67,11 @@ class Pages(BaseHTTPRequestHandler):
                 about["at"] = float(self.headers.get("X-At", 0))
             else:
                 line = json.loads(self.headers.get("X-Turns", ""))
-                about |= dict(unit=int(line["unit"]), turns=[[float(v) for v in t] for t in line["turns"]])  # [seconds into the recording, into the song, how long]
+                about |= dict(up=int(self.headers.get("X-Up", 0)), unit=int(line["unit"]), turns=[[float(v) for v in t] for t in line["turns"]])  # [seconds into the recording, into the song, how long]
         except (ValueError, KeyError, TypeError):
             return self.send(400, b"what loop was it?")
         name = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S}-{os.urandom(4).hex()}--{loop}"
-        if not NAME.fullmatch(name) or not (LOOPS / f"{loop}.flac").exists():
+        if not NAME.fullmatch(name) or not any((LOOPS / f"{loop}{end}.flac").exists() for end in ("", "+0")):
             return self.send(400, b"what loop was it?")
         if not 1000 < size <= BIGGEST:
             return self.send(413, b"that recording is empty, or too long to keep")
