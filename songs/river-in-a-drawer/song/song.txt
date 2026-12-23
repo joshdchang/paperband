@@ -7,15 +7,18 @@ bpm 88
 key F#
 form open 2, fall 1, v1 8, c1 8, v2 7, c2 8, who 8, v3 8, c3 8, c4 8, miss 3
 
+# Before anything, low throats, swelling, under the hands: it is not a playground. They stop when the hands do.
 == open 1-2
 chords   Dm|Dm
+choir    2---------------|----------------
+choir:   OO
 
 # The floor goes. The game starts again as if nothing had happened, slowly.
 == fall 1
 chords   Dm
-bass     2'--------------
-bend     ..2.............
-hands    ........O...R...
+bass     3b--------------
+bend     ......2.........
+hands    ............R...
 sing     ..............2-
 words    my
 
@@ -52,17 +55,20 @@ chords   C|F|Bb|Dm
 sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----..........2-
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM my
 hands    T.O.R.O.L.O.....|B.....O.B.RLB...|B.........O.....|....O.O.OROLOROL
-bass     1-----..1-------|4-----..4---4-..|7b,...1---------|2'--------------
-bend     ................|................|................|..2.............
+bass     1-----..1-------|4-----..4---4-..|7b,...1---------|3b--------------
+bend     ................|................|................|......2.........
 door     8.....6...7.....|9.....6...7.....|9...8...........|9...............
 spoon    ..5...5...5...5.|..5...5...5...5.|................|................
 
-# Her sister's button. The floor is taken away; there is only a hand on a knee, and it doubles, and doubles again. Then the next line comes in one bar and not in two.
+# Her sister's button. The floor is taken away; there are low voices, and then a heart, and it doubles, and doubles again. Then the next line comes in one bar and not in two.
 == v2 1-4
+choir    2---------------|6,--------------|4,--------------|6,----------....
+choir:   OO OO OO OO
 chords   Dm|Am|F|Am
 sing     2--12-4-3--12-3-|5---4---3-----2-|4--34-6-5---4-5-|6---5-3-1-----..
 words    SIS ter had a BUT ton / off a DROWNED man's COAT / she KEPT it in her CHEEK and it WENT DOWN her THROAT
-hands    T.......T.......|T...T...T...T...|T...T...T.T.T.T.|T.T.T.T.TTTTTTTT
+hands    ................|................|................|............RLB.
+door     ................|................|3.......3.......|3...3...3.3.3.3.
 teeth    ................|............6.4.|................|............6.45
 == v2 5-7
 chords   C|G|Dm
@@ -81,6 +87,10 @@ crowd    ................|................|..4'--2'1'--6---|................
 crowd:   MISS ~ ~ me
 hands    B.........RLB...|B.........RLB...|B.....O.B.O.R.O.|T.O.R...B.RLB...
 == c2 5-8 like c1 5-8
+bass     ................|................|7b,...1---------|3b--------------
+door     ................|................|9...8...........|9...............
+spoon    ................|................|................|................
+hands    ................|B...........RLB.|B.........O.....|....O.O.OROLOROL
 sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----............
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM
 crowd    ................|6---5-3-........|4'..4-3---1-2---|----............
@@ -102,8 +112,8 @@ words    WHO'S it NOW WHO was it THEN ~ i
 other    ............6,--|--..............|....6-------5-4-|----............
 other:   YOU ME ~ ~
 hands    ................|................|................|....O.O.OROLOROL
-bass     7b,-------------|----........----|2---------------|2'--------------
-bend     ................|................|................|..2.............
+bass     7b,-------------|----........----|2---------------|3b--------------
+bend     ................|................|................|......2.........
 door     8...............|................|................|9...............
 
 # Straight now, too quick for anything else. They take a line each. Both of them have a sister.
@@ -139,6 +149,11 @@ crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
 other    ................|................|................|............6,--
 other:   YOU
 == c3 5-8 like c2 5-8
+hands    T.O.R.O.L.O.....|B.....O.B.RLB...|B.........O.....|....O.O.OROLOROL
+bass     1-----..1-------|4-----..4---4-..|7b,...1---------|3b--------------
+door     8.....6...7.....|9.....6...7.....|9...8...........|9...............
+table    ..5...5...5...5.|%|................|................
+many     ................|6.......6.......|7...............|................
 sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|----........1-2-
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't you
 other    ........5---....|................|................|................
@@ -148,7 +163,7 @@ other:   ME
 hands    B.O.R.O.B.RLB.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.RLB.O.
 door     9.....7...8...6.|9.....7...8...6.|9.....7...8...6.|9.....7...8...6.
 bass     4-------4---..44|1-------1---1-11|7b,-----7b,-7b,-|4-------4---4-44
-table    ..6...6...6...6.|%|%|%
+table    ....6.......6...|%|%|%
 far      ....7.......7...|%|%|%
 many     8.......8.678...|%|%|%
 choir    6-------5---3---|1'------6---5---|..4'--2'1'--6---|2'--6-1'--------
@@ -157,14 +172,14 @@ choir:   MISS me ~ MISS me ~ MISS ~ ~ me WHO'S it NOW
 chords   C|F|Bb|Bb
 sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------..5---1'--
 words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't YOU
-hands    B.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|BOROBOLOBOROBOLO
+hands    B.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.O.L.O.
 bass     1-------1---1-11|4-------4---4-44|7b,-..1-------1-|7b,---7b,-5-5-6-
 door     9.....7...8...6.|9.....7...8...6.|9...8.....8...6.|9...7...8...8.8.
 crowd    ................|6---5-3-........|4'..4-3---1-2---|------..5---1'--
 crowd:   MISS me ~ MISS! you HAVE to SWIM don't YOU
-table    ..6...6...6...6.|%|%|6.6.6.6.66666666
+table    ....6.......6...|%|%|6...6...6.6.6.6.
 far      ....7.......7...|%|%|7...7...7.7.7.7.
-many     8.......8.678...|%|8.......8.....8.|8.8.8.8.88888888
+many     8.......8.678...|%|8.......8.....8.|8...8...8.8.8.8.
 choir    4-5-6-1'2'------|6-------5---3---|4'..4-3---1-2---|------..5---1'--
 choir:   WHO was it THEN ~ MISS me ~ MISS! you HAVE to SWIM don't YOU
 

@@ -95,9 +95,9 @@ class Hands:
         if what == "K":
             return [("meet", self.one("soft", 5, None, 0, 5200, 700), n(0, .1), n(0, .001), .42 * g), ("meet", self.one("soft", 7, None, 0, 6000, 900), n(0, .1), .006 + abs(n(0, .003)), .3 * g)]
         if what in "TX":
-            # a flat hand on a clothed leg: mostly slap, a little meat. Pitched far down it is a drum, and a listening model said so at once ("a drum machine")
-            down, top, lo = (-5, 2300, 150) if what == "T" else (-8, 1300, 120)
-            return [("body", self.one(w, down + n(0, .8), None, 0, top, lo), PLACE[w] * .8, n(0, 1.6 * loose), .8 * g * self.rng.uniform(.75, 1.1)) for w in ("left", "right")]
+            # a flat hand on a clothed leg: mostly slap, a little meat. Pitched far down it is a drum ("a drum machine"), and a cupped clap pitched down is a bonk ("a comic sound effect")
+            down, top, lo = (-2, 1700, 130) if what == "T" else (-8, 1300, 120)
+            return [("body", self.one("soft", down + n(0, .8), None, 0, top, lo), PLACE[w] * .8, n(0, 1.6 * loose), .8 * g * self.rng.uniform(.75, 1.1)) for w in ("left", "right")]
         if what == "M":
             return [("meet", self.air(), 0, -.03, .5 * g), ("meet", self.one("soft", 9, None, 0, 7000, 1500), .1, .012, .1 * g)]
         raise SystemExit(f"hands: no move called {what!r}")

@@ -42,6 +42,14 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
 7. **Whole song again** (the version with the loud breath). The miss at the end "caught me completely. The last few exposed notes feel like someone continuing to hum after everyone else has stopped". Bass "lovely". The held-back chorus two "woke me back up". Bad: the "shh"; "a children's puppet-show quality to some of it"; the high lead "a pinched buzz... cartoon squeak" at 0:37, 1:13, 1:58; 0:48 to 1:05 drifts; still not taken for a person. Next: a rounder top, wobble that differs from note to note, a verse two that changes shape.
 8. **The breath turned down, blind, against the version without it twice.** Still "a separate sound layered over the same instrumental-sounding voice", and last again. Taken out altogether; measured, the bursts between lines (up to 34 dB over the version before) are gone. Not heard by anybody since.
 
+### Turn two (the coordinator: dark before playground; "puppet-show" and "cartoon squeak" would sink it)
+
+Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar shorter. The last round has a low choir, a table, a far pair and seven more pairs.
+
+9. **Whole song** (one listener). The end "genuinely moved me. It feels like somebody left behind after all that activity". Still "comic and cute in places": "the ridiculous speed of the clattering", the huff, the bass bend "almost cartoonish", the thigh slaps "a comic sound effect demonstrating itself", the last rolls "almost motor-like", the hum "rubbery".
+10. **Voice, blind against turn one's, which was there twice.** The new low hum lost, clearly: "more like a muted horn". Measured, it was about ten dB short of records from 500 Hz up. Low is not the same as dull.
+   Changed: low throats swell under the first hands; the hands stop at eleven a second instead of twenty-four and are not tuned; no huff; the bass slides a half step instead of an octave; a heart instead of thighs; a brighter mouth that opens more, and steps between notes instead of slides; no rolls at the end.
+
 ## Sounds used
 
 | Sound | Source | Licence |

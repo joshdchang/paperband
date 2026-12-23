@@ -7,9 +7,10 @@ import numpy as np
 from soundings.sound import bell, fx, shelf
 from soundings.desk import Desk
 from . import SLUG, TITLE
+from .band import MISSED
 from .score import SCORE as s, STOPS
 
-BUS = dict(hands=dict(clap=0, own=6, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(breath=0, drawer=0, house=0),
+BUS = dict(hands=dict(clap=0, own=6, body=8), door=dict(kick=0), floor=dict(bass=0), grain=dict(grain=0), small=dict(spoon=0), teeth=dict(teeth=0), air=dict(drawer=0, house=0),
            sister=dict(other=0), crowd=dict(crowd=0), choir=dict(choir=0), wood=dict(table=0), far=dict(far=0), many=dict(many=0), voice=dict(lead=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
@@ -20,13 +21,14 @@ PLAN = dict(
     small=dict(c1=-13, c2=-12, v3=-13, c3=-11, c4=-10),
     teeth=dict(v2=-9),
     sister=dict(who=-1, v3=1, c3=0, c4=0),
-    crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(c4=(1, 3)), wood=dict(c3=-3, c4=(1, 4)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1, 2.5)))
+    crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), v2=(-7, -4), c4=(3, 5)), wood=dict(c3=-6, c4=(-3, -1)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1, 2.5)))
 SING = dict(v1=2.5, c1=5, v2=3, c2=6, who=1, v3=5, c3=7.5, c4=10.5, miss=-1)
 FADE = dict(open=-1, v1=-1, c3=.4, c4=.8)
 
 
 def treat(x, d):
     """Nothing rings through the miss. Everything stops, everywhere, in the same hundredth of a second."""
+    x["choir"] = x["choir"] * d.curve(np.interp(d.clock, [MISSED - .01, MISSED + .006, s.at(s.S("fall")), s.at(s.S("fall")) + .1], [1, 0, 0, 1]))
     if "miss" in d.score.form:
         t = d.score.at(s.S("miss"), 0)
         for k in x:

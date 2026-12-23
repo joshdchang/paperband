@@ -7,13 +7,13 @@ from soundings.players.field import found
 from soundings.sound import band, fx, put, room, shelf, trim
 from .score import SCORE as s, SHEET as page
 
-TUNE = dict(R=80, L=75, B=78)  # the hollow of their hands leans toward the home notes: G#, D#, F#
+TUNE = {}  # not tuned: every time their hands leaned toward a note, somebody heard blocks of wood
 ROUND = "TOROBOLO"
 HARD = dict(T=.7, O=.45, R=.8, L=.75, B=.98)
 
 
-def opening(first=.235, less=.9535, blows=37):
-    """A round, a quicker round, a quicker round, and nothing in it but the game: each blow comes 4.65 % sooner than the one before. -> events, and when they miss."""
+def opening(first=.3, less=.9525, blows=26):
+    """A round, a quicker round, a quicker round, and nothing in it but the game: each blow comes 4.75 % sooner than the one before, up to eleven a second, which two people can do. At twenty-four a listener laughed. -> events, and when they miss."""
     rng, t, out = np.random.default_rng(11), s.lead, []
     for i in range(blows):
         w = ROUND[i % 8]

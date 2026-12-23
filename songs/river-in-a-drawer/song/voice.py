@@ -18,7 +18,7 @@ from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.12, .86, 2.8, .2, .012), c1=(.2, .9, 2.3, .22, .008), v2=(.1, .84, 3.0, .2, .006), c2=(.24, .91, 2.2, .24, .006), who=(.1, .84, 3.1, .2, .014), v3=(.2, .9, 2.3, .22, .004), c3=(.28, .93, 2.0, .25, .002), c4=(.32, .94, 1.9, .26, 0), miss=(.08, .82, 3.3, .2, .02))
+HOW = dict(v1=(.72, .92, .75, .2, .012), c1=(.8, .95, .65, .22, .008), v2=(.7, .9, .8, .2, .006), c2=(.82, .95, .65, .24, .006), who=(.68, .9, .85, .2, .014), v3=(.8, .95, .65, .22, .004), c3=(.85, .97, .6, .25, .002), c4=(.9, .98, .55, .26, 0), miss=(.62, .88, 1.0, .2, .02))
 # how each line comes in and is let go (soundings/voice/manner.py)
 WAYS = dict(v1=["clean cut", "sigh fade", "push cut", "clean fade"], c1=["push cut", "clean fade", "clean cut", "sigh swell", "push cut", "sigh fade", "clean cut", "push fade"],
             v2=["clean cut", "sigh cut", "clean fade", "push cut", "push fade", "clean cut"], c2=["clean cut", "sigh swell", "clean cut", "push fade", "push cut", "clean cut", "sigh fade"],
@@ -26,8 +26,8 @@ WAYS = dict(v1=["clean cut", "sigh fade", "push cut", "clean fade"], c1=["push c
             c3=["push cut", "clean fade", "clean cut", "push swell", "push cut", "sigh fade", "clean cut", "push cut"],
             c4=["push cut", "clean cut", "clean cut", "push swell", "push cut", "push cut", "clean cut", "push cut", "clean swell"], miss=["sigh cut", "sigh fade"])
 # whose throat: size of it, seeds, how dark, where she stands
-THROAT = dict(lead=dict(size=1.0, seed=341, play=841, dark=1.25, pan=0), other=dict(size=1.13, seed=512, play=207, dark=1.7, pan=.26))
-SISTER = (.06, .82, 2.6, .34, -.006)  # she is always a hair early
+THROAT = dict(lead=dict(size=1.0, seed=341, play=841, dark=.5, pan=0), other=dict(size=1.13, seed=512, play=207, dark=1.0, pan=.26))
+SISTER = (.45, .88, 1.0, .34, -.006)  # she is always a hair early
 LOW = [(171, .92, .012, 1.12, -12), (172, -.92, -.004, 1.18, -12), (173, .6, .022, 1.02, 0), (174, -.6, .008, 1.05, 0), (175, .3, .03, 1.2, -12), (176, -.3, .016, 1.15, -12), (177, .78, .006, .98, -12), (178, -.78, .026, 1.08, -12)]
 
 
@@ -42,6 +42,13 @@ def alive(b, rows, begin, seed):
     """No two notes in a row begin the same way or are held as long, and a held note is nearly still. A hum that starts every note alike is a puppet; one that shakes on every long note is a theatre."""
     rng, t = np.random.default_rng(seed), np.arange(len(b.pitch)) / RATE + begin
     pitch, force, calm, before = b.pitch.copy(), b.force.copy(), blur(b.pitch, .1), ""
+    for r in rows:  # she steps from note to note. A slide between every two of them is rubber; it is kept inside a word, where the word carries it
+        here = (t > r[0][0] - .1) & (t < r[-1][0] + r[-1][2] + .1)
+        steps = np.full(len(t), float(r[0][1]))
+        for a, p, d, w, k in r[1:]:
+            steps = np.where(t > a - (.02 if w.strip("*^!<_\\/=") != "~" else .0), p, steps)
+        calm = np.where(here, .3 * calm + .7 * blur(steps, .012), calm)
+        pitch = np.where(here, .4 * pitch + .6 * blur(steps, .012), pitch)
     for r in rows:
         for j, (a, p, d, w, k) in enumerate(r):
             u, tied = t - a, w.strip("*^!<_\\/=") == "~"
@@ -74,7 +81,7 @@ def she(who, name, rows, long):
     bright, wide, low, chest, late = HOW[name] if who == "lead" else SISTER
     a, z = close.span(rows)
     a = max(0, a)
-    b, _ = mean(Gestures().perform(rows, a, z - a, q["play"], late, mouth=1.0, clean=1.0, vary=.45, reach=.032, much=.7), rows, a, WAYS[name] if who == "lead" else ["clean cut", "push fade"])
+    b, _ = mean(Gestures().perform(rows, a, z - a, q["play"], late, mouth=1.25, clean=1.0, vary=.45, reach=.032, much=.7), rows, a, WAYS[name] if who == "lead" else ["clean cut", "push fade"])
     b = alive(b, rows, a, q["play"] + sum(map(ord, name)))
     y = singer.sing(b, q["seed"], size=q["size"], bright=bright, open_=wide, dark=q["dark"], fat=.45, air=.5)
     if who == "lead":
