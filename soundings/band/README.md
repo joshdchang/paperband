@@ -241,4 +241,8 @@ these listeners don't give a real drum loop more than 6 to 8 either, and in a fu
 | `stomps`, `claps_all` | 6 to 8 | 3 to 6; still 3 to 4 when bare in a mix | "Somebody walking across a wooden floor very close to the microphone": keep them 5 dB under the players, and let the room answer. Hands were "the same flat smack"; now cupped or flat, and never all of them |
 | `tape_*`, `synth_*` | not tried | tape 3, synth bass 1, poly 2 | As wide as the keys on Feels Like, Wildest Dreams and Watch, and moving as much. Still heard as keyboards, "and works that way" |
 
+"Together" made again (`show.py together`), two parts of it beside the old one, blind. First listener: the old one first, for its rolling picked strings, and the new one's bare feet too heavy. With a picked
+guitar rolling from bar 6 to the end, and the feet 4 dB lower and farther off, a second listener put both new parts above the old: "The quiet guitar passage gives it a tenderness that makes the return of
+the full band feel earned." One listener each, so a lean and not a proof. Something that keeps moving under the tune counted for more than any single instrument. The shaker was turned down after that.
+
 The lesson under all of it: a tone made of sines is found out at once, however well it is played. Keep a recording underneath and let the hand, the breath or the string move it.

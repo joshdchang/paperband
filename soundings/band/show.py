@@ -282,7 +282,7 @@ def together():
     rows = [(14, 15, dict(FLOOR="o.o.o.o.x.x.x.x.", SNARE="........o.o.xxxx")), (15, 16, dict(KICK="x...............", CRASH="x...............")), (16, 23, fast | dict(HAT="x.o.x.o.x.o.x.o.")), (23, 24, dict(KICK="x..x..x.........", SNARE="....x...o.xoxxxx", HAT="x.o.x.o.........")), (16, 17, dict(CRASH="x...............")),
             (20, 21, dict(CRASH2="x...............")), (24, 25, dict(KICK="x...............", CRASH="x...............")), (27, 28, dict(KICK="x...............", CRASH="x...............", SNARE="............xoxx")), (28, 35, fast | dict(RIDE="x.o.x.o.x.o.x.o.")), (28, 29, dict(CRASH="x...............")), (32, 33, dict(CRASH2="x...............")),
             (34, 35, dict(CRASH="x...............")), (35, 36, dict(KICK="x.....x.........", SNARE="....x...x.x.xxxx", TOM1="......xx........", FLOOR=".........x.x....", CRASH="x...............")), (36, 37, dict(KICK="x...............", SNARE="x...............", CRASH="x..............."))]
-    small = [(8, 12, dict(shaker="o-o-o-o-o-o-o-o-")), (16, 24, dict(tambourine="..o...o...o...o.")), (28, 36, dict(tambourine="o.o.o.o.o.o.o.o."))]
+    small = [(8, 12, dict(shaker="o-.-o-o-|o-o-.-o-")), (16, 24, dict(tambourine="..o...o...o...o.")), (28, 36, dict(tambourine="o.o.o.o.o.o.o.o."))]
     root = lambda b: up + ROOT[s.bars[b]] + 12 * (ROOT[s.bars[b]] < 28)
 
     def growl(b):
@@ -308,7 +308,7 @@ def together():
     glow = [(b, 0, [m + 12 for m in air[s.bars[b]][:2]], 3.95, .6) for b in [*range(16, 24), *range(28, 36)]]
     parts = dict(solo=(solo, -19.5, .12), reeds=(lines("harmonium", reed, 2, bellows=lungs), -22, .14), squeeze=(p.side(lines("accordion", squeeze, 5), .25), -20.5, .12), harp=(p.side(lines("harmonica", harp, 4), -.3), -23, .2), brass=(lines("horns", brass, 6), -19.5, .14),
                  floor=(crowd_, -25, .1), growl=(p.bass(s, growl, player="fingers", kick=p.feet(s, page(rows)), dirt=.35, sub=.25), -19, 0), glow=(lines("tape_strings", glow, 2), -27, .12),
-                 roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live"), -17.5, .05), small=(beat(s, small), -29, .08))
+                 roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live"), -17.5, .05), small=(beat(s, small), -31, .1))
     return s, solo, parts
 
 
