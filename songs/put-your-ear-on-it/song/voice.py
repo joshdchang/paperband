@@ -3,6 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
+from soundings import SR
+from soundings.person import desk
+from soundings.person.takes import pitch
 from soundings.voice import close, worded
 from soundings.voice.gesture import Gestures
 from soundings.voice.throat import RATE, blur
@@ -74,7 +77,7 @@ SAME = dict(vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() fo
 
 def lead():
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", seeds=dict(v2=2), **SAME)
+    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", seeds=dict(end=2), **SAME)
 
 
 def hum():
@@ -82,9 +85,15 @@ def hum():
     return close.lead(s, TUNE, HOW, gestures=Person(), **SAME)
 
 
-def two():
-    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them."""
-    return worded.others(s, page.sings("two"), "aunt", pan=.12)
+def two(size=1.09):
+    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them.
+    size: a longer throat on the same notes. As she came, five listeners heard a girl."""
+    y = worded.others(s, page.sings("two"), "aunt", pan=.12)
+    side = np.abs(y).max(0) / np.abs(y).max()
+    at = int(s.at(s.S("bridge")) * SR)
+    x = (y[at:] / side).mean(1)
+    y[at:] = desk.move(x, pitch(x), size=size)[:, None] * side
+    return y
 
 
 PLAYERS = dict(lead=lead, two=two)
