@@ -35,16 +35,17 @@ tenor    3'--6'------....|................|3'--5'------....|................
 tenor:   LA LA LA SOL
 
 # It lets them have their line, one stroke and nothing under it, and answers again; then nobody waits for anybody.
+# The second time only the women call, and they go up instead of down.
 == break 1-6
 chords   F5|F5|Eb|Eb|Ab|F5
 feet     9.......6.......|%|%|%|%|%
 brk      0---------------|0---4---0-7-c---|g---------------|g---k-n---n-u---|0---4-0-4---a-c-|g---k-n-u-u-uuuu
-treble   6'--3'------....|................|3'--2'------....|..............5'|6'----5'--------|3'--------......
-treble:  LA LA LA SOL SOL LA SOL LA
-alto     3---6-------....|................|6---5-------....|..............5-|6-----5---------|3---------......
-alto:    LA LA LA SOL SOL LA SOL LA
-tenor    3'--6'------....|................|3'--5'------....|..............2'|3'----1'--------|6---------......
-tenor:   LA LA LA SOL SOL LA FA LA
+treble   6'--3'------....|................|2'--5'------....|..............5'|6'----5'--------|3'--------......
+treble:  LA LA SOL SOL SOL LA SOL LA
+alto     3---6-------....|................|5---2'------....|..............5-|6-----5---------|3---------......
+alto:    LA LA SOL SOL SOL LA SOL LA
+tenor    3'--6'------....|................|................|..............2'|3'----1'--------|6---------......
+tenor:   LA LA SOL LA FA LA
 
 # She is talking to a chair. The break goes to half its weight and the feet carry her.
 == v1 1-4

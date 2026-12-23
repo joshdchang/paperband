@@ -3,7 +3,7 @@ import numpy as np
 
 from soundings.band import drummer
 from soundings.players import breakbeat, floor
-from soundings.players.square import seats, side
+from soundings.players.square import PEOPLE, seats, side
 from soundings.sound import SR, band, bell, comp, fx, put, room, silence, trim
 from .score import SCORE as s, SHAPE, SHEET as page  # noqa: F401
 
@@ -11,7 +11,12 @@ CAPO = 1
 # two bars, played once at 138 and heard at 170. The first is plain; in the second the last snare comes a sixteenth late twice over, and that is the one people remember
 PLAYED = dict(kick="9.....7...8.....|9.6.......7.....", snare="....9..2.2..9..3|.2..9..2.3.2..9.", hat_half="6.3.5.3.6.3.5.3.|6.3.5.3.6.3.5.4.")
 # who sits where, from the middle, facing the tenors: trebles left, altos behind, and nobody on the right
-SIDES = dict(treble=dict(who=("treble",), n=7, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("treble", "tenor"), n=6, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "tenor", "deep"), n=9, pan=.1, wide=.38, seed=7, down=(-12, 0, -12)))
+SIDES = dict(treble=dict(who=("treble", "girl", "treble", "gran"), n=8, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("alto", "high", "gran", "treble", "tenor"), n=7, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "rough", "high", "uncle", "treble"), n=10, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, 0)))
+
+
+def here(who):
+    """Those of them who have turned up: the bank is still being sung."""
+    return tuple(w for w in who if any(PEOPLE.glob(f"{w}-*.json")))
 
 
 def hits(name):
@@ -19,7 +24,7 @@ def hits(name):
 
 
 def bench(name):
-    how = SIDES[name]
+    how = SIDES[name] | dict(who=here(SIDES[name]["who"]))
     return side(s, page.sings(name, 56), seats(**how), name=name)
 
 
@@ -37,7 +42,7 @@ def keyer():
 
 def bass_side():
     """The side nobody has heard: close, on the right, and for one line only."""
-    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), name="basses", bright=8, scoop=.7)
+    y, wet = side(s, page.sings("basses", 56), seats(here(("deep", "uncle", "deep", "rough")), 9, .5, .4, seed=11, size=1.02), name="basses", bright=8, scoop=.7)
     return y + .7 * wet
 
 
