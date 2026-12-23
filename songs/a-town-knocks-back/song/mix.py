@@ -1,7 +1,4 @@
 """Levels against the singer, and the only build there is: how far away the town is. soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
-
 import numpy as np
 
 from soundings.mixer import Desk
@@ -63,17 +60,11 @@ TONE = dict(snares=lambda y: fx(y, bell(3400, -3, .8), shelf(6000, -3)), basses=
 DESK = Desk(s, BUS, PLAN, tone=TONE, sing=SING, fade=FADE, hall={}, near=dict(hum=.05), stops=STOPS, loud="c3", asis=(), crew=("words", "whisper"), treat=treat, throw=None, goal=-11,
             yields=dict(tune=6, snares=2, low=5, tenors=2, hum=5), sides=.3, duck=dict(bass=2))
 
+
+def whole(leave):
+    """They have breathed out; nothing after it."""
+    return trim(DESK.master(DESK.total(leave))[:round((at("stay", 4, 4) + 2.2 - DESK.skip / SR) * SR)], .001, .6)
+
+
 if __name__ == "__main__":
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""  # soundings mix pre..chorus
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        last = round((at('stay', 4, 4) + 2.2 - DESK.skip / SR) * SR)  # they have breathed out; nothing after it
-        y = trim(full.result()[:last], .001, .6)
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE, whole)
