@@ -70,4 +70,16 @@ the iron of the bells at .6; the second verse starts without a drummer. The bell
 The ending: "strange and rather moving. It sounds as though the person has gone away and something in the room is still singing." Leave alone: "the frightening opening, the first big lift, the interruption before the last return, and the long, lonely ringing ending". Still second, moderately sure: "the one I'm more likely to find myself humming later",
 the other "the one I'd choose to put on again now". Bad: the chugging bass at 1:45, "wak-wak-wak… a cartoon quality"; the passing before its tune, 1:05 to 1:17, "I was waiting for the song to move on"; note after note entered the same way; the bright edge of the guitar answers.
 
-**Next:** the bass under "two walls" on long notes or gone; a new thing in the first half of the passing; note entries that differ; the guitars' edge.
+## Turn two
+
+What the coordinator asked for: 1:05 to 1:17 had to move; the side-by-side moment had to be the place somebody cries; Midwest emo in the drums and the singing; then, after a listener heard all eight openings together (ours eighth of nine: "the agreeable music that follows settles the question quite quickly"), the bells to go on being wrong against the band.
+
+- **Firing.** The pattern now stops, once, for the two of them: between rows 48 and 49, while 3 and 5 are side by side, all six bells are struck together, four times, one to a bar. Ringers do this at weddings and call it firing. Those are the only four square bars in the song; the other
+  one sings with her, the same notes, the only time; the other four people in the row (made-up voices) hold the chord. "Un-" sits in the handstroke gap, the thirteenth beat nobody rings on. The 60 rows are still the plain course, in order; it is no longer uninterrupted. (That ringers fire bells at weddings is general knowledge, not looked up tonight.)
+- **The bells' other note.** A bell says a minor third over its own note. The right-hand guitar gets those, E flat and B flat against C, until the first chorus, and then it is home. The drummer waits until she has asked whose coat it is.
+- **The passing.** The two bells cross at rows 27 and 33, the first blow of its second line and the third of its fifth. So the band comes in on the one, 1:09.5 instead of 1:18, and she says "I said your name" on the other.
+- **The guitars leave notes out**: 422 of the 603 to 640 the pattern asks for are played. Nothing before she speaks, the first of each three under her, everything after.
+- **Walls** are knocked on: three, two, one, each nearer.
+- What is new in each section after 0:40: v2 no drummer and the bass has a tune; c2 two backbeats and the neighbour answers through the wall; cross everything stops, then the octaves, then a second guitar a third under; days the tower from underneath, the knocks; dodge only the two bells; unpack everything at once; c3 her and the tower alone, then
+  somebody shouting it from the back and a drummer who loses his temper; home the bells in order; last a question, and six notes with one missing.
+- **Entries:** nearly every note starts where it is. Eight she means are slid up into, let fall or barely said; five are late. The list is MEANT and LATE in `song/voice.py`.

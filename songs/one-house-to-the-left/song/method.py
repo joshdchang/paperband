@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
 # rows of the course by section: two to a line, from the first verse to the end of the last chorus
 AT, _k = {}, 1
-for _name, _bars in dict(v1=9, c1=9, v2=9, c2=9, cross=18, days=12, dodge=9, c3=15).items():
+for _name, _bars in dict(v1=9, c1=9, v2=9, c2=9, cross=18, days=12, dodge=6, part=3, c3=15).items():
     AT[_name] = ROWS[_k: _k + 2 * _bars // 3]
     _k += 2 * _bars // 3
 assert _k == 61 and AT["c3"][-1] == ROUNDS
