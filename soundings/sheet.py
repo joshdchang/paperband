@@ -82,97 +82,105 @@ class Rows(dict):
         return super().keys()
 
 
+def blocks_of(path):
+    """What is written, before anybody asks what it means: {what the top says}, [(title, line number, [(row, what is in it, line number)])]."""
+    head, blocks = {}, []
+    for n, raw in enumerate(path.read_text().splitlines(), 1):
+        row = raw.rstrip()
+        if not row or row.lstrip().startswith("#"):
+            continue
+        if row.startswith("=="):
+            blocks.append((row[2:].strip(), n, []))
+        elif blocks:
+            name, _, cells = row.partition(" ")
+            blocks[-1][2].append((name, cells.strip(), n))
+        else:
+            k, _, v = row.strip().partition(" ")
+            head[k] = head[k] + " " + v if k in head else v
+    return head, blocks
+
+
+def in_columns(name):
+    """Whether a row is written in columns, a character for a moment. Chords and dB are a word a bar."""
+    return name != "chords" and not name.endswith("~")
+
+
 class Sheet:
     def __init__(self, path, chords, lead=.3, tail=5.0, middle=None, **how):
         """chords: name -> (bass midi, [chord tones]). middle: the midi note that 1 is when she sings it."""
-        self.path, head, blocks = path, {}, []
-        for n, raw in enumerate(path.read_text().splitlines(), 1):
-            row = raw.rstrip()
-            if not row or row.lstrip().startswith("#"):
-                continue
-            if row.startswith("=="):
-                blocks.append((row[2:].strip(), n, []))
-            elif blocks:
-                name, _, cells = row.partition(" ")
-                blocks[-1][2].append((name, cells.strip(), n))
-            else:
-                k, _, v = row.strip().partition(" ")
-                head[k] = head[k] + " " + v if k in head else v
+        self.path = path
+        head, blocks = blocks_of(path)
         self.key, self.uneven = head["key"].strip(), "beats" in head
-        sizes = sorted({4, 8, 12, 16, 24, 32} | {int(q) * k for q in head.get("beats", "4").split() for k in (1, 2, 4)})
+        self.sizes = sorted({4, 8, 12, 16, 24, 32} | {int(q) * k for q in head.get("beats", "4").split() for k in (1, 2, 4)})  # how many characters a bar may be
         self.tonic = TONIC[self.key[0]] + self.key.count("#") - self.key[1:].count("b")
         middle = middle if middle is not None else int(head["middle"]) if "middle" in head else None
         self.middle = middle if middle is not None else 48 + self.tonic + (12 if self.tonic < 4 else 0)
-        form = [(k, int(v)) for k, v in (q.split() for q in head["form"].split(","))]
-        first, at = {}, 0
-        for k, v in form:
-            first[k], at = at, at + v
-        self.total, self.first, self.cells, self.others = at, first, Rows(), {}
-        length = dict(form)
-
-        def where(text, n):
-            m = re.fullmatch(r"(.+?)\s+(\d+)(?:-(\d+))?", text.strip())
-            if not m or m[1] not in first:
-                raise SystemExit(f"{path.name}:{n}: '== {text}' should be a section and its bars; there is {', '.join(first)}")
-            a, z = int(m[2]), int(m[3] or m[2])
-            need(1 <= a <= z <= length[m[1]], lambda: f"{path.name}:{n}: {m[1]} has {length[m[1]]} bars")
-            return [first[m[1]] + b - 1 for b in range(a, z + 1)]
+        self.form = [(k, int(v)) for k, v in (q.split() for q in head["form"].split(","))]
+        self.total, self.first, self.cells, self.others = 0, {}, Rows(), {}
+        for k, v in self.form:
+            self.first[k], self.total = self.total, self.total + v
         self.blocks, words = [], []
         for title, n, rows in blocks:
             here, _, like = title.partition(" like ")
-            bars = where(here, n)
+            bars = self.where(here, n)
             self.blocks.append((title, bars))
-            said = None
-            if like:
-                old = where(like, n)
-                for name in {k for k, _ in self.cells}:
-                    for i, b in enumerate(bars):
-                        if (name, old[i % len(old)]) in self.cells:
-                            self.cells[name, b] = self.cells[name, old[i % len(old)]]
-                said = next((w for b, w, _ in reversed(words) if b[0] == old[0]), None)
-                again = {k: next((w for b, w, _ in reversed(r) if b[0] == old[0]), None) for k, r in self.others.items()} | {name[:-1]: None for name, *_ in rows if name.endswith(":")}
-                for k, w in again.items():
-                    if w is not None and not any(name == k and text == "off" for name, text, _ in rows):
-                        self.others[k].append((bars, w, n))
-            sung = next((c for k, c, _ in rows if k == "sing"), None)
+            said = self.copy(bars, self.where(like, n), rows, words, n) if like else None
             for name, text, m in rows:
                 if name == "words":
                     said = text
-                    continue
-                if name.endswith(":"):
+                elif name.endswith(":"):
                     self.others.setdefault(name[:-1], []).append((bars, text, m))
-                    continue
-                if text == "off":
+                elif text == "off":
                     [self.cells.pop((name + q, b), None) for b in bars for q in ("", "!", "~")]
-                    if name == "sing":
-                        said = None
-                    continue
-                cells = [c.strip() if name == "chords" or name.endswith("~") else c.rstrip() for c in text.split("|")]
-                if cells and not cells[-1] and len(cells) > len(bars):
-                    cells.pop()
-                need(len(cells) <= len(bars), lambda: f"{path.name}:{m}: {name} has {len(cells)} bars where {here} has {len(bars)}")
-                for i, c in enumerate(cells):
-                    if c.startswith("%"):
-                        back = int(c[1:] or 1)
-                        c = self.cells.get((name, bars[i] - back), "")
-                    if name not in ("chords",) and not name.endswith("~"):
-                        under = len(self.cells.get((name[:-1], bars[i]), "")) or 16  # how hard: always in the columns of the notes above it, however short the row was left
-                        width = under if name.endswith("!") and len(c) <= under else next((w for w in sizes if len(c) <= w), None)
-                        if c and len(c) not in sizes:
-                            if name.endswith("!"):
-                                c = c.ljust(width)
-                            else:
-                                raise SystemExit(f"{path.name}:{m}: bar {i + 1} of {name} in {here} is {len(c)} characters, not 16, 8 or 4: {c!r}")
-                    self.cells[name, bars[i]] = c
-            if said is not None and (sung or like):
+                    said = None if name == "sing" else said
+                else:
+                    self.fill(name, text, bars, here, m)
+            if said is not None and (like or any(k == "sing" and c for k, c, _ in rows)):
                 words.append((bars, said, n))
         bars = [self.cells.get(("chords", b)) for b in range(self.total)]
         need(all(bars), lambda: f"no chord for bar {next(self.name(b) for b in range(self.total) if not bars[b])}")
         need(not (gone := [b for b in range(self.total) if bars[b] not in chords]), lambda: f"{path.name}: {self.name(gone[0])} is {bars[gone[0]]!r}, and song/score.py has no chord of that name")
         if "beats" in head:
             how["meter"] = [int(q) for q in head["beats"].split()]
-        self.score = Score(float(head["bpm"]), form, bars, chords, lead=lead, tail=tail, **how)
+        self.score = Score(float(head["bpm"]), self.form, bars, chords, lead=lead, tail=tail, **how)
         self._tune, self._said = self._sung(words)
+
+    # writing the page down
+    def where(self, text, n):
+        """The bars that "hook 3-4" is, counted from the start of the song."""
+        m, length = re.fullmatch(r"(.+?)\s+(\d+)(?:-(\d+))?", text.strip()), dict(self.form)
+        need(m and m[1] in length, lambda: f"{self.path.name}:{n}: '== {text}' should be a section and its bars; there is {', '.join(length)}")
+        a, z = int(m[2]), int(m[3] or m[2])
+        need(1 <= a <= z <= length[m[1]], lambda: f"{self.path.name}:{n}: {m[1]} has {length[m[1]]} bars")
+        return [self.first[m[1]] + b - 1 for b in range(a, z + 1)]
+
+    def copy(self, bars, old, rows, words, n):
+        """"like": everything that was in the old bars, round and round if there are more new ones, and what everybody but the players of these rows sang there. Returns her words."""
+        for name in {k for k, _ in self.cells}:
+            for i, b in enumerate(bars):
+                if (name, old[i % len(old)]) in self.cells:
+                    self.cells[name, b] = self.cells[name, old[i % len(old)]]
+        last = lambda sung: next((w for b, w, _ in reversed(sung) if b[0] == old[0]), None)
+        mine = {name[:-1] for name, *_ in rows if name.endswith(":")} | {name for name, text, _ in rows if text == "off"}
+        for who, sung in self.others.items():
+            if who not in mine and (said := last(sung)) is not None:
+                sung.append((bars, said, n))
+        return last(words)
+
+    def fill(self, name, text, bars, here, m):
+        """One row into its bars. here: what the page calls them. m: the line it is on."""
+        cells = [c.rstrip() if in_columns(name) else c.strip() for c in text.split("|")]
+        if cells and not cells[-1] and len(cells) > len(bars):
+            cells.pop()
+        need(len(cells) <= len(bars), lambda: f"{self.path.name}:{m}: {name} has {len(cells)} bars where {here} has {len(bars)}")
+        for i, (bar, c) in enumerate(zip(bars, cells), 1):
+            if c.startswith("%"):
+                c = self.cells.get((name, bar - int(c[1:] or 1)), "")
+            if c and in_columns(name) and len(c) not in self.sizes:
+                need(name.endswith("!") and len(c) <= self.sizes[-1], lambda: f"{self.path.name}:{m}: bar {i} of {name} in {here} is {len(c)} characters, not 16, 8 or 4: {c!r}")
+                under = len(self.cells.get((name[:-1], bar), "")) or 16  # how hard: always in the columns of the notes above it, however short the row was left
+                c = c.ljust(under if len(c) <= under else next(w for w in self.sizes if len(c) <= w))
+            self.cells[name, bar] = c
 
     def name(self, bar):
         k = max((k for k in self.first if self.first[k] <= bar), key=lambda k: self.first[k])

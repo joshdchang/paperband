@@ -293,6 +293,8 @@ def blow(kind, notes, seconds, seed=17, people=1, wide=.5):
     out = silence(round(seconds * SR))
     for i, pan in enumerate(places(people, wide)):
         one = Horn(kind, seed + 101 * i)
+        if people == 1:
+            one.cents = 0  # there is nobody to be out of tune with
         for at, key, long, hard in sorted(notes):
             put(out, one.note(key, long, hard * one.rng.uniform(.9, 1.05)), at + one.late * (people > 1), 0, pan)
     return out / np.sqrt(people)
