@@ -35,6 +35,11 @@ Everything is in `/home/t3code/.cache/soundings-voices` (W), outside git. SoulX-
 `score` lets it phrase by itself: clear words, believed by two listeners of two, too even. `melody` follows a pitch curve exactly (within .3 of a semitone), but
 the curve we gave it was measured from a hum with no gaps for consonants, and the words smeared ("mon", "the slide"). A curve that stops where the mouth closes has not been tried.
 
+**First listen, 22 Dec 2026.** Two listeners, seven clips, asked cool or sappy. Both put `h1c-m6b-score-5` first (9 and 8.5 of 10: "a man around 30, a practiced but fairly unshowy indie folk
+singer who writes his own material", "somebody singing quietly to themselves and letting you overhear it") and the woman he called sappy last (2 and 3), so they hear what he hears. The same man singing plainly: 4 and 4. So the
+example's manner and the late, short words are most of it. Still wrong with the winner: the second "lights" (11 to 12.5 s) "a soft, pretty, almost sighing sound", and the last "on" of the first line settles into a smooth hum: "I'd love him to lose
+interest in that word halfway through singing it". `m1b` is as offhand but swallows "the"; `m7b` curls the last "on" and turns soulful; `m10b` sounds put on. Loud breaths before a line sound "deliberately dramatic".
+
 ## Who makes what
 
 | Part | Files | What it has to do |
