@@ -10,7 +10,7 @@ import numpy as np
 
 from soundings import SR, instruments
 from soundings.instruments.guitar import pedalsteel
-from soundings.sound import silence
+from soundings.sound import bell, fx, silence
 from soundings.voice.mouth import word
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -105,14 +105,14 @@ def has(who, rows):
     if not rows:
         return silence(s.N)
     if who == "felt":
-        return even(one(even(struck(rows, close=.7), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
+        return even(one(even(struck(rows, close=.7), rows) + .16 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
     if who == "wood":  # one voice made of two: fingers start the word, and a bar holds the vowel on, underneath
         front = struck(rows, "guitar", seed=5)
         held = [[q for q in r if q[2] > .45] for r in rows]
-        under = steel([r for r in held if r], bright=.6, bar=.1, reach=.3, hide=.92)
-        return even(one(even(front, rows) + .55 * even(under, rows)), rows)
+        under = steel([r for r in held if r], bright=.6, bar=.06, reach=0, hide=.8)
+        return even(one(even(front, rows) + .28 * even(fx(under, bell(900, -4, .7)), rows)), rows)
     if who == "steel":
-        return even(one(steel(rows)), rows)
+        return even(one(even(steel(rows, bright=.65, bar=.08, reach=.12), rows) + .6 * even(struck(rows, "guitar", seed=5), rows)), rows)
     raise ValueError(who)
 
 

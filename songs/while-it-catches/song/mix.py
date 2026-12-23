@@ -5,7 +5,7 @@ from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=KIT | dict(kick=6.5, snare=4, hats=-14, over=-9, air=2), low=dict(upright=0), one=dict(figure=0), rows=dict(twelve=0, mando=-5, banjo=-9.5), hands=dict(strum=0), keys=dict(keys=0), bows=dict(cello=0, fiddle=0), ground=dict(reeds=0, glow=-2),
+BUS = dict(drums=KIT | dict(kick=6.5, snare=4, hats=-14, over=-9, air=2), low=dict(upright=0), one=dict(figure=0), rows=dict(twelve=0, mando=-6, banjo=-11.5), hands=dict(strum=0), keys=dict(keys=0), bows=dict(cello=0, fiddle=0), ground=dict(reeds=0, glow=-2),
            scene=dict(match=0, fires=0), voice=dict(lead=0, valley=0))
 PLAN = dict(
     drums=dict(v1=(-4, -2), pre=(-1, 1), c1=(3.5, 4), go=(3, 0), v2=-3, c2=(3.5, 4.5), dawn=(-6, 3), c3=(4.5, 5), out=(0, -6)),
