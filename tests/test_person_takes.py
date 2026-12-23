@@ -120,3 +120,15 @@ def test_a_folk_chorus_is_narrower_and_drier_than_a_pop_one():
         return (x[:, 0] - x[:, 1]).std() / x.sum(1).std(), np.sqrt((x[int(2.4 * SR):] ** 2).mean()), v.stems
     (wide, tail, _), (narrow, dry, stems) = made("pop"), made("folk")
     assert narrow < .8 * wide and dry < .3 * tail and "slap" not in stems
+
+
+@pytest.mark.parametrize("up", [-6, 0, 8])
+def test_bringing_him_forward_leaves_him_his_chest(up):
+    """The first harmonic of a low voice was taken for rumble once, because the records it is held against are sung higher."""
+    y = voice([(a, z, p + up) for a, z, p in ROWS], 2)
+    x = desk.forward(y, 52 + up)
+
+    def chest(v):  # his first two harmonics, against all of him
+        f, e = np.fft.rfftfreq(len(v), 1 / SR), np.abs(np.fft.rfft(v)) ** 2
+        return 10 * np.log10(e[f < 2.4 * 440 * 2 ** ((52 + up - 69) / 12)].sum() / e.sum())
+    assert chest(x) > chest(y) - 4

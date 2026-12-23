@@ -245,10 +245,16 @@ def soften(y, amount=.7, over=-9.):
 RECORDS = {100: -42, 160: -20, 250: -9, 400: -6.5, 630: -6.5, 1000: -8.5, 1600: -10.2, 2500: -14.5, 4000: -15, 6300: -17, 10000: -19, 14000: -25}
 
 
-def forward(y, much=.75, most=22.):
+SUNG = 58.  # the middle note of the men on them
+
+
+def forward(y, note, much=.75, most=22.):
     """A soft voice in a booth keeps nearly everything under 500 Hz, and over a band that is a man humming behind a door: 23 dB less from 2 to 4 kHz than any of those records. This brings him to where they stand, on his vowels;
-    what the mouth does between them is left as it was, or every s would come up with him."""
+    what the mouth does between them is left as it was, or every s would come up with him.
+    note: the middle of what he sings. Under 700 Hz a voice is its first few harmonics, and those go where the note goes, so that end of the records is moved to his notes before anything is compared; from 1600 Hz up it is the mouth, and stays."""
     f = np.array(list(RECORDS), float)
+    low = np.interp(np.log(f), np.log([700, 1600]), [1, 0]) * (note - SUNG) / 12
+    f = f * 2 ** low
     n, y = 4096, y.astype("f")
     k = max(1, len(y) // 1024 - 3)
     F = np.abs(np.fft.rfft(np.stack([y[j * 1024: j * 1024 + n] for j in range(k)]) * np.hanning(n), axis=1)) ** 2
@@ -258,7 +264,7 @@ def forward(y, much=.75, most=22.):
     whole = F[(q > 80) & (q < 16000)].sum()
     has = np.array([10 * np.log10(F[(q >= c / 1.25) & (q < c * 1.25)].sum() / whole + 1e-12) for c in f])
     want = np.clip(much * (np.array(list(RECORDS.values())) - has), -most, most)
-    want = np.where(f < 200, np.minimum(want, 0), want)  # nothing under his own note is his
+    want = np.where(f < 200 * 2 ** ((note - SUNG) / 12), np.minimum(want, 0), want)  # nothing under his own note is his
     grid = np.linspace(0, SR / 2, 1025)
     g = gaussian_filter1d(np.interp(np.log(np.maximum(grid, 40)), np.log(f), want), 3)
     out = oaconvolve(y, firwin2(2049, grid / (SR / 2), db(g)), "same").astype("f")
@@ -393,7 +399,7 @@ class Vocal:
         y = move(y, p, tune(y, at, lines, self.strength, p))
         raw = y
         how = {name: v[0] + (v[1] - v[0]) * full if isinstance(v, tuple) else v for name, v in self.how.items()}
-        y = forward(y, how["front"]) if how["front"] else y
+        y = forward(y, float(np.nanmedian(p)), how["front"]) if how["front"] and np.isfinite(p).any() else y
         y = y * db(-22 - held(y))
         y = ride(y, at, said, how["ride"], how["breath"])
         y = soften(y)
