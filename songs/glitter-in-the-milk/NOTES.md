@@ -119,6 +119,37 @@ So one singer has every word, and it is **A**, for every song: `from soundings.v
 
 **Her words**, 23 Dec 2026, because the verses have a new tune and he will sing them. "Shut the door, you let dark in. / Those are not boots. Hold this, both hands. / She won't give to a stranger. / Keep your voice down. Listen." Then the title, which had only been said: "Glitter here and glitter there and glitter in the milk."
 
+**Later rounds**, each a new listener who isn't told which is which.
+
+| What was asked | Said |
+| --- | --- |
+| First minute, new against the one he has, twice | The new one both times (last: 8, 7, 6 against 7, 6, 5, "about 80%") |
+| First verse, piano for its first half | Over the all-low one, "high confidence": "little turns and changes of emphasis that feel like words" |
+| Light put back on top with a small guitar picking all through, hats, louder latches | Lost, 75% and 70%: "slightly toy-like", "a competing tune". Its best seconds, "a shower of little notes" where the tune hangs, "may be the prettiest thing": only those stay. The light is now in the strum, a second guitar strung high on the same strokes |
+| The low way of telling the tune (piano start, cello) | "Comic", "cartoon", "a trombone" to every one of the last five. Out of every verse |
+| The whole song | 8 for beauty, 7 to play again; the return 8 for size, 8.5 for happiness; the still middle "does move me", "the most human moment". It levels out after the return: so now everybody steps back there and one phrase stands up out of it |
+
+**Every section.**
+
+| Section | Its job, in a line | Best moment | Who has the tune | New | What was wrong |
+| --- | --- | --- | --- | --- | --- |
+| The machines | a barn turns into a pattern | the eighth is switched on and they lock | the eight stalls | the slam of the door leaves a chord; every stall has its own note, wood and iron | clatter with no pitch, and a pump |
+| Steel, then the floor | what they came in humming; then where they came from | the floor arriving under the long note | steel | every note is picked where it is, one slide a phrase | the scoops, the plucked sequencer |
+| Verse one | somebody talks, close | "Listen", and nobody does anything | felt piano | a real tune, a hand wide, with room after each line | half spoken, by a voice that was nobody |
+| Glitter | the climb, and the title | the bar with nothing under it | felt piano | the bass goes up a step at a time | the title was only said |
+| Was it loud | his chorus | the leap | electric, steel, cello and synth as one hand | the piano gives the question back | sparks, chopped chords |
+| The steel's half | the same feeling with nobody talking | where it climbs instead of coming home | steel over a held cello | four new bars at the end | it stopped after eight |
+| Verse two | somewhere else: minor, wide steps | the three notes that answer, down | piano, then the singer opens up | the answer; a chord the song hasn't had | the same as verse one |
+| By noon | higher than last time | "everyone" | the open singer | its own chords | |
+| Second chorus | his, fuller | the last word hangs and everything high comes down | the open singer | twelve strings; the shower | |
+| The machines have it | the row has the tune | the low bells and one guitar, the beat holding back | the stalls and a clean guitar | all of it | |
+| Quiet | the one gorgeous thing in the middle | F minor to C | felt piano over twelve strings | all of it: the chorus at half the speed | a little play, with jokes |
+| On again | the way back | the opening's figure alone, one breath before | piano, then steel | the first three notes of the question, a step higher each time | |
+| Third chorus | the landing | the first beat | the open singer, and the barn's tune under it | two tunes that were made to fit | |
+| Over the top | room, then all of it | the steel leaves the tune | steel | the first half steps back | |
+| Loud enough | sums it up | the three notes answer every line | the open singer | the climb with the floor under it, and one new word, "enough" | it stopped short |
+| Off | the barn was there before | the three notes, and the last one is home | steel, a bell | no pump, no bird, no door | props |
+
 ## Sounds used
 
 Every one is CC0, from FSD50K; the full list with makers is `found/SOURCES.json`, and the ones in the song are in `found/SOURCES.md`.
