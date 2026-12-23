@@ -13,7 +13,20 @@ Made for Josh on 23 Dec 2026: first a minute and a quarter in A, then, when he l
 
 **Hooks tried:** nine (`song/hooks.txt`). A listener with his card put `wide` first, `catches` (now the pre-chorus) as the one most like somebody talking to somebody, and said `tumble` was sticky and risked being irritating.
 
-**Voice:** the soft hum, straight on to its notes. Josh's own gestures were tried and scooped into the low notes like "a funny little horn"; straight won on both hidden copies. A stand-in, no words sung.
+**Who sings, since 23 Dec 2026 about 12:00: instruments, until Josh does.** His order: "from now on i want all our songs to use the real instruments to substitute for the voice, in a really refined great way such that it does not sound too orchestral and i can sub out later for my own voice recording."
+Everybody with the tune is on the `voice` bus, so `while-it-catches-band-only` is the record waiting for him. The page keeps its words and they decide the playing: big words late, small ones hurried or swallowed, a word that ends on a T stops. Each casting was blind, every take in twice, one listener each:
+
+| Where | Tried | What they said |
+| --- | --- | --- |
+| Verse | bow, bow with felt piano, low steel | Steel, 9 in 10 sure. The bow was "brassier", "a little film score" |
+| First chorus | steel, steel with a bow under it, bow with felt piano | The two steels alike and first. The bow "takes me out of the room and into a film" |
+| Verse again | a gentler steel, felt piano | Felt piano: "more sincere", "I can imagine a man singing this melody". The steel "slightly comic" |
+| First chorus again, equally loud | steel, wooden guitar over a steel, felt piano over a steel | Wooden guitar over steel: "the most like somebody having something to say". Steel second, "a session guitarist taking a solo" |
+
+So: felt piano for what is said to one person (verses, lead-in, dawn, the end); wooden guitar with a steel holding its vowels for the choruses; the steel by itself only where the valley has the tune at the end and she answers over it.
+The band alone was heard once, before the high strings were thinned: "it holds up surprisingly well without him", but the mandolin and piano finished his sentences. They now play the figure only in his rests.
+
+**Before that, the hum** (kept for what it taught; nothing below is in the song now). the soft hum, straight on to its notes. Josh's own gestures were tried and scooped into the low notes like "a funny little horn"; straight won on both hidden copies. A stand-in, no words sung.
 
 **The voice, 23 Dec 2026, blind in the full mix, each version in twice.** The original Static hum, the recut's hum and the one this minute first had, singing the same tune: recut first, original second, ours last, on the verse and on the chorus, and every pair of copies agreed. Ours sounded bowed and reedy (it had about 9 dB more at 2 to 4 kHz against the band than the original); the original's was softest but sank under the guitar and went hollow up high.
 Then the recut's hum with the original's long notes (shake 12 cents and not 7, a mouth that opens and closes, the low octave kept up on high notes): slightly preferred once, no difference twice. Kept. Pushing the top notes further from a pure tone (the note itself down 9 dB at 500 Hz) was called thin and reedy by one, slightly better by the other: dropped.
