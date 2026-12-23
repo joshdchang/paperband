@@ -132,7 +132,7 @@ v.save("build/parts")                                 # lead.wav is the WHOLE vo
 - **On the records** (split, so roughly): a chorus voice is 3 to 6 dB over the band from 500 Hz to 4 kHz and at or under it in all; quiet verses 8 to 12. Verses are nearly mono, big choruses very wide. `desk.over` lays a voice at that level.
 - **Not settled:** folk and pop kinds could not be told apart with borrowed layers. LAST
 
-**What he said of that one, 22 Dec 2026:** "he sounds bored and like he is trying too hard". Both at once is what an exercise sounds like, and every example we have is one: a trained singer going up and down a chord. The nearest he has come to liking a man is the breathy `m6b` ("much better"), whose faults were the holes and the thinness, not the manner.
+**What he said of that one, 22 Dec 2026:** "he sounds bored and like he is trying too hard", "he still sounds too singery, like music theatery instead of raw folksy". VocalSet is all trained singers, so none of them is ever raw: the example has to come from people who are not singers, talking. Both at once is what an exercise sounds like, and every example we have is one: a trained singer going up and down a chord. The nearest he has come to liking a man is the breathy `m6b` ("much better"), whose faults were the holes and the thinness, not the manner.
 So: the quiet manner with the words held; strength that comes and goes inside a line, never evened out; less tuning; and the way Josh himself moves when he hums, which is the only singing we have by somebody who means it. Ask a listener "does he mean it, is he bored, is he trying?" and hide `h1N-Z76` among the clips.
 
 ## Who makes what
