@@ -55,6 +55,7 @@ CLIPS = {
     ),
     "swing": dict(
         id=8715,
+        feet=True,
         start=3.6,
         long=11.2,
         tie=(15, 17, 19),
@@ -62,6 +63,8 @@ CLIPS = {
     ),
     "phone": dict(
         id=239,
+        solid=True,
+        others=8,
         long=9,
         crop=(0.1, 0, 0.86),
         body=False,
@@ -533,6 +536,66 @@ def regions(f, a, q, parts, clicked):
     return np.stack([*voted, out[-1]] if len(out) > 1 else voted)
 
 
+def seams(a, lab):
+    """Where a figure meets the thing it holds, a hairline is left between them: closed, and given to the nearer."""
+    import cv2
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+
+    ring, few = np.ones((13, 13), np.uint8), np.ones((9, 9), np.uint8)
+    for t in range(len(a)):
+        by = [cv2.dilate(m.astype(np.uint8), ring) for m in (lab[t] == 8, (lab[t] > 0) & (lab[t] != 8))]
+        near = (by[0] & by[1]) > 0
+        if near.any():
+            a[t] = np.where(near, cv2.morphologyEx(a[t], cv2.MORPH_CLOSE, few), a[t])
+            bare = near & (lab[t] == 0) & (a[t] > (102 if a.dtype == np.uint8 else 0.4))
+            i = distance_transform_edt(lab[t] == 0, return_distances=False, return_indices=True)
+            lab[t] = np.where(bare, lab[t][i[0], i[1]], lab[t])
+    return a, lab
+
+
+def solid(a, lab):
+    """For a figure with no gaps in it: whatever shows through the middle (the shine on a phone) is filled."""
+    import cv2
+    import numpy as np
+    from scipy.ndimage import binary_fill_holes, distance_transform_edt
+
+    full = 255 if a.dtype == np.uint8 else 1
+    for t in range(len(a)):
+        whole = binary_fill_holes(a[t] > 0.4 * full)
+        a[t][cv2.erode(whole.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0] = full
+        i = distance_transform_edt(lab[t] == 0, return_distances=False, return_indices=True)
+        lab[t] = np.where((a[t] > 0.4 * full) & (lab[t] == 0), lab[t][i[0], i[1]], lab[t])
+    return a, lab
+
+
+def feet(lab, pose, below=0.6):
+    """Socks and shoes that come and go in the clothes model: everything on a leg further down than below, knee 0 to ankle 1, is shoe; above it bare leg.
+    Shirt and shorts become one."""
+    import numpy as np
+    from scipy.ndimage import median_filter
+
+    p = median_filter(pose[..., :2], (5, 1, 1), mode="nearest")
+    yy, xx = np.mgrid[:H, :W].astype(np.float32)
+    bones = [(23, 25, 0), (25, 27, 1), (27, 31, 2), (24, 26, 0), (26, 28, 1), (28, 32, 2), (11, 13, 9), (13, 15, 9), (12, 14, 9), (14, 16, 9), (11, 23, 9), (12, 24, 9)]
+    for t in range(len(lab)):
+        on = np.isin(lab[t], (3, 5, 6, 7))
+        y, x = yy[on], xx[on]
+        best, what = np.full(len(x), 1e9), np.zeros(len(x))
+        for i, j, k in bones:
+            (ax, ay), (bx, by) = p[t, i], p[t, j]
+            s = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / max(1.0, (bx - ax) ** 2 + (by - ay) ** 2)
+            c = np.clip(s, 0, 1)
+            d = np.hypot(x - ax - c * (bx - ax), y - ay - c * (by - ay))
+            what = np.where(d < best, np.where(k == 1, 1 + s, k * 10), what)
+            best = np.minimum(d, best)
+        old = lab[t][on]
+        shoe, leg = (what == 20) | ((what > 1 + below) & (what < 9)), (what == 0) | ((what > -9) & (what <= 1 + below))
+        new = np.where(shoe, 6, np.where(leg & (what != 0), 3, np.where(leg & (old >= 6), 3, old)))
+        lab[t][on] = np.where(new == 5, 4, np.where((new == 7) & ~leg, 8, new))
+    return lab
+
+
 def bow(f, a, lab, at):
     """A violin's bow, which is too thin and quick to follow: a straight line past the bridge (at), found in every picture as what isn't there in the pictures
     around it, by the steadiest way through the clip, and drawn into matte and regions (8) from its tip to the hand."""
@@ -735,6 +798,12 @@ def trace(name):
     lab = np.where(a > 0.4, 9, 0).astype(np.uint8) if animal and not clicked else regions(f, a, q, parts, clicked)
     if "others" in c:
         lab[lab == 7] = c["others"]
+    if c.get("feet"):
+        lab = feet(lab, pose)
+    if 8 in clicked and not c.get("bow"):
+        a, lab = seams(a, lab)
+    if c.get("solid"):
+        a, lab = solid(a, lab)
     end = tie(f, c.get("tie"), pose, hand, lab)
     if c.get("bow"):
         a, lab = bow(f, a, lab, end)
