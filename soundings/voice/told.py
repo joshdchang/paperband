@@ -16,20 +16,20 @@ from .. import SR, instruments, ledger
 from ..instruments import sings
 from ..sound import band, comp, db, fx, silence
 from .onethroat import RATE, STEP, along, apart, followed, hz, placed, smooth, sound
-from .telling import Teller, joined, step
+from .telling import Teller, closed, joined, step
 
 BASE = dict(
     breath="cello", play={}, weight=.7,  # who has the breath, what they are asked for besides, and how hard they lean on it: soft is where the air is
-    finger="clean_guitar", touch=.9, body=.9, drive=16,  # who begins the words, how plainly, how much of them stays in a word that is leaned on (1: as much as the bow), and how hard their amplifier is pushed
+    finger="clean_guitar", touch=.7, body=.5, drive=16,  # who begins the words, how plainly, how much of them stays in a word that is leaned on (1: as much as the bow), and how hard their amplifier is pushed
     hair=.8,  # how much rougher the bow is as a word that matters begins: its own hair, inside the note
     sung=.5, bends=1.0, life=1.0,  # 0 said to somebody near, 1 sung out; how much of a voice's slides there is; how much goes on inside a long note. bends=0 leaves the player alone, for a piano
-    vowel=.15, edge=.4,  # how far the words colour it, a dB or so; how hot the little amplifier is that all of it goes through
+    vowel=.15, edge=.3,  # how far the words colour it, a dB or so; how hot the little amplifier is that all of it goes through
     beside=None,  # dB of another take at each side, far back
-    octave=0, late=0.0, seed=5)
+    octave=0, late=0.0, seed=2)
 SINGERS = dict(low=dict(sung=.2, weight=.58),  # near you: a verse
-               still=dict(sung=0, weight=.4),  # hardly said: the quietest place
+               still=dict(sung=0, weight=.4, bends=.6),  # hardly said: the quietest place
                open=dict(sung=1.0, weight=.8),  # over a whole band: a chorus
-               blown=dict(breath="saxophone", sung=.2, weight=.58), blown_open=dict(breath="saxophone", sung=1.0, weight=.8),  # the same two with somebody blowing. A trumpet or a flute can have the breath as well: breath="trumpet"
+               blown=dict(breath="saxophone", sung=.2, weight=.58, bends=.5, touch=.4, body=.15, edge=.1), blown_open=dict(breath="saxophone", sung=1.0, weight=.8, bends=.7, touch=.6, body=.4, edge=.25),  # the same two with somebody blowing. A trumpet or a flute can have the breath as well: breath="trumpet"
                keys=dict(breath="piano_felt", bends=0, touch=0, body=0, vowel=0, edge=0, octave=-12))  # a piano with a cloth over its strings, by itself
 
 
@@ -63,6 +63,21 @@ class Finger:
 LEAD = .012
 
 
+def arm(loud, line, t):
+    """dB: what is missing where two words touch. One arm draws a whole breath, and a word in it is a ripple: a player's notes, each borrowed from another moment, sank 7 dB at every join, and "pulsey" is what that was called.
+    So between two that touch it may sink a dB and a half, or as far as the consonant shuts, and no more."""
+    loud, out = smooth(loud, 25), np.zeros(len(t))
+    for i in range(1, len(line)):
+        was, q = line[i - 1], line[i]
+        if joined(line, i):
+            a, z = q.at - min(.16, .5 * was.long), q.at + min(.16, .5 * q.long)
+            k = (t >= a) & (t <= z)
+            if k.sum() > 8:
+                over = np.interp(t[k], [a, z], [loud[k][0], loud[k][-1]]) - 1.5 - 4 * closed(q.word)
+                out[k] = np.maximum(out[k], np.clip(over - loud[k], 0, 12))
+    return smooth(out, 17)
+
+
 def take(line, way, teller, seed, finger, first):
     """One breath: where it begins, in moments, and the sound of it."""
     a = max(0, round((line[0].at - .3) * RATE))
@@ -78,6 +93,7 @@ def take(line, way, teller, seed, finger, first):
         about += (q.key - was.key) * step(t, q.at - .012, .034)
     key = followed(y, about, n)
     E = along(y, key, n)
+    E = E * 10 ** (arm(20 * np.log10(np.sqrt((np.abs(E) ** 2).sum(0)) + 1e-9), line, t) / 20)
     if way["hair"]:
         E = E + way["hair"] * teller.hair(line, t) * (E - smooth(E.real, 31) - 1j * smooth(E.imag, 31))
     if finger:
@@ -90,7 +106,8 @@ def take(line, way, teller, seed, finger, first):
             if b < 0 or z - b < 40:
                 continue
             u, many = np.arange(z - b) / RATE - LEAD, min(len(E), len(finger.parts[first + i]))
-            much = way["body"] * (1 if q.big else .75 if q.word.lean else .3) * np.clip(q.hard, .3, 1) + way["touch"] * q.touch * np.exp(-np.clip(u, 0, None) / .09)
+            # high up a guitar's body is thin, and with a bow it was heard as "pinched": less of it there
+            much = way["body"] * (1 if q.big else .75 if q.word.lean else .3) * np.clip(q.hard, .3, 1) * np.interp(q.key, [64, 76], [1, .5]) + way["touch"] * q.touch * np.exp(-np.clip(u, 0, None) / .09)
             much = much * np.clip((u + LEAD) / .004, 0, 1) * (np.clip((u[-1] - u) / .025, 0, 1) if i + 1 < len(line) else 1)  # the next word stops the string
             G[:many, b:z] += finger.note(first + i, z - b)[:many] * much * size[b:z]
         E = E + G
@@ -129,19 +146,37 @@ def performed(rows, seconds, way):
     return out[: round(seconds * SR)] / (np.sqrt((out[on] ** 2).mean()) + 1e-9), lines
 
 
-def told(s, tune, how="open", level=.05, seed=None):
-    """Returns (samples, 2), every section about level loud while it plays, and nothing at all between the lines. seed: another take of all of it."""
-    out, groups, count = silence(s.N), {}, {}
-    for section, line in tune:
+def cast(tune, how, seed):
+    """Who says which lines: (section, their way, the places of those lines in the tune)."""
+    groups, count = {}, {}
+    for n, (section, _) in enumerate(tune):
         count[section] = i = count.get(section, -1) + 1
         here = how.get(section, "open") if isinstance(how, dict) else how
         here = here[min(i, len(here) - 1)] if isinstance(here, list) else here
-        groups.setdefault((section, repr(here)), (here, []))[1].append(line)
-    for (section, _), (here, rows) in groups.items():
+        groups.setdefault((section, repr(here)), (here, []))[1].append(n)
+    for (section, _), (here, lines) in groups.items():
         way = BASE | (SINGERS[here] if isinstance(here, str) else SINGERS.get(here.get("who"), {}) | {k: v for k, v in here.items() if k != "who"})
         if unknown := set(way) - set(BASE):
             raise ValueError(f"{section}: no singer has {' '.join(sorted(unknown))}; there is {' '.join(BASE)}")
-        way["seed"] = [way["seed"] if seed is None else seed, zlib.crc32(section.encode())]
+        yield section, way | dict(seed=[way["seed"] if seed is None else seed, zlib.crc32(section.encode())]), lines
+
+
+def timing(tune, how="open", seed=None):
+    """The same tune with every word when she says it and as long: give it to a made-up singer, sung_by("him", s, timing(TUNE, HOW), ..), and he teaches exactly what she did."""
+    out = list(tune)
+    for section, way, lines in cast(tune, how, seed):
+        a = max(0, round((tune[lines[0]][1][0][0] - .5) * SR)) / SR  # as told has it, so that it is the same take
+        said = Teller(way["seed"], way["sung"], way["life"]).said([[(t - a, *rest) for t, *rest in tune[n][1]] for n in lines], way["late"])
+        for n, line in zip(lines, said):
+            out[n] = (section, [(q.at + a, m, q.long, *rest) for q, (_, m, _, *rest) in zip(line, tune[n][1])])
+    return out
+
+
+def told(s, tune, how="open", level=.05, seed=None):
+    """Returns (samples, 2), every section about level loud while it plays, and nothing at all between the lines. seed: another take of all of it."""
+    out = silence(s.N)
+    for section, way, places in cast(tune, how, seed):
+        rows = [tune[n][1] for n in places]
         a = max(0, round((rows[0][0][0] - .5) * SR))
         z = min(s.N, round((rows[-1][-1][0] + rows[-1][-1][2] + 1.2) * SR))
         rows = [[(t - a / SR, m + way["octave"], *rest) for t, m, *rest in r] for r in rows]

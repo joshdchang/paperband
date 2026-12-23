@@ -15,7 +15,7 @@ from .mix import DESK
 from .score import SCORE as s, TUNE
 
 HOW = dict(verse=.5, lift=.8, end=.35)
-TOLD = dict(verse=dict(who="low", seed=5), lift=dict(who="open", seed=4), end=dict(who="still", seed=4))  # a seed is a take: these are the ones he was given
+TOLD = dict(verse="low", lift="open", end="still")  # the take he was given is the singer's own seed
 
 
 def who(text):

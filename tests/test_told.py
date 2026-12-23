@@ -64,3 +64,19 @@ def test_a_mark_on_the_page_decides(mark, reach):
     line = [(t, m, d, mark if w == mark.strip("/^\\") else w, lean) for t, m, d, w, lean in LINE]
     for seed in range(4):
         assert next(q for q in Teller(seed).said([line])[0] if q.marks).reach in reach
+
+
+def test_her_timing_can_be_given_to_somebody_who_teaches_it(monkeypatch):
+    kept, performed = [], T.performed
+    monkeypatch.setattr(T, "performed", lambda *a: kept.append(performed(*a)) or kept[-1])
+    T.told(SONG, TUNE, "low", seed=3)
+    timed = T.timing(TUNE, "low", seed=3)
+    assert [w[1:2] + w[3:] for _, r in timed for w in r] == [w[1:2] + w[3:] for _, r in TUNE for w in r]
+    assert np.allclose([w[0] - .5 for _, r in timed for w in r], [q.at for line in kept[0][1] for q in line], atol=1e-4)  # told counts from half a second before the first word
+
+
+def test_only_the_word_a_line_is_for_is_reached_for_with_all_she_has():
+    rows = [[(t + 4 * i, *rest) for t, *rest in LINE] for i in range(40)]
+    said = Teller(1).said(rows)
+    assert all(q.wide <= .5 for line in said for q in line if q.reach and not q.big)
+    assert sum(bool(q.reach) and q.wide == 1 for line in said for q in line if q.big) > 20

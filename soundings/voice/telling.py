@@ -9,6 +9,8 @@ Read off records, word by word (War, Paper Teeth and Feels Like, 350 words, and 
 - Little words are 2 to 5 dB under the others, and one of them nearly isn't there. She hurries to the word that matters and is a few hundredths late on it.
 - Three lines that begin alike are not begun alike: "the way it gets into the tune at 0:01, 0:05 and 0:10" was what stood between a good take and a person.
 
+- When every slide is as wide as the last one, three listeners out of three stop hearing her and hear how it is done. The word the line is for is reached for; another is half reached for, or plain.
+
 What can happen to a word is dealt out like cards, so that something doesn't happen twice running and everything happens some time. A mark on the page decides instead:
 /word slide into it   \\word the note above, touched on the way   *word turn it, once, in the middle   ^WORD climb into it from far below   ^word the voice breaks into it   <word grow   _word droop as it goes   !word short   =word hold it out"""
 from dataclasses import dataclass
@@ -34,6 +36,7 @@ class Said:
     big: bool  # the one the line is for
     marks: str
     reach: str = ""  # from where it is come to: "" "last" "under" "over" "climb" "break"
+    wide: float = 1.0  # how much of that there is: only the word the line is for has all of it
     leave: str = ""  # how the line is let go: "" "fall" "sink" "lift"
     turn: bool = False
     inside: str = ""  # what a long one does: "" "sags" "creeps" "shakes" "gives"
@@ -86,6 +89,7 @@ class Teller:
         self.leaves = Cards(self.rng, away=1, fall=3, sink=2, lift=1)
         self.insides = Cards(self.lives, sags=3, creeps=2, shakes=2, gives=2)
         self.used = np.zeros(len(held()["long"]))
+        self.opened = False
         self.starts = Cards(self.rng, plain=2, holds_back=2, steps_in=2)
 
     def said(self, rows, late=0.0):
@@ -139,6 +143,10 @@ class Teller:
             high = i and far >= 2 and q.key == max(p.key for p in line)
             card = self.reaches["big" if q.big else "other"].next([k for k, can in (("last", near), ("climb", high), ("over", i > 1)) if not can])
             q.reach = "" if card == "on" else card
+            if not q.big:
+                q.wide = 0.0 if any(p.reach and p.wide for p in line[:i]) or i == 0 and self.opened else .5
+            if i == 0:
+                self.opened = bool(q.reach and q.wide)  # and the next line begins straight on its note
         if last:
             q.leave = "fall" if "_" in q.marks else self.leaves.next(("fall",) if len(line) < 4 else ())  # three notes that end in a swoop are "a familiar gesture"
         if q.long > .5:
@@ -168,15 +176,15 @@ class Teller:
             inside = (v > -.02) & (v < q.long)
             was = q.key - line[i - 1].key if joined(line, i) else 0
             if q.reach == "last" and was:  # still on the old one when the word has begun
-                out += was * (step(t, q.at + rng.uniform(.05, .09), rng.uniform(.13, .2)) - step(t, q.at - .012, .034))
+                out += q.wide * was * (step(t, q.at + rng.uniform(.05, .09), rng.uniform(.13, .2)) - step(t, q.at - .012, .034))
             elif q.reach in ("under", "last"):
                 deep, slow = rng.uniform(1.0, 2.6) * (1 if q.long > .5 else .7), rng.uniform(.05, .1)
-                out -= deep * np.where(v < 0, np.clip(1 + v / .05, 0, 1) if i else 1, np.exp(-(np.clip(v, 0, None) / slow) ** 1.4)) * (v < q.long)
+                out -= q.wide * deep * np.where(v < 0, np.clip(1 + v / .05, 0, 1) if i else 1, np.exp(-(np.clip(v, 0, None) / slow) ** 1.4)) * (v < q.long)
             elif q.reach == "over":
-                out += rng.choice([1, 2]) * np.exp(-((v - .03) / .032) ** 4) * inside
+                out += q.wide * rng.choice([1, 2]) * np.exp(-((v - .03) / .032) ** 4) * inside
             elif q.reach == "climb":  # out of the word before, down, and all the way up
                 deep, takes = rng.uniform(3, 5) + 3 * self.sung * rng.random(), rng.uniform(.17, .25)
-                out -= deep * step(v, -.09, .07) * (1 - step(v, takes / 2 - .03, takes)) if was else deep * (1 - step(v, takes / 2 - .03, takes)) * (v < q.long)
+                out -= q.wide * deep * (step(v, -.09, .07) if was else v < q.long) * (1 - step(v, takes / 2 - .03, takes))
             elif q.reach == "break":
                 out += rng.uniform(4, 6) * np.exp(-((v + .005) / .028) ** 4)
             if q.word.lean and .4 < q.long <= .5 and i < len(line) - 1 and not line[i + 1].word.more and not q.turn:  # said, not held
@@ -208,8 +216,10 @@ class Teller:
             x = np.clip((t - q.at) / q.long, 0, 1) * (t < q.at + q.long + (.05 if i + 1 < len(line) else 9))
             if q.held >= 0:
                 really = np.maximum(np.interp(x, np.linspace(0, 1, 48), held()["loud"][q.held]) / 10, -10)
-                lean = self.lives.uniform(.25, .5)
-                out += self.life * (.45 * really + np.interp(x, [0, lean, .7, 1], [-1.5, 1, -1, -4 if i + 1 == len(line) else -1.5])) * np.clip(x / .06, 0, 1) * (1 if i + 1 == len(line) else np.clip((1 - x) / .08, 0, 1))
+                lean, last, on = self.lives.uniform(.25, .5), i + 1 == len(line), i + 1 < len(line) and joined(line, i + 1)
+                shape = np.interp(x, [0, lean, .7, 1], [0 if joined(line, i) else -1.5, 1, 0 if on else -1, -4 if last else 0 if on else -1.5])  # in the middle of a breath it is a ripple; only its ends sink
+                ripple = np.clip(x / .06, 0, 1) * (1 if last else np.clip((1 - x) / (.25 if on else .08), 0, 1))
+                out += self.life * (.45 * really * (.6 if on else 1) * ripple + shape * (1 if last else np.clip((1 - x) / .08, 0, 1)) * np.clip(x / .06, 0, 1))
             if "<" in q.marks:
                 out += np.interp(x, [0, .05, .75, 1], [0, -5, 2, 0])
         return out
