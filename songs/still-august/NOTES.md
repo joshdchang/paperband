@@ -27,7 +27,7 @@ Of the whispered saxophone, heard in another piece: "i really like the whispered
 
 ## Listeners
 
-Codex, blind, his card in front, a new one each time. Nobody human has heard it, and no listener has yet predicted what he loves.
+Codex, blind, his card in front, a new one each time. No listener has yet predicted what he loves, and these did not here: three of four put version 4 over version 3, two of them at 8 to 6.5 and one at 8 to 6, and Josh said of it "this sucks it literally just feels scattered".
 
 | Listener | Heard | Said | What was done |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ What no change has moved: attention drifts in the second chorus (1:10 to 1:29), 
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| 4 | 23 Dec 2026 | "this sucks it literally just feels scattered" | Not worked out yet. Not a level or a slide: the coordinator is comparing it with the songs he loves | Nothing. Four small mends towards a version 5 (long notes, slides, the bass, the second chorus) were stopped unheard; they are in `versions/unfinished-v5.patch` |
 
 ## Sounds used
 
