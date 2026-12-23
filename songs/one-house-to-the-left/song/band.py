@@ -35,11 +35,11 @@ def rung(section):
     """[(row, [when each of its six is struck], which line)] of the course in one section."""
     out, bars, at = [], lines(section), 0
     for j, bar in enumerate(bars):
-        fast = RUNS[section][j] == 4
+        step = {4: .5, 8: .25}.get(RUNS[section][j], 1)
         for r in range(RUNS[section][j]):
             row = AT[section][at]
             at += 1
-            out.append((row, [s.at(*where(bar, (i + 6 * r + r // 2) * .5 if fast else i + 6 * r)) for i in range(6)], j))
+            out.append((row, [s.at(*where(bar, (i + 6 * r + (r // 2 if step < 1 else 0)) * step)) for i in range(6)], j))
     assert at == len(AT[section])
     return out
 
@@ -49,14 +49,14 @@ def weave():
     out = []
     for section, hard in dict(rounds=.6, v1=.62, c1=.85, v2=.64, c2=.9, cross=.8, days=.66, c3=.5).items():
         for j, bar in enumerate(lines(section)):
-            if (section, j) in (("rounds", 0), ("c3", 0), ("cross", 3)):  # somebody else is talking
+            if (section, j) in (("rounds", 0), ("cross", 3)):  # somebody else is talking
                 continue
             for r in range(4):
                 row = ROUNDS if section == "rounds" else HUNT[(4 * j + r) % 12]
                 for i, k in enumerate(row):
                     beat = (i + 6 * r + r // 2) * .5
                     b, q = where(bar, beat)
-                    if section == "days" and j == 0 and beat < 6.5 or section == "v2" and b - s.S("v2") == 8 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
+                    if section == "days" and j == 0 and beat < 6.5 or section == "v2" and b - s.S("v2") == 5 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
                         continue
                     note = NOTES[s.bars[b]][k - 1]
                     if section == "v1" and k in (2, 4, 5) and s.bars[b] in SOUR:
@@ -130,8 +130,8 @@ def right():
 
 
 # What the band has to say once the two of them have gone by each other: one tune, on one guitar, in octaves. (beat of the line, note, beats)
-AFTER = (((0, 72, 1.5), (1.5, 71, .5), (2, 69, 1.5), (3.5, 67, 1.5), (5, 69, 1), (6, 72, 2), (8, 76, 1.5), (9.5, 74, .5), (10, 72, 2)),
-         ((0, 76, 1.5), (1.5, 74, .5), (2, 72, 1.4), (8.5, 76, .5), (9, 77, 1), (10, 79, 2.5)))
+AFTER = (((0, 72, 3), (3, 71, 1), (4, 69, 3), (7, 67, 1), (8, 69, 2), (10, 72, 3)),
+         ((0, 76, 3), (3, 74, .9), (9, 77, 1), (10, 79, 2.5)))
 STEPS = (0, 2, 4, 5, 7, 9, 11)
 
 
@@ -167,7 +167,7 @@ def bass():
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live", loose=.9, ghosts=.8, own=.5)
+    return p.drums(s, page.drums(), kit="live", loose=.9, ghosts=.4, own=.5, weight=8, flams=.4)
 
 
 PLAYERS = dict(left=left, right=right, tune=tune, ring=ring, bass=bass, drums=drums)

@@ -31,9 +31,9 @@ def fired():
 
 def belfry():
     """Among them: the first six, every chorus, and the end. After "Stand" each one is caught at the top of its swing and the tenor is the last thing there is."""
-    a, z = s.S("rounds"), s.S("home")
-    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1) + fired() + blows("part", .7) + blows("c3") + rounds((z, 0), (z, 6))
-    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(rounds((z + 3, 0)), s.N, STRIKES, 5, seconds=9.))
+    a = s.S("rounds")
+    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1) + fired() + blows("part", .7) + blows("c3", .75)
+    return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(blows("home", .85), s.N, STRIKES, 5, seconds=9.))
 
 
 def ropes():

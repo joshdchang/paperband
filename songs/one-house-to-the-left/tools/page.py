@@ -9,7 +9,7 @@ bpm 172
 key C
 middle 60
 beats 4 4 5
-form open 1, rounds 6, v1 9, c1 9, v2 9, c2 6, cross 12, days 9, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, there 2, part 3, c3 9, home 6, last 3
+form open 1, rounds 6, v1 9, c1 9, v2 6, c2 6, cross 12, days 9, dodge 6, unpack 2, still 2, coat 2, yours 2, you 2, there 2, part 3, c3 3, home 6, last 3
 """
 Z4, Z5 = ". . . . . . . .", ". . . . . . . . . ."
 OUT = []
@@ -52,7 +52,7 @@ def beat(n, kick, snare, last="", **more):
     return out
 
 
-VERSE = dict(kick="8.....5.........|8.........6.....|8.....5.............", snare="........6.......|........6.......|........6...........", tom1="....3.....3.....|....3.....3.4...|....3.....3...5...", floor="..............3.|................|............3.....5.")
+VERSE = dict(kick="8.....5.........|8.........6.....|8.....5.............", snare="................|................|....................", tom1="....4...6.......|....4...6...4...|....4...6.....5...", floor="..............3.|..........4.....|............3.....5.")
 RUN = dict(kick="9.....6...8...6.|9.....6...8.....|9.....6...8...6.....", snare="........9.......|........9.......|........9...........", hat_half="6.4.6.4.6.4.6.4.|6.4.6.4.6.4.6.4.|6.4.6.4.6.4.6.4.....", crash="8...............|................|....................", tom1="................|................|................7.6.", floor="................|................|................6.8.")
 HIGH = dict(RUN, crash="9...............|................|9...................", ride="5.3.5.3.5.3.5.3.|5.3.5.3.5.3.5.3.|5.3.5.3.5.3.5.3.....")
 # the second time round it runs: two backbeats to a bar, and the bar of five trips over itself
@@ -79,7 +79,7 @@ say("rounds 1-6", "F F F Dm Dm Dm", f"{Z4} | {Z4} | {Z5} | {Z4} | {Z4} | . . . .
     bass="................|................|....................|r---------------|----------------|--------------------")
 say("v1 1-9", "Dm Bb Dm Bb Bb F/A Dm Bb C", """3:WOKE - 2:up 1:ONE - 3:HOUSE - 2:to | 1:the 6,:LEFT - - . . 5,:whose 1:COAT | - 2:is 3:THIS - . 2:it 5:FITS - . 3:the |
  5:DOG - 3:looked 2:UP - 3:and 1:LET - | 2:me - . . 1:your 2:KNIFE - 3:is | 5:STILL - 3:in 2:the 6,:BUT - 1:ter - . . |
- 3:MON - 5:day . 3:i 2:was 3:SOME - | 1:bo 2:dy's 6:MOTH - 5:er - . . | . 1:i 2:was 3:GOOD - 2:at 1:it - . .""", **hush(beat(3, **VERSE, last=dict(snare="........6.......|........6.......|........6...5.6.7.8.", tom1="................|................|....................")), 3), bass="|".join(["................|................|....................", "r---------------|................|r-------------------", "r---------------|r---------------|r-------------------"]))
+ 3:MON - 5:day . 3:i 2:was 3:SOME - | 1:bo 2:dy's 6:MOTH - 5:er - . . | . 1:i 2:was 3:GOOD - 2:at 1:it - . .""", **hush(beat(3, **VERSE, last=dict(snare="................|................|................6.8.")), 3), bass="|".join(["................|................|....................", "r---------------|................|r-------------------", "r---------------|r---------------|r-------------------"]))
 CH = "Bb Bb F/A Dm Bb F/A C Bb C"
 # "un" is thrown away and there is a hole before "pack": a slide across that leap was heard as a yodel
 CALL = "5:DON'T - 3:un/. 6:PACK - - . ."
@@ -92,13 +92,13 @@ BOTH = "5:DON'T - 3:un 6:PACK - - 5:DON'T - | 3:un/. 1':PACK - - - - . ."
 # the one next door says it back: through the wall the second time, out loud the last time
 BACK = f". . . . . 5:DON'T . 3:un/. | 6:PACK - - . . . . . | {Z5}"
 YET = ". . 1:is 2:it 5:YOU - 2:yet . . ."  # and time to breathe before the next line starts
-C1 = f"{CALL} | {LOW} | {LIFT} | {UP} | {BOTH} | {YET}"
+C1 = f"{CALL} | {LOW} | {LIFT} | {UP} | {BOTH.replace("1'", "6")} | {YET}"  # the high one is kept for the second time
 C2 = f"{CALL} | {TILL} | {BOTH} | {YET}"
-say("c1 1-9", CH, C1.replace("yet . . .", "yet . . 1:there's"), **beat(3, **RUN), bass="|".join([B1] * 3), ring="|".join(["8---------------|8---------------|8-----------------.."] * 3))
-say("v2 1-9", "F F Dm Bb F/A C Dm Bb C", f"""3:NO - 2:bo 1:dy 3:PAST - 2:the 1:last | 6,:HOUSE - - . . . 1:you 3:WAIT | - 2:a 3:DAY - . 3:you 5:COME - 3:BACK 5:i |
- 1':RAN - 6:all 1':NIGHT - - - . | . . 3:it 2:was 1:ONE - 6,:HOUSE - | - - . . . . . . 1:are 2:they |
- 5:KIND - - 3:to 5:you - . . | . . 1:do 2:they 6:SALT - 5:it 3:e | 2:NOUGH - - . . . . . . .""", **hush(beat(3, **VERSE, last=dict(kick="8.....5.........|8.........6.....|8...................", snare="........6.......|........6.......|....................", tom1="................|................|....................", floor="................|................|....................")), 3),
-    bass="1-------5,--6,--|6,------1---2---|3-------2---1---5,--|r---------------|r-----------6,--|r---------------....|r---------------|r---------------|r-------............")
+say("c1 1-9", CH, C1.replace("yet . . .", "yet . . 1:i"), **beat(3, **RUN), bass="|".join([B1] * 3), ring="|".join(["8---------------|8---------------|8-----------------.."] * 3))
+say("v2 1-6", "Dm Bb F/A Dm Bb C", f"""6:RAN - 5:all 6:NIGHT - - - . | . . 3:it 2:was 1:ONE - 6,:HOUSE - | - - . . . . . . 1:are 2:they |
+ 5:KIND - - 3:to 5:you - . . | . . 1:do 2:they 6:SALT - 5:it 3:e | 2:NOUGH - - . . . . . . .""",
+    kick="................|................|....................|8.....5.........|8.........6.....|8...................", tom1="................|................|................4.5.|....4...6.......|....4...6...4...|....................", floor="................|................|..................5.|..............3.|..........4.....|....................",
+    bass="3-------2---1---|6,------1---2---|3-------2---1---5,--|r---------------|r---------------|r-------............")
 TOMS = dict(kick="9.....6.........|8.....6.........|8.....6.....7.7.8...", floor="7...5...6...5...|7...5...6...5...|7...5...6...8...8...", tom1="....4.......4...|....4.......4.5.|....4.......6...6...", snare="................|................|................7.9.", crash="9...............|................|....................")
 say("c2 1-6", "Bb Bb F/A C Bb C", C2.replace("yet . . .", "yet . . 1:you"), f"{BACK} | {Z4} | {Z4} | {Z5}", **lay(FAST, TOMS), bass="|".join([B1] * 2), ring="|".join(["8---------------|8---------------|8-----------------..", "9---------------|9---------------|9-----------------.."]))
 # They go by each other twice in here, at rows 27 and 33, and the tower rings those eight rows at double speed: four rows to a line instead of two. The band arrives on the first of them, and her "name" is on the second.
@@ -127,14 +127,13 @@ FULL = dict(kick="9.......9.......|9.......9...8...", snare="8...7...9.......|8.
 say("coat 1-2", "Dm Bb", f"{THATS} | {COAT}", f"{THATS} | {COAT}", **FULL)
 say("yours 1-2", "C F", "5:~ - - - 2:~ - - - | 1:~ - - - - . . .", "5:~ - - - 2:~ - - - | 1:~ - - - - . . .", **dict(FULL, kick="9.......9.......|9.......9.8.9...", snare="8...7...9.......|8.6.7.7.9.7.9.9.", floor="9...............|9...8...9...8.9.", crash2="....8.......8...|....8..........."))
 # "Is it you yet?", asked at the end of both choruses. The drummer has had enough of being patient, and somebody at the back shouts the order she has just stopped giving.
-ITS, IS = "5:IT'S - - - 1':YOU - - - | - - - - 6:~ - 5:~ -", "3:~ - - - 2:~ - - - | 1:~ - . . . . . ."
+# The one note above all the others, once.
+ITS, IS = "1':IT'S - - - 3':YOU - - - | - - - - 2':~ - 1':~ -", "1':~ - - - 6:~ - - - | 5:~ - . . . . . ."
 say("you 1-2", "Bb F/A", ITS, ITS, kick="9...9...9...9...|9.8.9...9.8.9...", snare="8...9.7.8...9.7.|9.7.7.9.7.7.9.7.", floor="9.......9.......|9...8...9...8...", crash="9.......9.......|9.......9.......", crash2="....8.......8...|....9.......9...", bass="r-------r-------|r-------r-------", ring="9-------9-------|9-------9-------")
 say("there 1-2", "Dm C", IS, IS, kick="9...9.8.9...9.8.|9...............", snare="9.9.7.9.9.7.9.9.|9...............", floor="9...9...9...9...|9...............", crash="9...9...9...9...|9...............", crash2="..8...8...8...8.|9...............", bass="r---r---r---r---|r---............", ring="9---9---9---9---|9---............")
 say("part 1-3", "Dm Bb C")
-# After that nobody plays loud again. The tower has eight rows left to rush through and two to come home in; she says it once more, it comes back through the wall from further off, and the bells get there by themselves.
-say("c3 1-9", "Bb Bb F/A Dm Bb F/A Bb F/A C", f"{CALL} | {LOW} | {Z4} | . . . . 1':THAT - - 6:was | 3:YOU - - - - . . . . . | {Z4} | {Z4} | {Z5}", f"{Z4} | {Z4} | {Z5} | {CALL} | {Z4} | {Z5} | {Z4} | {Z4} | {Z5}",
-    bass="|".join([EMPTY, "r---------------|----------------|--------------------", "r---------------|----------------|--------------------"]))
-say("home 1-6", "F F F F F F", f"""- - . . . . 3:that's 5:ALL | - - - . . . . . | . . . 1:there's 3:ONE - 2:HOUSE - 1:be 2:TWEEN |
- - - 1:us - - - . . | . . . . . . . . | {Z5}""")
+# After that nobody plays loud again. The tower has ten rows left: eight go by in one line while she says it once more, four times as fast as they are rung, and the last two bring it home with nobody singing.
+say("c3 1-3", "Bb F/A C", f"{CALL} | {LOW}")
+say("home 1-6", "F F F F F F", f"""{Z4} | {Z4} | . . . . . . 3:that's 5:ALL - - | - - . . . 1:there's 3:ONE - | 2:HOUSE - 1:be 2:TWEEN - 1:us - - | {Z5}""")
 say("last 1-3", "F F F", f". . . . 5,:whose 1:COAT - 2:is | 3:THIS - - - . . . . | {Z5}")
 Path("song/song.txt").write_text(HEAD + "\n".join(OUT) + "\n")
