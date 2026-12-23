@@ -91,4 +91,4 @@ Josh: "I feel like we should include the sax in whatever singer we build". So th
 | **The blended singer 6**: the piano's touch and the dark cello, nothing left ringing. Alone, first half / second half | 7.5 / 7.75, "only different, at most" | 8 / 7.5 |
 
 Loud enough to hear, it spoils the breath; quiet enough not to, it isn't there. So `told` is as it was and nothing new was built into it: a song that wants this singer asks for `sung_by("saxophone", ...)`. These listeners were wrong about version 5, so this is evidence about faults and not about what he will like.
-The saxophone here was the working copy of that day, a little steadier than the file called Saxophone 3 (13 cents inside a long note, the file 22; its own fault either way is a buzz in the lowest notes).
+The saxophone here was the working copy of that day, a little steadier than the file called Saxophone 3 (13 cents inside a long note, the file 22). Its own fault, which most of the listeners named: a buzz in the lowest notes.
