@@ -39,8 +39,8 @@ def treat(x, d):
     """Her ear, or yours, is on the flank of a cow: everything outside goes away and what is left is what she hears."""
     for k in ("pre1", "pre2"):  # "was it", and nothing behind it but the machines: the chorus needs somewhere to come from
         if k in d.score.form:
-            a, z = d.score.at(d.score.S(k) + 3, 2), d.score.at(d.score.S(k) + 4)
-            gone = d.curve(1 - .92 * np.interp(d.clock, [a - .04, a + .1, z - .03, z], [0, 1, 1, 0]))
+            a, z = s.at(s.S(k, 3), 2), s.at(s.S(k, 4))
+            gone = d.fader([a - .04, a + .1, z - .03, z], [1, .08, .08, 1])
             for stem in ("row", "fingers", "strum", "steel", "between"):
                 if stem in x:
                     x[stem] = x[stem] * gone

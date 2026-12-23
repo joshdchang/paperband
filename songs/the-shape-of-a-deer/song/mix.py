@@ -1,7 +1,5 @@
 """Levels, section by section, in dB against the singer, and what happens once."""
 
-import numpy as np
-
 from soundings import moves  # noqa: F401
 from soundings.mixer import Desk
 from soundings.instruments import stairwell
@@ -20,46 +18,45 @@ TONE = dict(hats=lambda y: fx(y, shelf(6000, 5)), over=lambda y: fx(y, shelf(500
 
 
 def gone_at(d, t, fall):
-    return d.curve(np.interp(d.clock, [t, t + fall], [1, 0]))
+    return d.fader([t, t + fall], [1, 0])
 
 
 def treat(x, d):
-    skip = d.skip / 48000
     for k in ("low", "mid", "top"):
         if k in x:
             x[k] = stairwell.stairs(x[k], .5)
     if "man" in x:
-        far = d.curve(np.interp(d.clock, [s.lead + 1.4 - skip, s.lead + 5.6 - skip], [.45, 1]))
+        far = d.fader([s.lead + 1.4, s.lead + 5.6], [.45, 1])
         y = x["man"] * far
         # over the bass's D his own F two notes up would grind at the bottom: there he is only his voice, without the floor under it
         for a, b in ((s.S("v1"), s.S("c1")), (s.S("on1"), s.S("c2"))):
-            a, b = s.at(a) - skip, s.at(b) - skip
-            thin = d.curve(np.interp(d.clock, [a - .05, a, b - .05, b], [0, 1, 1, 0]))
+            a, b = s.at(a), s.at(b)
+            thin = d.fader([a - .05, a, b - .05, b], [0, 1, 1, 0])
             y = y * (1 - thin) + band(y, 125, 2800) * thin
         # lights off: it is only a road, until he is asked whose the lamp is
-        ask, go = s.at(s.S("dark", 6), 2) - skip, s.at(s.S("dark", 11)) - skip
-        here = d.curve(np.interp(d.clock, [s.at(s.S("dark")) - skip - .2, s.at(s.S("dark")) - skip - .1, ask - .1, ask, go - .1, go, s.at(s.S("c3")) - skip - .2, s.at(s.S("c3")) - skip - .1], [1, 0, 0, .8, .8, 0, 0, 1]))
+        ask, go = s.at(s.S("dark", 6), 2), s.at(s.S("dark", 11))
+        here = d.fader([s.at(s.S("dark")) - .2, s.at(s.S("dark")) - .1, ask - .1, ask, go - .1, go, s.at(s.S("c3")) - .2, s.at(s.S("c3")) - .1], [1, 0, 0, .8, .8, 0, 0, 1])
         y = y * here
         # beside you in the verses, on the stairs when it opens
-        room_ = d.curve(np.interp(d.clock, [s.at(s.S(k)) - skip + o for k in ("c1", "on1", "c2") for o in (-.05, 0)], [.15, 1, 1, .15, .15, 1]))
+        room_ = d.fader([s.at(s.S(k)) + o for k in ("c1", "on1", "c2") for o in (-.05, 0)], [.15, 1, 1, .15, .15, 1])
         x["man"] = y + (stairwell.stairs(y, .3, 1.5) - y) * room_
     # the road starts in the middle and is all round you by the time there are four of them
-    lock = s.at(s.S("lock")) - skip
+    lock = s.at(s.S("lock"))
     for k in ("tyres", "sings", "wheels"):
         if k in x:
-            narrow = d.curve(np.interp(d.clock, [s.lead + 1.5 - skip, lock], [1, 0]))
+            narrow = d.fader([s.lead + 1.5, lock], [1, 0])
             x[k] = x[k] * (1 - narrow) + x[k].mean(1, keepdims=True) * narrow
     # headlights off: the whole band is gone between two words, and all of it is back on the first word of the last chorus
-    a = s.at(s.S("dark")) - skip
-    if 0 < a < d.clock[-1]:
-        gone = d.curve(np.interp(d.clock, [a - .01, a + .09, s.at(s.S("c3")) - skip - .3, s.at(s.S("c3")) - skip - .2], [1, 0, 0, 1]))
+    a = s.at(s.S("dark"))
+    if "dark" in d.score.form:
+        gone = d.fader([a - .01, a + .09, s.at(s.S("c3")) - .3, s.at(s.S("c3")) - .2], [1, 0, 0, 1])
         for k in ("bass", "everybody", "low", "mid", "top", *BUS["guitars"], *BUS["lights"], *BUS["drums"]):
             if k in x:
                 x[k] = x[k] * gone
     # the brakes: the band and the driver are gone on the word, not after it
     for k in ("bass", "lead", "everybody", *BUS["guitars"], *BUS["lights"], *BUS["drums"]):
         if k in x:
-            x[k] = x[k] * gone_at(d, FOOT - skip + .06, .1)
+            x[k] = x[k] * gone_at(d, FOOT + .06, .1)
 
 
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=USUAL["tone"] | TONE, yields=USUAL["yields"] | dict(low=3, mid=4, top=3, everybody=3, night=3), hall=USUAL["hall"] | dict(lead=.05), near=USUAL["near"], stops=STOPS, loud="c1", asis=("drums", "road"), crew=("corner", "four", "crowd", "man"), treat=treat, throw=-30,

@@ -1,7 +1,5 @@
 """Levels, section by section, in dB against the singer, and what happens once."""
 
-import numpy as np
-
 from soundings.mixer import Desk
 from soundings.ensemble import DESK as USUAL, KIT
 from soundings.sound import bell, comp, fx, shelf
@@ -19,8 +17,8 @@ BELLS = dict(belfry=[(b, -2) for k in ("c1", "c2") for b in range(s.S(k), s.S(k)
 
 
 def treat(x, d):
-    sec = lambda k, bar, more=0.: s.at(s.S(k, bar), 0) + more - d.skip / 48000
-    over = lambda a, z, lo, down=.3, up=.05: d.curve(np.interp(d.clock, [a - .02, a + down, z - up, z], [1, lo, lo, 1]))
+    sec = lambda k, bar, more=0.: s.at(s.S(k, bar), 0) + more
+    over = lambda a, z, lo, down=.3, up=.05: d.fader([a - .02, a + down, z - up, z], [1, lo, lo, 1])
     # nobody brushes a snare under her while she is talking
     for k in ("v1", "v2", "days"):
         for stem in ("snare", "air"):
