@@ -22,7 +22,7 @@ WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cu
             who=["sigh fade", "clean cut", "sigh cut", "clean fade", "sigh fall", "push lift", "lean swell"], v3=["push cut", "clean cut", "push fall", "lean fade"],
             c3=["push cut", "push fall", "clean cut", "push swell", "lean lift", "push fade", "clean cut", "push fall"],
             c4=["push cut", "push lift", "clean cut", "push swell", "clean lift", "push cut", "clean cut", "push fall", "clean cut"], miss=["sigh cut", "sigh fade"])
-AIR = dict(v1=.07, who=.09, miss=.13)  # how much of her breath is let through; .045 where it isn't said
+AIR = dict(v1=.01, who=.014, miss=.02)  # how much of her breath is let through; .006 where it is not said. At seven times this a listener heard "sh", like another percussion instrument
 SISTER = [(91, .3, .004, 1.1, 0)]
 
 
@@ -45,7 +45,7 @@ def she(name, rows, long):
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
-    y = y / y.std() + AIR.get(name, .045) * 10 ** .5 * breathed(air, n, len(rows))[:, None]
+    y = y / y.std() + AIR.get(name, .006) * 10 ** .5 * breathed(air, n, len(rows))[:, None]
     out = silence(round(long * SR))
     put(out, close.even(y, -22), a)
     return fx(out, bell(300, -1, .8), bell(820, -1.5, .7), bell(2400, 1.5, .8))

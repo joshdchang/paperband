@@ -38,6 +38,8 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
 4. **Four endings, blind, one of them twice.** Her voice alone, asking the whole rule, ranked first both times it appeared; then half the rule ("disappears just as I expect an answering phrase"); then the three claps; then nothing but the room ("unfinished"). The voice alone stays.
 5. **Two openings, blind, the old one twice.** Now called "accelerating hollow handclaps" without being told. Hardly any difference otherwise; a slight, unsure liking for two breaths, so the second is back as a ghost. Voice: "remarkably uniform... very little change in breath pressure, mouth shape or the way individual notes begin and fade".
    Changed: every line has its own way in and out (`manner.py`), and her breath is let through.
+6. **The breath, blind against the version before it, one of them twice.** The breath lost: "unusually sharp and detached, almost like another percussion instrument". Turned down sixteen dB; the line shapes stay.
+7. **Whole song again** (the version with the loud breath). The miss at the end "caught me completely. The last few exposed notes feel like someone continuing to hum after everyone else has stopped". Bass "lovely". The held-back chorus two "woke me back up". Bad: the "shh"; "a children's puppet-show quality to some of it"; the high lead "a pinched buzz... cartoon squeak" at 0:37, 1:13, 1:58; 0:48 to 1:05 drifts; still not taken for a person. Next: a rounder top, wobble that differs from note to note, a verse two that changes shape.
 
 ## Sounds used
 
