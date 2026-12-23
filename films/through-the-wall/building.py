@@ -6,7 +6,7 @@ Metres. x along the front, z up, y into the building; the front of the wall is y
 import sys, os, math, json, numpy as np, bpy, bodies
 from mathutils import Vector
 
-bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; D = bpy.data; EMPTY = bool(os.environ.get("EMPTY")); LIT = []  # EMPTY: the same rooms with nobody and nothing in them
+bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; D = bpy.data; EMPTY = bool(os.environ.get("EMPTY")); LIT = []; FINE = .009  # EMPTY: the same rooms with nobody and nothing in them
 PITCH, FLOOR, WW, WH, SILL, DEEP = 2.24, 3.05, 1.68, 2.40, .03, .20; HUNG = DEEP + .07  # HUNG: where the blinds are
 lin = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 255 / 12.92 for i in (1, 3, 5)) + (1.,)
 
@@ -42,7 +42,7 @@ IRON = mat("iron", "#15161a", .5); STONE = mat("stone", "#6d675f", .9); WOOD = m
 def person(take, t, who, x, near, floor, about=None, turn=0., scale=1., back=None, lean=0.):
     """near: how far off the blind the nearest bit of them is. about, back: where in the recording the middle of the room is, and how deep they stand, so that somebody who walks, walks"""
     if EMPTY: return
-    c, s = math.cos(turn), math.sin(turn); P, Q = bodies.pose(take, t); v, f = bodies.body(P, Q, dict(bodies.swung(take, t, who), eye=(s, 0, -c)), .009); h = np.array(about) if about is not None else np.array([P["Hips"][0], P["Hips"][2]]); a, b = (v[:, 0] - h[0]) * scale, (v[:, 2] - h[1]) * scale; y = a * s - b * c; y = y + (HUNG + near - y.min() if back is None else back); return mesh("somebody", np.c_[x + a * c + b * s + lean * (v[:, 1] - .1), y, floor + v[:, 1] * scale], f, SKIN, True)
+    c, s = math.cos(turn), math.sin(turn); P, Q = bodies.pose(take, t); v, f = bodies.body(P, Q, dict(bodies.swung(take, t, who), eye=(s, 0, -c)), FINE); h = np.array(about) if about is not None else np.array([P["Hips"][0], P["Hips"][2]]); a, b = (v[:, 0] - h[0]) * scale, (v[:, 2] - h[1]) * scale; y = a * s - b * c; y = y + (HUNG + near - y.min()) if back is None else np.maximum(y + HUNG + back, HUNG + .03); return mesh("somebody", np.c_[x + a * c + b * s + lean * (v[:, 1] - .1), y, floor + v[:, 1] * scale], f, SKIN, True)
 
 
 # ---- furniture, for its shadow
@@ -59,11 +59,11 @@ def table(x, y, z, w=.9, h=.74, things="bottle"):
 def chair(x, y, z, s=1):
     if EMPTY: return
     box(x - .21, x + .21, y - .2, y + .2, z + .43, z + .47, THING); [tube((x + a, y + b, z), (x + a, y + b, z + (.95 if a * s < 0 else .45)), .016, .016, THING) for a in (-.19, .19) for b in (-.18, .18)]; [box(x - s * .19 - .012, x - s * .19 + .012, y - .18, y + .18, z + q, z + q + .06, THING) for q in (.62, .76, .9)]
-def horn(x, y, z, to=-1, h=.74):
+def horn(x, y, z, to=-1, h=.74, k=.84):
     """Her gramophone, on a stand"""
     if not EMPTY:
-        box(x - .17, x + .17, y - .17, y + .17, z + h, z + h + .15, THING); [tube((x + a, y + b, z), (x + a * .8, y + b * .8, z + h), .016, .02, THING) for a in (-.14, .14) for b in (-.14, .14)]; u = np.linspace(0, 1, 26); q = np.pi * (-.35 + 1.02 * u); c = np.c_[x - to * (.05 + .17 * np.cos(q)) + to * .20 * u ** 3, np.full(26, y), z + h + .33 + .20 * np.sin(q) + .10 * u]; d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; r = .020 + .03 * u + .215 * u ** 7; e = np.linspace(0, 2 * np.pi, 33)[:-1]; side = np.c_[-d[:, 2], 0 * u, d[:, 0]]; V = np.concatenate([c[i] + r[i] * (np.cos(e)[:, None] * side[i] + np.sin(e)[:, None] * np.array([0, 1., 0])) for i in range(26)]); mesh("horn", V, [(i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j) for i in range(25) for j in range(32)], THING)
-    LIT[-1]["horn"] = (x + to * .22, DEEP, z + h + .50)
+        box(x - .17, x + .17, y - .17, y + .17, z + h, z + h + .15, THING); [tube((x + a, y + b, z), (x + a * .8, y + b * .8, z + h), .016, .02, THING) for a in (-.14, .14) for b in (-.14, .14)]; u = np.linspace(0, 1, 26); q = np.pi * (-.35 + 1.02 * u); c = np.c_[x - to * (.05 + .17 * k * np.cos(q)) + to * .20 * k * u ** 3, np.full(26, y), z + h + .15 + k * (.18 + .20 * np.sin(q) + .10 * u)]; d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; r = k * (.022 + .03 * u + .215 * u ** 7); e = np.linspace(0, 2 * np.pi, 33)[:-1]; side = np.c_[-d[:, 2], 0 * u, d[:, 0]]; V = np.concatenate([c[i] + r[i] * (np.cos(e)[:, None] * side[i] + np.sin(e)[:, None] * np.array([0, 1., 0])) for i in range(26)]); mesh("horn", V, [(i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j) for i in range(25) for j in range(32)], THING)
+    LIT[-1]["horn"] = (x + to * .22 * k, DEEP, z + h + .15 + .35 * k)
 def pendant(x, y, z):
     if EMPTY: return
     tube((x, y, z + 2.75), (x, y, z + 2.2), .006, .006, THING); tube((x, y, z + 2.22), (x, y, z + 2.02), .05, .20, THING)
@@ -102,16 +102,22 @@ def night(moon=2.2, sky=.03):
 
 
 def draw(name, width=960, samples=32):
-    r = S.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = width, width * 9 // 16, 100; c = S.cycles; c.samples = samples; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 6; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; r.threads_mode = "FIXED"; r.threads = 10; S.view_settings.view_transform = "Standard"; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"; r.filepath = f"{bodies.HERE}/out/{name}{'_empty' if EMPTY else ''}.png"; bpy.ops.render.render(write_still=True)
+    r = S.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = width, width * 9 // 16, 100; c = S.cycles; c.samples = samples; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 6; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; r.threads_mode = "FIXED"; r.threads = int(os.environ.get("THREADS", 10)); S.view_settings.view_transform = "Standard"; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"; r.filepath = f"{bodies.HERE}/out/{name}{'_empty' if EMPTY else ''}.png"; bpy.ops.render.render(write_still=True)
     from bpy_extras.object_utils import world_to_camera_view as see
     px = lambda p: (lambda q: (q[0], 1 - q[1]))(see(S, S.camera, Vector(p))); json.dump([dict(w, at=[px(p) for p in w["at"]], lamp=px(w["lamp"]), **({"horn": px(w["horn"])} if "horn" in w else {})) for w in LIT], open(f"{bodies.HERE}/out/{name}.json", "w"))
 
 
 # ---- pictures
 HIM = dict(hair="mop", top="shirt", legs="trousers", girth=.92, hands=1.35); HER = dict(hair="bun", top="tight", legs="dress", hem=.35, bust=1, girth=.86, flare=.34, hands=1.3)
-def couple(take, t, c, r, together=0.):
-    """The two of them as they really danced, each put in the middle of their own room, side by side with the wall between"""
-    (P, _), (p, _) = bodies.pose("60_" + take, t), bodies.pose("61_" + take, t); d = p["Hips"] - P["Hips"]; th = math.atan2(d[2], d[0]); person("60_" + take, t, HIM, c * PITCH - .03 + together, .07, r * FLOOR, turn=th, lean=.17); person("61_" + take, t, HER, (c + 1) * PITCH + .02 - together, .07, r * FLOOR, turn=th, lean=-.17)
+def track(take, t0=0., t1=None, fps=120.):
+    """How the two of them stand to each other through the whole dance, with the shakes taken out: (which way he faces her, how far apart they are) at any second"""
+    t1 = t1 or min(len(bodies.load(n + take)[4]) for n in ("60_", "61_")) / fps - .1; T = np.arange(t0, t1, .05); d = np.array([bodies.pose("61_" + take, t)[0]["Hips"] - bodies.pose("60_" + take, t)[0]["Hips"] for t in T]); th = np.unwrap(np.arctan2(d[:, 2], d[:, 0])); k = np.exp(-np.linspace(-2, 2, 17) ** 2); k /= k.sum(); soft = lambda a: np.convolve(np.pad(a, 8, "edge"), k, "valid"); th, far = soft(th), soft(np.hypot(d[:, 0], d[:, 2])); return lambda t: (np.interp(t, T, th), np.interp(t, T, far))
+
+
+def couple(take, t, c, r, at=None, meet=16.6):
+    """The two of them as they really danced, each in their own room with the wall between. Where they came together, both come to the wall; at `meet` they lean on it"""
+    at = at or track(take, max(0, t - 1.5), t + 1.5) if t > 1.5 else at or track(take); th, far = at(t); u = min(1, max(0, 1 - abs(t - meet) / 1.1)); u = u * u * (3 - 2 * u); lean = .05 + .12 * u; off = .36 * u + (1 - u) * (.06 + .36 * min(1, max(0, (far - .55) / .9)))
+    person("60_" + take, t, HIM, c * PITCH - .03 - off, .07, r * FLOOR, turn=th, lean=lean, back=.36); person("61_" + take, t, HER, (c + 1) * PITCH - .04 + .30 * u + (1 - u) * (-.14 + .26 * min(1, max(0, (far - .55) / .9))), .07, r * FLOOR, turn=th, lean=-lean, back=.36)
 
 
 RED, TAN, MUS, PINK, CREAM, BLUE, TEAL = ("#ff3a20", "#ff4a30"), ("#ff9238", "#ffa050"), ("#ffb83a", "#ffd060"), ("#ff6a6a", "#ff8f86"), ("#ffdc9a", "#fff0c8"), ("#3a62ff", "#7d9bff"), ("#4fd0b0", "#8fe0c4")
@@ -119,7 +125,7 @@ side_ = math.pi / 2; dark = lambda c, r, kind="roller": room(c, r, "#ffffff", "#
 
 
 def their_rooms(t, take="01"):
-    room(2, 1, *TAN, 150, lamp=(-.12, 2.5, 1.35)); room(3, 1, *RED, 230, lamp=(.12, 2.5, 1.35)); horn(3 * PITCH + .50, .5, FLOOR, h=1.05); couple(take, t, 2, 1, -.36)
+    room(2, 1, *TAN, 150, lamp=(-.12, 2.5, 1.35)); room(3, 1, *RED, 230, lamp=(.12, 2.5, 1.35)); horn(3 * PITCH + .51, .5, FLOOR, h=1.10); couple(take, t, 2, 1)
 
 
 def pair(t=16.6): front(1, 5, 0, 3); dark(1, 1); dark(4, 1); [dark(c, r) for c in range(1, 5) for r in (0, 2)]; their_rooms(t); camera(2.5 * PITCH, FLOOR + SILL + WH / 2 + .02, 5.7, up=-1.); night()
@@ -141,5 +147,14 @@ def wide(t=16.6):
     camera(2.5 * PITCH, FLOOR * 1.5 - .06, 14.5, up=-2.2); night()
 
 
-if __name__ == "__main__":
+def move(name, times, width=1280, samples=12, take="01", part=(0, 1)):
+    """The same picture, drawing after drawing: only the two of them change. times: seconds into the dance; part: this one's share of the work"""
+    globals()[name](times[0]); at = track(take); S.render.use_persistent_data = True; global FINE; FINE = .013; r = S.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = .14, .86, .10, .88  # the walls do not move: only the windows are taken again
+    os.makedirs(f"{bodies.HERE}/out/move", exist_ok=True)
+    for i in range(part[0], len(times), part[1]):
+        [D.meshes.remove(o.data) for o in list(S.objects) if o.name.startswith("somebody")]; couple(take, times[i], 2, 1, at); draw(f"move/{i:04d}", width, samples)
+
+
+if __name__ == "__main__" and sys.argv[1] == "move": move(sys.argv[2], json.load(open(sys.argv[3])), 1200, 6, part=(int(sys.argv[4]), int(sys.argv[5])))
+elif __name__ == "__main__":
     a = sys.argv[1:]; globals()[a[0]](*([float(a[3])] if len(a) > 3 else [])); draw(a[0], int(a[1]) if len(a) > 1 else 960, int(a[2]) if len(a) > 2 else 32)
