@@ -16,6 +16,7 @@ left hanging. As good as the records he loves. Not a copy of anybody.
 - **Nobody's voice is copied.** No recording of Elias Hix, Billie Eilish or any other artist is ever given to the model as an example, trained on, or matched
   by ear or by number. The isolated voices in `/home/t3code/Music/Soundings/lab` (read only) are *measured* for behaviour: when a word lands, how long it is
   held, how it is let go. Never for the sound of the voice. They never leave this machine and never go to a listener.
+  The one level that is matched is how such records are balanced, in a few broad bands, and only to the middle of several of them (`desk.RECORDS`), never to one man's.
 - The model's own English and Chinese examples (`SoulX-Singer/example`) are cut from famous records. Never use them as a voice.
 - Josh's own takes in `private/takes` stay on this machine. They may be measured. Turning one into the new singer's voice is allowed here, never sent to a listener.
 - Voices to start from: VocalSet (CC BY 4.0, credit it), or anything else free for commercial use whose singers agreed to it.
@@ -79,6 +80,24 @@ Not measured: takes sung with the record's balance, or six semitones up. Do it b
 - *Averaging throats*, the shape of three to five mouths averaged moment by moment: "soft and almost blurry". It takes the grain away; two men in turn keep it.
 - *Singing him into being* (a take of him becomes the example): "a slightly over-rounded, almost instructed way of making the vowels". Each time the model copies itself it gets smoother.
 - *Volunteers singing into their phones* (vocadito): "hollow and distant". The model copies the microphone as well.
+
+**Four records he sent for this, 22 Dec 2026** (Forrest Nolan "thank you i guess", West 22nd "Time Machine", Quarters "Blue Copper", Elias Hix "Something You Keep Around"): "I don't want you to copy any individual singer, but looking deeply at the patterns and structures of the audio they produce can help you find a triangulation that will get us much closer to a sound that is incredibly compelling". Split on this machine, whole songs, beside our best take so far (`W/measure.py`, `W/balance.py`; only what all four share is used):
+
+| | the four | ours, an octave under the page |
+| --- | --- | --- |
+| middle of the voice (MIDI) | 56 to 60 | 50 |
+| 2 to 4 kHz, under the whole | -17 dB, all within 1 dB | -40 |
+| 4 to 8 kHz | -24 to -26 | -43 |
+| harmonic over noise (more is cleaner) | 12 to 16 dB | 21.5 |
+| length of a note | .21 to .30 s | .54 |
+| share of the voice that is held notes | .26 to .64 | .91 |
+| loud against soft | 8 to 18 dB | 5.5 finished |
+| one note to the next | 1.5 to 3.6 dB | .9 |
+| scoop into a note after silence | .03 to .15 semitones | .35 |
+
+So "bored" and "singery" are one thing: a man kept down where nobody opens his mouth, with a booth's dull sound, holding everything at one strength. They start straight on the note, say it, let it go, and mean one word more than the next. What was done: the song goes up three semitones; `desk.forward` brings his vowels to the balance those records share; `tune` and `ride` nearly off; (the example got the same balance too; see below).
+Six semitones up was too many: "a real tug", "makes me believe the second come on", but "androgynous", "almost girlish" (`quartz-413`; the low one "the closest to the young man I pictured… slightly resigned"; `Z76` last again, "performing the line"). **What works, `fjord-311`** (hidden pair first and second, `Z76` last, "by far the most singery"): the plain example, sung six semitones up, brought down three with a throat 6% longer (`desk.move(size=1.06)`), then `forward` .75: "raw", "close, warm and reasonably full", "a genuine pleading quality", "early to mid-20s", "I'd believe the guitar and I'd stay for the verse". It beat the same men an octave under the page and dull, who had won `pine-862` an hour before ("sleepy", "covered and somewhat muffled"). The balanced example gave "a rough catch" and an edge, so the balance goes on afterwards and not into the example. So the song goes up three, not four. Still wrong: the second "come on" "needs to cost him a little more", the middle of "lights" goes still, and the last breath "sounds pasted on" (breaths are 7 dB lower since).
+He is still softer in the throat than any of them, which no equaliser changes: that has to come from how he is sung, and Josh singing it once is the best source of that there is.
 
 ## Phrasing
 

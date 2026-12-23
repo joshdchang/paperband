@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.ndimage import gaussian_filter1d, median_filter
-from scipy.signal import butter, oaconvolve, sosfiltfilt
+from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
 
 from .. import SR
 from ..sound import band, bell, comp, db, fx, shelf
@@ -37,8 +37,9 @@ FOLK = dict(left=(-.3, -7.5, .25), right=(.3, -7.5, .25), up=(-.5, -7, .5), up2=
 PLACES["high"] = (.1, -15, .7)
 # how each kind is finished, first for a verse and then for a chorus; dB unless it says otherwise
 KINDS = dict(
-    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5, loose=LOOSE),
-    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, -1.5), box=(-.5, -1.5), edge=(-.5, -.5), top=(-1, -1.5), warm=(.4, .55), under=(-13, -11), squeeze=1.6, near=(-20, -17), plate=(-40, -33), slap=None, breath=-15., lips=-9, gap=.3, air=None, lift=4., loose=.6))
+    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5, loose=LOOSE, tune=.75, ride=.65, front=0),
+    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, -1.5), box=(-.5, -1.5), edge=(-.5, -.5), top=(-1, -1.5), warm=(.3, .4), under=(-20, -18), squeeze=1.35, near=(-20, -17), plate=(-40, -36), slap=None, breath=-19., lips=-9, gap=.3, air=None, lift=4., loose=.6, tune=.3, ride=.15, front=.8))
+# tune: how much of every note is put right. ride: how much of every word is brought to one level. A man who can't do either of those perfectly is what "raw" is: with both at pop's settings the first man for this song was "too singery, like music theatery instead of raw folksy"
 LATE = dict(high=.012, left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
 SIZE = dict(high=.97, left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
 
@@ -129,6 +130,8 @@ def tune(y, at, lines, strength=.75, p=None):
                 continue
             want[k] = np.median(d) * .7 + .3 * gaussian_filter1d(d, 24, mode="nearest")
             sure[k] = 1
+            wrong = np.clip((abs(np.median(d)) - .35) / .35, 0, 1)  # a third of a semitone is a person; a whole one is the wrong note, and leaving it isn't raw
+            want[k] *= 1 + (.95 / max(strength, .05) - 1) * wrong if strength < .95 else 1
     g = lambda v: gaussian_filter1d(v, 7)
     return strength * np.where(g(sure) > .02, g(want * sure) / np.maximum(g(sure), .02), 0) * np.clip(g(sure) * 1.4, 0, 1)
 
@@ -238,6 +241,34 @@ def soften(y, amount=.7, over=-9.):
     return y + top * (grow(db(np.maximum(cut, -14)), len(y)) - 1)
 
 
+# where a voice's loudness is on four records he sent for this (Forrest Nolan, West 22nd, Quarters, Elias Hix), third-octave-wide bands under the whole, dB: the middle of the four. They are within 1 dB of each other from 2 to 4 kHz. It is how men are recorded and mixed in these songs and says nothing about whose throat it is
+RECORDS = {100: -42, 160: -20, 250: -9, 400: -6.5, 630: -6.5, 1000: -8.5, 1600: -10.2, 2500: -14.5, 4000: -15, 6300: -17, 10000: -19, 14000: -25}
+
+
+def forward(y, much=.75, most=22.):
+    """A soft voice in a booth keeps nearly everything under 500 Hz, and over a band that is a man humming behind a door: 23 dB less from 2 to 4 kHz than any of those records. This brings him to where they stand, on his vowels;
+    what the mouth does between them is left as it was, or every s would come up with him."""
+    f = np.array(list(RECORDS), float)
+    n, y = 4096, y.astype("f")
+    k = max(1, len(y) // 1024 - 3)
+    F = np.abs(np.fft.rfft(np.stack([y[j * 1024: j * 1024 + n] for j in range(k)]) * np.hanning(n), axis=1)) ** 2
+    q = np.fft.rfftfreq(n, 1 / SR)
+    voice, lips = F[:, (q > 120) & (q < 3000)].sum(1), F[:, (q > 4000) & (q < 12000)].sum(1)
+    F = F[(voice > np.percentile(voice, 95) * .02) & (voice > 4 * lips)].mean(0)
+    whole = F[(q > 80) & (q < 16000)].sum()
+    has = np.array([10 * np.log10(F[(q >= c / 1.25) & (q < c * 1.25)].sum() / whole + 1e-12) for c in f])
+    want = np.clip(much * (np.array(list(RECORDS.values())) - has), -most, most)
+    want = np.where(f < 200, np.minimum(want, 0), want)  # nothing under his own note is his
+    grid = np.linspace(0, SR / 2, 1025)
+    g = gaussian_filter1d(np.interp(np.log(np.maximum(grid, 40)), np.log(f), want), 3)
+    out = oaconvolve(y, firwin2(2049, grid / (SR / 2), db(g)), "same").astype("f")
+    s, v = power(y, 4500, 11500, .004), power(y, 120, 3000, .012)
+    vowel = np.clip((dB(v) - dB(s) - 4) / 8, 0, 1)
+    vowel = grow(gaussian_filter1d(vowel, 1.5), len(y))
+    lips = y * db(float(np.interp(6300, f, want)) * .45)
+    return out * vowel + lips * (1 - vowel)
+
+
 def ride(y, at, said, strength=.65, breath=-21.):
     """A hand on the fader, before anything automatic: every syllable goes most of the way to where the line is, a breath sits where it is heard and not noticed."""
     e, c = power(y, 80, 6000, .02), np.arange(len(y) // 240) / GRID + at
@@ -308,10 +339,10 @@ def stand(y, pan):
 
 
 class Vocal:
-    def __init__(self, N, beat, strength=.75, close=1.0, say=print, kind="pop"):
-        """beat: seconds. strength: how far the lead is tuned; the layers always more. close: how much of the low, near part of the voice is left in a verse."""
-        self.N, self.beat, self.strength, self.close, self.say = N, beat, strength, close, say
+    def __init__(self, N, beat, strength=None, close=1.0, say=print, kind="pop"):
+        """beat: seconds. strength: how far the lead is tuned, if not as far as the kind says; the layers always more. close: how much of the low, near part of the voice is left in a verse."""
         self.stems, self.notes, self.used, self.how = {}, [], {}, KINDS[kind]
+        self.N, self.beat, self.strength, self.close, self.say = N, beat, self.how["tune"] if strength is None else strength, close, say
         self.rooms = dict(near=plate(.28, 3, 8000, .004) if kind == "pop" else plate(.5, 5, 4800, .007), plate=plate(1.9, 7, 6500, .045), far=plate(3.0, 11, 4200, .02))
 
     def put(self, name, y, at, end=None):
@@ -361,9 +392,10 @@ class Vocal:
         p = pitch(y)
         y = move(y, p, tune(y, at, lines, self.strength, p))
         raw = y
-        y = y * db(-22 - held(y))
         how = {name: v[0] + (v[1] - v[0]) * full if isinstance(v, tuple) else v for name, v in self.how.items()}
-        y = ride(y, at, said, breath=how["breath"])
+        y = forward(y, how["front"]) if how["front"] else y
+        y = y * db(-22 - held(y))
+        y = ride(y, at, said, how["ride"], how["breath"])
         y = soften(y)
         x = np.stack([y, y], 1)
         x = fx(x, pb.HighpassFilter(how["thin"]), pb.HighpassFilter(how["thin"]), bell(210, how["chest"] / max(self.close, .3), .8), bell(420, how["box"], .9))

@@ -1,6 +1,7 @@
 """Loops to hum over: a band playing one page round and round with nobody singing. What he hums over one becomes a song (voice/take.py).
 
 soundings loops [NAME ...]     play and mix loops/NAME.txt, and put it on the humming page
+soundings -s SONG loops over FROM TO BAND.wav GUIDE.wav      a passage of a song to sing over, its words lit as they come: /hum#SONG. Both files are the whole song long; the guide is somebody singing it, played softly
 
 A loop is a page like a song's (sheet.py), and beside it a small file that says who its players are: NAME.py with CHORDS, a function players(s, page), a dict of levels, and PLACE, where it stands on the humming page.
 It is played twice and the second time round is kept, so whatever rings over the end is already there at the beginning."""
@@ -77,6 +78,46 @@ def make(name, crew):
     return dict(name=name, place=own.PLACE, title=own.TITLE, about=own.ABOUT, key=page.tonic, bpm=s.bpm, seconds=len(y) / SR, form=form, colour=own.COLOUR)
 
 
+def over(first, last, band, guide):
+    """A passage of the song in hand, with nobody on the band. It goes round; two bars of what comes before it are kept in front, to get ready in."""
+    from song import SLUG, TITLE, score
+    from song.page import NAMES
+
+    from .person.words import group
+    s, page, name = score.SCORE, score.SHEET, SLUG
+    a, z = s.at(s.S(first) - 2), s.at(s.S(last) + s.form[last][1])
+    turn = lambda f: _round(sf.read(f, dtype="float32", always_2d=True, start=round(a * SR), stop=round(z * SR))[0])
+    OUT.mkdir(parents=True, exist_ok=True)
+    for end, f in (("", band), ("-guide", guide)):
+        y = turn(f)
+        sf.write(OUT / f"{name}{end}.flac", y, SR, subtype="PCM_16")
+    lines, keys = [], list(s.form)
+    for sec, row in score.TUNE:
+        if keys.index(first) <= keys.index(sec) <= keys.index(last):
+            if lines and row[0][0] - a - lines[-1]["end"] < .45 and row[-1][0] + row[-1][2] - a - lines[-1]["words"][0][0] < 5 and lines[-1]["in"] == sec:
+                lines[-1]["words"] += _said(row, a, group)
+                lines[-1]["end"] = round(row[-1][0] + row[-1][2] - a, 3)
+            else:
+                lines.append(dict({"in": sec}, end=round(row[-1][0] + row[-1][2] - a, 3), words=_said(row, a, group)))
+    form = [[" ", 0]] + [[NAMES[k], round(s.at(s.S(k)) - a, 2)] for k in keys[keys.index(first): keys.index(last) + 1]]
+    return dict(name=name, place=0, title=TITLE, about="Sing this one.", key=page.tonic, bpm=s.bpm, seconds=round((z - a) * SR) / SR, form=form, colour="#e8a15b", start=round(a, 4), lines=lines)
+
+
+def _said(row, a, group):
+    """[[when, the whole word]]: the page's pieces put back together."""
+    plain = lambda w: {"ohn": "on", "i": "I"}.get(w.lower().strip("-"), w.lower().strip("-"))
+    return [[round(row[i][0] - a, 3), plain("".join(r[3] for r in row[i:j]))] for i, j in group([r[3] for r in row])]
+
+
+def _round(y):
+    n = 960
+    up = np.linspace(0, 1, n, dtype="f")[:, None]
+    y = y.copy()
+    y[:n] *= up
+    y[-n:] *= 1 - up
+    return y
+
+
 def d_load(d, y, k):
     y = d.tone[k](y) if k in d.tone else y
     if k in d.lifts:
@@ -86,13 +127,22 @@ def d_load(d, y, k):
 
 
 def main(names):
+    if names[:1] == ["over"]:
+        about = over(*names[1:])
+        (HERE / "build" / f"{about['name']}.about.json").write_text(json.dumps(about))
+        _list()
+        return print(f"{LINK}/hum#{about['name']}")
     every = [f.stem for f in sorted(HERE.glob("*.txt"))]
     with ProcessPoolExecutor(4) as crew:
         for name in names or every:
             (HERE / "build" / f"{name}.about.json").write_text(json.dumps(make(name, crew)))
-    done = [json.loads(f.read_text()) for k in every if (f := HERE / "build" / f"{k}.about.json").exists()]
-    (OUT / "loops.json").write_text(json.dumps(sorted(done, key=lambda r: r["place"]), indent=1))
+    _list()
     print(f"{LINK}/hum")
+
+
+def _list():
+    done = [json.loads(f.read_text()) for f in (HERE / "build").glob("*.about.json")]
+    (OUT / "loops.json").write_text(json.dumps(sorted(done, key=lambda r: r["place"]), indent=1))
 
 
 if __name__ == "__main__":
