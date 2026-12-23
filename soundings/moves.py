@@ -13,6 +13,14 @@ def _span(d, at, beats):
     return a, a + beats * d.score.U
 
 
+SHORT = 200  # samples: less than this of a move is none of it
+
+
+def _inside(d, a, z):
+    """Samples from a to z seconds, as far as they are in what is being mixed: soundings mix pre..chorus has only a part, and a move may be before it, after it, or half in it."""
+    return max(0, round(a * SR)), min(d.score.N, round(z * SR))
+
+
 def _cut(y, a, z, fade=.012):
     i, j = max(0, round(a * SR)), max(0, round(z * SR))
     return trim(y[i:j].copy(), min(fade, (z - a) / 4), min(.03, (z - a) / 4)) if j - i > 200 else np.zeros((1, 2), "f")
@@ -74,7 +82,9 @@ def ring_out(x, d, at, beats=1.0, gain=-9, keep=("lead",)):
 def under(x, d, at, beats, top=420, open_=.03, keep=()):
     """The band is heard through water: only what is under `top` Hz. It takes open_ seconds to come up again."""
     a, z = _span(d, at, beats)
-    p, q = max(0, round((a - .02) * SR)), round((z + .05) * SR)
+    p, q = _inside(d, a - .02, z + .05)
+    if q - p < SHORT:
+        return
     t = np.arange(q - p, dtype="f") / SR + p / SR
     wet = np.interp(t, [a - .01, a + .02, z - open_, z], [0, 1, 1, 0]).astype("f")[:, None]
     for k in x:
@@ -87,9 +97,11 @@ def far(x, d, names, at, beats, gain=-3, come=.25):
     """These players are at the other end of the pier for a while: no lows, no top, mostly room. come: beats it takes them to get there and back."""
     a, z = _span(d, at, beats)
     g = np.interp(d.clock, [a - .02, a + come * d.score.U, z - come * d.score.U, z], [0, 1, 1, 0])
+    i, j = _inside(d, a - .05, z + .05)
+    if j - i < SHORT:
+        return
     for k in names:
         if k in x:
-            i, j = max(0, round((a - .05) * SR)), min(len(x[k]), round((z + .05) * SR))
             y = np.zeros_like(x[k])
             y[i:j] = band(x[k][i:j], 280, 2400)
             y[i:j] = .5 * y[i:j] + 1.1 * room(y[i:j], 2.2, 1.1, 3000)
@@ -109,13 +121,16 @@ def ride(x, d, names, points):
 def open_up(x, d, names, at, beats, low=300, high=12000):
     """A sound that starts shut and opens until everything is in it: the top comes up over `beats`."""
     a, z = _span(d, at, beats)
-    i, j = round(a * SR), round(z * SR)
+    (i, j), n = _inside(d, a, z), 8
+    if j - i < SHORT:
+        return
+    how_far = np.linspace(0, n - 1, round(z * SR) - round(a * SR))[i - round(a * SR):][: j - i]
     for k in names:
         if k not in x:
             continue
-        y, out, n = x[k][i:j], np.zeros_like(x[k][i:j]), 8
+        y, out = x[k][i:j], np.zeros_like(x[k][i:j])
         for step in range(n):  # eight filters, one fading into the next
             hz = low * (high / low) ** (step / (n - 1))
-            w = np.clip(1 - np.abs(np.linspace(0, n - 1, len(y)) - step), 0, 1).astype("f")[:, None]
+            w = np.clip(1 - np.abs(how_far - step), 0, 1).astype("f")[:, None]
             out += band(y, 25, hz) * w
         x[k][i:j] = out

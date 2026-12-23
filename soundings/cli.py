@@ -14,6 +14,7 @@ HELP = """soundings [-s SONG] COMMAND        inside a song's folder, or with its
 
 start
   new "Title"                    a fresh song in songs/, from the starter
+  new "Title" score              the same with nobody singing: an instrument has the lead (GUIDE.md)
   songs                          every song here, and what he said about it
   taste [...]                    what he has loved and disliked; soundings taste help
 
@@ -81,6 +82,7 @@ finish
   keep "note" | deliver          put a version aside; copy the finished files to Downloads
   album albums/NAME.json         several finished songs on one page, one after the other
   film [...]                     make the music video; soundings film help
+  picture VIDEO [lay]            score a video that exists: its cuts, the tempos that fit them, which bar and beat of this song each falls on; lay puts the finished mix under it
 
 the program itself
   same OTHER [SONG ..]           after changing it: every stem and mix rendered again and compared, sample for sample, with a second checkout as it was
@@ -295,12 +297,13 @@ def folder(title):
 
 def new(args):
     from . import PAGES
-    title = args[0] if args else sys.exit('soundings new "Title"')
+    title = args[0] if args else sys.exit('soundings new "Title", or soundings new "Title" score when nobody sings')
     slug = folder(title).lower()
     home = ROOT / "songs" / slug
     if home.exists() or (PAGES / f"{slug}.html").exists():
         sys.exit(f"there is already a {slug}: pick another title")
-    shutil.copytree(ROOT / "starter", home, ignore=shutil.ignore_patterns("__pycache__"))  # compiled files are not text
+    for start in ("starter", *(["starter-score"] if "score" in args[1:] else [])):  # a score is a song whose lead is an instrument: only what differs is kept twice
+        shutil.copytree(ROOT / start, home, ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)  # compiled files are not text
     for p in home.rglob("*"):
         if p.is_file() and "@" in (t := p.read_text()):
             p.write_text(t.replace("@TITLE@", title).replace("@SLUG@", slug))
@@ -339,7 +342,7 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(album="soundings.page.album", same="soundings.check.same", alive="soundings.check.alive", space="soundings.check.space", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(album="soundings.page.album", same="soundings.check.same", alive="soundings.check.alive", space="soundings.check.space", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", picture="soundings.cuts", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 LISTEN = "blind ends audition players flaws machine point".split()

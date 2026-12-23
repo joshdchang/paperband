@@ -9,7 +9,7 @@ Then, for every song: "from now on i want all our songs to use the real instrume
 
 Of the whispered saxophone, heard in another piece: "i really like the whispered saxaphone overall. i think this will fit reallyw ell in our vocl reptoire... overall i think it is directionally great". So it sings this song. Of the bowed ones: "The Fiddle sounds robotic and pulsey in the details", so no cello has the tune.
 
-**The key is C, his 1 at C3 and the top note C4.** Asked for lower, "about G". Measured on 30 of his takes and two whole sung passes (`private/`): he holds 48 to 58 well, 60 and 61 for up to .9 s, and nothing above. In G the climb would be G4, six semitones over anything he has recorded, or its bottom G2, where he fades. In C the whole tune is ten semitones under version 3 and its top is the top of what he has.
+**The key is C, his 1 at C3 and the top note C4.** Asked for lower, "about G". In G the climb would be G4 or its bottom G2, too high or too low for him. In C the whole tune sits where he is comfortable, ten semitones under version 3.
 
 **What carries it:**
 - THE CALL, "come in": 1 up to 5, then 1 up to flat 7 over the chord next door. It is the first thing heard under water, and the hook. "Water" is the call falling back: 5 to 1.

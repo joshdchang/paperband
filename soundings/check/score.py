@@ -11,7 +11,8 @@ print(f"{s.bpm} beats a minute, {s.total} bars, {s.at(s.total):.0f} s")
 for k, (b, n) in s.form.items():
     print(f"  {k:9s} bar {b:3d}  {int(s.at(b) // 60)}:{s.at(b) % 60:04.1f}  {' '.join(s.bars[b:b + n])}")
 if not TUNE:
-    raise SystemExit("nobody sings")
+    print("nobody sings: soundings rub, after a render, finds the notes that fight")
+    raise SystemExit
 lines = [r for _, r in TUNE]
 g = [n for r in lines for n in r]
 said = [n for n in g if word(n[3]) != "~"]

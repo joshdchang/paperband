@@ -7,7 +7,7 @@
 # THE CALL is "come in": 1 up to 5, then 1 up to flat 7, over a chord from next door. It is the first thing heard under the water, and what she sings when she wants something.
 bpm 84
 key C
-# His own takes: he holds 48 to 61 and has never sung above that. So her 1 is the C he sits on, and the C over it is the top of what he has.
+# Written where he is comfortable: her 1 is the C he sits on, and the C over it is the top.
 middle 48
 form run 1, under 2, v1 6, c1 9, up 1, v2 4, c2 8, down 4, again 1, c3 12, end 3
 

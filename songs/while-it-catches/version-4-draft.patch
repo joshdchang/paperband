@@ -105,7 +105,7 @@ index ddb0a53..2fd6975 100644
  
 -# (the lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60. A fourth under where it was written: from A4 up the hum turns into a flute, and down here the guitar has its open strings
 -CHORDS = {"E": (28, [52, 56, 59, 64]), "E/G#": (32, [52, 56, 59, 64]), "A": (33, [52, 57, 61, 64]), "C#m": (37, [52, 56, 61, 64]), "B": (35, [54, 59, 63, 66]), "Bsus": (35, [52, 54, 59, 64]), "F#m": (30, [54, 57, 61, 66]),
-+# Josh sings it: low A to the D over middle C. In his own recordings he is loudest and surest from C# to B flat, a half tone flat at the C# above, and gone under B (23 Dec 2026, NOTES.md)
++# Josh sings it: low A to the D over middle C. He is at home from C# to B flat (23 Dec 2026, NOTES.md)
 +HIS = 45  # the midi note that 1 is when he sings it
 +CAPO = 5  # the hands make the shapes of E with the capo on the fifth fret, so chords are called by their shapes and sound a fourth higher
 +# (the lowest note, as a bass plays it; [the chord, low to high]), before the capo. Middle C is 60

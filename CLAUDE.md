@@ -1,6 +1,6 @@
 # Working on Soundings
 
-Josh's songs, written as code. Read `skills/make-song/SKILL.md` before touching a song and `README.md` for the layout.
+Josh's songs, written as code. Read `skills/make-song/SKILL.md` and `TASTE.md` before touching a song and `README.md` for the layout.
 
 ## What this is for
 
@@ -26,4 +26,7 @@ Josh's songs, written as code. Read `skills/make-song/SKILL.md` before touching 
 - Copy behaviour from songs he loves, never their notes, and never reuse an opening, hook or scene of his own songs.
 - Old versions stay: `soundings keep "what changed"` before every version he will hear.
 - Pages are served from `site/` at https://kraken.tail922cf9.ts.net/soundings/. Files he gets go to `~/Downloads/<Title>/`.
-- Commit small, with explicit paths, straight to `main`. The repo is private; keep it so.
+- Commit small, with explicit paths, straight to `main`.
+- **The repo is public since 23 Dec 2026** ("please make this repo open source"), and so are the packs in its release. "yeah def remove recordings of me": no recording of Josh, sung, hummed or spoken, is ever committed,
+  packed or attached, and no measurements of his singing; they stay in `private/`. Nor any reference recording, secret, or anything about his work or other people. `LICENSE`: the program is MIT, the songs and films are his.
+- `GUIDE.md` explains the program and scoring a video with nobody singing; `TASTE.md` is his taste in full. Keep both true: when he reacts to something, TASTE.md changes too.

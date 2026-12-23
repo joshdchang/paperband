@@ -1,6 +1,6 @@
 # The studio
 
-Everything is one program, Soundings (`/home/t3code/soundings`, private repo
+Everything is one program, Soundings (`/home/t3code/soundings`, public repo
 `joshdchang/soundings`). It runs on this machine, offline, at 48 kHz. Every song
 is a folder in its `songs/` that can be rendered again from its own code.
 

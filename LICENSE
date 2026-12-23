@@ -1,0 +1,38 @@
+Two licences. The program is free to use. The art made with it is not.
+
+1. THE PROGRAM: MIT License
+   Everything in this repository except what is listed under 2.
+
+Copyright (c) 2026 joshdchang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. THE SONGS, FILMS AND WORDS: all rights reserved
+   songs/, films/, albums/, ideas/, loops/, taste/, TASTE.md, and the songs,
+   words and pictures in archive/ and in the example files.
+
+Copyright (c) 2026 joshdchang. You may read them, run them and learn from how
+they are made. You may not release, perform, sell or reuse the melodies, the
+words, the recordings or the pictures without permission. Helper code inside
+those folders that is not itself music, words or pictures is under the MIT
+License above.
+
+3. RECORDED INSTRUMENTS AND FOUND SOUNDS
+   They are downloads, not part of this repository, and each keeps its own
+   licence: see banks/README.md and the SOURCES files. A few need credit.

@@ -1,19 +1,24 @@
 """The recorded instruments and places, kept as release files because git can't hold them.
 
 soundings banks                 what is here, what is missing, and the licence of each
-soundings banks get [NAME ..]   fetch and check them (all that are missing if none is named)
+soundings banks get [NAME ..]   fetch and check them (all that are missing if none is named; "instruments" is everything but the songs' own recordings)
 soundings banks pack [NAME ..]  pack what is here and note its checksum in banks/manifest.json
 soundings banks send [NAME ..]  upload the packs to the release
 
-A pack is one bank (field, drums, band ..) or one song's own recordings (song-look-no-hands: its found/ and stems/)."""
+A pack is one bank (field, drums, band ..) or one song's own recordings (song-look-no-hands: its found/ and stems/). Anybody can fetch them; only sending needs a login. They are public, so a pack holds
+what the song uses and nothing it was only tried with: folders called unused and original stay here, and so does everybody's own singing (private/, git-ignored, never packed)."""
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
+import urllib.request
 
 from . import BANKS, ROOT
 
 MANIFEST, PACKS, RELEASE = ROOT / "banks/manifest.json", ROOT / "build/packs", "banks-1"
+THERE = f"https://github.com/joshdchang/soundings/releases/download/{RELEASE}"
+HERE_ONLY = ("__pycache__", "unused", "original")  # folders that are never packed
 OWN = ("found", "stems")  # what a song keeps for itself and git doesn't
 
 
@@ -41,8 +46,8 @@ def pack(names):
     for name in names or have:
         base, parts = have[name]
         out = PACKS / f"{name}.tar.zst"
-        subprocess.run(["tar", "--sort=name", "--mtime=2026-12-22", "--owner=0", "--group=0", "--exclude=__pycache__", "-I", "zstd -10 -T4", "-cf", str(out), "-C", str(base), *parts], check=True)
-        rows[name] = dict(size=out.stat().st_size, sha256=digest(out), files=sum(1 for k in parts for p in (base / k).rglob("*") if p.is_file()))
+        subprocess.run(["tar", "--sort=name", "--mtime=2026-12-22", "--owner=0", "--group=0", *(f"--exclude={k}" for k in HERE_ONLY), "-I", "zstd -10 -T4", "-cf", str(out), "-C", str(base), *parts], check=True)
+        rows[name] = dict(size=out.stat().st_size, sha256=digest(out), files=sum(1 for k in parts for p in (base / k).rglob("*") if p.is_file() and not set(p.relative_to(base).parts) & set(HERE_ONLY)))
         MANIFEST.write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
         print(f"{name:32s} {rows[name]['size'] / 1e6:7.1f} MB  {rows[name]['files']} files", flush=True)
 
@@ -61,11 +66,13 @@ def where(name):
 
 def get(names):
     rows = book()
-    for name in names or [k for k in rows if k not in homes()]:
+    here = homes() if BANKS.is_dir() else {}
+    for name in [k for k in rows if k not in here and not (names and k.startswith("song-"))] if names in ([], ["instruments"]) else names:
         PACKS.mkdir(parents=True, exist_ok=True)
         out = PACKS / f"{name}.tar.zst"
         if not out.exists() or digest(out) != rows[name]["sha256"]:
-            subprocess.run(["gh", "release", "download", RELEASE, "--clobber", "-p", out.name, "-D", str(PACKS)], cwd=ROOT, check=True)
+            with urllib.request.urlopen(f"{THERE}/{out.name}", timeout=60) as far, open(out, "wb") as near:
+                shutil.copyfileobj(far, near, 1 << 20)
         assert digest(out) == rows[name]["sha256"], f"{name} did not arrive whole: try again"
         where(name).mkdir(parents=True, exist_ok=True)
         subprocess.run(["tar", "-I", "zstd", "-xf", str(out), "-C", str(where(name))], check=True)

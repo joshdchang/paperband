@@ -6,7 +6,7 @@ description: Make an original song end to end for Josh - the idea, words, melody
 # Make a song
 
 How Josh's songs get made, from a sentence to a finished track. It is about
-process, not style. Everything lives in `/home/t3code/soundings` (private repo
+process, not style. Everything lives in `/home/t3code/soundings` (public repo
 `joshdchang/soundings`): one program, `soundings`, and every song as code.
 
 **The goal, in his words:** "my goal is to get to a world where I don't have to do
@@ -19,7 +19,8 @@ Read these when you reach them:
 
 | File | When |
 | --- | --- |
-| [taste/profile.md](../../taste/profile.md) | **First, every time.** What the evidence says he loves and hates. `soundings taste` for his words song by song |
+| [TASTE.md](../../TASTE.md) | **First, every time.** What he loves and hates, music and pictures; `taste/profile.md` is the evidence. `soundings taste` for his words song by song |
+| [GUIDE.md](../../GUIDE.md) | When nobody sings, or the music goes under a video that exists: `soundings new "Title" score`, `soundings picture VIDEO` |
 | [references/verdicts.md](references/verdicts.md) | **Second, every time.** What each verdict turned out to be about |
 | [references/writing.md](references/writing.md) | Before writing words or a tune |
 | [references/fusion.md](references/fusion.md) | When the song is two things at once, and for how an intro and an ending should be made |

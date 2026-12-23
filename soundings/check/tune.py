@@ -1,4 +1,4 @@
-"""Is she in tune, and does everybody land together? soundings tune [stem ...]"""
+"""Is whoever has the lead in tune, and does everybody land together? soundings tune [stem ...]"""
 import sys
 
 import numpy as np
@@ -6,7 +6,7 @@ import soundfile as sf
 from scipy.signal import butter, sosfilt
 
 from song.score import SCORE as s, TUNE
-from .. import BUILD, SR
+from .. import BUILD, SR, ledger
 
 rd = lambda n: sf.read(BUILD / f"parts/{n}.wav", dtype="float32", always_2d=True)[0].mean(1)
 
@@ -33,11 +33,12 @@ def lands(x, t):
 
 
 HIGH = butter(2, 1200, btype="highpass", fs=SR, output="sos")
-if TUNE and (BUILD / "parts/lead.wav").exists():
+sung = [(t, p, d) for _, r in TUNE for t, p, d, *_ in r] or [(t, p, d) for who, t, p, d in ledger.read() if who == "lead"]  # nobody sings: an instrument has the lead
+if sung and (BUILD / "parts/lead.wav").exists():
     v = rd("lead")
-    c = [cents(v, t + .1, min(d - .14, .4), p) for _, r in TUNE for t, p, d, *_ in r if d > .34]
+    c = [cents(v, t + .1, min(d - .14, .4), p) for t, p, d in sung if d > .34]
     if c:
-        print(f"voice: {len(c)} held notes, middle one {np.median(c):+.0f} cents off, nine in ten within {np.percentile(np.abs(c), 90):.0f}")
+        print(f"{'voice' if TUNE else 'lead'}: {len(c)} held notes, middle one {np.median(c):+.0f} cents off, nine in ten within {np.percentile(np.abs(c), 90):.0f}")
 bars = [b for b in range(s.total)]
 for n in sys.argv[1:] or [k for k in ("kick", "bass") if (BUILD / f"parts/{k}.wav").exists()]:
     x = rd(n)

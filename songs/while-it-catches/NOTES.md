@@ -54,17 +54,9 @@ Still open: from A4 up every version turns to a flute. The original never sang a
 - Tried and dropped: the band falling back for two bars before the second pass. "The beat loses its nerve."
 - Still against it: the hum's long high notes are even and a little reed-like; "a little grand" at the end of the chorus.
 
-## Where he can sing it, measured on his own 34 recordings (23 Dec 2026)
+## Where he can sing it (23 Dec 2026)
 
-| Note | What his recordings do |
-| --- | --- |
-| under B (47) | gone: 4 to 7 dB under his own average. Asked for the G sharp below, he sang about a third higher, nearly every time (41 tries) |
-| C sharp to F sharp (49 to 54) | home: where he goes when nobody gives him a note, on all four songs he hummed |
-| G to B flat (55 to 58) | his strongest, 2 to 4 dB over his average, and still on the note |
-| B to C sharp (59 to 61) | he gets there and pushes: 9 tries at the C sharp, half of them a half tone flat, twice as bright |
-| over C sharp | never recorded, not once |
-
-In E this song asked him for 61 seconds, out of 116, on notes over anything he has recorded; an octave down, 38 seconds on notes under C sharp or gone. In **A** it is 1 second over, 5 seconds under, 78 at home, and the held NIGHT is his strongest A.
+From C sharp to B flat under middle C he is at home, and strongest near the top of that. Keep the tune between the B under it and middle C. In E this song asked for half its length over that; in **A** nearly all of it sits at home.
 The version he has is still in E. When he records it, move it: his line a fifth down, the hands keeping their shapes with a capo on the fifth fret, so that the band sounds a fourth higher and is over him. `version-4-draft.patch` does it.
 
 ## Version 4, not finished (23 Dec 2026)
