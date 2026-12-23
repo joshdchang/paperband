@@ -121,7 +121,7 @@ def cabinet(y, turn, seed=0, apart=1.0):
     out = np.zeros((n, 2))
     away = between(high, None, 2300, 1).astype("d")  # the horn turned away from you is a dull horn
     for ear, side in enumerate((-1, 1)):
-        for bounce, (late, g, about) in enumerate(((0, 1.0, 0), (2.9, .34, .5), (4.7, .22, .27), (7.3, .15, .73))):  # straight, then off the inside of the box
+        for bounce, (late, g, about) in enumerate(((0, 1.0, 0), (2.9, .24, .5), (4.7, .15, .27), (7.3, .1, .73))):  # straight, then off the inside of the box
             where = 2 * np.pi * (horn + about + side * .21 * apart)
             facing = .5 + .5 * np.cos(where)
             at = (1.2 + late - .19 / .343 * np.cos(where)) * SR / 1000  # its mouth is 19 cm from the middle
@@ -145,9 +145,9 @@ def lets_go(notes, seconds):
 
 
 @instrument("organ", 36, 96)
-def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, click=1.0, perc=0, shiver=0.0, near=.12):
+def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, click=1.0, perc=0, shiver=0.0, near=.12, apart=1.0):
     """A tonewheel organ through a cabinet whose horn turns. stops: the nine drawbars, 0-8. turn: [(second, "slow" or "fast" or "still")], a hand on the switch. swell: [(second, 0-1)], the foot.
-    drive: how hard the valve is pushed when the foot is down. click: the contacts. perc: 2 or 3 for that harmonic struck on every note begun afresh. shiver: the organ's own chorus, 0-1."""
+    drive: how hard the valve is pushed when the foot is down. click: the contacts. perc: 2 or 3 for that harmonic struck on every note begun afresh. shiver: the organ's own chorus, 0-1. apart: how far apart the two microphones are heard."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     t = grid(seconds)
     foot = drawn(swell, t) if swell else leaned(notes, t, rng, start=.7, end=.8)
@@ -161,17 +161,18 @@ def play(notes, seconds, seed=0, stops=ROOMY, turn=None, swell=None, drive=.35, 
     push = smooth(10 ** (RANGE * .75 * np.log10(np.maximum(foot, .02)) / 20), n)[:, 0]
     y = y / one * push
     y = between(y, None, 6500, 1) * .7 + y * .3  # the pedal and the valve before it lose the top
-    k = .35 + 1.6 * drive  # whole chords go through one valve: pushed harder they are a distorted guitar
+    k = .1 + .8 * drive  # four keys come to it at once: pushed harder they are a distorted guitar
     y = (np.tanh(k * y + .1) - np.tanh(.1)) / k
     y = highpass(y, 32)
     x = cabinet(y, turn or lets_go(notes, seconds), seed)
+    x = (1 - apart) * x.mean(1, keepdims=True) + apart * x
     x = lowpass(warm(np.pad(x, ((SR // 2, 0), (0, 0))), .1)[SR // 2:], 6800, 2)
     # FULL is one key as hard as it goes
     return fade((x * np.float32(db(FULL) * 1.25) + near * room(x * np.float32(db(FULL) * 1.25), .6, .4, 4200)).astype("f"), .002, .02)
 
 
 @sings("organ", up=12)
-def singing(lines, seconds, seed=0, stops="828000000", turn=None, drive=.4, perc=0, **how):
+def singing(lines, seconds, seed=0, stops="828000000", turn=None, drive=1.0, perc=0, apart=.45, **how):
     """A tune on it, one finger at a time: the words are in the foot and in which notes are joined; the horn is let go on the long ones."""
     from .breathing import performed
     from ..voice.throat import RATE
@@ -179,11 +180,22 @@ def singing(lines, seconds, seed=0, stops="828000000", turn=None, drive=.4, perc
     for line in lines:
         for i, w in enumerate(line):
             after = line[i + 1] if i + 1 < len(line) else None
-            until = w.at + w.long + (.03 if after and (after.more or after.shut > .55) else -.05 if after else 0)
+            until = w.at + w.long * (1 if after or w.long < .6 else .87) + (.03 if after and (after.more or after.shut > .55) else -.05 if after else 0)
             notes.append((w.at + rng.normal(0, .004), w.key, max(.08, until - w.at), 1.0))
-            if w.long > 1.0 and w.lean:
+            if w.long > 1.0 and w.lean and after:
                 hand += [(w.at + .25 * w.long, "fast"), (w.at + w.long + min(.5, w.rest), "slow")]
     b = performed(lines, seconds, seed)
     foot = np.clip(b.force, 0, 1.1) * float(np.median([w.hard for line in lines for w in line])) * 1.2
-    swell = list(zip(np.arange(0, len(foot), 8) / RATE, np.maximum(.55 * foot.max(), foot)[::8]))
-    return play(notes, seconds, seed, stops=stops, turn=turn or hand, swell=swell, drive=drive, perc=perc, **how)
+    foot, u, before = np.maximum(.5 * foot.max(), foot), np.arange(len(foot)) / RATE, set()
+    for line in lines:  # what a foot can say: less for a line that begins as another did, a held note that is left, small words under the breath
+        opening, last = tuple(w.key for w in line[:3]), line[-1]
+        for w in line:
+            if not w.lean and w.long < .4:
+                foot = foot * np.interp(u, [w.at - .04, w.at + .01, w.at + w.long - .02, w.at + w.long + .04], [1, .66, .66, 1], 1, 1)
+        if opening in before and len(line) > 3:
+            foot = foot * np.interp(u, [line[0].at - .1, line[0].at, line[2].at, line[2].at + .3], [1, .6, .7, 1], 1, 1)
+        before.add(opening)
+        if last.long > .6:
+            foot = foot * np.interp(u, [last.at + .3 * last.long, last.at + .85 * last.long, last.at + last.long + .1], [1, .2, 1], 1, 1)
+    swell = list(zip(u[::8], foot[::8]))
+    return play(notes, seconds, seed, stops=stops, turn=turn or hand, swell=swell, drive=drive, perc=perc, apart=apart, **how)
