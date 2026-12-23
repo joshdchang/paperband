@@ -56,11 +56,8 @@ def person(name, rows, seed=841, mouth=1.05, wet=0):
     return a, close.even(np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std(), -22)
 
 
-TALK = dict(v1=.74, v2=.66, cross=.74, days=.74, dodge=.78, c3=.85, home=.8, last=.85)  # how much of a note he bothers to hold where he is telling you and not singing
+TALK = dict( v2=.66, cross=.74, days=.74, dodge=.78, c3=.85, home=.8, last=.85)  # how much of a note he bothers to hold where he is telling you and not singing. The first verse was .74, and two listeners in a row wanted it sung
 SAID = {"unpack": "AH1 N P AE1 K", "don't": "D OW1 N"}
-
-
-SUNG = {("v1", 4), ("v1", 5), ("v1", 6)}  # "somebody's mother", "I was good at it": said like the rest, he went past it as if reading a list
 
 
 UNDER = {76: 72, 74: 71, 72: 69}  # "It's you": the tune goes to the one next door, and he is a third under it. Up there himself he was heard as a young woman; here he is still the man who found the coat
@@ -69,8 +66,8 @@ UNDER = {76: 72, 74: 71, 72: 69}  # "It's you": the tune goes to the one next do
 def told(name, rows):
     """The same lines from somebody who is talking: a little word is let go of early, a long one sooner still and falling. And the "un" of "unpack", which turns the line round, gets the time to be heard."""
     out = []
-    for i, r in enumerate(meant(name, rows)):
-        keep = 1 if (name, i) in SUNG else TALK.get(name, 1)
+    keep = TALK.get(name, 1)
+    for r in meant(name, rows):
         r = [list(q) for q in r]
         for j, q in enumerate(r):
             if j and q[3].lower() == "un" and q[2] < .2:
@@ -90,6 +87,8 @@ def told(name, rows):
         if name in ("you", "again", "hold"):
             for j, q in enumerate(r):
                 q[1] = 67 if q[3].lower() == "it's" else UNDER.get(q[1], q[1])
+        if r[-1][3] == "CAME":  # nobody could make out that the dog came: it stays until Wednesday
+            r[-1][2] = .5
         if name == "still":  # the second "unpack" gives out before the bar does
             r[-1][2] *= .55
             r[-1][3] += "_"
