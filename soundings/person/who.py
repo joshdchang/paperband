@@ -1,15 +1,14 @@
-"""The man. Nobody was recorded for him. Two men who let their voices be used (VocalSet, CC BY 4.0) go up and down a chord, one after the other, on nothing but "ah" and "oh"; the model is told
-that this is one man and has to sing a page that was written for this as him. What comes out is him, and is the example every song is sung from. So neither of the two ever said a word that he learned from.
+"""The man. Nobody was recorded for him. Two young men who let their voices be used (VocalSet, CC BY 4.0) go up and down a chord, one after the other, on nothing but "ah" and "oh". The model is told that
+this is one man, and sings every song as him. So it never hears either of them say a word, and the voice that comes out is neither.
 
     from soundings.person.who import him
     engine.lead(s, TUNE, who=him())             at ease, singing, unless a line asks for another: Line(manner="quiet")
 
 python -m soundings.person.who              make him again from the free recordings, from nothing
-python -m soundings.person.who far [a.wav]  how like he is to each man he was made from, next to how like two strangers are
+python -m soundings.person.who far A.wav    how like a take of him is to each man of VocalSet, next to how like two strangers are
 
 His manners are one man because both are the same two, in the same order. Only what they were doing differs: a plain straight tone for `ease`, breath for `quiet`. Nobody belts: a belted example
-made him old, nasal and operatic."""
-import hashlib
+made him old, nasal and operatic. And he isn't sung into being first: an example that was itself sung by the model made him stiff."""
 import io
 import json
 import re
@@ -22,21 +21,12 @@ import numpy as np
 import soundfile as sf
 
 from .. import VOICES
-from . import Example, Singer, engine
+from . import Example, Singer
 
 REFS, HIS = VOICES / "refs", VOICES / "him"
 SET = "https://zenodo.org/api/records/1442513/files/VocalSet11.zip/content"  # VocalSet, CC BY 4.0
 MEN = (("m7", "a"), ("m6", "o"))  # who, on which vowel, in turn
-SEED, STEPS = 7, 24
-
-# What he sings. Words and tune were written for this and are nobody's song: "*" is a rest, otherwise sounds, note, seconds.
-EASE = """* 0 .35 OW1 50 .5 AH0-N-D 50 .2 DH-AH0 50 .18 R-IH1 52 .3 V-ER0 50 .25 K-EY1-M 54 .55 AH1-P 52 .28 T-IH0 50 .18 DH-AH0 50 .18 D-AO1-R 57 1.05 * 0 .3 AH0-N-D 54 .2 AY1 54 .26 S-T-UH1-D 55 .5
- DH-EH1-R 54 .32 K-AO1-L 52 .4 IH0-NG 50 .22 Y-AO1-R 50 .24 N-EY1-M 54 1.1 * 0 .35 AH0-N-D 50 .2 N-OW1 52 .36 B-AA2 52 .22 D-IY0 50 .2 K-EY1-M 45 .9 * 0 .33"""  # oh and the river came up to the door, and I stood there calling your name, and nobody came
-QUIET = """* 0 .35 AY1 48 .25 L-EH1-F-T 50 .25 DH-AH0 48 .17 T-R-AH1-K 50 .25 B-AY1 48 .17 DH-AH0 47 .17 S-AY1-D 48 .42 AH1-V 47 .17 DH-AH0 45 .17 R-OW1-D 43 .55 * 0 .5 AH0-N-D 45 .17 AY1 47 .25 W-AO1-K-T 48 .34
- AA1-N 47 .25 HH-OW1-M 50 .6 * 0 .35 IH0-N 48 .17 DH-AH0 47 .17 M-AO1-R 47 .2 N-IH0-NG-Z 47 .24 R-EY1-N 45 .95 * 0 .45 N-OW1 48 .24 B-AA2 48 .17 D-IY0 47 .15 AE1-S-K-T 50 .34 M-IY1 48 .25 W-EH1-R 47 .32
- AY1-D 45 .25 B-IH1-N 43 .5 * 0 .35"""  # I left the truck by the side of the road and I walked on home in the morning's rain, nobody asked me where I'd been
-MANNERS = {"ease": ("straight", EASE), "quiet": ("breathy", QUIET)}
-SR, N, HOP = engine.AT, 2048, 256
+MANNERS = {"ease": "straight", "quiet": "breathy"}  # his manner, and what the two were doing
 
 
 # the free recordings
@@ -96,7 +86,7 @@ def fetch(names):
 
 
 # examples, as the model reads them
-def pitch(y, sr=SR):
+def pitch(y, sr):
     """His pitch as the model wants it: hertz, fifty times a second, 0 where there is none."""
     from ..voice import take
     h = take.hear(_at(y / (abs(y).max() + 1e-9) * .7, sr, take.FS).astype("f"))
@@ -131,19 +121,6 @@ def entry(name, rows, f0):
                 note_type=" ".join(map(str, k)), f0=" ".join(f"{x:.1f}" for x in f0))
 
 
-def page(name, text):
-    """A page above, as the model reads it."""
-    t, rows, w = 0., [], text.split()
-    for q, p, d in zip(w[::3], w[1::3], w[2::3]):
-        if q != "*":
-            rows.append((round(t, 3), round(t + float(d), 3), q, int(p)))
-        t += float(d)
-    f = np.zeros(int(round(t * 50)))
-    for a, z, _, p in rows:
-        f[int(a * 50):int(z * 50)] = 440 * 2 ** ((p - 69) / 12)
-    return entry(name, rows, f)
-
-
 def keep(folder, name, y, sr, e):
     folder.mkdir(parents=True, exist_ok=True)
     sf.write(folder / f"{name}.wav", y, sr)
@@ -151,7 +128,7 @@ def keep(folder, name, y, sr, e):
     return Example(folder / f"{name}.wav", folder / f"{name}.json")
 
 
-def vowels(how, seconds=4.2):
+def vowels(name, how, seconds=4.2):
     """The men in turn, each going up and down a chord on one vowel, plainly or on the breath: all the model is ever given of them."""
     ys, rows, at = [], [], 0.
     for path, (_, v) in zip(fetch([f"{man}_arpeggios_{how}_{v}" for man, v in MEN]), MEN):
@@ -173,54 +150,14 @@ def vowels(how, seconds=4.2):
         at += len(y) / sr
     y = np.concatenate(ys)
     y = y / abs(y).max() * .6
-    return keep(HIS / "vowels", how, y, sr, entry(how, rows, pitch(y, sr)))
-
-
-def sung(name, text, example, seed=SEED, steps=STEPS):
-    """The page sung from an example, through the one queue."""
-    sheet = json.dumps([page(name, text)])
-    key = hashlib.sha256(example.wav.read_bytes() + example.notes.read_bytes() + f"{sheet} {seed} {steps}".encode()).hexdigest()[:12]
-    out = HIS / "sung" / f"{name}-{key}.wav"
-    if not out.exists():
-        out.parent.mkdir(parents=True, exist_ok=True)
-        meta, part, log = out.with_suffix(".json"), out.with_suffix(".part.wav"), out.with_suffix(".log")
-        meta.write_text(sheet)
-        ask = [f"reference_metadata_file={example.notes}", f"target_metadata_file={meta}", "control=score", f"seed={seed}", f"num_steps={steps}"]
-        if engine.run(engine.command("--voice-ref", example.wav, *(x for o in ask for x in ("--request-option", o)), "--out", part), log, 7200):
-            raise SystemExit(f"{name} was not sung: {log.read_text(errors='replace')[-600:]}")
-        part.replace(out)
-        print("sung", name, flush=True)
-    return out
-
-
-def warm(y, chest=3., before=.3):
-    """High up he keeps his chest: neither the ring in his nose (1 to 2 kHz) nor the bite (2 to 5) comes nearer the body than 7 dB, and the low of his voice comes up. And silence until he starts."""
-    import librosa
-    y, k, e = y.copy(), int(before * SR), int(.15 * SR)
-    y[:k] = 0
-    y[k:k + 720] *= np.linspace(0, 1, 720)
-    y[-e:] *= np.linspace(1, 0, e)
-    z, hz = librosa.stft(y, n_fft=N, hop_length=HOP), np.arange(N // 2 + 1) * SR / N
-    m = np.nan_to_num(midi(pitch(y)))
-    m = m[np.clip((np.arange(z.shape[1]) * HOP / SR * 50).astype(int), 0, len(m) - 1)]
-    db = lambda lo, hi: 10 * np.log10((np.abs(z[(hz >= lo) & (hz < hi)]) ** 2).sum(0) + 1e-9)
-    glide = lambda v: np.convolve(v, np.hanning(13) / np.hanning(13).sum(), "same")
-    high = glide(np.clip((m - 60) / 6, 0, 1))
-    over = lambda lo, hi: glide(np.where(m > 0, np.clip((db(lo, hi) - db(80, 1000) + 7) * .8, 0, 9), 0))[None]
-    shape = lambda *at: np.interp(hz, at, [0, 1, 1, 0])[:, None]
-    move = chest * high * shape(90, 170, 700, 1100) - over(1000, 2000) * high * shape(850, 1100, 1800, 2300) - over(2000, 5200) * shape(1700, 2300, 5000, 7500)
-    y = librosa.istft(z * 10 ** (move / 20), hop_length=HOP, length=len(y))
-    return y / abs(y).max() * .7
+    return keep(REFS, name, y, sr, entry(name, rows, pitch(y, sr)))
 
 
 # him
 def make():
-    """Him, from nothing but the free recordings. Every step already done is kept."""
-    for manner, (how, text) in MANNERS.items():
-        y, e = warm(sf.read(sung(manner, text, vowels(how)))[0]), page(f"him-{manner}", text)
-        y = np.pad(y, (0, max(0, int(e["time"][1] / 1000 * SR) - len(y))))
-        e["f0"] = " ".join(f"{x:.1f}" for x in pitch(y))
-        print(keep(REFS, f"him-{manner}", y, SR, e).wav, round(len(y) / SR, 1), "s", flush=True)
+    """Him, from nothing but the free recordings."""
+    for manner, how in MANNERS.items():
+        print(vowels(f"him-{manner}", how).wav, flush=True)
     return him()
 
 
@@ -260,7 +197,7 @@ def voiceprint(path, seconds=None):
     return v / np.linalg.norm(v)
 
 
-def far(paths=()):
+def far(paths):
     """How like every man of VocalSet he is, at the most over four things each sang or said, and how like two different men there are, counted the same way."""
     men = [f"m{i}" for i in range(1, 12)]
     names = [f"{m}_{k}" for m in men for k in ALIKE if (m, k) != ("m8", "row_straight")]
@@ -270,7 +207,7 @@ def far(paths=()):
     two = [most(of[a], of[b]) for i, a in enumerate(men) for b in men[:i]]
     one = [float(x @ y) for v in of.values() for i, x in enumerate(v) for y in v[:i]]
     print(f"two different men   usually {np.median(two):.2f}, one pair in twenty over {np.percentile(two, 95):.2f}\none man, two songs  usually {np.median(one):.2f}")
-    for p in paths or [e.wav for e in him().manners.values()]:
+    for p in paths:
         v = [voiceprint(p)]
         near = sorted(((most(v, of[m]), m) for m in men), reverse=True)
         print(f"{re.sub('.wav$', '', str(p).rsplit('/', 1)[-1]):20s}", " ".join(f"{m}{'*' if m in dict(MEN) else ''} {x:.2f}" for x, m in near))
