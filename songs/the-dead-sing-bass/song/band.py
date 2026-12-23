@@ -3,16 +3,21 @@ import numpy as np
 
 from soundings.instruments import drummer
 from soundings.instruments import breakbeat, floor
-from soundings.instruments.square import seats, side
+from soundings.instruments.square import PEOPLE, seats, side
 from soundings import SR
-from soundings.sound import band, bell, comp, fx, put, silence, trim
+from soundings.sound import band, bell, comp, fx, put, room, silence, trim
 from .score import SCORE as s, SHAPE, SHEET as page  # noqa: F401
 
 CAPO = 1
 # two bars, played once at 138 and heard at 170. The first is plain; in the second the last snare comes a sixteenth late twice over, and that is the one people remember
 PLAYED = dict(kick="9.....7...8.....|9.6.......7.....", snare="....9..2.2..9..3|.2..9..2.3.2..9.", hat_half="6.3.5.3.6.3.5.3.|6.3.5.3.6.3.5.4.")
 # who sits where, from the middle, facing the tenors: trebles left, altos behind, and nobody on the right
-SIDES = dict(treble=dict(who=("treble",), n=7, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("treble", "tenor"), n=6, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "tenor", "deep"), n=9, pan=.1, wide=.38, seed=7, down=(-12, 0, -12)))
+SIDES = dict(treble=dict(who=("treble", "girl", "treble", "gran"), n=8, pan=-.62, wide=.3, seed=3, size=.97, down=(0,)), alto=dict(who=("alto", "high", "gran", "treble", "tenor"), n=7, pan=-.12, wide=.55, seed=5, size=1.03, down=(0,)), tenor=dict(who=("tenor", "rough", "high", "uncle", "treble"), n=10, pan=.1, wide=.38, seed=7, down=(-12, -12, 0, -12, 0)))
+
+
+def here(who):
+    """Those of them who have turned up: the bank is still being sung."""
+    return tuple(w for w in who if any(PEOPLE.glob(f"{w}-*.json")))
 
 
 def hits(name):
@@ -20,7 +25,7 @@ def hits(name):
 
 
 def bench(name):
-    how = SIDES[name]
+    how = SIDES[name] | dict(who=here(SIDES[name]["who"]))
     return side(s, page.sings(name, 56), seats(**how), name=name)
 
 
@@ -32,14 +37,20 @@ def square():
 
 def keyer():
     """One man gives the note, low and unhurried, to nobody in particular."""
-    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), name="keyer", bright=1, scoop=.8)
+    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), name="keyer", bright=6, scoop=.8)
     return y + .8 * wet
 
 
 def bass_side():
     """The side nobody has heard: close, on the right, and for one line only."""
-    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), name="basses", bright=2, scoop=.7)
+    y, wet = side(s, page.sings("basses", 56), seats(here(("deep", "uncle", "deep", "rough")), 9, .5, .4, seed=11, size=1.02), name="basses", bright=8, scoop=.7)
     return y + .7 * wet
+
+
+def dead():
+    """The bass side when it is not empty: a crowd of them, under the boards and all round, never in a chair. The one who sits down at the end is somebody else."""
+    y, wet = side(s, page.sings("dead", 56), seats(here(("deep", "uncle", "deep", "rough")), 12, .15, .8, seed=31, size=1.05, down=(-12, -24, -12)), name="dead", bright=5, scoop=.9, walls=-1)
+    return fx(y + wet, bell(180, 3, .8))
 
 
 def lows():
@@ -63,7 +74,7 @@ def stab():
     class T:
         N = len(one)
     for who, p, pan, seed in (("treble", 72, -.4, 21), ("treble", 77, .4, 22), ("tenor", 65, .1, 23), ("tenor", 60, -.2, 24), ("tenor", 53, 0, 25)):
-        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=4)
+        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=10)
         one = one + y + .8 * wet
     one = fx(band(one, 190, 8000), comp(-24, 5, 2, 80))[round(.045 * SR):]
     one = np.tanh(one * 2.2 / np.abs(one).max()).astype("f") * .3
@@ -86,6 +97,13 @@ def brk():
     return dict(brk=breakbeat.chop(s, page, "brk", src), kick=got["kick"][: s.N], snare=(got["snare"] + .5 * got["air"])[: s.N])
 
 
+def cellar():
+    """The same break, played by whoever is under the floor: the boards keep the top of it, and it comes up through the whole room."""
+    y = breakbeat.chop(s, page, "under", breakbeat.source(PLAYED))
+    y = band(y, 45, 330)
+    return fx(y * 2.2 + 1.5 * room(y, .9, .5, 1000)[: s.N], bell(70, 4, .9), comp(-26, 3, 6, 120))
+
+
 def sub():
     return floor.sub(s, page.notes("sub", 32, .9))
 
@@ -98,4 +116,4 @@ def below():
     return floor.below(s, hits("below"))
 
 
-PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, stab=stab, brk=brk, sub=sub, feet=feet, below=below)
+PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, dead=dead, cellar=cellar, stab=stab, brk=brk, sub=sub, feet=feet, below=below)

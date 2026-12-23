@@ -35,12 +35,26 @@ def test_ghosts_come_between_the_strokes():
     assert soft and all(v < .35 for *_, v in soft)
 
 
+def test_backbeats_are_not_all_as_hard_even_when_he_plays_hard():
+    bars = [(b * 1.6 + q * .1, "snare", .75) for b in range(24) for q in (4, 12)]
+    for take in range(len(drummer.takes()["beats"])):
+        v = np.array([v for *_, v in drummer.played(bars, drummer.steady(.4, 25), 3, ghosts=0, take=take)])
+        assert .05 < v.std() / v.mean() < .25, take
+
+
 def test_the_snare_is_one_drum():
-    """A listener heard "a small collection of sounds being alternated": the drum's own note swung 4-6 dB from stroke to stroke when two recordings of it were laid on each other."""
-    st = drummer.play([(.1 + .5 * i, "snare", .8) for i in range(16)], 8.4, 2)
-    y = st["snare"].mean(1)
-    low = [10 * np.log10((np.abs(np.fft.rfft(y[round((.1 + .5 * i) * SR):][: SR // 10]))[13:31] ** 2).sum()) for i in range(16)]
-    assert np.sqrt(np.mean(np.diff(low) ** 2)) < 2.6
+    """A quiet stroke has the tone of a loud one: listeners heard "a small collection of sounds being alternated" when the bands were 3.7 dB apart."""
+    edges, shapes = (150, 300, 600, 1200, 2400, 4800, 9600), {}
+    for v in (.85, .25):
+        rows = []
+        for seed in range(3):
+            st = drummer.play([(.1 + .4 * i, "snare", v) for i in range(8)], 3.6, seed)
+            y = (st["snare"] + st["over"] + st["air"]).mean(1)
+            for i in range(8):
+                power = np.abs(np.fft.rfft(y[round((.1 + .4 * i) * SR):][:960])) ** 2
+                rows.append([10 * np.log10(power[int(a / 50): int(b / 50)].sum()) for a, b in zip(edges, edges[1:])])
+        shapes[v] = np.mean(rows, 0) - np.mean(rows)
+    assert np.sqrt(np.mean((shapes[.85] - shapes[.25]) ** 2)) < 3
 
 
 def test_no_two_backbeats_alike():

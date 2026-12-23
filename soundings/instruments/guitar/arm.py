@@ -8,9 +8,9 @@ The bend happens to the strings, before the amplifier, so the notes of a chord s
 import numpy as np
 from scipy.signal import fftconvolve
 
-from ... import ledger
-from ... import SR
+from ... import SR, ledger
 from ...sound import band, bell, both, comp, fx, put, room, shelf
+from . import solid
 from . import electric
 
 STEP = 96
@@ -101,3 +101,62 @@ def swell(y, s, at, beats, gain=0.0):
     out = np.zeros_like(y)
     put(out, w, at - long / SR, gain)
     return out
+
+
+# --- strummed hard, so that you hear the strum ---
+
+def dips(s, strokes, seed, deep=.5, n=None):
+    """The bar goes down with the stroke and the whole chord leans and comes back before the next: the hand that strums is holding it. strokes: [(seconds, how hard, seconds long)]."""
+    rng, n = np.random.default_rng(seed), n or s.N // STEP + 2
+    t, y = np.arange(n) * STEP / SR, np.zeros(n)
+    for a, v, long in strokes:
+        long, d = min(long, 1.6), deep * v * rng.uniform(.6, 1.25)
+        i = slice(max(0, int(a * SR / STEP)), min(n, int((a + long) * SR / STEP) + 1))
+        u = np.clip((t[i] - a) / long, 0, 1)
+        y[i] -= d * np.sin(np.pi * u ** .62) ** 1.4  # quick down, slow back
+    slow = np.arange(0, t[-1] + 2, .9)
+    return y + np.interp(t, slow, rng.normal(0, .03, len(slow)))
+
+
+def strummed(s, play, bar, tuning, seed, pickup="both", who="wall"):
+    """Six strings, one hand, a pick. play: [(seconds, bar, beat, [a note for each string or None], how hard, seconds long, "D" "d" "U" "u" "x")]; x is the pick going through strings a hand lies on.
+    One dry channel, from the string engine and the learned hand in guitar/solid.py."""
+    play = sorted(play, key=lambda r: r[0])
+    for r in play:
+        assert all(m is None or m >= o for m, o in zip(r[3], tuning)), f"{r[3]} can't be played on {tuning}"
+    ends = [min(r[5], (play[i + 1][0] if i + 1 < len(play) else 1e9) - r[0]) for i, r in enumerate(play)]
+    for r, long in zip(play, ends):
+        for m in r[3] if r[6] != "x" else ():
+            if m is not None:
+                ledger.note(who, r[0], m, long)
+    rows = solid.strummed([(t, b, q, notes, v, long, how in "Dd") for (t, b, q, notes, v, _, how), long in zip(play, ends) if how != "x"], seed, .8)
+    for (t, _, _, notes, v, _, how) in play:
+        if how == "x":
+            rows += [(t + .006 * j, m, .05, v, k, "pick", .95) for j, (k, m) in enumerate((k, m) for k, m in enumerate(notes) if m is not None)]
+    return solid.played(s.N, rows, seed, tuning=tuning, pickup=pickup, bar=bar, span=None, uneven=.6, late=.002)
+
+
+def howl(s, notes, seed, rate=5.2):
+    """Feedback: a held note that the loudspeaker takes over and will not give back. notes: [(seconds, midi, seconds long, how loud)]. Grows out of the chord, wavers as the player leans, stops when a hand goes down."""
+    rng, out = np.random.default_rng(seed), np.zeros(s.N, "f")
+    for t, m, long, v in notes:
+        n = round(long * SR)
+        u = np.arange(n) / SR
+        e = np.clip(u / (long * .75), 0, 1) ** 1.8 * np.clip((long - u) / .05, 0, 1)
+        f = 440 * 2 ** ((m - 69 + .10 * np.sin(2 * np.pi * rate * rng.uniform(.9, 1.1) * u + rng.random()) * np.clip(u / long * 2 - .5, 0, 1) - .06 * np.exp(-u / .3)) / 12)
+        p = 2 * np.pi * np.cumsum(f) / SR
+        y = np.sin(p) + .28 * np.sin(2 * p + .4) + .12 * np.sin(3 * p + 1)
+        a = round(t * SR)
+        k = min(n, s.N - a)
+        out[a:a + k] += (v * e * y)[:k].astype("f")
+    return out
+
+
+def stack(di, seed=1, side=0.0, drive=20, cab="fuzz", clean=.3, wet=.25, long=.24, extra=None):
+    """The amplifiers. clean: how much of an amplifier that hardly breaks up stands beside the fuzz, .3 lets you hear the pick. wet: the backwards room. extra: something already loud (howl) that goes in after the fuzz."""
+    a, b = electric.amp(di, drive, cab, 150, 3, .3, seed), electric.amp(di, 5, "chime", 150, 2, .6, seed + 1)
+    e = np.sqrt(np.convolve(di ** 2, np.ones(2400) / 2400, "same"))
+    a *= np.clip(e / (e.max() * .02), 0, 1).astype("f")  # its hiss and hum stop when the strings do
+    y = (1 - clean) * a + clean * 1.5 * b + (0 if extra is None else extra * .1)
+    w = backwards((1 - clean) * a + (0 if extra is None else extra * .1), long, seed)
+    return fx(both(y) * np.sqrt([1 - side, 1 + side]).astype("f") + wet * w * np.sqrt([1 - .4 * side, 1 + .4 * side]).astype("f"), bell(280, -2, .8), comp(-22, 1.8, 30, 160))

@@ -89,16 +89,17 @@ def rudiment(ch, v, beats, U, way="head"):
     if ch == "f":  # the grace note comes from the other hand, low, just before
         return [(-.026 / U, .16 + .1 * v, way), (0, v, way)]
     if ch == "d":
-        return [(0, v, way), (.125 * min(1, beats / .25), v * .82, way)]
+        return [(0, v, way), (.115 * min(1, beats / .25), v * .62, way)]  # the second is a bounce: sooner than half way, and softer
     if ch in "rz":
         step = .125 if .125 * U > .07 else .25  # a hand every eighth of a beat, about as fast as people do
         step = step if step * U < .13 else step / 2
         n = max(1, round(beats / step))
         out = []
         for i in range(n):
-            grow = v * (.55 + .45 * i / max(1, n - 1)) if n > 3 else v
+            grow = v * (.4 + .6 * (i / max(1, n - 1)) ** 1.4) if n > 3 else v
+            grow *= 1 if i * step % 1 < .01 else .8 if i % 2 == 0 else .62  # the beat is leaned on and the left hand is the weaker: a roll with every stroke alike is a motor
             if ch == "r":  # two clear strokes a hand, the second a bounce that is played
-                out += [(i * step, grow, way), ((i + .5) * step, grow * .86, way)]
+                out += [(i * step, grow, way), ((i + .46) * step, grow * .66, way)]
             else:
                 out += [(i * step + k * .021 / U, grow * .8 * .72 ** k, way) for k in range(5)]
         return out
@@ -111,7 +112,7 @@ def strokes(s, page, name):
     """[(seconds, how hard, what)] from a row."""
     out = []
     for e in page.events(name):
-        v = e.hard if e.hard is not None else int(e.what) / 9 if e.what.isdigit() else dict(X=.95, f=.85, r=.45, z=.4, d=.4, x=.5, k=.5)[e.what]
+        v = e.hard if e.hard is not None else int(e.what) / 9 if e.what.isdigit() else dict(X=.95, f=.85, r=.45, z=.4, d=.27, x=.5, k=.5)[e.what]
         t = s.at(e.bar, e.beat)
         out += [(t + b * s.U, h, w) for b, h, w in rudiment(e.what, v, e.beats, s.U)]
     return sorted(out)
@@ -121,17 +122,17 @@ def places(n, wide):
     return np.linspace(-wide, wide, n) if n > 1 else [0.]
 
 
-def snares(s, page, name="snares", people=8, tight=.0032, wide=.75, seed=3, rows=None):
+def snares(s, page, name="snares", people=8, tight=.005, wide=.75, seed=3, rows=None):
     """Drums with heads as tight as a table: tuned up, very short, every stroke separate. tight: seconds of spread between them."""
     rows, out, rng = rows if rows is not None else strokes(s, page, name), silence(s.N), np.random.default_rng(seed)
     for j, pan in enumerate(places(people, wide)):
         q = seed + 50 * j
         up = rng.normal(0, .25)
         kit = dict(head=Drum("snare_13", 5.2 + up, .2, q, "sn_"), body=Drum("snare_marching", 6 + up, .16, q + 1, "snare3_"), rim=Drum("tom1", 4 + up, .1, q + 2, "rimS_v2"), shot=Drum("snare_14", 5.5 + up, .26, q + 3, "sr_"), click=Drum("snare_marching", 2 + up, .12, q + 4, "click"))
-        late = rng.normal(0, tight * .5)
-        for t, v, what in rows:
+        late, left = rng.normal(0, tight * .5), rng.uniform(.62, .92)
+        for k, (t, v, what) in enumerate(rows):
             t = t + late + rng.normal(0, tight)
-            v = v * rng.uniform(.88, 1.1)
+            v = v * rng.uniform(.75, 1.15) * (left if k % 2 else 1)
             if what == "head":
                 put(out, kit["head"].hit(v), t, 0, pan)
                 put(out, kit["body"].hit(v), t, -4, pan)
@@ -139,6 +140,13 @@ def snares(s, page, name="snares", people=8, tight=.0032, wide=.75, seed=3, rows
                 put(out, kit[what].hit(v), t, 1 if what == "shot" else -3, pan)
                 if what == "shot":
                     put(out, kit["head"].hit(v), t, -3, pan)
+    n = len(out) // 48  # the wires under the heads go on rattling for a moment after every stroke. A real line measures 23 strokes a second above 2 kHz and never falls 25 dB below them
+    e, v, k = np.sqrt((out[: n * 48] ** 2).reshape(n, -1).mean(1)), 0., np.exp(-1 / 110)
+    for i, q in enumerate(e.tolist()):
+        v = max(q, v * k)
+        e[i] = v
+    wires = band(rng.standard_normal((len(out), 2)).astype("f"), 2200, 9500)
+    out += wires / wires.std() * (np.interp(np.arange(len(out)) / 48, np.arange(n) + .5, e) * .11).astype("f")[:, None]
     out = fx(band(out, 170, 15500), bell(330, 2.5, .9), bell(820, -3, .8), bell(3600, 2.5, .7), comp(-20, 2.5, 3, 60))
     return out / np.sqrt(people)
 
@@ -219,11 +227,11 @@ class Horn:
         short, long, up = SEATS[kind]
         self.short, self.held = blown(short, up), blown(long, up) if long else None
         self.rng = np.random.default_rng(seed)
-        self.cents, self.late, self.last = self.rng.normal(0, 6), self.rng.normal(.004, .009), None
+        self.cents, self.late, self.last = self.rng.normal(0, 13), self.rng.normal(.01, .017), None
+        self.lip, self.puff = self.rng.uniform(0, 45), self.rng.uniform(-.5, .6)  # cents under the note he starts, and whether he leans on the front of a note or on the middle of it
 
-    def note(self, midi, long, v):
-        """Short notes are recordings of short notes; a longer one starts with that and is carried by a held one under it."""
-        have = self.short if long < .42 or not self.held else self.held
+    def pick(self, have, midi, v, cut):
+        """(a recording near that note and about that hard, brought to the note, how loud it was)"""
         near = min(have, key=lambda m: abs(m - midi) + self.rng.uniform(0, 1.6))
         rows = have[near]
         lo, hi = rows[0][1], rows[-1][1]
@@ -231,11 +239,32 @@ class Horn:
         pool = sorted(rows, key=lambda r: abs(r[1] - want) + self.rng.uniform(0, 4))[:2]
         p, at = next((r for r in pool if r[0] != self.last), pool[0])
         self.last = p
-        x = tuned(p, round(10 * (midi - near) + .1 * self.cents + self.rng.normal(0, .35)), long + .07)
+        return tuned(p, round(10 * (midi - near) + .1 * self.cents + self.rng.normal(0, .35)), cut), at
+
+    def note(self, midi, long, v):
+        """Short notes are recordings of short notes; a longer one starts with that and is carried by a held one under it."""
+        x, at = self.pick(self.short, midi, v, long + .07)
+        if long >= .42 and self.held:  # a held recording begins with a swell, and twelve swells are an organ: take its middle, everybody a different stretch, and put a tongue on the front
+            skip, meet = self.rng.uniform(.3, 1.1), round(self.rng.uniform(.05, .11) * SR)
+            y, on = self.pick(self.held, midi, v, long + .07 + skip)
+            y = y[round(skip * SR):]
+            m = meet + round(.05 * SR)
+            if len(x) >= m and len(y) > m:
+                level = lambda q: np.sqrt((q[meet: m] ** 2).mean()) + 1e-6
+                y = y * level(x) / level(y) * .85
+                w = np.clip((np.arange(len(y)) - meet) / (m - meet), 0, 1).astype("f")
+                y = y * np.sin(np.pi / 2 * w)
+                k = min(len(x), m)
+                y[:k] += x[:k] * np.cos(np.pi / 2 * w[:k])
+                x = y
         x = x.copy()
         n = len(x)
         u = np.arange(n, dtype="f") / SR
-        off = np.clip((long * self.rng.uniform(.86, 1.02) + .05 - u) / .05, 0, 1)  # the tongue ends it
+        bend = -self.lip * self.rng.uniform(.2, 1.3) * np.exp(-u / .045) + 5 * np.sin(2 * np.pi * self.rng.uniform(.6, 1.6) * u + self.rng.uniform(0, 6.3))
+        x = np.interp(np.cumsum(2 ** (bend / 1200)) - 1, np.arange(n), x).astype("f")  # nobody arrives exactly on it, and nobody stays exactly on it
+        lean = self.puff + self.rng.normal(0, .25)
+        x *= np.exp(.45 * lean * np.sin(np.pi * np.clip(u / max(long, .12), 0, 1))).astype("f")
+        off = np.clip((long * self.rng.uniform(.78, 1.05) + .05 - u) / .05, 0, 1)  # the tongue ends it
         fall = 1 - .22 * np.clip(u / max(long, .2), 0, 1) if long > .42 else 1
         x *= (np.sin(np.pi / 2 * off) ** 2 * fall).astype("f")
         return x * db(8 * np.log2(max(v, .05)) - at - 24)

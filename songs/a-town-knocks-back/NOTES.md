@@ -56,6 +56,18 @@ So: no reverb on anything in the bed. The kit is the heel of a hand on the mattr
 4. **The third version** (long brass, breaths). The ending again: "makes me smile and feel slightly uneasy at the same time", "Don't shorten that wait." The opening: "immediately curious." Against: still "comic and cute in places", "a spooky children's story", mostly the lead's gliding ("a little creature trying to sing very earnestly") and the breaths, which were heard as sniffing; the first answer was taken for "a little orchestral entrance".
    Done: no breaths for the singer; the sleeper breathes once every six seconds, far down; drums five to seven dB forward of the brass, so that what answers is a drumline; "There's a light on the hill" is now "There's a drum on the hill".
 
+5. **Five clips of the band alone, named cold, then three again after the changes.** First the brass, tuba, snares, basses and cymbals were all named, but the rolls had "a motorized sound" and the brass "exactly the same attack and breath". After: the first answer was "a band approaching from down the street", 7 of 10 for real people, "the most convincing of all three… a lovely sense of sound bouncing back", "curiosity and a little apprehension. I want to walk towards it", and not orchestral. In the room it still had "a comic pompous edge", from horns with "a uniform swell".
+   Done: a held horn note is now a real tongued attack with the middle of a held recording behind it, everybody a different stretch; more old gritty trombones, fewer round horns; long notes tongued again in the march's rhythm.
+6. **The new lead against the old one**, nobody told which. New: "an adult… physically very close to my ear, almost sharing a pillow", person 8 of 10, "Neither comic nor childish", "Uneasy tenderness. Two people awake together, neither quite willing to acknowledge it", and every line written down word for word. Old: "definitely cute and slightly comic", 2 of 10. The new one was there twice and both were placed together. Done: the sleeper's breath 5 dB down ("a third presence looming over them").
+
+## Turn two
+
+- **The lead was the comic thing** (three listeners: theremin, ghost, "a little creature"). Now a grown person who hardly sings: every word whispered on its note, and under it a low plain voice, an octave down from what it was, that goes straight to each note. One scoop in the whole hook, on NINE.
+- **The first answer is drums only**: snares with their wires rattling, bass drums a stroke to a person, rims, the slap off a house front 0.23 s later, and two blats of a sousaphone. Horns come in the chorus.
+- **The shape**: chorus three is everybody in the room, with every horn and every throat on "ah ee oh"; then the whole band plays the first whisper back from no distance and stops dead ("wall"); "Say something." Nothing. "Or say nothing." Then they lean in: rims, one boot, lips. "They came nine miles in the dark. *You* come an inch."
+- Feet from verse one to the last chorus.
+- A band's rolls and its attacks: a listener who was told nothing named the brass, tuba, snares, basses and cymbals, but gave the rolls "a motorized sound" and the brass "exactly the same attack and breath". So the left hand is weaker, bounces are softer and early, and the beat is leaned on; each horn player starts under the note by his own amount, tongues in his own time and leans on his own part of it.
+
 ## The whisper
 
 Made twice. Our own shaped noise was heard by a speech recogniser as "hot spice if you're a". The one in the song is a small free speech model's mouth (Kokoro 82M, Apache 2.0) with every trace of its voice replaced by breath, and is recognised word for word.

@@ -12,6 +12,6 @@ mouth.SAID.update(fits="ih", butter="uh", thursday="er", unpack="ae", treble="eh
 CHORDS = {"F": (29, [57, 60, 64, 67]), "F/A": (33, [60, 65, 67, 72]), "Bb": (34, [57, 62, 65, 69]), "Dm": (26, [57, 60, 65, 69]), "C": (36, [55, 60, 62, 67]), "Gm": (31, [58, 62, 65, 69])}
 PAGE = Path(__file__).with_name("song.txt")
 if PAGE.exists() and "PLACEHOLDER" not in PAGE.read_text():
-    SHEET = Sheet(PAGE, CHORDS, lead=.6, tail=13.0)
+    SHEET = Sheet(PAGE, CHORDS, lead=.15, tail=7.5)
     SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []

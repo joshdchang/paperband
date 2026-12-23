@@ -5,7 +5,7 @@
 A bank is a folder of made-up people singing one syllable at a time (raw goes from the people lane, or anything written the same way: NAME-*.wav beside NAME-*.json with
 {"start": s, "units": [[syllable, midi, seconds, which go, when], ..]}). Nobody in it is a real singer.
 
-What makes it a square and not a choir: straight notes, no vibrato, hard fronts, everybody a little early or late in their own way, some a few cents under, and nobody blending. Each person is one
+The first on a bench is somebody you can follow: nearer, a little late, holding on longest. The rest run out of breath and come back. What makes it a square and not a choir: straight notes, no vibrato, hard fronts, everybody a little early or late in their own way, some a few cents under, and nobody blending. Each person is one
 throat (size), one habit of time, one place on the bench, and never sings the same recording twice running."""
 import hashlib
 import json
@@ -24,7 +24,7 @@ from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
-CUSHION, VERSION = .4, 1  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 4  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -64,6 +64,8 @@ def bank(folder=str(PEOPLE), whole=.95):
             q = np.arange(int(len(x) / SR * GRID)) / GRID
             k = np.clip(np.searchsorted(clock, q), 0, len(p) - 1)
             p = p[k]
+            p = p - 12 * np.round((p - midi) / 12)  # the ear is an octave out now and then; what was asked for says which
+            p = np.where(np.abs(p - midi) < 2.5, p, np.nan)
             live = np.isfinite(p)
             if live.mean() < .4 or abs(np.nanmedian(p) - midi) > 1.5:
                 continue
@@ -92,6 +94,8 @@ class Seat:
     down: int
     seed: int
     hard: float
+    mouth: tuple = ()  # ((Hz, dB), ..): what this mouth does to every vowel
+    front: bool = False  # the one you can follow
 
 
 def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
@@ -100,7 +104,13 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
     who = (who,) if isinstance(who, str) else tuple(who)
     spread = rng.permutation(np.linspace(-1, 1, n)) if n > 1 else np.zeros(1)
     build = rng.permutation(np.linspace(-1, 1, n)) if n > 1 else np.zeros(1)
-    return [Seat((who[i % len(who)],), size * (1 + .075 * build[i]), rng.normal(-3, 11) * loose, rng.normal(.004, .017) * loose, float(np.clip(pan + wide * spread[i], -.95, .95)), float(rng.uniform(0, 1)), down[i % len(down)], seed * 100 + i, float(rng.uniform(.75, 1.15))) for i in range(n)]
+    out = []
+    for i in range(n):
+        first = i == 0 and n > 2
+        mouth = tuple((float(f * rng.uniform(.75, 1.3)), float(rng.uniform(-6, 6))) for f in (480, 1100, 2600))
+        late = float(np.clip(rng.normal(.006, .026), -.04, .06)) * loose
+        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .1) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first))
+    return out
 
 
 def sung(u, target, long, rng, scoop=0., size=1., cents=0.):
@@ -120,7 +130,7 @@ def sung(u, target, long, rng, scoop=0., size=1., cents=0.):
         when = np.where(t < fr, t, np.where(t < fr + keep, fr + (t - fr) * have / keep, end + (t - fr - keep)))
     when = np.minimum(when, len(u.y) / SR - .005)
     p = np.interp(when * GRID, np.arange(len(u.p)), np.where(np.isfinite(u.p), u.p, u.midi))
-    drift = np.interp(t, np.linspace(0, t[-1] + .01, 6), rng.normal(0, .07, 6))
+    drift = np.interp(t, np.linspace(0, t[-1] + .01, max(3, round(t[-1] / .11))), rng.normal(0, .13, max(3, round(t[-1] / .11))))
     want = target + cents / 100 + drift - scoop * np.exp(-np.maximum(t - u.on + .02, 0) / .045)
     if u.m is None:
         u.m = desk.marks(u.y.astype("d"), u.p)
@@ -128,7 +138,9 @@ def sung(u, target, long, rng, scoop=0., size=1., cents=0.):
     e = np.ones(len(y), "f")
     s = np.arange(len(y)) / SR
     stop = u.on + long
-    e *= np.interp(s, [0, .01, stop - .03, stop + tail * .7, stop + tail], [0, 1, 1, .12, 0]).astype("f")
+    front = .4 if u.syl in ("sol", "sha") else .8  # thirty people's s is a spray
+    swell = rng.uniform(.7, 1.15, 3)  # nobody leans on a note in the same place as his neighbour
+    e *= np.interp(s, [0, .01, u.on - .02, u.on + .02, u.on + .35 * long, stop - .03, stop + tail * .7, stop + tail], [0, front, front, *swell, .12, 0]).astype("f")
     return y * e
 
 
@@ -154,8 +166,18 @@ def _line(job):
         for t, p, d, syl, lean in row:
             p = p + seat.down
             u = last = choose(units, seat.who, syl.strip(".,!?"), p, last, rng)
-            y = sung(u, p, d * rng.uniform(.9, 1.0), rng, scoop if rng.random() < .4 else .12, seat.size, seat.cents)
-            when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .006) - u.on + .006 * seat.far
+            long, wait, odd = d * rng.uniform(.74, 1.04), 0., rng.random()
+            if seat.front:
+                long = d * 1.06
+            elif d > .6 and odd < .28:  # out of breath
+                long = d * rng.uniform(.4, .65)
+            elif d > .6 and odd < .4:  # was still breathing, and comes in on the same vowel after the others
+                wait = d * rng.uniform(.15, .35)
+                long -= wait
+            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size, seat.cents)
+            if seat.mouth:
+                y = fx(np.repeat(y[:, None], 2, 1).astype("f"), *(bell(f, g, 1.1) for f, g in seat.mouth))[:, 0]
+            when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .011) - u.on + .006 * seat.far + wait
             g = 20 * np.log10(seat.hard * rng.uniform(.88, 1.1)) + (0 if lean else -2.5)
             put(out[0], y, when, g - 4 * seat.far, seat.pan)
             put(out[1], y, when, g - 1, seat.pan * .6)
@@ -166,7 +188,7 @@ def _line(job):
     return out
 
 
-def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
+def side(s, rows, people, about=(), name=None, vol=-20, bright=10., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
     """(near, walls). walls: how loud the room is against the people, dB. about: what to hand bank()."""
     folder = Path(about[0]) if about else PEOPLE
     known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
@@ -189,7 +211,7 @@ def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=
     for (row, *_), y in zip(jobs, got):
         put(near, y[0], row[0][0] - CUSHION)
         put(far, y[1], row[0][0] - CUSHION)
-    near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2700, bright, .7), shelf(7000, 2), comp(-22, 2.5, 4, 80))
+    near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2900, bright, .75), shelf(7500, 1), comp(-22, 2.5, 4, 80))
     wet = room(far, rt, .62, dark)[: s.N] + .5 * room(far, .28, .3, 7500)[: s.N]
     wet = band(wet, 140, 9000)
     singing = np.abs(near).max(1) > 1e-3

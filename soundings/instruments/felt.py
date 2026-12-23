@@ -8,13 +8,29 @@ from . import instrument
 from .playing import FULL, RANGE, chords, nearest
 
 
+def pianist(notes, rng):
+    """The same notes under two hands: each hand comes down as one, a little off the other; the finger on the tune goes first and deepest, the inner ones behind it and lighter; time and weight wander from chord to chord instead of jumping."""
+    out, late, heavy = [], 0.0, 0.0
+    for _, _, _, chord in chords(notes):
+        late, heavy = 0.75 * late + rng.normal(0, 0.005), 0.7 * heavy + rng.normal(0, 0.05)
+        top = max(m for _, m, *_ in chord)
+        for left in (True, False):
+            hand = sorted((r for r in chord if (r[1] < 57) == left), key=lambda r: -r[1])
+            off = late + (rng.normal(-0.004, 0.007) if left and len(chord) > len(hand) else 0)
+            for i, (when, midi, long, v) in enumerate(hand):
+                behind = i and rng.uniform(0.004, 0.013) * i ** 0.6
+                light = 1.05 if midi == top and len(chord) > 1 else rng.uniform(0.76, 0.94) if i else 1.0
+                out.append((max(0.0, when + off + behind), midi, long, float(np.clip(v * light * np.exp(heavy), 0.03, 1))))
+    return sorted(out)
+
+
 @instrument("piano_felt")
 def felt(notes, seconds, seed=0, pedal=None, close=1.0):
     """Two sets of recordings from inside one piano: dampers down, and dampers up with every other string answering. The strip of felt takes the top off, more of it the softer the key goes
     down, so what the hands and feet do is nearly as loud as the note. pedal: [(down, up), ..] in seconds; [] never uses it. close: how much of the keys and pedal is heard."""
     rng, n = np.random.default_rng(seed), int(seconds * SR)
     out, turn = np.zeros((n, 2), "f"), {}
-    notes = sorted(notes)
+    notes = pianist(notes, np.random.default_rng([seed, 88]))
     if pedal is None:  # up as the harmony moves, which is when the left hand does, and down again just behind it
         moves = [t for i, (t, m, *_) in enumerate(notes) if m < 57 and (i == 0 or t - max([a for a, b, *_ in notes[:i] if b < 57], default=-9) > 0.55)] or [t for t, *_ in chords(notes)][::2]
         end = max((t + d for t, _, d, _ in notes), default=0) + 0.6

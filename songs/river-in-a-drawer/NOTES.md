@@ -42,10 +42,29 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
 7. **Whole song again** (the version with the loud breath). The miss at the end "caught me completely. The last few exposed notes feel like someone continuing to hum after everyone else has stopped". Bass "lovely". The held-back chorus two "woke me back up". Bad: the "shh"; "a children's puppet-show quality to some of it"; the high lead "a pinched buzz... cartoon squeak" at 0:37, 1:13, 1:58; 0:48 to 1:05 drifts; still not taken for a person. Next: a rounder top, wobble that differs from note to note, a verse two that changes shape.
 8. **The breath turned down, blind, against the version without it twice.** Still "a separate sound layered over the same instrumental-sounding voice", and last again. Taken out altogether; measured, the bursts between lines (up to 34 dB over the version before) are gone. Not heard by anybody since.
 
+### Turn two (the coordinator: dark before playground; "puppet-show" and "cartoon squeak" would sink it)
+
+Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar shorter. The last round has a low choir, a table, a far pair and seven more pairs.
+
+9. **Whole song** (one listener). The end "genuinely moved me. It feels like somebody left behind after all that activity". Still "comic and cute in places": "the ridiculous speed of the clattering", the huff, the bass bend "almost cartoonish", the thigh slaps "a comic sound effect demonstrating itself", the last rolls "almost motor-like", the hum "rubbery".
+10. **Voice, blind against turn one's, which was there twice.** The new low hum lost, clearly: "more like a muted horn". Measured, it was about ten dB short of records from 500 Hz up. Low is not the same as dull.
+   Changed: low throats swell under the first hands; the hands stop at eleven a second instead of twenty-four and are not tuned; no huff; the bass slides a half step instead of an octave; a heart instead of thighs; a brighter mouth that opens more, and steps between notes instead of slides; no rolls at the end.
+11. **Voice again, four versions, blind.** The brighter, stepping one lost ("saxophone-like") to turn one's sliding one ("a lovely expressive quality").
+12. **Whole song** (another listener). Verse two now "a change of feeling... rather lonely". The end "unexpectedly moving. The little voice coming back alone feels vulnerable". Bad: 0:37 "a small cartoon animal complaining through its nose"; claps "made me flinch"; from 1:52 "I started anticipating each repetition".
+13. **Three finishes of turn one's voice at the new low pitch, and the dark hum of round nine, blind.** The three could not be told apart and beat the dark hum: "I hear a person behind the phrasing, but I don't quite hear a person making the sound". The clearer of the three is used.
+   Changed: deep men an octave under the high "miss"; the sister takes the rule in chorus three; one bar of the last chorus belongs to the men and the hands; the hardest claps rounded off; earlier choruses held back so the last one arrives.
+14. **Whole song** (another listener). "The sudden absence of the knocks and that enormous low note made me lean in"; the end "the strongest feeling in the song for me". Not "childish" any more, but "a rubbery, almost cartoon trombone quality to the lead"; the bridge wandered; the last chorus cluttered. The bridge lost a bar and got a new second line and a heart; the last bars lost table and grain.
+15. **How she gets from note to note, three ways, blind.** No difference heard at all. So it is not the movement.
+16. **The tone itself, three ways, blind.** A mouth of its own for every word, and breath inside the note in puffs from the throat, beat the even tone, fairly confidently, at both strengths: "suggests someone humming", "a convincing singing gesture". Measured, the voice is within 2 dB of the records' range up to 8 kHz for the first time. This is the voice now.
+17. **Whole song** (another listener). "The bass arriving in that space felt unusually satisfying"; believed a person humming in the low passages. Bad: the short high "MISS!" was a "squeak... a novelty instrument being demonstrated"; the men's "la" "almost talking... quite funny at what otherwise feels like the big finish"; the hands "hollow wooden"; the lead "a kazoo" up high.
+   Changed: "MISS!" in the last line is low now; the men sing "ooh"; the clap's own bottle note is notched out and a thigh is a pat with no note in it; above two kilohertz her voice is mostly air; chorus two quieter and later, the last one wide open.
+
 ## Sounds used
 
 | Sound | Source | Licence |
 | --- | --- | --- |
 | All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/instruments/hands.py` | CC0 |
 | Fetched for this song | found/SOURCES.json | CC0 |
+| Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `soundings/voice/people.py` | see banks/README.md |
+| Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
 | Bass and kick | ours, `soundings/instruments/trapdoor.py` | ours |

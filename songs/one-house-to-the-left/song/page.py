@@ -1,15 +1,36 @@
 """The listening page: what it says and what it looks like. soundings page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
+from .band import lines, where
+from .method import AT, ROUNDS
 from .score import SCORE
 
-IDEA = "One or two sentences: what the song is, and that the voice is a stand-in humming the vowels."
-NAMES = dict(open="Opening", verse="Verse", lift="Lift", end="End")  # section: what to call it on the bar at the bottom
-# The words as a person reads them, one string per breath, in the order she sings them. "gar-den" marks the syllables of one word.
+IDEA = "Everybody on the street wakes up one house further along, every day. English church bells ring the pattern it follows, a Midwest emo band lives in it, and once in the whole song the two of them are next door. The voice is a stand-in humming the vowels."
+NAMES = dict(open="Look to", rounds="Rounds", v1="Monday", c1="Don't unpack", v2="The last house", c2="Don't unpack", cross="Passing", days="Counting walls", dodge="Next door", c3="Don't unpack", home="That's all", last="Stand")
 TEXT = dict(
-    verse=["This is where the words go.", "Say it like you'd say it.", "Leave some room to breathe,", "and then stop."],
-    lift=["Hold the long ones.", "Let the short ones run.", "Hold the long ones.", "Let it go."])
-MOMENTS = [("lift", 0, 0, "Say what to listen for here.")]  # (section, bar, beat, one plain sentence)
-# Colours and type belong to this song, not to the last one.
-LOOK = dict(ground="#101418", line="#2f3942", dim="#9aa7b0", text="#dfe6ea", bright="#ffffff", light="#ffffff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
-# Anything the picture needs from the music, in seconds. song/scene.js gets it as `cue`.
-CUE = dict(lift=SCORE.at(SCORE.S("lift")))
+    v1=["I woke up one house to the left.", "Whose coat is this?", "It fits.", "The dog looked up and let me.", "Your knife is still in the but-ter.", "Mon-day I was some-bo-dy's moth-er.", "I was good at it."],
+    c1=["Don't un-pack.", "I'm one house to the left.", "Don't un-pack.", "I'm one house to the left.", "Don't un-pack. Don't un-pack.", "Is it you yet?"],
+    v2=["There's no-bo-dy past the last house.", "You wait a day.", "You come back.", "I ran all night.", "It was one house.", "Are they kind to you?", "Do they salt it e-nough?"],
+    c2=["Don't un-pack.", "You're on-ly there till Thurs-day.", "Don't un-pack.", "I'm one house to the left.", "Don't un-pack. Don't un-pack.", "Is it you yet?"],
+    cross=["You went by in the night.", "I had my hand up.", "I said your name", "and the dog came."],
+    days=["Tues-day I bake the bread.", "Wednes-day I'm a wi-dow.", "It's qui-et.", "I leave the key in the door", "for who-ev-er I am.", "Three walls.", "Two walls."],
+    dodge=["It's Thurs-day.", "One wall.", "I can hear you run the bath.", "Un-pack."],
+    c3=["Don't un-pack.", "You're on-ly there till Thurs-day.", "Don't un-pack.", "I'm one house to the left.", "That was you.", "That was you.", "Don't un-pack. Don't un-pack.", "I'm one house to the left."],
+    home=["That's all.", "There's one house be-tween us."],
+    last=["Whose coat is this"])
+MOMENTS = [("rounds", 0, 0, "Six bells come down the scale; one guitar says the same six notes back."), ("c1", 0, 0, "Every line is two rows of six bells and the breath the ringers leave after them: thirteen beats."),
+           ("dodge", 1, 2, "The one place in the whole pattern where the two of them are side by side: they cross, step back, and cross."), ("home", 0, 0, "The bells have come back into order by themselves. She is not next door.")]
+LOOK = dict(ground="#1a1d1f", line="#3a4144", dim="#98a19f", text="#e6e4da", bright="#ffffff", light="#f3c969", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
+
+
+def _rows():
+    """Every row the tower rings: when it starts, and who is in which house."""
+    out = []
+    for name, rows in dict(rounds=[ROUNDS, None, ROUNDS, ROUNDS], **AT, home=[ROUNDS] * 3).items():
+        for r, row in enumerate(rows):
+            if row:
+                bar, beat = where(lines(name)[r // 2], 6 * (r % 2))
+                out.append([round(SCORE.at(bar, beat), 2), list(row)])
+    return out
+
+
+CUE = dict(first=SCORE.at(SCORE.S("v1")), beat=60 / 172, rows=_rows(), near=[SCORE.at(SCORE.S("dodge")), SCORE.at(SCORE.S("dodge") + 7)])

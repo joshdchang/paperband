@@ -4,27 +4,14 @@ import numpy as np
 from soundings import SR
 from soundings.world.field import found
 from soundings.sound import band, put, silence, trim
-from .band import MISSED
 from .score import SCORE as s
-
-
-def breath():
-    """Out through the nose, once, low and close: she has stopped, and she is still looking at you (FSD50K 430627, CC0)."""
-    out = silence(s.N)
-    y = band(found("breath", .15, .27), 300, 6500)
-    for at, long, g, up in ((.5, .26, -6, .74),):
-        k = np.arange(0, len(y) - 2, up)[: round(long * SR)]
-        z = np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f")
-        z = trim(z, .012, long * .6)
-        put(out, z / (z.std() + 1e-9) * .05, MISSED + at, g, .25)
-    return out
 
 
 def drawer():
     """The drawer (FSD50K 119141, CC0), in the bar where nobody sings."""
     out = silence(s.N)
     y = band(found("drawer", 1.93, 1.0), 90, 9000)
-    put(out, trim(y / (np.abs(y).max() + 1e-9) * .3, .05, .2), s.at(s.S("who", 6), 1), 0, 0)
+    put(out, trim(y / (np.abs(y).max() + 1e-9) * .3, .05, .2), s.at(s.S("who", 5), 1), 0, 0)
     return out
 
 
@@ -38,4 +25,4 @@ def house():
     return out
 
 
-PLAYERS = dict(breath=breath, drawer=drawer, house=house)
+PLAYERS = dict(drawer=drawer, house=house)

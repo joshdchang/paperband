@@ -27,6 +27,13 @@
   "page": "FSD50K, clip 107640",
   "title": "door-open.wav"
  },
+ "doorlatch": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "doorlatch.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_DOORS",
+  "title": "DOORHdwr_Short door latch_CS_USC"
+ },
  "fridge": {
   "by": "Snake16547",
   "file": "fridge.wav",
@@ -40,6 +47,13 @@
   "licence": "CC0 1.0",
   "page": "FSD50K, clip 383828",
   "title": "Opening Old Garage Door"
+ },
+ "gate": {
+  "by": "celadon_noise",
+  "file": "gate.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 399449",
+  "title": "cemeterygate16.aif"
  },
  "gendown": {
   "by": "ReadeOnly",
@@ -118,6 +132,13 @@
   "page": "FSD50K, clip 104000",
   "title": "Wood_Knocks_3.aif"
  },
+ "latches": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "latches.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Machines_2",
+  "title": "R18-26-Open and Close Latches on Wooden Case"
+ },
  "milkbottles": {
   "by": "waterboy920",
   "file": "milkbottles.wav",
@@ -145,5 +166,12 @@
   "licence": "CC0 1.0",
   "page": "FSD50K, clip 234304",
   "title": "Slidingdoor close.WAV"
+ },
+ "stove": {
+  "by": "adeluc4",
+  "file": "stove.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 125343",
+  "title": "wood stove latch.wav"
  }
 }

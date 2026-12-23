@@ -3,7 +3,7 @@ import numpy as np
 from scipy.signal import welch
 
 from soundings import SR
-from soundings.instruments.guitar import STANDARD, acoustic, electric, flattop, folk
+from soundings.instruments.guitar import STANDARD, acoustic, arm, driven, electric, flattop, folk, solid
 from soundings.instruments.guitar.family import KINDS, TUNED
 from soundings.score import Score
 from soundings.sound import band
@@ -118,3 +118,54 @@ def test_a_mandolins_tremolo_is_a_wrist_and_not_a_row_of_notes(monkeypatch):
     gaps, force = np.diff([e.start for e in got])[1:], np.array([e.force for e in got])
     assert 9 < 1 / np.median(gaps) < 14 and np.std(gaps) / np.mean(gaps) > .07
     assert force[len(force) // 2:][:6].mean() > 1.8 * force[2:8].mean()  # it swells
+
+
+def pitch(y, a, b, low, high):
+    return 69 + 12 * np.log2(loudest(y[round(a * SR):round(b * SR)], low, high) / 440)
+
+
+def test_a_bend_arrives_and_the_next_note_is_not_bent():
+    """The finger used to be still pushing for a quarter of a second into the next note on that string."""
+    y = solid.played(2 * SR, [(.1, [(0, 67), (.2, 67), (.35, 69)], .8, .8, 4, "pick"), (.9, 67, .8, .8, 4, "pick")], 1, STANDARD, late=0, uneven=0)
+    assert abs(pitch(y, .55, .88, 370, 460) - 69) < .2
+    assert abs(pitch(y, .93, 1.13, 370, 460) - 67) < .2
+
+
+def test_a_careful_page_is_not_played_evenly():
+    """Guitarists alone on records are 2 to 7 dB from one note to the next."""
+    y = solid.played(5 * SR, [(.1 + .2 * i, 60 + i % 3, .19, .6, 3, "pick") for i in range(22)], 2, thump=0)
+    size = [20 * np.log10(np.sqrt(np.mean(y[round((.13 + .2 * i) * SR):round((.25 + .2 * i) * SR)] ** 2))) for i in range(22)]
+    assert 1.2 < np.abs(np.diff(size)).mean() < 7
+
+
+def test_a_palm_makes_it_short():
+    size = lambda y, a, b: np.sqrt(np.mean(y[round(a * SR):round(b * SR)] ** 2))
+    free, palm = (solid.played(SR, [(.05, 48, .8, .7, 1, "pick", k)], 3, STANDARD, late=0, uneven=0, thump=0) for k in (0, .8))
+    assert size(palm, .5, .6) / size(palm, .06, .1) < .2 * size(free, .5, .6) / size(free, .06, .1)
+
+
+def test_the_arm_takes_every_string_with_it():
+    down = np.full(2 * SR // solid.STEP + 2, -1.)
+    y = solid.played(2 * SR, [(.1, 57, 1.5, .7, 3, "pick"), (.1, 45, 1.5, .7, 1, "pick")], 4, STANDARD, late=0, uneven=0, bar=down)
+    assert abs(pitch(y, .3, 1.3, 195, 235) - 56) < .15 and abs(pitch(y, .3, 1.3, 98, 118) - 44) < .15
+
+
+def test_a_chord_finds_its_strings():
+    assert solid.strings([41, 48, 53]) == [(0, 41), (1, 48), (2, 53)]
+    assert solid.strings([60], low=3) == [(3, 60)]
+    assert solid.strings([50, 57, 62, 66, 69, 74], (40, 45, 52, 57, 61, 66)) == [(0, 50), (1, 57), (2, 62), (3, 66), (4, 69), (5, 74)]
+
+
+def test_the_lead_leans_up_and_never_under_and_rocks_only_when_held():
+    s = Score(120, [("v", 2)], ["C", "C"], {"C": (36, [60, 64, 67])}, lead=.3, tail=1)
+    short, held = driven.sung(s, [(0, 0, 72, .5, .5), (0, 2, 74, 4, .5)])
+    assert np.ptp([m for t, m in short[1] if t <= short[2]]) < 1e-6
+    late = [m for t, m in held[1] if t > 1]
+    assert min(late) >= 74 - 1e-6 and .15 < np.ptp(late) < .5
+
+
+def test_the_wall_leaves_a_string_alone_and_ends_with_the_song():
+    s = Score(100, [("v", 1)], ["C"], {"C": (36, [60, 64, 67])}, lead=.2, tail=.5)
+    play = [(s.at(0, 0), 0, 0, [None, 48, 55, 60, 64, 67], .9, 1., "D"), (s.at(0, 2), 0, 2, [None, 48, 55, 60, 64, 67], .5, .1, "x")]
+    y = arm.stack(arm.strummed(s, play, np.zeros(s.N // arm.STEP + 2), STANDARD, 2), 2)
+    assert y.shape == (s.N, 2) and np.isfinite(y).all() and np.abs(y).max() > .01

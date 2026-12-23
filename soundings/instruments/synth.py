@@ -71,6 +71,8 @@ PATCHES = {
     # cold: 1981
     "sequence": Patch((("saw", 0, 0, 1), ("pulse", 0, -3, 1), ("pulse", -12, -8, 1)), voices=1, width=(.42, .05, .21), cutoff=480, track=.5, env=3.2, touch=1.5, res=.5, drive=.8, low=30, amp=(.002, .3, .5, .05), filt=(.001, .13, .1, .06), warm=.25, drift=1.6),
     "glass": Patch((("pulse", 0, 0, 1), ("saw", .06, -5, 1), ("sine", 12, -8, 1), ("sine", 24, -19, 1)), voices=1, wide=.5, width=(.42, .06, .23), cutoff=1150, track=.45, env=1.5, touch=1.4, res=.22, drive=.6, low=200, amp=(.009, 1.3, .62, .4), filt=(.006, .55, .28, .4), glide=.045, shake=(5, 4.9, .55), after="juno", drift=2.2),
+    # a lead with grain in it, for the tune everybody remembers
+    "singing": Patch((("pulse", 0, 0, 2), ("saw", .05, -3, 2), ("pulse", -12, -9, 1), ("sine", 12, -10, 1)), voices=1, detune=7, wide=.8, width=(.42, .06, .23), cutoff=900, track=.38, env=2.3, touch=1.4, res=.3, drive=.9, low=200, amp=(.012, 1.3, .62, .4), filt=(.012, .9, .35, .4), glide=.045, shake=(9, 5.1, .4), after="juno", drift=2.2),
     "machine": Patch((("saw", 0, 0, 1), ("saw", 12, -4, 1)), voices=49, detune=0, cutoff=3000, track=.25, env=0, touch=.5, res=.05, drive=.2, poles=2, low=230, amp=(.12, .1, 1, .6), filt=(.1, .1, 1, .5), feel=8, loose=.1, drift=.8, after="strings"),
     # warm
     "warm": Patch((("saw", 0, 0, 1), ("pulse", 0, -2, 1), ("pulse", -12, -9, 1)), width=(.5, .16, .37), cutoff=760, track=.5, env=1.5, touch=1.6, res=.24, drive=.6, low=70, amp=(.05, 1.2, .75, .55), filt=(.18, 1.2, .5, .6), after="juno", drift=3, warm=.1),

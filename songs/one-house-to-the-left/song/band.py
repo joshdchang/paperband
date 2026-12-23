@@ -49,7 +49,13 @@ def weave():
                         continue
                     if section == "v2" and b - s.S("v2") == 8:
                         continue
-                    out.append((s.at(b, q), k, NOTES[s.bars[b]][k - 1], hard * (1.12 if i == 0 else .9 if i % 2 else 1), i == 0))
+                    if section == "c3" and j == 0:
+                        continue
+                    if section == "cross" and j >= 3:
+                        v = .55  # somebody else is talking
+                    else:
+                        v = 1
+                    out.append((s.at(b, q), k, NOTES[s.bars[b]][k - 1], v * hard * (1.12 if i == 0 else .9 if i % 2 else 1), i == 0))
     return out
 
 
@@ -62,7 +68,7 @@ def player(mine, seed):
             continue
         late = .7 * late + rng.normal(0, .0035)
         under = any(a - .05 < t < a + d for a, d in sung)
-        out.append((t + late, m, 1.5, float(np.clip(v * (.86 if under else 1.05) * rng.uniform(.82, 1.12), .2, 1.1)), STRING[k], "tap" if rng.random() < .6 else "pull"))
+        out.append((t + late, m, 1.5, float(np.clip(v * ((.62 if s.section(s.where(t)[0])[0][0] == "c" else .8) if under else 1.08) * rng.uniform(.82, 1.12), .2, 1.1)), STRING[k], "tap" if rng.random() < .6 else "pull"))
     return out
 
 
@@ -71,6 +77,9 @@ def bedroom():
     b, out = s.S("rounds"), []
     for i in range(6):
         out.append((*where(b, 6 + i), BELLS[i + 1], 3.2, .8 - .03 * i))
+    for i, k in enumerate((1, 2, 3, 0, 5, 6)):  # and at the very end, with a house missing from the row: the one between them
+        if k:
+            out.append((*where(s.S("last"), 6 + i), BELLS[k], 4.5 if k == 6 else 3., .62 - .04 * i))
     return [(s.at(a, q), m, d, v, {69: 5, 67: 5, 65: 4, 64: 4, 62: 3, 60: 3}[m] if m not in (67, 64, 60) else {67: 4, 64: 3, 60: 2}[m], "pick") for a, q, m, d, v in out]
 
 
@@ -92,7 +101,25 @@ def left():
 
 
 def right():
-    return p.side(clean.tapped(s.N, player((2, 4, 5), 12) + dodge()[1], 12, "right", place=(.045, .12), blend=.45), .62)
+    return p.side(clean.tapped(s.N, player((2, 4, 5), 12) + dodge()[1], 12, "right", pickup="bridge", blend=.45), .62)
+
+
+# What the band has to say once the two of them have gone by each other: one tune, on one guitar, in octaves. (beat of the line, note, beats)
+AFTER = (((0, 77, 1.5), (1.5, 76, .5), (2, 74, 1.5), (3.5, 72, 1.5), (5, 74, 1), (6, 77, 2), (8, 81, 1.5), (9.5, 79, .5), (10, 77, 2)),
+         ((0, 81, 1.5), (1.5, 79, .5), (2, 77, 1.5), (3.5, 74, 1.5), (5, 76, 1), (6, 77, 1), (7, 79, 1), (8, 76, 2), (10, 72, 2)),
+         ((0, 74, 1.5), (1.5, 77, 1.5), (3, 81, 1), (4, 84, 2), (6, 81, 1), (7, 77, 1), (8, 79, 4.5)))
+
+
+def tune():
+    """Shoved hard, two strings at once with a dead one in between, the pick going through all three."""
+    rng, notes = np.random.default_rng(21), []
+    for line, bar in zip(AFTER, lines("cross")[3:]):
+        for q, m, d in line:
+            b, at = where(bar, q)
+            t, long = s.at(b, at) + rng.normal(0, .006), d * 60 / 172
+            v = float(rng.uniform(.85, 1.05))
+            notes += [(t, m - 12, long, v, 3, "pick"), (t + .006, m, long, v * .9, 5, "pick")]
+    return p.side(clean.tapped(s.N, notes, 21, "tune", drive=7), .12)
 
 
 RING = {"F": [41, 48, 53, 57, 60, 67], "F/A": [45, 53, 57, 60, 65, 67], "Bb": [46, 53, 58, 62, 65, 69], "Dm": [50, 57, 62, 65, 69, 76], "C": [48, 55, 60, 62, 67, 72], "Gm": [43, 50, 58, 62, 65, 69]}
@@ -110,4 +137,4 @@ def drums():
     return p.drums(s, page.drums(), kit="live", loose=.55, ghosts=.6)
 
 
-PLAYERS = dict(left=left, right=right, ring=ring, bass=bass, drums=drums)
+PLAYERS = dict(left=left, right=right, tune=tune, ring=ring, bass=bass, drums=drums)

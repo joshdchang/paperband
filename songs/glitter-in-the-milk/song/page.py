@@ -4,7 +4,7 @@ from .score import SCORE as s
 
 IDEA = ("Half past four in a milking barn. One of them has just come in from dancing and the other has been up since four. The eight milking machines, switched on one stall at a time, are the sequencer of a trance record; "
         "a pedal steel already has the tune the dancer came in humming. She only wants to know one thing. The voice is a stand-in humming the vowels, for you to sing over.")
-NAMES = dict(row="The machines", lean="Steel", floor="The floor", v1="Smoke", pre1="", c1="Was it loud", go="", v2="The stamp", pre2="", c2="Was it loud", ask="Hum it", hum="", open="Tomorrow", rise="On again", bed="", c3="Was it loud", c4="", off="Off")
+NAMES = dict(row="The machines", lean="Steel", floor="The floor", v1="Smoke", pre1="", c1="Was it loud", go="", v2="The stamp", pre2="", c2="Was it loud", ask="Hum it", hum="", open="Tomorrow", rise="On again", bed="", c3="Was it loud", sky="Hands up", c4="", off="Off")
 HOOK = ["Was it loud?", "Was it loud?", "Did an-y-bo-dy ask", "where I was?", "Loud."]
 TEXT = dict(  # a word before the bar line belongs to the section it leads into
     v1=["You smell like oth-er peo-ple's smoke.", "Shut the door, you're let-ting the dark in.", "Those are not boots.", "Hold this.", "No, with both hands.", "She won't let down for stran-gers."],
@@ -15,7 +15,7 @@ TEXT = dict(  # a word before the bar line belongs to the section it leads into
     c3=HOOK, c4=["It's still last night on you.", "There's glit-ter in the milk.", "Was it loud?", "Was it loud?"], off=["Drink that.", "Was it loud?"])
 MOMENTS = [("row", 0, 0, "The big door hits its post. Then the machines, one stall at a time, each a sixteenth behind the last."), ("lean", 0, 0, "A steel has the tune before she does. It is what the other one came in humming."),
            ("floor", 0, 0, "The floor they came from, arriving in a barn."), ("c1", 5, 0, "She doesn't ask it a third time. The steel does."), ("v2", 5, 3, "Your ear is on the cow."),
-           ("c2", 5, 0, "This time the one who was there hums it, and doesn't know."), ("open", 0, 0, "Everything that was switched on is off."), ("rise", 0, 0, "One stall at a time."), ("off", 4, 0, "The pump stops. It has been going since the first second."), ("off", 7, 2, "The bottle is empty.")]
+           ("c2", 5, 0, "This time the one who was there hums it, and doesn't know."), ("open", 0, 0, "Everything that was switched on is off."), ("rise", 0, 0, "One stall at a time, and somebody opens up the pump."), ("c3", 0, 0, "So this is what it was like."), ("sky", 4, 0, "The steel goes over the top of it like a second singer."), ("off", 4, 0, "The pump stops. It has been going since the first second."), ("off", 7, 2, "The bottle is empty.")]
 LOOK = dict(ground="#0b0d12", line="#2a2f38", dim="#98a0ab", text="#e6e4dc", bright="#ffffff", light="#ffd9a0", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
 
 

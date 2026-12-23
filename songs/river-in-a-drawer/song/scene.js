@@ -13,7 +13,7 @@ const scene = (() => {
     const lit = 118 + 100 * light, k = g.createLinearGradient(-22, 0, 12, 0); k.addColorStop(0, '#1d1815'); k.addColorStop(1, `rgb(${lit + 40},${lit},${lit * .76})`);
     const a = g.createLinearGradient(-130, 120, 0, 40); a.addColorStop(0, '#0d0e10'); a.addColorStop(.55, '#2a221d'); a.addColorStop(1, `rgb(${lit * .95},${lit * .7},${lit * .53})`);
     g.fillStyle = a; g.beginPath(); g.moveTo(-9, 38); g.bezierCurveTo(-24, 66, -70, 118, -190, 215); g.lineTo(-150, 262); g.bezierCurveTo(-52, 150, -8, 100, 9, 44); g.fill(); // forearm
-    g.fillStyle = '#14181c'; g.beginPath(); g.moveTo(-62, 106); g.quadraticCurveTo(-40, 122, -32, 142); g.lineTo(-170, 290); g.lineTo(-230, 236); g.fill(); // sleeve
+    g.fillStyle = '#14181c'; g.beginPath(); g.moveTo(-62, 106); g.quadraticCurveTo(-40, 122, -32, 142); g.lineTo(-520, 760); g.lineTo(-900, 760); g.fill(); // sleeve
     g.rotate(-.05 + bend); g.fillStyle = k;
     g.beginPath(); g.moveTo(-10, 42); g.bezierCurveTo(-16, 24, -13, 8, -11, -6); g.bezierCurveTo(-11, -26, -8, -42, -4, -56); g.quadraticCurveTo(0, -64, 3, -55); g.bezierCurveTo(6, -36, 6, -20, 6, -6); g.bezierCurveTo(12, 6, 13, 24, 9, 44); g.quadraticCurveTo(2, 60, -10, 42); g.fill(); // heel to fingertips
     g.beginPath(); g.moveTo(-3, 24); g.bezierCurveTo(6, 10, 9, -4, 13, -17); g.quadraticCurveTo(18, -22, 19, -14); g.bezierCurveTo(18, 4, 14, 20, 6, 32); g.fill(); // thumb
