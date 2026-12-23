@@ -1,5 +1,5 @@
-"""The man. Nobody was recorded for him. Two young men who are not singers read a few plain sentences into a microphone for the VCTK corpus (CC BY 4.0): one from Toronto, one from Dublin. Three of
-those sentences, one man, the other, and the first again, are all the model is ever given, and it is told they are one man. So he has no singing lessons in him, and he is neither of them.
+"""The man. Nobody was recorded for him. A young man from Toronto who is not a singer read a few plain sentences into a microphone for the VCTK corpus (CC BY 4.0). Four of them, in which he sounds
+awake, are all the model is ever given, played a little slowly, so that his chest, his throat and his voice are all that much bigger. One throat, whole; and not that man's.
 
     from soundings.person.who import him
     engine.lead(s, TUNE, who=him())
@@ -7,7 +7,8 @@ those sentences, one man, the other, and the first again, are all the model is e
 python -m soundings.person.who              make him again from the free recordings, from nothing
 python -m soundings.person.who far A.wav    how like a take of him is to each of the 47 men of VCTK, next to how like two strangers are
 
-He has one manner. The words and the notes tell him when to be quiet; no example does. Everybody made from trained singers was turned down: "singery, like music theatery instead of raw folksy"."""
+He has one manner. The words and the notes tell him when to be quiet; no example does. Everybody made from trained singers was turned down: "singery, like music theatery instead of raw folksy".
+He was two men in turn for a day: "thin, hazy, hollow, almost doubled", the largest part of what made him a robot. The model needs one body to sing with."""
 import io
 import json
 import re
@@ -19,17 +20,18 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile as sf
 
-from .. import SR, VOICES
+from .. import VOICES
 from . import Example, Singer
 
 REFS, HIS = VOICES / "refs", VOICES / "him"
 SET = "https://datashare.ed.ac.uk/server/api/core/bitstreams/535f4286-e54c-4038-838c-a02285e32cb2/content"  # VCTK 0.92, eleven gigabytes, CC BY 4.0
-SAID = (  # (who_sentence, its first and last sample, every word of it as it sounds and when it is said after the first sample), in the order he is made of them
-    ("p363_026", 38140, 139287, "EH1-V-R-IY0-W-AH2-N .230 .590  IH1-Z .590 .710  T-EY1-K-IH0-NG .710 1.070  AH0 1.070 1.150  B-R-EH1-TH 1.150 1.470  AH0-N-D 1.470 1.570  W-EY1-T-IH0-NG 1.570 1.950"),
-    ("p245_105", 25540, 161684, "W-IY1 .224 .404  F-EH1-L-T .404 .674  AE1-T .884 .964  DH-AH0 .964 1.104  M-OW1-M-AH0-N-T 1.104 1.454  IH1-T 1.764 1.864  W-AA1-Z 1.864 2.004  N-AA1-T 2.004 2.204  "
-                                "P-AA1-S-AH0-B-AH0-L 2.204 2.674"),
-    ("p363_092", 35217, 136302, "IH1-T .228 .308  W-AA1-Z .308 .448  DH-AH0 .448 .568  T-ER1-N-IH0-NG .568 .908  P-OY1-N-T .908 1.168  AH1-V 1.168 1.248  DH-AH0 1.248 1.388  AE2-F-T-ER0-N-UW1-N 1.388 1.949"),
+SAID = (  # (who_sentence, its first and last sample, every word of it as it sounds and when it is said after the first sample)
+    ("p363_310", 30413, 129601, "DH-AH0 0.211 0.311  F-IH1-G-Y-ER0-Z 0.311 0.612  AA1-R 0.612 0.732  B-AE1-D 0.732 1.114  B-AH1-T 1.114 1.234  N-AA1-T 1.234 1.394  DH-AE1-T 1.394 1.595  B-AE1-D 1.595 1.916"),
+    ("p363_195", 35387, 120313, "W-AY1 0.211 0.372  IH1-Z 0.372 0.453  HH-IY1 0.453 0.573  N-AA1-T 0.573 0.714  F-AY1-T-IH0-NG 0.714 1.016  F-AO1-R 1.016 1.136  DH-AH0 1.136 1.297  Y-UW1-N-Y-AH0-N 1.297 1.618"),
+    ("p363_398", 35247, 129657, "AY1-M 0.211 0.351  R-IH1-L-IY0 0.351 0.572  L-UH1-K-IH0-NG 0.572 0.833  F-AO1-R-W-ER0-D 0.833 1.134  T-UW1 1.134 1.234  S-IY1-IH0-NG 1.234 1.475  DH-AH0 1.475 1.556  F-AY1-T 1.556 1.806"),
+    ("p363_325", 32379, 110885, "W-AA1-Z 0.212 0.354  DH-IH1-S 0.354 0.535  EH1-L-AH0-M-AH0-N-T 0.535 0.899  AO1-L-W-EY2-Z 0.899 1.161  DH-EH1-R 1.161 1.403"),
 )
+SLOW = .94  # how fast he is played. At .98 what he sings is still .44 like the man who talked (two strangers: under .41); at .94 it is .25
 MEN = "226 227 232 237 241 243 245 246 247 251 252 254 255 256 258 259 260 263 270 271 272 273 274 275 278 279 281 284 285 286 287 292 298 302 304 311 315 316 326 334 345 347 360 363 364 374 376".split()
 
 
@@ -144,18 +146,8 @@ def sentence(path, first, last):
 
 
 # him
-def record(y, sr, much=1.):
-    """The same talking with the balance of a finished record instead of a microphone in a booth: less under 300 Hz, more the higher it goes, as loud as before. Five broad bands, the same for whoever
-    talks, set by the middle of four records by four different men; nobody's own sound is in them. The model sings as brightly as it is spoken to."""
-    from ..sound import bell, fx, shelf
-    x = _at(np.stack([y, y], 1).astype("f"), sr, SR)
-    z = fx(x, bell(180, -4 * much, .6), bell(700, 2 * much, .7), bell(1500, 5 * much, .7), bell(3000, 9 * much, .6), shelf(5500, 8 * much))
-    z = _at(z * np.sqrt((x ** 2).mean() / (z ** 2).mean()), SR, sr)[:len(y), 0]
-    return z * min(1, .9 / abs(z).max())
-
-
-def make(name="him", said=SAID, much=1., between=.1):
-    """Him, from nothing but the free recordings. much: how far towards a record's balance; 0 leaves the talking as it was."""
+def make(name="him", said=SAID, slow=SLOW, between=.1):
+    """Him, from nothing but the free recordings. The talking is left as dull as the booth it was said in: the model sings that well, and what a record adds is added afterwards (desk.forward)."""
     ys, rows, at = [], [], 0.
     for path, (_, first, last, words) in zip(fetch([q[0] for q in said]), said, strict=True):
         y, sr = sentence(path, first, last)
@@ -164,7 +156,8 @@ def make(name="him", said=SAID, much=1., between=.1):
         ys += [y, np.zeros(int(between * sr))]
         at += (len(y) + len(ys[-1])) / sr
     y = np.concatenate(ys[:-1])
-    y = y / abs(y).max() * .7
+    y = _at(y / abs(y).max() * .7, sr * slow, sr)
+    rows = [(a / slow, z / slow, w) for a, z, w in rows]
     f0 = pitch(y, sr)
     m, sung = midi(f0), []
     usual = note = np.nanmedian(m)
@@ -174,7 +167,7 @@ def make(name="him", said=SAID, much=1., between=.1):
         here = m[int(a * 50):max(int(a * 50) + 1, int(z * 50))]
         note = np.nanmedian(here) if np.isfinite(here).sum() > 2 else note
         sung.append((a, z, w, int(round(note))))
-    return keep(REFS, name, record(y, sr, much) if much else y, sr, entry(name, sung, f0))
+    return keep(REFS, name, y, sr, entry(name, sung, f0))
 
 
 def him():

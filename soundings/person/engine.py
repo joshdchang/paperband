@@ -49,7 +49,7 @@ SLOTS = 1 if MAC else 2  # how many sing at once
 FRAME = .02  # the model thinks fifty times a second
 AT = 24000  # and answers in this
 BEFORE, AFTER = .3, .35  # silence round a piece, so he can breathe in and let go
-LONGEST = 10.  # seconds he sings in one go
+LONGEST = 40.  # seconds he sings in one go. Ten was the largest part but one of what made him a machine: every line was another man starting again
 SPLICE = .06  # a gap shorter than this is not a gap, it is a join
 LOUD = -22  # as close.lead hands a song its singer
 

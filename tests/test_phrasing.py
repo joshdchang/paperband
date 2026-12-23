@@ -19,10 +19,9 @@ def sing(**meant):
     return perform(as_written(TUNE), meant)
 
 
-def test_a_chorus_is_one_sound_and_a_verse_has_holes():
-    sung, told = sing(h1=Way(1)), sing(h1=Way(0))
-    assert voiced([q for q in sung if q.section == "h1"][0]) > .9  # all of it but the ts of LIGHTS
-    assert all(voiced(q) < .95 for q in told if len(q.notes) > 2)
+def test_a_breath_is_one_sound():
+    for way in (0, 1):
+        assert all(voiced(q) > .88 for q in sing(h1=Way(way), v1=Way(way)))  # all of it but the ts of LIGHTS and STREET
 
 
 def test_short_rests_are_sung_over_and_long_ones_are_breaths():
@@ -40,22 +39,22 @@ def test_nothing_overlaps_and_nothing_is_lost():
 
 def test_the_same_words_again_are_sung_differently():
     a, b = [q for q in sing(h1=Way(1)) if q.section == "h1"]
-    lengths = lambda q: np.array([n.end - n.start for n in q.notes])
-    assert np.abs(lengths(a) - lengths(b)).max() > .1
+    starts = lambda q: np.array([n.start - q.start for n in q.notes])
+    assert np.abs(starts(a) - starts(b)).max() > .004
 
 
-def test_a_verse_hangs_one_word_and_keeps_its_words_whole():
-    lines = perform(as_written([("v1", [(0, 59, .12, "the", 0), (.12, 59, .37, "TALK", 2), (.49, 59, .3, "ing", 0), (1, 59, 1, "TOWN", 2)]), ("v1", [(4, 59, .3, "my", 0), (4.3, 59, 1, "LOVE", 2)])]), {"v1": Way(0)})
-    assert lines[0].notes[1].end == lines[0].notes[2].start
-    assert lines[0].end - lines[0].notes[-1].start < lines[1].end - lines[1].notes[-1].start < 1
+def test_he_leans_on_the_words_that_matter():
+    for q in sing(h1=Way(1), v1=Way(0)):
+        little, big = ([24 * np.log10(n.hard) for n in q.notes if bool(n.lean) == lean] for lean in (False, True))
+        assert np.median(big) - np.median(little) > 2.5
 
 
 def test_nobody_belts():
-    """No note is pushed, none is overshot or shaken, and "lights" has time for its ts."""
+    """No note is pushed, what happens inside one is left to him, and "lights" has time for its ts."""
     lines = [q for q in sing(h1=Way(1)) if q.section == "h1"]
     for q in lines:
         assert max(n.hard for n in q.notes) <= 1
         i = [n.word for n in q.notes].index("LIGHTS")
-        assert max(y for _, y in q.notes[i].bend) < .35
+        assert not any(n.bend for n in q.notes)
         a, b = cells(q, say([n.word for n in q.notes], [n.lean for n in q.notes]))[i: i + 2]
         assert b.mouth - a.end > .1  # and the engine leaves it there

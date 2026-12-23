@@ -1,4 +1,6 @@
 """Joining and finishing a voice, on a made-up one: pulses through two resonances, so what was asked for is known exactly."""
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -132,3 +134,12 @@ def test_bringing_him_forward_leaves_him_his_chest(up):
         f, e = np.fft.rfftfreq(len(v), 1 / SR), np.abs(np.fft.rfft(v)) ** 2
         return 10 * np.log10(e[f < 2.4 * 440 * 2 ** ((52 + up - 69) / 12)].sum() / e.sum())
     assert chest(x) > chest(y) - 4
+
+
+def test_a_word_he_leans_on_is_louder_when_everything_is_done():
+    """Words that are all told to be as hard as each other are left as he sang them: Josh's own are."""
+    y, h = voice(ROWS, 2), heard("a", voice(ROWS, 2))
+    assert desk.weigh(y, 0, h.said) is y
+    said = [Said(replace(s.note, hard=k), 0, s.start, s.end, 1., 0.) for s, k in zip(h.said, (1, .65, 1))]
+    x, size = desk.weigh(y, 0, said, 1.), lambda v: np.array([20 * np.log10(v[int((a + .1) * SR): int((z - .1) * SR)].std()) for a, z, _ in ROWS])
+    assert (size(x)[[0, 2]].mean() - size(x)[1]) == pytest.approx(-24 * np.log10(.65), abs=1)

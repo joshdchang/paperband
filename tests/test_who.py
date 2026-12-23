@@ -21,7 +21,7 @@ def two(monkeypatch, tmp_path):
     monkeypatch.setattr(who, "fetch", lambda names: [tmp_path / f"{n}.wav" for n in names])
     monkeypatch.setattr(who, "REFS", tmp_path / "refs")
     said = "AA1 .1 .7  OW1 .7 1.6"
-    return who.make(much=0, said=(("one", int(.4 * SR), 2 * SR, said), ("two", int(.4 * SR), 2 * SR, said)))
+    return who.make(slow=1, said=(("one", int(.4 * SR), 2 * SR, said), ("two", int(.4 * SR), 2 * SR, said)))
 
 
 def test_the_model_can_read_him(two):
@@ -51,9 +51,10 @@ def test_every_word_he_is_made_of_is_inside_its_recording_and_in_order():
     assert {q[0][1:4] for q in who.SAID} <= set(who.MEN)
 
 
-def test_a_records_balance_is_brighter_and_no_louder_and_keeps_the_timing():
-    y = np.random.default_rng(1).normal(size=SR) * .05
-    z = who.record(y, SR)
-    share = lambda x, a, z: (abs(np.fft.rfft(x)[a:z]) ** 2).sum() / (abs(np.fft.rfft(x)) ** 2).sum()
-    assert len(z) == len(y) and z.std() == pytest.approx(y.std(), rel=.02)
-    assert share(z, 2000, 4000) > 1.5 * share(y, 2000, 4000) and share(z, 100, 300) < share(y, 100, 300) / 2
+def test_played_slowly_he_is_lower_and_longer_and_his_words_are_still_where_he_says_them(two, tmp_path):
+    slow = who.make("slow", said=(("one", int(.4 * SR), 2 * SR, "AA1 .1 .7  OW1 .7 1.6"),), slow=.891)  # two semitones
+    e = json.loads(slow.notes.read_text())[0]
+    ends = np.cumsum(np.array(e["duration"].split(), float))
+    said = [(int(p), round(float(z), 2)) for w, p, z in zip(e["phoneme"].split(), e["note_pitch"].split(), ends) if w != "<SP>"]
+    assert said == [(46, pytest.approx(.7 / .891, abs=.02)), (46, pytest.approx(1.6 / .891, abs=.02))]
+    assert sf.info(slow.wav).duration == pytest.approx(1.6 / .891, abs=.02)

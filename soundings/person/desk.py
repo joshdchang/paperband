@@ -37,9 +37,9 @@ FOLK = dict(left=(-.3, -7.5, .25), right=(.3, -7.5, .25), up=(-.5, -7, .5), up2=
 PLACES["high"] = (.1, -15, .7)
 # how each kind is finished, first for a verse and then for a chorus; dB unless it says otherwise
 KINDS = dict(
-    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5, loose=LOOSE, tune=.75, ride=.65, front=0),
-    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, -1.5), box=(-.5, -1.5), edge=(-.5, -.5), top=(-1, -1.5), warm=(.3, .4), under=(-20, -18), squeeze=1.35, near=(-20, -17), plate=(-40, -36), slap=None, breath=-19., lips=-9, gap=.3, air=None, lift=4., loose=.6, tune=.3, ride=.15, front=.8))
-# tune: how much of every note is put right. ride: how much of every word is brought to one level. A man who can't do either of those perfectly is what "raw" is: with both at pop's settings the first man for this song was "too singery, like music theatery instead of raw folksy"
+    pop=dict(places=PLACES, thin=(60, 105), chest=(-1.5, -3.5), box=(0, -1.5), ring=0, edge=(1, 2.5), top=(1, 2.5), warm=(.35, .75), under=(-9, -6), squeeze=2., near=(-22, -21), plate=(-25, -16), slap=(-30, -24), breath=-21., lips=-15, gap=.05, air=-3., lift=1.5, loose=LOOSE, tune=.75, ride=.65, front=0),
+    folk=dict(places=FOLK, thin=(55, 65), chest=(.5, -1.5), box=(-.5, -1.5), ring=0, edge=(-.5, -.5), top=(-1, -1.5), warm=(.3, .4), under=(-20, -18), squeeze=1.35, near=(-20, -17), plate=(-40, -36), slap=None, breath=-19., lips=-9, gap=.3, air=None, lift=4., loose=.6, tune=.3, ride=.15, front=.8))
+# ring: dB around 1100 Hz, where a man who sings out has most of his voice and one who hums has least. tune: how much of every note is put right. ride: how much of every word is brought to one level. A man who can't do either of those perfectly is what "raw" is: with both at pop's settings the first man for this song was "too singery, like music theatery instead of raw folksy"
 LATE = dict(high=.012, left=.011, right=.017, up=.014, up2=.021, top=.018, top2=.024, low=.008, whisper=.004)  # seconds each one comes after him. Exactly together they stop being people: a listener heard "a hollow, chorused sound"
 SIZE = dict(high=.97, left=1.035, right=.965, up=.94, up2=1.05, top=.95, top2=1.06, low=1.04)  # each of them is built a little differently, or five of him are heard as one of him through an effect
 
@@ -304,6 +304,25 @@ def ride(y, at, said, strength=.65, breath=-21.):
     return y * grow(db(gaussian_filter1d(curve, 5)), len(y))
 
 
+def weigh(y, at, said, much=.7):
+    """Which words he means. Every hand on the fader brings his words closer together, and after four of them "the" was 1 dB under "stay": a listener heard "equal weight on each syllable". On the four records a little word is
+    4 to 8 dB under the one it leads to. So this comes last, and puts each word where its note says (hard), counted from the rest of its line. Notes that say nothing (all of them 1) are left as he sang them."""
+    if all(abs(s.note.hard - said[0].note.hard) < .01 for s in said):
+        return y
+    e, c = power(y, 80, 6000, .02), np.arange(len(y) // 240) / GRID + at
+    t, g = [], []
+    for j in sorted({s.line for s in said}):
+        some = [s for s in said if s.line == j]
+        has = np.array([dB(np.percentile(e[k], 80)) if (k := (c > s.start) & (c < max(s.end, s.start + .06))).any() else np.nan for s in some])
+        want = np.array([24 * np.log10(max(s.note.hard, .1)) for s in some])
+        off = (want - np.nanmedian(want)) - (has - np.nanmedian(has))
+        for s, x in zip(some, np.nan_to_num(off)):
+            t += [s.start, max(s.end - .04, s.start + .03)]
+            g += [float(np.clip(much * x, -6, 4))] * 2
+    k = np.argsort(t, kind="stable")
+    return y * grow(db(gaussian_filter1d(np.interp(c, np.array(t)[k], np.array(g)[k]), 5)), len(y))
+
+
 def warm(y, drive=1.0):
     """A little of a hot tape: loud vowels grow a second and a third harmonic, quiet ones hardly do."""
     k = db(held(y)) * 5
@@ -404,7 +423,7 @@ class Vocal:
         y = ride(y, at, said, how["ride"], how["breath"])
         y = soften(y)
         x = np.stack([y, y], 1)
-        x = fx(x, pb.HighpassFilter(how["thin"]), pb.HighpassFilter(how["thin"]), bell(210, how["chest"] / max(self.close, .3), .8), bell(420, how["box"], .9))
+        x = fx(x, pb.HighpassFilter(how["thin"]), pb.HighpassFilter(how["thin"]), bell(210, how["chest"] / max(self.close, .3), .8), bell(420, how["box"], .9), *([bell(1100, how["ring"], .6)] if how["ring"] else []))
         x = fx(x, comp(-24, how["squeeze"], 18, 140))  # three gentle hands instead of one hard one
         y = warm(x[:, 0], how["warm"])
         x = np.stack([y, y], 1).astype("f")
@@ -413,6 +432,7 @@ class Vocal:
         x = fx(x, bell(3000, how["edge"], .7), shelf(8000, how["top"]), comp(-20, 1.4 if how["slap"] is None else 1.6, 30, 200))
         y = soften(x[:, 0], .75, -11)
         y = y if how["air"] is None else air(y, how["air"])
+        y = weigh(y, at, said) if self.how["front"] else y
         y = y * db(-22 - held(y))
         self.put("dry", y, at)
         c = np.arange(len(y) // 240) / GRID + at
