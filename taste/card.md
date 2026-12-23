@@ -9,6 +9,7 @@ One person is going to hear these. This is what that person has said about music
 - A small tune that surprises once and stays in the head. Things that change as they come back.
 - Instruments that sound touched by a person: close wooden guitar, cello, soft bells, a slow swell behind a voice, other voices arriving as a line lets go.
 - A soft voice that phrases like somebody meaning it. It does not have to sound real.
+- Real instruments carrying the tune in place of a singer, close and plain, as if they had the words. Never like an orchestra: one player near you, not a film score. They will sing over it themselves one day.
 - Risks. A strange idea that half works beats a neat one. But the sound stays full and beautiful whatever the idea is: strange words over a warm, wide, generous band.
 
 **Can't stand**

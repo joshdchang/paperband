@@ -14,7 +14,9 @@ Josh's songs, written as code. Read `skills/make-song/SKILL.md` before touching 
 
 ## Rules
 
-- The voice is a stand-in that hums the vowels. Never a recording of a real singer.
+- Real instruments carry the tune where he will sing one day, in every song. Josh, 23 Dec 2026: "from now on i want all our songs to use the real instruments to substitute for the voice, in a really refined great way
+  such that it does not sound too orchestral and i can sub out later for my own voice recording. you may use the realistic voice model to test out timings and phrasing with the listener and to help teach me how to sing it."
+  So `sung_by("told", ...)` or an instrument, on the voice bus and nowhere else. No hum and no made-up singer in what he is given as the song. Never a recording of a real singer.
 - Reference recordings are measured, never sampled. They live in `private/`, which git ignores. Never commit audio.
 - Recreating the sound of an instrument from songs is the work, not a risk to be careful about: listen to several, measure how it is struck, blown and mixed, and build our own. Josh, 23 Dec 2026: "It's not copyright
   infringement to listen to the sounds of an instrument in a song and try to recreate it on your own. That is what we are doing here. We are taking multiple songs as reference here." When free recordings sound fake, build it this way before leaving it out.

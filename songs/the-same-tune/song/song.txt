@@ -1,0 +1,34 @@
+# The Same Tune. Not a song: one tune that every instrument sings, so that they can be told apart and set beside each other. soundings read verse
+# A quick low verse that talks, a chorus that opens up and holds, an ending said quietly. The words are there because an instrument that carries a tune plays the words.
+bpm 104
+key D
+middle 50
+form open 1, verse 8, lift 8, end 4
+
+== open 1
+chords   D
+pick     l.2.3.2.l.2.3.2.
+
+== verse 1-8
+chords   D|D/F#|G|D|Bm|G|Em|A
+sing     ..3-5---3-2-3---|....2-1-2---....|..3-5---6-5-3---|....2-3-1---....|..3-5---3-2-3---|1'----7-5-------|..6-5-3-2---3-2-|1-2---------5-6-
+words    i LEFT the LIGHT ON in the BARN the HAY is still WARM from the DAY and ALL of it's SLOW COME and SEE what the RAIN did to the ROAD ~ would you
+pick     l.2.3.2.l.2.3.2.|%|%|%|%|%|%|%
+kick     7.......5.......|%|%|%|%|%|%|7.......5...6...
+bass     r-------r-------|%|%|%|%|%|%|r-------r---r---
+
+== lift 1-8
+chords   D|A/C#|Bm|G|D|A/C#|G|Gm
+sing     3'------2'1'2'--|5-------....5-6-|1'------7-1'-3'-|2'1'6-------5-6-|3'------2'1'5'--|3'--2'------....|....6-1'2'--1'6-|1'--------------
+words    ROLL me back DOWN SLOW like a HILL when the GRASS is still WET let me GO as you LIKE i KNOW no BOD y's at the GATE
+pick     l.2.3.2.l.2.3.2.|%|%|%|%|%|%|l...............
+strum    D...d.uuD...d.u.|%|%|%|%|%|%|D---------------
+kick     9.....6.9...6...|%|%|%|%|%|%|9...............
+snare    ....6.......6...|%|%|%|%|%|%|................
+bass     r---r-r-r---r-r-|%|%|%|%|%|%|r---------------
+
+== end 1-4
+chords   D|G|D|D
+sing     ..3-5---3-2-3---|....2-1-6,--....|........2-3-1---|------------....
+words    i LEFT the LIGHT ON in the BARN COME and SEE
+pick     l.2.3.2.l.2.3.2.|%|l.2.3...........|l...............

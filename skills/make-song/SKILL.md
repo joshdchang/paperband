@@ -240,17 +240,21 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
   where they breathe. A pattern looped unchanged is the fastest way to boring.
 - Hits land on the grid; feel comes from a few milliseconds and from strength.
 
-**The voice** is a stand-in, and never a recording of a real singer: he has ruled it out.
-**The lead is the soft hum**, `sung_by("hum", ...)`, the one he loves in Stay Till the Static. On 23 Dec
-2026 he heard eight songs led by made-up singers and whispers: "Most of the voices are super creepy."
-Listeners had scored those singers 6 to 8 of 10 for being a person, so that score says nothing
-about whether he will like one. Don't send him a made-up singer or a whisper again unless he asks.
-Choose the key so the hum is warm: the same passage over plain chords, as written, three and five lower.
-For the hum, aim for pretty and clear. A brighter singer with clearer consonants lost to it in
-four blind comparisons out of four, and the older `choir` reads as a buzzy horn. A clear, high
-voice with no body under it is "grating": keep the soft hum and its low shadow leading, and let
-the open mouth only say which vowel. Letting an instrument or other voices join as she lets go
-of a line was rated highest of anything tried.
+**Instruments sing the tune.** "From now on i want all our songs to use the real instruments to substitute for the voice, in a
+really refined great way such that it does not sound too orchestral and i can sub out later for my own voice recording."
+(23 Dec 2026.) So the words are still written first, and the instrument plays the words: leaned on, thrown away, breathed.
+
+- `sung_by("told", s, TUNE, HOW)` in `voice.py` is several instruments heard as one singer and came first of five in a blind test;
+  any instrument's name works too, and `{"v1": "piano_felt", "c1": "told"}` hands the tune over. Cast them as you would a singer.
+- **Not orchestral:** one player, close, in a small room; little vibrato and late; notes let go like words; no hall, no swell on every
+  long note, no tune in octaves. A cello with a chorus to itself was "a dramatic score".
+- **It lifts out:** whoever carries the tune is on the `voice` bus and nobody else in the band plays her line, so `mix final` leaves a band
+  that is whole and has room for one man. Choose key and breath for him.
+- **The made-up singers are tools:** "to test out timings and phrasing with the listener and to help teach me how to sing it."
+  Let one say the words over the band, ask a listener which stress is wrong and which line trips, fix the page; later the same
+  render is his teacher on the singing page (`soundings loops`). Never in the song he is given: "Most of the voices are super creepy."
+- Older songs have the soft hum, `sung_by("hum", ...)`, in that place. Letting an instrument join as she lets go of a line was
+  rated highest of anything tried then; it still works when one instrument lets go and another answers.
 
 **The song comes before the simulation.** "The goal is maximal song quality at the end of the day, and that can often
 be through high quality human simulations but we can also do our own thing." A person's unevenness is only worth having when it
