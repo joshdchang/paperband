@@ -5,7 +5,7 @@ from functools import lru_cache, partial
 
 import numpy as np
 
-from .. import SR
+from .. import SR, ledger
 from ..measure import loudness
 from ..recordings import even, index, read, sustain
 from ..sound import add, db, fade, highpass, lowpass, put, tilt
@@ -206,6 +206,7 @@ def recorded(name, notes, seconds, seed=0):
     turns = defaultdict(lambda: int(rng.integers(4)))
     out = np.zeros((int(round(seconds * SR)), 2), "f")
     for when, midi, duration, velocity in sorted(notes):
+        ledger.note(name, when, midi, duration)
         turns[midi] += 1
         y, lead = note(name, midi, duration, float(np.clip(velocity, 0.02, 1)), turns[midi])
         add(out, y, when - lead)
