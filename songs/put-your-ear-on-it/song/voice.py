@@ -10,7 +10,7 @@ from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.36, 1.0, 1.35, .2, .004), pre1=(.4, 1.0, 1.25, .2, .002), h1=(.56, 1.0, 1.0, .24, 0), v2=(.42, 1.0, 1.25, .2, .002), h2=(.6, 1.0, .9, .26, 0), bridge=(.32, 1.0, 1.5, .2, .01), h3=(.64, 1.0, .85, .28, 0), end=(.3, 1.0, 1.6, .2, .008))
-HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(1, .8, 1, .85, .9, .7), v2=(.85, .75, .8, .8), h2=(1, .85, 1.02, .9, .95, .75), bridge=(.62, .56, .6, .58, .68), h3=(1.05, .9, 1.06, .95, 1, .85), end=(.55, .42))
+HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(.86, .7, .84, .72, .9, .8, .58), v2=(.85, .75, .8, .8), h2=(1, .84, 1.02, .9, 1.02, .9, .7), bridge=(.62, .56, .6, .58, .68), h3=(.6, .52, .64, .6, 1.06, .95, 1.08, 1, 1.08, 1), end=(.55, .42))
 
 
 class Person(Gestures):
@@ -20,8 +20,8 @@ class Person(Gestures):
     WAYS = dict(straight=.34, scoop=.26, lean=.22, breath=.18)
 
     def perform(self, lines, begin, seconds, seed, late=0.0, **rules):
-        b = super().perform(lines, begin, seconds, seed, late, **rules | dict(mouth=1.3))  # the vowels have to be told apart
-        rng = np.random.default_rng(seed + 77)
+        b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3))  # the vowels have to be told apart
+        rng = np.random.default_rng(seed + 77 + int(begin))
         t = np.arange(len(b.pitch)) / RATE + begin - late
         f, e, lips, shape, airy = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.shape.copy(), b.airy.copy()
         up = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))

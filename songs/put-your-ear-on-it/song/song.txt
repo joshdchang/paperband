@@ -6,7 +6,7 @@
 # The lake is the drum machine. It starts by itself, the guitar has been waiting for it, and at the end the guitar leaves the same holes and nothing falls into them.
 bpm 120
 key D
-form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, after2 2, bridge 9, h3 16, end 11
+form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, after2 2, bridge 9, h3 12, end 11
 
 # Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. A second answers, higher. A third. They are in time.
 == ice 1-4
@@ -100,7 +100,7 @@ words    SAY some thing HEA vy SEE if it MINDS i da DROVE a pi AN o O ver
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.3.4.2.|l...4.3.l...4.3.
 arp      1.5.3.2.1.2.3.5.|%|%|%
 kick     8.....5...5.....|%|%|%
-snare    ........6.......|%|%|%
+snare    ........3.......|%|%|%
 tick     3...3...3...3...|%|%|%
 bass     r-....r-..r-....|%|%|%
 drip     ................|............1'5-|................|........1'6-4-..
@@ -113,7 +113,7 @@ words    it HARD ly CLEARED its THROAT you're HOLD ing your BREATH THAT'S its JO
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.3.4.2.|l...4.3.l...4.3.
 arp      1.5.3.2.1.2.3.5.|%|%|1...............
 kick     8.....5...5.....|%|%|8.....5.........
-snare    ........6.......|%|%|................
+snare    ........3.......|%|%|................
 tick     3...3...3...3...|%|%|................
 bass     r-....r-..r-....|%|%|r-..............
 drip     ................|............1'5-|................|......2'..2'..2'
@@ -156,23 +156,33 @@ words    it CAN'T TELL which is WHICH of us DON'T you TELL it
 two      ................|............3-1-|................|................|................
 two:     of us
 fingers  l-------3---2---|l-----3.2.......|l-------3---2---|l...4.3.l.3.4.2.|l...4.3.l.3.4.2.
-arp      ................|................|................|1...5...3...2...|1.5.3.2.1535....
 moan     C---------------|C---------------|C---------------|C---------------|C---------------
-kick     ................|................|................|5...5...6...6...|7...7...8.8.8.8.
-tom      ................|................|................|1'------5-------|1'--5---3---1---
-tom!     ................|................|................|5       6       |6   6   7   9
 
-== h3 1-4 like h2 1-4
+# Side by side now, and quiet: the two of them, an octave apart, and a heartbeat. The machine is shut, and opens.
+== h3 1-4 like h1 1-4
+sing     1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it
 two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
-== h3 5-8 like h2 5-8
-# Now it isn't about the ice.
-== h3 9-12 like h2 1-4
+kick     6.......3.......|%|%|6.....5...6.7.8.
+snare    ................|%|%|........4...5.6.
+tick     ................|%|%|........3.4.5.6.
+split    ................|%|%|%
+tom      ................|%|%|%
+bass     r---------------|%|%|r-r-r-r-r-r-r-r-
+arp      1.5.3.2.1.2.3.5.|%|%|1535253515352535
+lead~    -4|-4|-3|-2
+moan~    -10|-10|-8|-4
+fingers~ 7|7|6|3
+# Everything, and the tune goes where it hadn't been: EAR is as high as LIE.
+== h3 5-8 like h2 1-4
+sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-1'--7-6-..
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it
 two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
 snare    ....7.......8...|%|%|%
 # "It only sings, it only sings" has been said twice every time. Now he says I, is cut off, and the second one never comes.
-== h3 13-16 like h2 5-8
+== h3 9-12 like h2 5-8
 sing     ..5-5-6-2'--....|..........5-6-1'|--5-------------|--------........
 words    i ON ly SING! when i'm HOLD ing
 kick     9.....6...6.....|................|9.....6...6.....|9.....6...6.....

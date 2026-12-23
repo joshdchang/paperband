@@ -9,7 +9,8 @@ import soundfile as sf
 from soundings import SONG
 from soundings.players import ensemble as p, ice, sampler
 from soundings.players.field import whole
-from soundings.sound import SR, band, bell, fx, keys, room, shelf, silence
+from soundings.sound import SR, band, bell, fx, keys, put, room, shelf, silence
+from . import world
 from .score import SCORE as s, SHEET as page, TUNE
 
 CAPO = 2
@@ -50,8 +51,9 @@ def arp():
     """The machine learns what the guitar has been picking and plays it in sixteenths. On the page 1 to 4 are the chord from the bottom and 5 to 8 the same an octave up. It comes in shut under "take your hat off", and somebody opens it."""
     at = lambda k, bar=0: s.at(s.S(k, bar), 0)
     hand = [(0, .16), (at("pre1", 2), .16), (at("h1"), .5), (at("h1", 1), .62), (at("after1"), .6), (at("after1", 3), .78), (at("v2"), .3), (at("v2", 8), .26), (at("h2"), .62), (at("h2", 7), .7), (at("after2", 1), .74), (at("bridge"), .16),
-            (at("bridge", 7), .16), (at("h3"), .66), (at("h3", 8), .72), (at("h3", 15), .84), (at("end"), .84)]
-    row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (12 if int(e.what) < 5 else 24), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
+            (at("bridge", 7), .16), (at("h3"), .2), (at("h3", 3), .26), (at("h3", 4), .68), (at("h3", 11), .84), (at("end"), .84)]
+    row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (0 if int(e.what) < 5 else 12), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
+    row += [(a, n + 12, d, v * .6) for a, n, d, v in row if a >= at("h3", 4) - .01]  # an octave on top, the last time only
     return keys("synth", row, p.secs(s), seed=11, who="arp", patch="pluck", knob=hand) if row else silence(s.N)
 
 
@@ -86,6 +88,16 @@ REAL = dict(snare=([_mono("field1", a, .22) for a in (.955, 12.76, 3.17, 8.68)],
             kick=([_mono("crack1", .0, .2)], .12), tick=([_mono("field1", a, .06) for a in (.965, 8.69, 10.585, 4.06, 13.13)], .7))
 
 
+def _far():
+    """Cracks out on the lake while they talk. Not falls: any fall this long is heard as a ray gun (99 of 100, the listening model; "game", a listener). A far splinter with the weight of the sheet under it, duller the softer it is written."""
+    out = silence(s.N)
+    for i, (b, q, n, d, v) in enumerate(page.notes("pew", 50, .7)):
+        if b >= s.S("cabin"):  # the ones before there is a song are in world.runs
+            y = band(ice.rift(world.splinters(), seed=40 + i % 5, seconds=.3, width=160, near=60, deep=1.5, after=1.5, way=(1, -1)[i % 2]), 35, 500 + 2600 * v ** 2)
+            put(out, y / np.abs(y).max() * v ** 1.3, s.at(b, q) - .12, 0, (-.5, .6, -.35, .4)[b % 4])
+    return out
+
+
 def drums():
     """The drum machine is the lake: kick and snare are cracks a few metres off, the toms are further out and land on a note of the chord, the pews are right across it."""
     row = []
@@ -95,12 +107,8 @@ def drums():
             row.append((s.at(e.bar, e.beat), what, int(e.what) / 9, None, None, side))
     for b, q, n, d, v in page.notes("tom", 50, .7):
         row.append((s.at(b, q), "tom", v, n, 60 + 40 * d, np.clip((n - 50) / 14, -.7, .7)))
-    for b, q, n, d, v in page.notes("pew", 50, .7):
-        if b >= s.S("cabin"):  # before there is a song they are whole cracks, not hits: world.runs
-            row.append((s.at(b, q), "pew", v, n, 420, (-.6, .7, -.4, .5)[b % 4]))
-    ice.KIT["pew"] = dict(metres=420, note=50, ring=.7, long=.13, body=.75, thick=.3, wide=1.4, many=26, press=2.)
-    got = ice.drums(s, row, real=REAL | dict(pew=([_mono("crack1", .0, .3)], .5)))
-    return {f"{k}": got.get(k, silence(s.N)) for k in ("kick", "snare", "tick", "split", "tom", "pew")}
+    got = ice.drums(s, row, real=REAL)
+    return {k: got.get(k, silence(s.N)) for k in ("kick", "snare", "tick", "split", "tom")} | dict(pew=_far())
 
 
 PLAYERS = dict(fingers=fingers, bass=bass, glass=glass, arp=arp, drip=drip, moan=moan, drums=drums)

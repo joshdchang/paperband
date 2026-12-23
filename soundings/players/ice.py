@@ -3,6 +3,7 @@ started as a snap arrives as a fall. How long the fall is says how far away it w
 
 through   any sound sent through so many metres of ice. The rest is made with it
 crack     one crack, heard from a distance, that may land on a note and ring there
+rift      a crack that goes right past you: splinters, then weight, then the shore
 run       a crack running the whole width of the lake, past you, and coming back off the far shore
 drums     a drum machine made of cracks: kick snare tom tick split
 voice     a held note: hundreds of tiny cracks a second, which is what a groan is, each of them falling. Far away it is dull and slow to speak, close it is glass
@@ -11,6 +12,7 @@ Bending waves in a floating plate: speed goes with the square root of the freque
 from functools import lru_cache
 
 import numpy as np
+from scipy.signal import fftconvolve, lfilter
 
 from .. import SR, ledger
 from ..sound import band, trim
@@ -114,7 +116,7 @@ def run(seed=0, seconds=1.5, width=900., near=22., thick=.35, shore=1500., echo=
 
 # the drum machine: metres away, the note it lands on, how long it rings there, how spread the snap is, how much weight, how thick
 KIT = dict(kick=dict(metres=11, note=31, ring=.34, long=.002, body=.75, thick=.3, wide=.0),
-           snare=dict(metres=20, note=55, ring=.11, long=.17, body=.42, thick=.14, wide=.9, many=110, press=5.),
+           snare=dict(metres=20, note=55, ring=.14, long=.09, body=.75, thick=.14, wide=.9, many=80, press=2.2),
            tom=dict(metres=95, note=50, ring=.2, long=.008, body=.62, thick=.3, wide=.6),
            split=dict(metres=7, note=67, ring=.05, long=.07, body=.15, thick=.1, wide=1.5, many=30, press=3.),
            tick=dict(metres=2.5, note=96, ring=.01, long=.003, body=-.3, thick=.05, wide=1.))
@@ -191,3 +193,43 @@ def voice(score, notes, metres=25., thick=.2, top=7000, tilt=1.0, dull=1800., se
             a = round(max(0, t) * SR)
             out[a:a + m, e] += y[: max(0, score.N - a)].astype("f")
     return band(out, 24, 15000)
+
+
+def rift(grains, seed=0, seconds=1.2, width=500., near=14., deep=1., after=2.4, shore=.95, way=1):
+    """A crack that goes past you, close: no fall in it to speak of, because the fall needs distance and a clean one is a ray gun in a film (a listener's word, about run()). Splinters of real ice, hundreds, thick where it is
+    nearest; under them the whole sheet dropping, felt more than heard; then the shore gives the low half back. grains: recorded cracks, mono. way: 1 left to right, -1 back."""
+    rng = np.random.default_rng(seed)
+    n = round((seconds + after + shore) * SR)
+    out = np.zeros((n, 2), "f")
+    middle = .46 * seconds
+    whens = np.sort(np.concatenate([rng.uniform(0, seconds, 60), rng.normal(middle, seconds * .13, 110).clip(0, seconds)]))
+    for i, t in enumerate(whens):
+        g = grains[int(rng.integers(len(grains)))]
+        k = 2 ** rng.uniform(-1.3, .25)  # big pieces are low
+        a = int(rng.integers(0, max(1, len(g) // 3)))
+        m = min(int(rng.uniform(.02, .16) * SR), int((len(g) - a - 2) / k))
+        if m < 200:
+            continue
+        y = np.interp(a + np.arange(m) * k, np.arange(len(g)), g) * np.minimum(1, np.arange(m) / 24) * (1 - np.arange(m) / m) ** 1.5
+        x = way * (t / seconds - .46) * width
+        far = np.hypot(x, near)
+        dull = min(1., 60. / far) ** .5
+        y = lfilter([dull], [1, dull - 1], y)
+        v = (near / far) ** .55 * rng.lognormal(0, .55)
+        pan = np.clip(x / 90, -.95, .95)
+        j = round(t * SR)
+        out[j:j + m] += (v * y[:, None] * np.sqrt([1 - pan, 1 + pan])).astype("f")[: n - j]
+    u = np.arange(n) / SR - middle
+    rumble = band(np.stack([rng.standard_normal(n), rng.standard_normal(n)], 1).astype("f"), 28, 120)
+    rumble *= (np.clip(u / .05 + 1, 0, 1) * np.exp(-np.maximum(u, 0) / .55))[:, None].astype("f") * (u > -.05)[:, None]
+    drop = np.sin(2 * np.pi * np.cumsum(34 + 30 * np.exp(-np.maximum(u, 0) / .09)) / SR) * np.clip(u / .012, 0, 1) * np.exp(-np.maximum(u, 0) / .5)
+    out = np.tanh(out / np.abs(out).max() * 3.2) * .62
+    low = rumble / np.abs(rumble).max() * .5 + .55 * drop[:, None]
+    out = out + deep * low.astype("f")
+    back = band(out[:, ::-1], 40, 700)
+    j = round(shore * SR)
+    ring_ = rng.standard_normal((round(1.3 * SR), 2)) * np.exp(-np.arange(round(1.3 * SR)) / SR / .34)[:, None]
+    ring_[0] = 0
+    wet = np.stack([fftconvolve(back[:, c], ring_[:, c])[: n - j] for c in (0, 1)], 1)
+    out[j:] += (.3 * wet / np.abs(wet).max()).astype("f")
+    return trim((out / np.abs(out).max()).astype("f"), .001, .6)

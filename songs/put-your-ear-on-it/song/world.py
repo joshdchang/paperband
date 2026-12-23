@@ -1,14 +1,12 @@
 """Where it happens: the middle of a lake at night, with snow on it. Two people's steps, the lake cracking from shore to shore, and the lake's own low sound under the whole song, so quiet you only know it was there when it stops."""
-import zlib
 from functools import lru_cache
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from soundings import BUILD
 from soundings.players import ice
 from soundings.players.field import whole
-from soundings.sound import SR, band, bell, comp, fx, put, room, shelf, silence, trim
+from soundings.sound import SR, band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE as s, SHEET as page
 
 S = s.S
@@ -28,43 +26,38 @@ def steps():
     a, b = 1.5 * _step(1.6), .9 * _step(4.15)
     put(out, a, max(0, s.at(0, 0) - .15), 0, -.12)
     put(out, b, max(0, s.at(0, 2) - .15), 1, .14)
-    put(out, .6 * a, max(0, s.at(S("end", 10), 0) - .15), 0, -.12)  # the first bar again, foot for foot. Where the lake answered, it doesn't
-    put(out, .5 * b, max(0, s.at(S("end", 10), 2) - .15), 1, .14)
+    put(out, .42 * a, max(0, s.at(S("end", 10), 0) - .15), 0, -.12)  # the first bar again, foot for foot. Where the lake answered, it doesn't
+    put(out, .36 * b, max(0, s.at(S("end", 10), 2) - .15), 1, .14)
     return out + .1 * room(band(out, 200, 3000), 2.4, 1.1, 2600)[: s.N]
 
 
 @lru_cache(None)
-def _run(**how):
-    """One is a minute's sums, and it never changes unless it is asked to: kept in build/."""
-    kept = BUILD / f"run-{zlib.crc32(repr(sorted(how.items())).encode())}.npy"
-    if not kept.exists():
-        real = whole("crack1").mean(1)
-        np.save(kept, ice.run(real=real / np.abs(real).max(), **how))
-    return np.load(kept)
+def splinters():
+    """Real ice, breaking: what every crack here is made of."""
+    out = []
+    for name, cuts in dict(crack1=[(0, .5)], crack4=[(0, .5)], field1=[(.95, .3), (3.17, .3), (8.68, .3), (12.76, .3), (3.45, .2), (13.12, .2)], icestep=[(.55, .4)]).items():
+        x = whole(name).mean(1)
+        out += [g / np.abs(g).max() for a, long in cuts if len(g := x[round(a * SR): round((a + long) * SR)]) > 2000]
+    return out
 
 
 def runs():
-    """The whole width of it. Twice in the song: before anybody has said anything, and when he says that's the good noise."""
+    """The lake breaking, close. Before anybody has said anything it goes the whole way across, past your feet; two more answer from further out, in time. Once more under "that's the good noise", and in every hole the band leaves for "holding"."""
     out = silence(s.N)
-    # the snap is only its nearest metre: what frightens is how much lake there is behind it, so the body is lifted up to the snap
-    big = lambda y: fx(y / np.abs(y).max() * .9, comp(-34, 4, 3, 160), comp(-24, 3, 20, 400))
-    a = _run(seed=3, seconds=1.35, width=1100, near=16, note=26, ring=1.2, echo=0, shore=1300)
-    a = a / np.abs(a).max()
-    peak = np.abs(a).max(1).argmax() / SR
-    put(out, 1.4 * big(a), s.at(1, 0) - peak, 0)
-    b = _run(seed=8, seconds=.8, width=900, near=6, note=31, ring=1.2, echo=-1, shore=900)
-    put(out, big(b), s.at(S("pre1"), 0) - np.abs(b).max(1).argmax() / SR, 1)
-    # "when it's holding", and this is what holding sounds like: close, half across the lake, in the hole the band left
-    c = _run(seed=31, seconds=.42, width=650, near=45, note=26, ring=1., echo=-4, shore=1150, bits=70, keep=3.)
-    c = c / np.abs(c).max()
-    for i, bar in enumerate((S("h1", 7), S("h2", 7), S("h3", 7))):
-        put(out, 1.1 * big(c[:, ::-1] if i % 2 else c), s.at(bar, 0) - .03, 0)
-    # the two after it are further out. One clean fall is a laser in a film; a real crack is a few dozen of them, a hundred metres apart, in a heap
-    for i, (b, q, n, _, v) in enumerate(r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")):
-        c = _run(seed=21 + i, seconds=(.2, .14, .09)[i], width=520, near=300, note=n - 12, ring=1.3, echo=-40, shore=1500, bits=30, keep=3.)
-        c = c / np.abs(c).max()
-        c = c[:, ::-1] if i % 2 == 0 else c
-        put(out, .7 * big(c) * v ** 1.3, s.at(b, q) - .02, 0)
+
+    def crack(bar, beat, loud, way=1, top=None, **how):
+        y = ice.rift(splinters(), way=way, **how)
+        y = band(y, 25, top) if top else y
+        y = y / np.abs(y).max()
+        e = np.abs(y).max(1)
+        put(out, loud * y, s.at(bar, beat) - np.flatnonzero(e > .7)[0] / SR, 0)
+    crack(1, 0, .19, seed=5, seconds=1.1, width=420, deep=1.6)
+    mine = [r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")]
+    for i, (b, q, *_, v) in enumerate(mine):
+        crack(b, q, .15 * v ** 1.3, way=(-1, 1)[i % 2], top=3200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
+    crack(S("pre1"), 0, .2, way=-1, seed=3, seconds=.7, width=300, deep=1.6)
+    for i, k in enumerate(("h1", "h2")):
+        crack(S(k, 7), 0, .17, way=(1, -1)[i], seed=31 + i, seconds=.5, width=260, near=20, deep=1.5, after=1.4)
     return out
 
 
