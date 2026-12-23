@@ -59,7 +59,8 @@ def treat(x, d):
     leave(s.at(s.S("v2", 4), -.1), s.at(s.S("v2", 6), 2.95), .35, .06, dict(guitars_=-15, strings_=-8, wood_=0, floor_=-9, violin=0, lamp=0).items())
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, asis=("kit", "feet"), duck=dict(push=2.0, steel=1.5), loud="everyone", throw=-17, treat=treat, crew=("crowd", "after"))
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, asis=("kit", "feet"), duck=dict(push=2.0, steel=1.5), loud="everyone", throw=-17, treat=treat, crew=("crowd", "after"),
+            faint=tuple(PLAN))  # he loves it as it is, with the air of everybody who is waiting
 
 
 def console(x):
