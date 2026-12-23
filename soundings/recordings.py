@@ -1,14 +1,18 @@
 """Shared sample reading: one resampling step from the original file to 48 kHz."""
 
+import hashlib
 import json
+import os
 from fractions import Fraction
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy import signal
 
-from . import BANKS, SR
+from . import BANKS, ROOT, SR
+from .made import seen
 from .sound import db
 
 BANK, GUESTS = BANKS / "band", BANKS / "guests"
@@ -24,6 +28,26 @@ def index(folder):
     path = home(folder) / "index.json"
     if not path.is_file():
         raise FileNotFoundError(f"{path} is missing; run: soundings banks get band guests")
+    return json.loads(path.read_text())
+
+
+def remembered(name, folder, depends, by, work):
+    """Something small that takes long to work out from the recordings in a folder, such as how loud every take is, worked out once for all songs and kept in build/remembered.
+    It is worked out again when the folder's index, anything in depends (values, or files of this program) or how recordings are read and measured has changed.
+    by: functions that only run while it is worked out; whoever uses the answer has still used them (made.py)."""
+    for f in by:
+        seen("ran", f.__code__.co_filename, f.__code__.co_firstlineno)
+    into = hashlib.sha1((home(folder) / "index.json").read_bytes())
+    for d in (*depends, *(ROOT / f"soundings/{m}.py" for m in ("sound", "measure", "recordings"))):
+        into.update(d.read_bytes() if isinstance(d, Path) else repr(d).encode())
+    path = ROOT / f"build/remembered/{name}-{into.hexdigest()[:16]}.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        for old in path.parent.glob(f"{name}-{'?' * 16}.json"):
+            old.unlink(missing_ok=True)
+        half = path.with_suffix(f".{os.getpid()}")
+        half.write_text(json.dumps(work()))
+        half.replace(path)
     return json.loads(path.read_text())
 
 

@@ -6,12 +6,13 @@ asks for, never one of the last takes used, then trims the remaining difference.
 
 from collections import defaultdict, deque
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from .. import SR
 from ..measure import loudness
-from ..recordings import index, read
+from ..recordings import index, read, remembered
 from ..sound import add, db, fade, highpass, tilt
 from . import instrument
 
@@ -53,7 +54,7 @@ def level_at(name, velocity):
 
 @lru_cache(maxsize=None)
 def takes(name):
-    """[(recorded level, take id, {mic: row})], softest first."""
+    """[(recorded level, take)], softest first."""
     folder, *_ = SOUNDS[name]
     out = defaultdict(dict)
     for row in index(folder):
@@ -61,7 +62,7 @@ def takes(name):
             out[row["take"]][row["mic"]] = row
     mics = set(SOUNDS[name][2])
     whole = {k: v for k, v in out.items() if mics <= set(v)}
-    return sorted((loudness(_mix(name, t), 0.0, 0.1), t) for t in whole), whole
+    return remembered(f"small_kit-{name}", folder, (SOUNDS[name], Path(__file__)), (loudness,), lambda: sorted((loudness(_mixed(name, t), 0.0, 0.1), t) for t in whole))
 
 
 @lru_cache(maxsize=512)
@@ -82,15 +83,11 @@ def _mixed(name, take):
     return total
 
 
-def _mix(name, take):
-    return _mixed(name, take)
-
-
 def hit(name, velocity, rng=None, recent=None):
     """One hit as (n, 2) float32 at 48 kHz. The stroke lands within 4 ms of the start."""
     rng = rng or np.random.default_rng()
     recent = _recent if recent is None else recent
-    ranked, _ = takes(name)
+    ranked = takes(name)
     want = level_at(name, velocity)
     # The recording's loudest takes stand for velocity 1.
     top = np.mean([l for l, _ in ranked[-4:]]) if len(ranked) >= 12 else ranked[-1][0]
@@ -104,7 +101,7 @@ def hit(name, velocity, rng=None, recent=None):
     got, take = fresh[int(rng.integers(len(fresh)))]
     recent[name].append(take)
     trim = want - (got + offset) + rng.normal(0, 0.3)
-    y = _mix(name, take) * np.float32(db(offset + trim))
+    y = _mixed(name, take) * np.float32(db(offset + trim))
     # A take played softer than it was struck also loses some top, as a real soft hit does.
     return tilt(y, np.clip(0.35 * trim, -9, 3), 1500)
 

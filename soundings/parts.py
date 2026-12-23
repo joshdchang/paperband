@@ -88,13 +88,13 @@ def render(names, fresh=False):
                     print(f"{name} did not finish\n{traceback.format_exc()}", flush=True)
                 os._exit(code)
             busy[child] = name, time.time()
-        child, code = os.wait()
+        child, code, used = os.wait4(-1, 0)
         name, began = busy.pop(child)
         log = BUILD / f"made/{name}.log"
         if code:
             failed.append(name)
         else:
-            made.write(name, who[name], log, log.with_suffix(".stems").read_text().split(), time.time() - began, began, sheet)
+            made.write(name, who[name], log, log.with_suffix(".stems").read_text().split(), used.ru_utime + used.ru_stime, began, sheet)
             log.with_suffix(".stems").unlink()
         log.unlink(missing_ok=True)
     if failed:

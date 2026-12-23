@@ -66,7 +66,7 @@ def listen(path):
 
 def _file(path):
     path = os.path.abspath(os.fspath(path))
-    if not path.endswith((".py", ".pyc", ".so", ".nbi", ".nbc")) and not path.startswith(("/proc", "/sys", "/dev", "/etc", str(BUILD / "made"))):
+    if not path.endswith((".py", ".pyc", ".so", ".nbi", ".nbc")) and not path.startswith(("/proc", "/sys", "/dev", "/etc", str(BUILD / "made"), str(ROOT / "build/remembered"))):
         seen("file", path)
 
 
@@ -255,7 +255,7 @@ def still(name, player, pages):
 
 
 def took(name):
-    """Seconds it took last time, so that the longest can go first."""
+    """Seconds of work it was last time, so that the longest can go first. Not by the clock: that says how busy the machine was."""
     try:
         return json.loads(record(name).read_text())["took"]
     except (OSError, ValueError, KeyError):
