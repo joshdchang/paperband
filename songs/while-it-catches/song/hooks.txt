@@ -1,0 +1,52 @@
+scene It is a spring night and the orchard would freeze. Everybody in the valley is running down the rows lighting small fires under the blossom. The singer is there with somebody they like, with a match in their hand.
+bpm 126
+key A
+middle 57
+form land 9, tumble 9, wide 9, sunrise 9, catches 9, falling 9, stays 9, porch 9, river 9
+
+# the last word of the line is where the chorus starts, and each time it lands on the same note the chord under it is another
+== land 1-9
+chords   E|D|A/C#|F|F#m|B/D#|E|D|A/C#
+sing     ......3-5-6--5-3|1'------........|......3-5-6--5-3|1'------........|......3-5-6--5-6|2'------........|......5-6-1'-6-5|3'------....6-1'|2'--1'--6-5-----
+words    we're the WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT and NOT ONE of them FALLS
+
+== tumble 1-9
+chords   E|D|E|F#m|D|B/D#|D|A/C#|E
+sing     ............3-5-|6-5-3-5-1'6-3-5-|2'1'----..6-3'--|----------..3-5-|6-5-3-5-1'6-3-5-|2'1'----..6-2'--|------..2'--1'6-|3'------2'--1'6-|6-5-------......
+words    we're the WEATH er we're the WEATH er we're the WEATH er to NIGHT we're the WEATH er we're the WEATH er we're the WEATH er to NIGHT LIGHT it and RUN DOWN to the RIV er
+
+== wide 1-9
+chords   E|A|D|F#m|B/D#|D|A/C#|Bm|E
+sing     ............1-1-|1'----7---5-6---|--------....1-1-|1'----7---5-2'--|--------....1-1-|1'----7---5-3'--|------2'-1'-6-1'|------....6-1'--|2'--1'-6-5------
+words    we're the WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT LIGHT it and RUN and NOT ONE of them FALLS
+
+== sunrise 1-9
+chords   E|D|A/C#|F#m|Dm|A/E|B/D#|D|A
+sing     ............5-5-|6-1'----5-6-1'--|3'------....5-5-|6-1'----5-6-1'--|4'------....5-5-|6-1'----3'--2'1'|2'------........|..6-1'--2'--1'-6|5-------........
+words    there's a SUN rise UN der the TREES there's a SUN rise UN der the TREES there's a SUN rise UN der the TREES and NOT ONE of them FALLS
+
+== catches 1-9
+chords   A|D|A/C#|F#m|E|D|Dm|A/E|E
+sing     ................|3'--2'1'----6-1'|2'--6---........|3'--2'1'----6-1'|2'--5---........|3'--2'4'------3'|2'-1'----.......|3'--2'1'----6-1'|5---3---........
+words    LOOK at ME while it CATCH es LOOK at ME while it CATCH es LOOK at ME NOT the FLAME LOOK at ME while it CATCH es
+
+== falling 1-9
+chords   E|F#m|D|A|E/G#|F#m|D|Bm|E
+sing     ...........3'-2'|1'--6-----5-6---|------.....3'-2'|1'--6-----5-3---|------.....3'-2'|3'--1'----6-5'--|------..4'--3'1'|2'------....6-1'|2'--1'--6-7-----
+words    we're the WEATH er to NIGHT we're the WEATH er to NIGHT we're the WEATH er to NIGHT LIGHT it and RUN and NOT ONE of them FALLS
+
+== stays 1-9
+chords   E|D|A/C#|F#m|B/D#|D|E|Bm|A
+sing     ..............5-|3'--3'--2'1'5---|--------......5-|3'--3'--2'1'6---|--------......5-|3'--3'--2'1'2'--|--------......5-|3'--4'--2'1'3'--|--------........
+words    and NOT ONE of them FALLS and NOT ONE of them FALLS and NOT ONE of them FALLS and NOT ONE of them FALLS
+
+# plain as an old song: the first line low, the second over the top of it, the third asks, the fourth comes back down the first
+== porch 1-9
+chords   A|D|A|F#m|E|D|A/C#|Bm|A
+sing     ..............1-|3-5---6-5-----3-|5-------....5-6-|1'----6-5-3-----|2-------......1-|3-5---6-1'----6-|3'------2'-1'-6-|1'----6-5---3-2-|1-------........
+words    oh LIGHT it and RUN to the RIV er LIGHT it and RUN to ME we're the WEATH er to NIGHT and i CAN'T feel my HANDS but i SEE
+
+== river 1-9
+chords   E|A|E/G#|F#m|D|A/C#|D|B/D#|E
+sing     ............5-6-|1'------2'-1'6--|5-------....5-6-|1'------2'-3'---|--......3'--2'1'|2'--1'--6-1'----|--..........2'1'|1'--6---5-6-----|--------........
+words    RUN with ME down the ROW you and ME down the ROW un til the WHOLE hill is ON and the COLD goes a ROUND
