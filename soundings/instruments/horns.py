@@ -6,10 +6,9 @@ and the slide do was measured on CC0 recordings of a trombonist: a note is enter
 of a second and then drops three semitones while it dies."""
 import numpy as np
 
-from ..sound import room
 from .. import SR
 from ..recordings import index
-from ..sound import add, db, fade, highpass, lowpass
+from ..sound import add, both, db, fade, highpass, hz, lowpass, room
 from . import instrument
 from .hold import colour, contour, life
 from .playing import STEP, bent, chords, held, smooth, wander
@@ -18,16 +17,28 @@ SEATS = dict(trombone=(34, 65, -.3), horn=(39, 74, .02), trumpet=(54, 86, .32))
 SLIDE = dict(trombone=.055, horn=.03, trumpet=.018)  # seconds from one note to the next without a tongue
 
 
-def player(part, line, seconds, rng, fall=.3):
-    """One person's line, [(start, midi, long, 0-1)], as (n,)."""
-    m = int(seconds * SR / STEP) + 2
-    t = np.arange(m) * STEP / SR
-    out, spans = np.zeros(int(seconds * SR) + SR, "f"), []
+def tongued(u, midi, v, rng):
+    """(pitch, level, noise) of a note begun with the tongue: the air is behind it and comes all at once. u: seconds since it began."""
+    rise = rng.uniform(.018, .034) * (1.5 - .6 * v)
+    pitch = midi - rng.uniform(.2, .9) * (1.1 - .4 * v) * np.exp(-u / rng.uniform(.012, .022)) + .03 * np.exp(-((u - .06) / .02) ** 2)
+    level = (1 - np.exp(-(u / rise) ** 1.4)) * (1 + .1 * v * np.exp(-((u - .08) / .06) ** 2)) * (.88 + .12 * np.exp(-u / .15))
+    return pitch, level, 1.6 * np.exp(-u / .012)
+
+
+def slurred(u, midi, before, part, rng):
+    """The same for a note the lips go to without stopping the air. before: the note they come from."""
+    w = SLIDE[part] * rng.uniform(.8, 1.4) * (1 + .06 * abs(before - midi))
+    pitch = midi + (before - midi) * (1 - np.clip(u / w, 0, 1)) ** 2 - .12 * np.exp(-((u - w) / .02) ** 2)
+    return pitch, 1 - .3 * np.exp(-((u - .5 * w) / (.5 * w)) ** 2), .5 * np.exp(-((u - .5 * w) / .02) ** 2)
+
+
+def blown(part, line, m, rng, fall):
+    """What the lips, the tongue and the slide do: (pitch, air, noise) every STEP samples, m of them, and the breaths, [(from, to, the note in the middle of it, its hardest)]."""
+    t, spans = np.arange(m) * STEP / SR, []
     pitch, air, noise = np.full(m, np.nan), np.zeros(m), np.zeros(m)
     late, sharp = rng.normal(.004, .015), rng.normal(0, 5)
-    joined = [i > 0 and line[i][0] - line[i - 1][0] - line[i - 1][2] < .09 for i in range(len(line))]
-    breaths = [i for i, j in enumerate(joined) if not j] + [len(line)]
-    for a, z in zip(breaths, breaths[1:]):
+    begins = [i for i in range(len(line)) if not i or line[i][0] - line[i - 1][0] - line[i - 1][2] >= .09] + [len(line)]
+    for a, z in zip(begins, begins[1:]):
         start, end = line[a][0], line[z - 1][0] + line[z - 1][2]
         course = contour("blown", end - start, rng)  # what somebody did with a breath that long; nobody does the same as anybody else
         top, low, eased = start + (end - start) * rng.uniform(.3, .75), rng.uniform(.58, .92), rng.uniform(.45, .8)
@@ -40,16 +51,8 @@ def player(part, line, seconds, rng, fall=.3):
             on = (t >= when) & (t < stop)
             u = t[on] - when
             slur = i > a and abs(line[i - 1][1] - midi) in range(1, 8) and rng.uniform() < .72
-            if slur:
-                w = SLIDE[part] * rng.uniform(.8, 1.4) * (1 + .06 * abs(line[i - 1][1] - midi))
-                p = midi + (line[i - 1][1] - midi) * (1 - np.clip(u / w, 0, 1)) ** 2 - .12 * np.exp(-((u - w) / .02) ** 2)
-                level = 1 - .3 * np.exp(-((u - .5 * w) / (.5 * w)) ** 2)
-                noise[on] += .5 * np.exp(-((u - .5 * w) / .02) ** 2)
-            else:  # a tongue: the air is behind it and comes all at once
-                rise = rng.uniform(.018, .034) * (1.5 - .6 * v)
-                p = midi - rng.uniform(.2, .9) * (1.1 - .4 * v) * np.exp(-u / rng.uniform(.012, .022)) + .03 * np.exp(-((u - .06) / .02) ** 2)
-                level = (1 - np.exp(-(u / rise) ** 1.4)) * (1 + .1 * v * np.exp(-((u - .08) / .06) ** 2)) * (.88 + .12 * np.exp(-u / .15))
-                noise[on] += 1.6 * np.exp(-u / .012)
+            p, level, puff = slurred(u, midi, line[i - 1][1], part, rng) if slur else tongued(u, midi, v, rng)
+            noise[on] += puff
             if last or long > .9:
                 hold = np.clip((u - .35) / .6, 0, 1)
                 rate = rng.uniform(4.6, 5.5)
@@ -58,9 +61,9 @@ def player(part, line, seconds, rng, fall=.3):
             here = v * level * arc(t[on]) * (1 - .16 * np.clip(u / max(.3, stop - when), 0, 1))
             pitch[on], air[on] = p, here
             if not last:  # the tongue closing before the next one
-                b = t >= stop - .022
                 if abs(line[i + 1][1] - midi) not in range(1, 8):
-                    air[b & on] *= np.clip((stop - t[b & on]) / .022, .15, 1)
+                    b = (t >= stop - .022) & on
+                    air[b] *= np.clip((stop - t[b]) / .022, .15, 1)
                 continue
             drop = long < .7 and v > .7 and rng.uniform() < fall
             off = (t >= stop) & (t < stop + .5)
@@ -71,17 +74,29 @@ def player(part, line, seconds, rng, fall=.3):
         spans.append((start + late - .03, end + .5, np.average([r[1] for r in line[a:z]], weights=[r[2] for r in line[a:z]]), max(r[3] for r in line[a:z])))
     good = np.flatnonzero(~np.isnan(pitch))
     pitch = np.interp(np.arange(m), good, pitch[good])
-    live = air > 1e-3
     pitch = pitch + (sharp + 4 * wander(rng, m, .9) + 2.5 * wander(rng, m, .05)) / 100
     air = np.maximum(0, air * (1 + .05 * wander(rng, m, .3) + .025 * wander(rng, m, .03)))
-    # the top of the sound comes after the bottom
-    slow, k = np.empty(m), 0.
+    return pitch, air, noise, spans
+
+
+def behind(air):
+    """The top of the sound comes after the bottom, and goes before it."""
+    out, k = np.empty(len(air)), 0.
     for i, x in enumerate(air):
         k += (x - k) * (1 - np.exp(-STEP / SR / (.022 if x > k else .008)))
-        slow[i] = k
+        out[i] = k
+    return out
+
+
+def player(part, line, seconds, rng, fall=.3):
+    """One person's line, [(start, midi, long, 0-1)], as (n,)."""
+    m = int(seconds * SR / STEP) + 2
+    out = np.zeros(int(seconds * SR) + SR, "f")
+    pitch, air, noise, spans = blown(part, line, m, rng, fall)
+    slow = behind(air)
     rough = 1 + .1 * wander(rng, m, .012) * np.clip(1.6 * slow - .4, 0, 1)  # lips under pressure
     level = np.maximum(air, 1e-4) ** 1.5 * rough
-    for start, end, middle, top in spans:
+    for start, end, middle, top in spans:  # one recording a breath
         rows = [r for r in index("horns") if r["part"] == part]
         want = np.clip(2.4 * top - .3, 0, 2)
         row = min(rows, key=lambda r: abs(r["midi"] - middle) / 3 + abs(r["layer"] - want) + rng.uniform(0, .5))
@@ -89,19 +104,18 @@ def player(part, line, seconds, rng, fall=.3):
         if long < .05:
             continue
         y, lead = held("horns", row, middle, long)
-        y = y.mean(1)
-        at = np.clip(np.round((np.arange(len(y) // STEP + 3) * STEP / SR - lead + start) * SR / STEP).astype(int), 0, m - 1)
+        y = both(y.mean(1))
+        k = len(y) // STEP + 3
+        at = np.clip(np.round((np.arange(k) * STEP / SR - lead + start) * SR / STEP).astype(int), 0, m - 1)
         bright = smooth(np.clip(.12 + 1.05 * slow[at], 0, 1.25), len(y))[:, 0]
-        n_ = len(y) // STEP + 3
-        loud, sway, parts = life(part, middle, n_, rng, 1.5)
-        y = colour(np.stack([y, y], 1), 440 * 2 ** ((middle - 69) / 12), parts, lead=lead)[:, 0]
+        loud, sway, parts = life(part, middle, k, rng, 1.5)
+        y = colour(y, hz(middle), parts, lead=lead)[:, 0]
         dark = lowpass(y, 1000, 1)
-        y = dark + (y - dark) * bright
-        add(out, fade(bent(np.stack([y, y], 1), 100 * (pitch[at] - middle) + sway[: len(at)], level[at] * db(loud[: len(at)])), 0, .01)[:, 0], start - lead)
+        y = both(dark + (y - dark) * bright)
+        add(out, fade(bent(y, 100 * (pitch[at] - middle) + sway, level[at] * db(loud)), 0, .01)[:, 0], start - lead)
     n = int(seconds * SR)
-    x = np.arange(n) / STEP
     puff = lowpass(highpass(rng.normal(0, 1, n).astype("f"), 700), 5200, 1)
-    return out[:n] + (puff * np.interp(x, np.arange(m), (noise * .7 + air) * air * db(-45))).astype("f")
+    return out[:n] + (puff * np.interp(np.arange(n) / STEP, np.arange(m), (noise * .7 + air) * air * db(-45))).astype("f")
 
 
 @instrument("horns", 34, 86)
