@@ -15,8 +15,8 @@ PLAN = dict(
     drums={"square": 6, "break": 6, "v1": 2, "pre1": (2, 5), "c1": 6.5, "after1": 7, "v2": 2, "pre2": (2, 5), "c2": 8.3, "window": (0, 7), "c3": (9, 11), "shapes": (9.5, 11), "out": (5, 0)},
     floor={"c1": 6.5, "after1": 8, "v2": 4, "pre2": 4.5, "c2": 9, "floor": 2.5, "window": 2.5, "c3": 9.5, "shapes": 8.5, "out": 7, "dead": 7},
     tramp={"open": 2, "square": 4, "break": 3, "v1": 0, "pre1": 0, "c1": 0, "after1": 1, "v2": -4, "pre2": (0, 4), "c2": 0, "floor": 1.5, "window": -1, "c3": 2, "shapes": 2, "out": 2, "dead": 2},
-    sides={"open": 6, "square": 8, "break": 5, "v1": 1, "after1": 4, "c2": 3, "c3": (3, 7), "shapes": (6, 7.5), "out": 0},
-    man=dict(open=0), right=dict(last=(-4, 1)), under={"c2": -9, "floor": -11, "c3": -12, "shapes": -12, "out": (-5, 0), "dead": (0, 1)}, dead={"c1": 9, "v2": (4, 9), "c2": 8, "floor": 1, "c3": (8, 9.5), "shapes": (8, 11)}, cellar={"floor": 2.5, "window": (3, 3)},
+    sides={"open": 6, "square": 8, "break": 5, "v1": 1, "pre1": 3, "after1": 4, "c2": 3, "c3": (3, 7), "shapes": (6, 7.5), "out": 0},
+    man=dict(open=0), right=dict(last=(-4, 1)), under={"c2": -9, "floor": -11, "c3": -20, "shapes": -20, "out": (-5, 0), "dead": (0, 1)}, dead={"c1": 9, "v2": (4, 9), "c2": 8, "floor": 1, "c3": (8, 9.5), "shapes": (8, 11)}, cellar={"floor": 2.5, "window": (3, 3)},
     hits={"pre1": -7, "c1": -3, "after1": -4, "pre2": -7, "c2": -4, "c3": -2, "shapes": -3})
 SING = dict(v1=2.5, pre1=3, c1=5.5, v2=1.5, pre2=3, c2=6, floor=-1.5, window=1, c3=7.5, out=4.5)
 FADE = {}
@@ -51,7 +51,7 @@ def treat(x, d):
         moves.throw(x, d, "lead", (s.S("c1", 6), 0), beats=1, every=.75, times=6, gain=-6)
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=dict(stab=7, tenor=4, treble=3, alto=4, walls=4, brk=1.5, lows=2, dead=4), hall=dict(lead=.09), near=dict(lead=.12), stops=STOPS, loud="c2", asis=("drums", "place"),
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=dict(stab=7, tenor=6, treble=3, alto=5, walls=5, brk=1.5, lows=2, dead=4), hall=dict(lead=.09), near=dict(lead=.12), stops=STOPS, loud="c2", asis=("drums", "place"),
             duck=dict(floor=2), clear=dict(floor=5, sides=4.5, hits=3, dead=4), throw=None, goal=-9.5, crew=("sides", "right", "under", "man", "dead"), treat=treat, sides=.35, wide_from=125, lifts=page.lifts(), wide=dict(dead=4, walls=4, stab=5, brk=7, snare=3))
 
 if __name__ == "__main__":

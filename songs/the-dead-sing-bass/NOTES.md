@@ -74,6 +74,10 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
   thinned and the break's top comes all the way out in the last chorus; the feet stamp "in my TEETH" with her and are silent in the hole before it. The middle is 3 to 4 dB quieter.
 - The ending, pine-785: the new one, 8 of 10 sure, "Moved, 7", comic 1. "Its last phrase feels more human and less like an effect."
 
+- Whole song, kelp-356: 7.5, "haunted". "The men have already announced themselves"; "that is the cleverest piece of development in the song"; two listeners running lost interest from 0:17 to 0:37, wanted the last line's first notes "cleaner, more decisive", and heard one
+  man at the end. So: verse one begins with no break at all; in the lines about who sits where each side answers from its own place when she names it, and nobody names the fourth; feet and the chord hit "I've got your NOTE" with her; the man who couldn't wait is in every
+  chorus by name; the last four bars of the shapes are feet and people only; and at the end three pairs stay on her first note while the rest go up to her second.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
