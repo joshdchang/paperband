@@ -1,4 +1,4 @@
-"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/players/milking.py). And one milk bottle.
+"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/players/milking.py). And the morning.
 
 Each machine is switched on by hand, one stall at a time, walking away from you; at the end they go off in the other order, coming back."""
 import numpy as np
@@ -75,13 +75,25 @@ def pump():
     return milking.pump(s, path("fridge"), s.at(0, 0), cut, note=36, up=2.0, down=2.6, rev=REV)
 
 
-def bottle():
-    """One milk bottle on a plank. Full, it is low and short: she hands it over. Empty, it is put down on the concrete, and that is the answer."""
+def morning():
+    """What answers is how quiet it is. The same door that was shut at the start, because she was letting the dark in, is rolled open from the far end of the row, by somebody in no hurry; it never gets to
+    its post. A long way off, over the yard, the first blackbird of the day, and the song stops while the door is still open."""
+    out = silence(s.N)
     if "off" not in s.form:
-        return silence(s.N)
+        return out
     b = S("off")
-    plank = (milking.mono(str(path("knocks"))), WOOD)
-    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75) + milking.setdown(s, s.at(b + 6, 1), path("milkbottles"), (2.51, 1.375), (path("knocks"), WOOD), pan=.1)
+    a, bird = s.at(b + 5), s.at(b + 6, .5)
+    roll = milking._speed(found("garage", 1.3, 3.0).mean(1), .72)
+    roll = fx(band(both(roll), 60, 2400), bell(130, 3, .7))
+    u = np.arange(len(roll)) / SR
+    roll *= (np.interp(u, [0, .5, 1.6, 2.6, u[-1]], [0, .55, 1, .6, 0]) / (np.abs(roll).max() + 1e-9))[:, None]
+    put(out, roll.astype("f") * .17, a)
+    out = .5 * out + .9 * room(out, 2.4, 1.6, 2200)
+    song = band(found("blackbird", 3.2, 2.85), 1450, 6500)
+    song = trim(song / (np.abs(song).max() + 1e-9), .05, .3)
+    yard = silence(s.N)
+    put(yard, song * .06, bird, 0, .3)
+    return out + .5 * yard + .8 * room(yard, 2.6, 1.2, 5200)
 
 
-PLAYERS = dict(hurry=hurry, bottle=bottle, door=door, stalls=stalls, pump=pump)
+PLAYERS = dict(hurry=hurry, morning=morning, door=door, stalls=stalls, pump=pump)

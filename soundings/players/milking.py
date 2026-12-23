@@ -1,11 +1,10 @@
-"""A milking barn as a band: a row of pulsators, the pump they all hang on, and glass.
+"""A milking barn as a band: a row of pulsators and the pump they all hang on.
 
 A pulsator is a small valve on the vacuum pipe over each stall. It slides one way and back, about 60 to 70 times a minute, and milkers write it down as "kung-cha". Eight of them, each a sixteenth
 after the one before and each with a note of its own, are a sequencer: at 137 beats a minute one pulsation every two beats is 68.5 a minute, which is what a real one does.
 
 stalls   every machine in the row, from the moment it is switched on until it is switched off, each further away than the last
-pump     the hum everything hangs on: it climbs to its note when the switch is thrown, and falls when it is cut
-glass    a real milk bottle set down on a plank, tuned. A full one rings lower and shorter than an empty one"""
+pump     the hum everything hangs on: it climbs to its note when the switch is thrown, and falls when it is cut"""
 from functools import lru_cache
 
 import numpy as np
@@ -130,50 +129,3 @@ def pump(s, hum, start, cut, note=36, up=2.4, down=4.2, chug=.3, seed=1, hz=49.4
     out = silence(s.N)
     put(out, trim(fx(both(y), bell(130, 2), shelf(600, -9)), .02, .3), start)
     return out + .2 * room(out, 1.4, 1.0, 900)
-
-
-def setdown(s, t, bottles, knocks, floor, note=82, air=60, loud=.32, wet=.7, pan=0.0):
-    """An empty bottle of thick glass put down on concrete by somebody who has not let go of it yet: its edge, then its whole foot, then it is still. It hardly rings: the floor and the hand stop it. What says
-    glass is the first fiftieth of a second; what says empty is the air in it, one low short note (air), after the knock. note: what the glass itself gives, low because it is thick. floor: (a recording, seconds) of a dull knock."""
-    raw, n = mono(str(bottles)), round(.7 * SR)
-    u, y = np.arange(n) / SR, np.zeros(n, "f")
-    f = lambda m: 440 * 2 ** ((m - 69) / 12)
-    stone = band(mono(str(floor[0]))[round(floor[1] * SR): round((floor[1] + .25) * SR)].copy(), 60, 1100)
-    stone /= np.abs(stone).max() + 1e-9
-    for late, hard, a in ((0, .55, knocks[0]), (.052, 1.0, knocks[1 % len(knocks)]), (.118, .16, knocks[0])):
-        real = _speed(raw[round((a - .003) * SR): round((a + .1) * SR)], 2 ** ((note - 94.2) / 12 * .55))
-        real = real / (np.abs(real).max() + 1e-9) * np.exp(-np.arange(len(real)) / SR / .06).astype("f")
-        wall = sum(level * np.sin(2 * np.pi * f(note) * r * u) * np.exp(-u / dies) for r, level, dies in ((1, .5, .16), (1.52, .4, .12), (2.31, .3, .07), (3.72, .2, .03)))
-        hit = (.5 * wall * np.clip(u / .0008, 0, 1)).astype("f")
-        hit[: min(n, len(real))] += .6 * real[:n]
-        hit[: min(n, len(stone))] += .75 * (stone * np.exp(-np.arange(len(stone)) / SR / .045).astype("f"))[:n]
-        i = round(late * SR)
-        y[i:] += hard * hit[: n - i]
-    y += (.22 * np.sin(2 * np.pi * f(air) * u + .4) * np.exp(-np.maximum(0, u - .06) / .11) * np.clip((u - .05) / .02, 0, 1)).astype("f")
-    out = silence(s.N)
-    put(out, trim(fx(both(y), shelf(5000, -5)), .0004, .15) * loud, t, 0, pan)
-    ledger.note("glass", t, note, .2)
-    return out + wet * room(out, 1.5, .9, 3000)
-
-
-def glass(s, rows, bottles, knocks, wood=None, own=94.2, wet=.5, soft=0.0):
-    """rows: [(seconds, midi, how full 0-1, dB, pan)]. soft: 0-1, how gently it is set down: the contact goes, the ring stays. bottles: the recording, knocks: the seconds of its clean knocks, own: the note it rings."""
-    raw, out = mono(str(bottles)), silence(s.N)
-    for j, (t, m, full, g, pan) in enumerate(rows):
-        a = knocks[j % len(knocks)]
-        y = _speed(raw[round((a - .004) * SR): round((a + .11) * SR)], 2 ** ((m - own) / 12))
-        n = round(2.6 * SR)
-        u = np.arange(n) / SR
-        ring = np.zeros(n, "f")
-        ring[: min(n, len(y))] = y[:n]
-        f = 440 * 2 ** ((m - 69) / 12)  # the recording is cut off by the next bottle: its own partials go on for as long as this one would have
-        for ratio, level, dies in ((1, 1, .55), (1.0165, .5, .42), (1.594, .32, .22), (2.42, .1, .1)):
-            ring += (.16 * level * np.sin(2 * np.pi * f * ratio * u + j) * np.exp(-u / (dies * (1 - .75 * full))) * np.clip((u - .001) / .003, 0, 1)).astype("f")
-        ring = band(ring, 300, 14000 * (1 - .7 * full))
-        ring *= (1 - soft * np.exp(-u / .018)).astype("f")
-        if wood is not None:
-            k = band(wood[0][round(wood[1] * SR): round((wood[1] + .2) * SR)].copy(), 80, 900)
-            ring[: len(k)] += .35 * k / (np.abs(k).max() + 1e-9) * np.exp(-np.arange(len(k)) / SR / .05).astype("f")
-        put(out, trim(both(ring), .0005, .3) * .25, t, g, pan)
-        ledger.note("glass", t, m, .4)
-    return out + wet * room(out, 1.6, 1.0, 4500)

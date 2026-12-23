@@ -1,4 +1,11 @@
 {
+ "blackbird": {
+  "by": "waxsocks",
+  "file": "blackbird.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 397061",
+  "title": "Blackbird in Spring"
+ },
  "bottlenoise": {
   "by": "sgarrison2127",
   "file": "bottlenoise.wav",
@@ -20,6 +27,20 @@
   "page": "FSD50K, clip 182506",
   "title": "Cow Shed with Birds"
  },
+ "dawnclean": {
+  "by": "BoredtoInsanity",
+  "file": "dawnclean.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389742",
+  "title": "Birds! Clean.wav"
+ },
+ "dawnclean2": {
+  "by": "BoredtoInsanity",
+  "file": "dawnclean2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389739",
+  "title": "Birds2 Clean.wav"
+ },
  "door": {
   "by": "Qat",
   "file": "door.wav",
@@ -33,6 +54,13 @@
   "licence": "CC0 1.0",
   "page": "https://archive.org/details/SSE_Library_DOORS",
   "title": "DOORHdwr_Short door latch_CS_USC"
+ },
+ "eating": {
+  "by": "gibarroule",
+  "file": "eating.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 365138",
+  "title": "Horse Eating"
  },
  "fridge": {
   "by": "Snake16547",
@@ -139,6 +167,27 @@
   "page": "https://archive.org/details/Red_Library_Machines_2",
   "title": "R18-26-Open and Close Latches on Wooden Case"
  },
+ "merula1": {
+  "by": "tinga",
+  "file": "merula1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 189540",
+  "title": "Turdus_merula_25.wav"
+ },
+ "merula2": {
+  "by": "tinga",
+  "file": "merula2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 189551",
+  "title": "Turdus_merula_31.wav"
+ },
+ "merula3": {
+  "by": "tinga",
+  "file": "merula3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 189541",
+  "title": "Turdus_merula_13.wav"
+ },
  "milkbottles": {
   "by": "waterboy920",
   "file": "milkbottles.wav",
@@ -152,6 +201,13 @@
   "licence": "CC0 1.0",
   "page": "https://archive.org/details/Red_Library_Machines_1",
   "title": "R16-26-Water Pump"
+ },
+ "quietbirds": {
+  "by": "AirialPC",
+  "file": "quietbirds.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 192347",
+  "title": "Quiet Ambiance"
  },
  "slide3": {
   "by": "Sandermotions",

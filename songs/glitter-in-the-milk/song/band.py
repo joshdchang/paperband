@@ -66,20 +66,20 @@ def fills():
     r = []
     if "v1" in s.form:
         b = S("v1")
-        r += fill(b + 1, 0.25, [(62, 64), 67], [(71, 72), 76], 1.5) + fill(b + 3, .25, [(65, 64), 60], [(74, 72), 69], 1.5, .5) + fill(b + 4, 2.75, [(64, 62), 60, (57, 60)], [(72, 71), 69, (67, 69)], 1.5, .5) + fill(b + 7, .75, [59, (60, 62)], [67, (69, 71)], 2.2, .6)
+        r += fill(b + 3, 0, [(65, 64), 60], [(74, 72), 69], .95, .5) + fill(b + 4, 3, [(64, 62), 60], [(72, 71), 69], 1.0, .5) + fill(b + 7, 1.1, [59, (60, 62)], [67, (69, 71)], 2.2, .6)
     if "pre1" in s.form:
         b = S("pre1")
-        r += fill(b + 1, 1.75, [(62, 64), 60], [(71, 72), 67], 1.4, .45) + fill(b + 3, .5, [62, (65, 67)], [71, (74, 76)], 2.0, .65)
+        r += fill(b + 1, 1.75, [(62, 64), 60], [(71, 72), 67], 1.4, .45)
     for k in ("c1", "c2", "c3"):
         if k in s.form:
             b, v = S(k), .75 if k == "c3" else .6
             r += fill(b + 1, 2.25, [(65, 69), 65], [(74, 77), 72], 2.0, v) + fill(b + 7, 1.75, [(65, 67), 62], [(74, 76), 71], 1.6, v)
     if "v2" in s.form:
         b = S("v2")
-        r += fill(b + 1, .25, [(65, 64), 60], [(74, 72), 69], 1.5) + fill(b + 3, .5, [60, (62, 64), 67], [69, (71, 72), 76], 2.6, .55)
+        r += fill(b + 2, 1.9, [(65, 64), 60], [(74, 72), 69], 1.8, .5) + fill(b + 3, .5, [60, (62, 64), 67], [69, (71, 72), 76], 2.6, .55)
     if "pre2" in s.form:
         b = S("pre2")
-        r += fill(b + 1, .5, [(62, 64), 60], [(71, 72), 67], 1.8, .5) + fill(b + 3, .75, [62, (65, 67)], [71, (74, 76)], 1.9, .65)
+        r += fill(b + 1, .5, [(62, 64), 60], [(71, 72), 67], 1.8, .5)
     return r
 
 
@@ -92,7 +92,7 @@ def over(b, hard=1.0):
 
 
 def steel():
-    """It has the tune before she does, because it is what the one who came in was humming. In the first chorus it asks the question she leaves out. In the last bars it asks once more, for her."""
+    """It has the tune before she does, because it is what the one who came in was humming. In the first chorus it asks the question she leaves out. In the last bars it asks once more, for her, and nobody answers."""
     form, r = s.form, fills()
     if "lean" in form:
         r += call(S("lean"), lean=True)
@@ -159,7 +159,7 @@ def pad():
     """A held chord that only opens where the loud machines are: 3, 3, 2. It is the floor remembered, so it is hardly there until the last choruses."""
     notes = []
     for b in range(s.total):
-        if s.section(b) in (("c4", 6), ("c4", 7)):  # what is left before the switch-off is the machines' own figure
+        if s.section(b) in (("c4", 2), ("c4", 3), ("c4", 6), ("c4", 7)):  # what is left before the switch-off is the machines' own figure
             continue
         if s.section(b)[0] in ("floor", "c1", "go", "c2", "rise", "c3", "sky", "c4"):
             low, tones = s.chord(b)
@@ -173,7 +173,7 @@ def saws():
     notes = []
     for b in range(s.total):
         k, i = s.section(b)
-        if k in ("c3", "sky", "c4") and not (k == "c4" and i > 5):
+        if k in ("c3", "sky", "c4") and not (k == "c4" and i in (2, 3, 6, 7)):
             low, tones = s.chord(b)
             up = sorted({m + 12 * o for m in tones for o in (0, 1)})
             notes += [(s.at(b), low + 12, s.long(b, 0, 4) * .99, .7), (s.at(b), low + 19, s.long(b, 0, 4) * .99, .6)] + [(s.at(b), m, s.long(b, 0, 4) * .99, .85) for m in up if m < 82]
@@ -186,7 +186,7 @@ def sparks():
     notes = []
     for b in range(s.total):
         k, i = s.section(b)
-        if k in ("c1", "c2", "c3", "sky", "c4") and not (k == "c4" and i > 5):
+        if k in ("c1", "c2", "c3", "sky", "c4") and not (k == "c4" and i in (2, 3, 6, 7)):
             up = [m + 24 for m in s.chord(b)[1]]
             for j, q in enumerate((0, 3, 6, 8, 11, 14)):
                 notes.append((s.at(b, q / 4), up[(0, 2, 1, 3, 2, 1)[j]], s.long(b, 0, .3), .8 if q in (0, 6, 14) else .6))
