@@ -19,6 +19,7 @@ TEXT = dict(
     yours=["That's your coat."],
     you=["It's you."],
     hold=["It's you.", "You."],
+    there=["You."],
     c3=["Don't un-pack.", "I'm one house to the left."],
     home=["That's all.", "There's one house be-tween us."],
     last=["Whose coat is this"])

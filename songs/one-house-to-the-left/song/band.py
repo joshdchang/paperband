@@ -56,7 +56,7 @@ def weave():
                 for i, k in enumerate(row):
                     beat = (i + 6 * r + r // 2) * .5
                     b, q = where(bar, beat)
-                    if section == "days" and (j == 0 and r < 2 or i % 3) or section == "v2" and b - s.S("v2") == 8 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
+                    if section == "days" and (j == 0 and r < 2 or i % 3) or section == "v2" and b - s.S("v2") >= 3 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
                         continue
                     note = NOTES[s.bars[b]][k - 1]
                     if section == "v1" and k in (2, 4, 5) and s.bars[b] in SOUR:

@@ -96,9 +96,10 @@ C1 = f"{CALL} | {LOW} | {LIFT} | {UP} | {BOTH.replace("1'", "6")} | {YET}"  # th
 C2 = f"{CALL} | {TILL} | {BOTH} | {YET}"
 say("c1 1-9", CH, C1.replace("yet . . .", "yet . . ."), **beat(3, **RUN), bass="|".join([B1] * 3), ring="|".join(["8---------------|8---------------|8-----------------.."] * 3))
 # Nobody sings for a line, and it is the two guitars: each a third of the pattern, and neither makes sense without the other.
-say("v2 1-9", "F Dm Bb Dm Bb F/A Dm Bb C", f"""{Z4} | {Z4} | . . . . . . . . . 1:i |
- 6:RAN - 5:all 6:NIGHT - - - . | . . 3:it 2:was 1:ONE - 6,:HOUSE - | - - . . . . . . 1:are 2:they |
- 5:KIND - - 3:to 5:you - . . | . . 1:do 2:they 6:SALT - 5:it 3:e | 2:NOUGH - - . . . . . . .""",
+# Then they stop, and she has none of her little turns left: one long line, a step higher every bar, that gets as far as the note under home and is left there.
+say("v2 1-9", "F Dm Bb Dm Bb F/A Dm Bb C", f"""{Z4} | {Z4} | . . . . . . . . . 2:i |
+ 3:RAN - - - 3:all - 4:NIGHT - | - - - - . . 4:it 4:was | 5:ONE - - - 5:HOUSE - - . 3:are 4:they |
+ 5:KIND - - - - 5:to 6:YOU - | - - - - . . 6:do 6:they | 7:SALT - - 6:it 5:e 5:NOUGH - - . .""",
     kick="|".join([EMPTY, EMPTY, "8.....5.........|8.........6.....|8..................."]), tom1=EMPTY + "|................|................|................4.5.|....4...6.......|....4...6...4...|....................", floor=EMPTY + "|................|................|..................5.|..............3.|..........4.....|....................",
     bass="r---------------|r---------------|r-------------------|3-------2---1---|6,------1---2---|3-------2---1---5,--|r---------------|r---------------|r-------............")
 # The second time nobody comes in with her: only the guitars, a bass holding on, and the one next door through the wall. The band is a line late.
@@ -123,7 +124,7 @@ say("coat 1-2", "Dm Bb", f"{THATS} | {COAT}", f"{THATS} | {COAT}", **FULL)
 say("yours 1-2", "C F", "5:~ - - - 2:~ - - - | 1:~ - - - - . . .", "5:~ - - - 2:~ - - - | 1:~ - - - - . . .", **dict(FULL, kick="9.......9.......|9.......9.8.9...", snare="8...7...9.......|8.6.7.7.9.7.9.9.", floor="9...............|9...8...9...8.9.", crash2="....8.......8...|....8..........."))
 # "Is it you yet?", asked at the end of both choruses. The drummer has had enough of being patient, and somebody at the back shouts the order she has just stopped giving.
 # The one note above all the others, once.
-ITS, IS = "1':IT'S - - - 3':YOU - - - | - - - - 2':~ - 1':~ -", "1':~ - - - 6:~ - - - | 5:~ - . . . . . ."
+ITS, IS = "1':IT'S - - - 3':YOU - - - | - - - - 2':~ - 1':~ -", "1':YOU - - - 6:~ - - - | 5:~ - . . . . . ."
 say("you 1-2", "Bb F/A", ITS, ITS, kick="9...9...9...9...|9.8.9...9.8.9...", snare="8...9.7.8...9.7.|9.7.7.9.7.7.9.7.", floor="9.......9.......|9...8...9...8...", crash="9.......9.......|9.......9.......", crash2="....8.......8...|....9.......9...", bass="r-------r-------|r-------r-------", ring="9-------9-------|9-------9-------")
 AGAIN = ". . 1':it's - 3':YOU - - - | 2':~ - - - 1':~ - - -"
 say("again 1-2", "C Bb", AGAIN, AGAIN, kick="9...9.8.9...9...|9.8.9.8.9...9.8.", snare="8.7.9.7.8...9.7.|9.7.7.9.7.9.7.9.", floor="9...8...9...8...|9...9...9...9...", crash="9.......9.......|9.......9.......", crash2="....8.......8...|....9.......9...", bass="r-------r-------|r-------r-------", ring="9-------9-------|9-------9-------")
