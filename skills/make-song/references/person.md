@@ -1,5 +1,7 @@
 # A singer with words: the plan
 
+**What made the made-up man robotic (23 Dec 2026, blind listen `vale-102`):** not the model's sound-maker (a real singer put through it alone is taken for the untouched singer, 9 and 9 out of 10) and, by measurement only, not our finish (whole desk on a real voice leaves his vowels as they were). It is what we gave the model: an example cut from two men in turn (2), our phrasing that cuts words short (2), singing high and lowering it with a longer throat (3), a new go and seed for every line (3). A real person's own timing and pitch, his own voice as the example and one long go got 7.
+
 Started 22 Dec 2026. He asked: "what can we do here now if you spawn a ton of subagents or had a lot of time, no external deps? like to make software
 that sounds like a general folksy male singer with as high quality as elias hix".
 
