@@ -10,7 +10,7 @@ from soundings import BUILD, SR, ledger
 from soundings.sound import bell, fx, put, silence
 from soundings.voice import close, hum, singer
 from soundings.voice.gesture import Gestures
-from soundings.voice.manner import breathed, mean
+from soundings.voice.manner import mean
 from soundings.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -22,7 +22,6 @@ WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cu
             who=["sigh fade", "clean cut", "sigh cut", "clean fade", "sigh fall", "push lift", "lean swell"], v3=["push cut", "clean cut", "push fall", "lean fade"],
             c3=["push cut", "push fall", "clean cut", "push swell", "lean lift", "push fade", "clean cut", "push fall"],
             c4=["push cut", "push lift", "clean cut", "push swell", "clean lift", "push cut", "clean cut", "push fall", "clean cut"], miss=["sigh cut", "sigh fade"])
-AIR = dict(v1=.01, who=.014, miss=.02)  # how much of her breath is let through; .006 where it is not said. At seven times this a listener heard "sh", like another percussion instrument
 SISTER = [(91, .3, .004, 1.1, 0)]
 
 
@@ -34,18 +33,17 @@ class Alone:
 
 
 def she(name, rows, long):
-    """close.lead, one section at a time, each line meant differently and with the breath left in."""
+    """close.lead, one section at a time, each line meant differently. Breath between the lines was tried at two levels and both times a listener heard "sh", like another percussion instrument: none."""
     bright, wide, low, chest, late = HOW[name]
     a, z = close.span(rows)
     a = max(0, a)
-    b, air = mean(Gestures().perform(rows, a, z - a, 841, late, mouth=1.0, clean=1.0, vary=.55, reach=.032), rows, a, WAYS[name])
+    b, _ = mean(Gestures().perform(rows, a, z - a, 841, late, mouth=1.0, clean=1.0, vary=.55, reach=.032), rows, a, WAYS[name])
     y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.1, fat=.3, air=.6)
     h = hum.close(b, low=chest, wide=.55, clear=.2, edge=.06, air=.4)
     n = min(len(y), len(h))
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
-    y = y / y.std() + AIR.get(name, .006) * 10 ** .5 * breathed(air, n, len(rows))[:, None]
     out = silence(round(long * SR))
     put(out, close.even(y, -22), a)
     return fx(out, bell(300, -1, .8), bell(820, -1.5, .7), bell(2400, 1.5, .8))
@@ -56,7 +54,7 @@ def sing(job):
     a = max(0, rows[0][0][0] - 1.0)
     long = rows[-1][-1][0] + rows[-1][-1][2] + 1.5 - a
     here = [[(t - a, p, d, w, k) for t, p, d, w, k in r] for r in rows]
-    key = hashlib.sha1(repr((who, name, here, HOW.get(name), SISTER, *((2, WAYS[name], AIR.get(name)) if who == "lead" else (1,)))).encode()).hexdigest()[:16]
+    key = hashlib.sha1(repr((who, name, here, HOW.get(name), SISTER, *((3, WAYS[name]) if who == "lead" else (1,)))).encode()).hexdigest()[:16]
     kept = BUILD / "cache" / f"{who}-{name}-{key}.npy"
     if not kept.exists():
         if who == "lead":

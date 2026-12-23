@@ -40,6 +40,7 @@ And on words: "I think you're making your lyrics too, like, sappy in narrative. 
    Changed: every line has its own way in and out (`manner.py`), and her breath is let through.
 6. **The breath, blind against the version before it, one of them twice.** The breath lost: "unusually sharp and detached, almost like another percussion instrument". Turned down sixteen dB; the line shapes stay.
 7. **Whole song again** (the version with the loud breath). The miss at the end "caught me completely. The last few exposed notes feel like someone continuing to hum after everyone else has stopped". Bass "lovely". The held-back chorus two "woke me back up". Bad: the "shh"; "a children's puppet-show quality to some of it"; the high lead "a pinched buzz... cartoon squeak" at 0:37, 1:13, 1:58; 0:48 to 1:05 drifts; still not taken for a person. Next: a rounder top, wobble that differs from note to note, a verse two that changes shape.
+8. **The breath turned down, blind, against the version without it twice.** Still "a separate sound layered over the same instrumental-sounding voice", and last again. Taken out altogether; measured, the bursts between lines (up to 34 dB over the version before) are gone. Not heard by anybody since.
 
 ## Sounds used
 
