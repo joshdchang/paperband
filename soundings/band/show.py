@@ -1,4 +1,4 @@
-"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.band.show FOLDER [harmonium accordion people felt tape synth together ...] [solo]
+"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.band.show FOLDER [harmonium accordion people felt tape synth drums bass harmonica horns together ...] [solo]
 
 Run it before and after changing one of them. solo also writes the instrument by itself. The music is ours and belongs to no song."""
 
@@ -37,13 +37,13 @@ def strummed(s, up, way, start=0, hard=1.0, **k):
     return p.strum(s, {c: SHAPE[c] for c in SHAPE}, hand, up, body="wood", **k)
 
 
-def picked(s, up, way, start=0, seed=4, pan=-0.3):
+def picked(s, up, way, start=0, seed=4, pan=-0.3, body="wood", rest=()):
     ways = way.split("|")
 
     def hand(bar):
         low = str(6 - next(i for i, c in enumerate(SHAPE[s.bars[bar]]) if c != "x"))
-        return [(q, 32 if c == "l" else 22, low if c == "l" else c, 0) for q, c in enumerate(ways[bar % len(ways)]) if c != "."] if bar >= start else []
-    return p.side(p.pick(s, {c: SHAPE[c] for c in SHAPE}, hand, up, seed, body="wood", sway=0.03), pan)
+        return [(q, 32 if c == "l" else 22, low if c == "l" else c, 0) for q, c in enumerate(ways[bar % len(ways)]) if c != "."] if bar >= start and bar not in rest else []
+    return p.side(p.pick(s, {c: SHAPE[c] for c in SHAPE}, hand, up, seed, body=body, sway=0.03), pan)
 
 
 def low(s, up, way, start=0, **k):
@@ -56,20 +56,20 @@ def low(s, up, way, start=0, **k):
     return p.bass(s, play, smooth=True, sub=0.4, **k)
 
 
-def beat(s, rows, start=0, stop=99, fills=()):
-    """rows: {drum: sixteenths}, x hard, o medium, . rest; bars split by |."""
-    big = {"KICK": "kick", "SNARE": "snare", "HAT": "hat", "FLOOR": "floor", "CRASH": "crash"}
-
+def page(rows, start=0, stop=99):
     def play(bar, H, X):
-        if not start <= bar < stop:
-            return
-        for name, way in rows.items():
-            w = way.split("|")
-            for q, c in enumerate(w[bar % len(w)]):
-                if c != ".":
-                    v = {"x": 0.75, "o": 0.5, "-": 0.3}[c]
-                    (H if name in big else X)(q / 4, big.get(name, name), v)
-    d = p.drums(s, play)
+        for a, z, some in rows if isinstance(rows, list) else [(start, stop, rows)]:
+            for name, way in some.items() if a <= bar < z else ():
+                w = way.split("|")
+                for q, c in enumerate(w[bar % len(w)]):
+                    if c != ".":
+                        (H if name.isupper() else X)(q / 4, name.lower(), {"x": 0.75, "o": 0.5, "-": 0.3}[c])
+    return play
+
+
+def beat(s, rows, start=0, stop=99, **kit):
+    """rows: {drum: sixteenths}, x hard, o medium, . rest; bars split by |. Capitals are the big kit. Or several of those: [(from bar, to bar, rows), ..], one drummer all through."""
+    d = p.drums(s, page(rows, start, stop), **kit)
     return sum(d[k] * db(p.KIT[k]) for k in p.KIT)
 
 
@@ -166,42 +166,153 @@ def synth():
                          kit=(beat(s, dict(kick="x...x...x...x...", snare="....x.......x...", hat="o.-.o.-.o.-.o.--"), 2, 9), -20, 0.07))
 
 
-def together():
-    """Somebody finds a piano in a cold hall, and the others come in stamping the snow off."""
-    s, up = score(148, "Bm G D A Bm G D A Bm G D A Em G D A G A Bm D G A D A Bm G D A Bm G D D", tail=3.5), 1
-    riff = [[(0, 66), (0.75, 71), (1.5, 73), (2.5, 74), (3.5, 73)], [(0, 71), (1.5, 66), (2, 67), (3, 71)], [(0, 69), (0.75, 74), (1.5, 73), (2.5, 69), (3.5, 66)], [(0, 64), (1.5, 69), (2, 73), (3, 71)]]
-    left = dict(Bm=(47, 54), G=(43, 50), D=(50, 57), A=(45, 52), Em=(40, 47))
-    piano = []
-    for b, c in enumerate(s.bars):
-        big = 16 <= b < 24
-        lo, hi = left[c]
-        lift = 0.1 * (b >= 8) + 0.12 * big - 0.12 * (b >= 28)
-        piano += [(b, 0, lo, 1.4, 0.5 + lift), (b, 1.5, hi, 0.9, 0.4 + lift), (b, 3, hi, 0.9, 0.36 + lift)]
-        if b < 30:
-            piano += [(b, q, m + (12 if big else 0), 0.8, 0.56 + lift + 0.06 * (q == 0)) for q, m in (riff[b % 4] if not big else [(0, dict(G=62, A=64, Bm=66, D=66)[c]), (1.5, dict(G=59, A=61, Bm=62, D=62)[c]), (2.5, dict(G=62, A=64, Bm=66, D=69)[c])])]
-        else:
-            piano += [(b, 0, 66 if b == 30 else 62, 3, 0.4)]
-    air = {"Bm": [54, 59, 62, 66], "G": [55, 59, 62, 67], "D": [57, 62, 66, 69], "A": [57, 61, 64, 69], "Em": [55, 59, 64, 67]}
-    reed = [(b, 0, air[s.bars[b]], 3.95, 0.8) for b in [*range(0, 30)]] + [(30, 0, air["D"], 7.9, 0.7)]
-    lungs = [(0, 0.2), (s.at(3), 0.62), (s.at(4), 0.35), (s.at(8), 0.62), (s.at(12), 0.55), (s.at(15, 3), 0.95), (s.at(16), 0.85), (s.at(23, 3), 1.0), (s.at(24), 0.5), (s.at(28), 0.6), (s.at(30), 0.62), (s.at(32), 0.1)]
-    tune = [(16, 0, 74, 1.4), (16, 1.5, 71, 0.45), (16, 2, 74, 1.9), (17, 0, 76, 1.4), (17, 1.5, 73, 0.45), (17, 2, 69, 1.9), (18, 0, 78, 1.4), (18, 1.5, 74, 0.45), (18, 2, 71, 0.9), (18, 3, 74, 0.9), (19, 0, 76, 0.9), (19, 1, 74, 2.6),
-            (20, 0, 74, 1.4), (20, 1.5, 71, 0.45), (20, 2, 74, 1.9), (21, 0, 76, 1.4), (21, 1.5, 78, 0.45), (21, 2, 76, 1.9), (22, 0, 78, 0.9), (22, 1, 79, 1.4), (22, 2.5, 78, 1.4), (23, 0, 76, 3.6)]
-    third = {69: 64, 71: 67, 73: 69, 74: 71, 76: 73, 78: 74, 79: 76}
-    lead = [(b, q, m, d, 0.8) for b, q, m, d in tune] + [(b, q, third[m], d, 0.62) for b, q, m, d in tune]
-    glow = [(b, 0, [m + 12 if m < 57 else m for m in air[s.bars[b]][:3]], 3.95, 0.6) for b in range(12, 28)]
-    growl = [(b, q, ROOT[s.bars[b]] + (12 if ROOT[s.bars[b]] < 30 else 0), d, v) for b in range(8, 28) for q, d, v in ((0, 1.4, 0.8), (1.5, 0.9, 0.62), (2.5, 0.45, 0.6), (3, 0.9, 0.68))] + [(28, 0, 35, 3.6, 0.6), (29, 0, 31, 3.6, 0.6), (30, 0, 38, 6, 0.55)]
-    T = s.N / SR
-    floor = [(b, q, n, v * (0.45 if b < 8 else 0.62 if b < 16 else 0.85)) for b in range(4, 28) for q, n, v in ((0, "stomps", 0.85), (0.75, "stomps", 0.4 * (b % 4 == 3)), (1, "claps_all", (0, 0.5, 0.35, 0.6)[b % 4] * (b >= 8)), (1.5, "stomps", (0.6, 0.45, 0.7, 0)[b % 4]), (2, "stomps", (0, 0.7, 0.4, 0.8)[b % 4]), (3, "claps_all", (0.7, 0.55, 0.75, 0.6)[b % 4]), (3.5, "stomps", (0, 0.4, 0, 0.6)[b % 4])) if v and not (b == 15 and q > 1)]
-    from .kit import play
-    crowd_ = sum(play([(s.at(b, q), n, v) for b, q, n, v in floor], T, 6).values())
-    solo = keys("piano_felt", notes(s, up, piano), T, 3)
-    parts = dict(solo=(solo, -19.5, 0.12), reeds=(keys("harmonium", notes(s, up, reed), T, 2, bellows=lungs), -21.5, 0.14), squeeze=(p.side(keys("accordion", notes(s, up, lead), T, 5), 0.25), -23, 0.14),
-                 floor=(crowd_, -26, 0.1), growl=(keys("synth_bass", notes(s, up, growl), T, 1), -20.5, 0), glow=(keys("synth_poly", notes(s, up, glow), T, 2, filter=[(s.at(12), 0.3), (s.at(16), 0.6), (s.at(24), 0.4)]), -25, 0.1),
-                 strum=(strummed(s, up, "D...d.u.D.u.d.u.|D...d.u...u.d.uu", 8), -21, 0.08), kit=(beat(s, dict(KICK="x.....x...x.....", SNARE="....x.......x...", HAT="o.-.o.-.o.-.o.-."), 16, 28) + beat(s, dict(tambourine="..o...o...-...o.|..o...-...o...o."), 8, 28), -20.5, 0.08))
+def drums(kit="live"):
+    """A verse with the hat shut, a fill, and the ride and crash for the chorus: what a drummer is asked for in a fast folk song."""
+    s, up = score(152, "Bm G D A Bm G D A G A Bm D G A D D", tail=2.5), 0
+    rows = [(0, 8, dict(KICK="x.....x.x.......|x.....x...x...o.", SNARE="....x.......x...", HAT="o.-.o.-.o.-.o.-.")), (7, 8, dict(SNARE=".........oo.oxxx")), (8, 15, dict(KICK="x..x..x.x.....x.|x..x..x...x.x...", SNARE="....x.......x...", RIDE="o.o.o.o.o.o.o.o.")), (8, 9, dict(CRASH="x...............")), (12, 13, dict(CRASH="x...............")),
+            (14, 15, dict(TOM1="........xx......", FLOOR="..........xoxo.x")), (15, 16, dict(KICK="x...............", CRASH="x...............", SNARE="x..............."))]
+    tune = [(0, 0, 64, 1.4), (0, 1.5, 67, 0.9), (0, 2.5, 69, 1.4), (1, 0, 69, 0.9), (1, 1, 67, 2.4), (2, 0, 64, 1.4), (2, 1.5, 67, 0.9), (2, 2.5, 64, 1.4), (3, 0, 62, 3)]
+    tune = [(b + 4 * j, q, m, d) for j in (0, 1) for b, q, m, d in tune] + [(8, 0, 72, 1.4), (8, 1.5, 69, 1), (8, 2.5, 72, 1.4), (9, 0, 74, 2.4), (9, 2.5, 71, 1.4), (10, 0, 72, 1.4), (10, 1.5, 76, 2.4), (11, 0, 79, 1.4), (11, 1.5, 76, 2.2), (12, 0, 77, 1.4), (12, 1.5, 76, 0.9), (12, 2.5, 72, 1.4), (13, 0, 74, 2.4), (13, 2.5, 71, 1.4), (14, 0, 72, 5)]
+    low = [(b, q, ROOT[s.bars[b]], d, v) for b in range(15) for q, d, v in ((0, 1.4, 0.8), (1.5, 0.45, 0.6), (2, 0.9, 0.7), (3.5, 0.4, 0.6))] + [(15, 0, ROOT["D"], 4, 0.8)]
+    parts = dict(kit=(beat(s, rows, kit=kit), -17.5, 0.04), low=(p.both(keys("bass_electric", notes(s, up, low), s.N / SR, 2).mean(1)), -20, 0), strum=(strummed(s, up, "D...d.u.D.u.d.u.|D...d.u...u.d.uu"), -20.5, 0.08),
+                 tune=(keys("piano_upright", notes(s, up, [(b, q, m + 2, d, 0.68) for b, q, m, d in tune]), s.N / SR, 4), -20.5, 0.1))
+    return s, parts["kit"][0], parts
+
+
+def bass(player="fingers"):
+    """A quick song the bass leads, with room round it: drums that leave holes, one electric, and a hum underneath."""
+    s, up = score(138, "Bm Bm G G D D A A Bm Bm G G D A D", tail=2.2), 0
+    way = {0: [(0, 0, 1.2, .85), (1.5, 0, .45, .6), (2, 12, .45, .6), (2.5, 10, .9, .7), (3.5, 7, .45, .55)], 1: [(0, 0, 1.9, .8), (2.5, 3, .45, .6), (3, 5, .9, .7)]}
+    major = {0: [(0, 0, 1.2, .85), (1.5, 0, .45, .6), (2, 12, .45, .6), (2.5, 9, .9, .7), (3.5, 7, .45, .55)], 1: [(0, 0, 1.9, .8), (2.5, 2, .45, .6), (3, 4, .9, .7)]}
+
+    def line(b):
+        root = ROOT[s.bars[b]] + (12 if ROOT[s.bars[b]] < 28 else 0)
+        return [(0, root, 4, .85)] if b == 14 else [(q, root + m, d, v) for q, m, d, v in (way if s.bars[b] == "Bm" else major)[b % 2]]
+    rows = [(0, 14, dict(KICK="x.....x...x.....|x.....x.x.......", SNARE="....x.......x...")), (0, 8, dict(HAT="o.-.o.-.o.-.o.-.")), (8, 14, dict(RIDE="o.-.o.-.o.-.o.-.")), (8, 9, dict(CRASH="x...............")), (13, 14, dict(SNARE=".........o.xoxxx")), (14, 15, dict(KICK="x...............", CRASH="x..............."))]
+    new = dict(player=player, kick=p.feet(s, page(rows), take=2), dirt=.35) if player else dict(smooth=True, sub=.4)
+    low = p.bass(s, line, **new)
+    pick = [(b, q, m, 1.6, v) for b in range(14) for q, m, v in zip((.5, 1.5, 3), {"Bm": (66, 71, 74), "G": (67, 71, 74), "D": (66, 69, 74), "A": (64, 69, 73)}[s.bars[b]], (.5, .55, .6))] + [(14, 0, [62, 66, 69], 4, .6)]
+    parts = dict(low=(low, -16.5, 0), kit=(beat(s, rows, kit="live", take=2), -19.5, .05), chime=(p.chime(s, sorted(notes(s, up, pick))), -24, .15), hum=(keys("harmonium", notes(s, up, [(b, 0, {"Bm": [59, 66], "G": [59, 67], "D": [57, 66], "A": [57, 64]}[s.bars[b]], 7.9, .5) for b in range(0, 14, 2)]), s.N / SR, 2), -27, .1))
+    return s, low, parts
+
+
+def harmonica():
+    """A walking song. The harp has the tune first, then answers itself in short chords while the guitar takes over the ground."""
+    s, up = score(116, "G G D D Em G D D G D G G", tail=2.5), -4
+    tune = [(0, 1, 74, .9, .7), (0, 2, 71, .5, .6), (0, 2.5, 74, .5, .65), (0, 3, 79, 2.4, .9), (1, 2, 78, .5, .6), (1, 2.5, 76, 1.4, .75), (2, 0, 74, 2.8, .8), (3, 1, 69, .5, .5), (3, 1.5, 71, .5, .55), (3, 2, 74, 1.9, .7),
+            (4, 0, 76, .9, .75), (4, 1, 79, 1.9, .9), (4, 3, 76, .9, .7), (5, 0, 74, 1.4, .75), (5, 1.5, 71, 2.3, .7), (6, 0, 69, .9, .6), (6, 1, 71, .5, .6), (6, 1.5, 74, 2.3, .8), (7, 1, 72, .5, .55), (7, 1.5, 71, .5, .55), (7, 2, 69, 1.9, .65),
+            (8, 0, [67, 71, 74], .9, .75), (8, 1, [67, 71], .4, .5), (8, 1.5, [71, 74, 79], 1.9, .85), (9, 0, [69, 74], .9, .75), (9, 1, 72, .5, .6), (9, 1.5, 69, 1.4, .7), (9, 3, 71, .9, .7), (10, 0, [67, 71], 5, .75)]
+    solo = keys("harmonica", notes(s, up, tune), s.N / SR, 4)
+    low = p.bass(s, lambda b: [(0, up + 12 + ROOT[s.bars[b]] - 12 * (ROOT[s.bars[b]] > 36), 1.9, .75), (2, up + ROOT[s.bars[b]] + (7 if ROOT[s.bars[b]] < 36 else -5) + 12 * (ROOT[s.bars[b]] < 32), 1.9, .65)] if b < 10 else [(0, 39, 6, .7)] if b == 10 else [], player="fingers", dirt=.2)
+    parts = dict(solo=(solo, -19, .16), strum=(strummed(s, up, "D...D.u.D.u.d.u."), -21, .08), low=(low, -21, 0), kit=(beat(s, [(2, 10, dict(KICK="x.......x.x.....", SNARE="....o.......o...", HAT="o.-.o.-.o.-.o.-.")), (10, 11, dict(KICK="x...............", CRASH="o..............."))], kit="live"), -23.5, .08))
     return s, solo, parts
 
 
-PIECES = dict(harmonium=harmonium, accordion=accordion, people=crowd, felt=felt, tape=tape, synth=synth, together=together)
+def horns():
+    """Three horns who wait, answer, and then get the tune."""
+    s, up = score(132, "D D G G Bm A G A D G D D", tail=2.5), 0
+    row = [(0, 2.5, [50, 57, 62], .45, .75), (0, 3, [50, 57, 66], .9, .85), (1, 2.5, [50, 57, 62], .45, .7), (1, 3, [50, 57, 64], .9, .75), (2, 2.5, [50, 59, 62], .45, .75), (2, 3, [50, 59, 67], .9, .85), (3, 2, [47, 55, 62], .9, .7), (3, 3, [48, 57, 64], .9, .8),
+           (4, 0, 71, 1.4, .75), (4, 1.5, 69, .5, .7), (4, 2, 66, 1.9, .75), (5, 0, 64, .9, .7), (5, 1, 66, .5, .7), (5, 1.5, 69, 2.4, .85), (6, 0, 71, 1.4, .8), (6, 1.5, 74, .5, .8), (6, 2, 76, 1.4, .95), (6, 3.5, 74, .5, .8), (7, 0, 73, .9, .8), (7, 1, 74, .5, .75), (7, 1.5, 69, 1.9, .8),
+           (8, 0, [50, 57, 66], 2.4, .85), (8, 3, [50, 57, 69], .9, .85), (9, 0, [47, 59, 71], 2.4, .95), (9, 3, [47, 59, 67], .9, .8), (10, 0, [50, 57, 66], .45, .95), (10, 1, [50, 57, 66], .45, .95), (10, 2, [50, 62, 69], 4, .9)]
+    solo = keys("horns", notes(s, up, row), s.N / SR, 4)
+    rows = [(0, 10, dict(KICK="x.....x.x.......", SNARE="....x.......x...", HAT="o.-.o.-.o.-.o.-.")), (10, 11, dict(KICK="x...x...x.......", SNARE="x...x...........", CRASH="........x.......")), (7, 8, dict(SNARE="..........x.xxxx"))]
+    way = lambda b: [(0, ROOT[s.bars[b]], 1.4, .8), (1.5, ROOT[s.bars[b]], .45, .6), (2, ROOT[s.bars[b]] + 7, .9, .7), (3, ROOT[s.bars[b]] + 5, .9, .65)] if b < 10 else [(0, 38, .45, .85), (1, 38, .45, .85), (2, 38, 5, .85)] if b == 10 else []
+    parts = dict(solo=(solo, -19.5, .14), low=(p.bass(s, way, player="fingers", kick=p.feet(s, page(rows))), -20, 0), kit=(beat(s, rows, kit="live"), -20, .06), strum=(strummed(s, up, "D...d.u...u.d.u."), -23, .08),
+                 keys_=(keys("piano_upright", notes(s, up, [(b, q, [62, 66, 69] if s.bars[b] == "D" else [62, 67, 71] if s.bars[b] == "G" else [62, 66, 71] if s.bars[b] == "Bm" else [61, 64, 69], .9, .55) for b in range(10) for q in (0, 1, 2, 3)]), s.N / SR, 2), -25, .1))
+    return s, solo, parts
+
+
+def together():
+    """Somebody finds a piano in a cold hall. The others come in one at a time and stamp the snow off, and it turns into a dance; twice they all stop at once, and the second time it is the floor that keeps going.
+    The tune is held back: a mouth organ tries its first four notes in the verse, everybody has it only at bar 16. One line asks and the horns answer in the hole it leaves."""
+    s, up = score(148, "Bm G D A Bm G D A Bm G D A Em Em A A G D A Bm G D Em A Bm Bm G A G D A Bm G D Em A D D", tail=3.5), 0
+    T = s.N / SR
+    lines = lambda name, rows, seed, **k: keys(name, notes(s, up, rows), T, seed, **k)
+    left = dict(Bm=(47, 54), G=(43, 50), D=(50, 57), A=(45, 52), Em=(40, 47))
+    air = {"Bm": [54, 59, 62], "G": [55, 59, 62], "D": [57, 62, 66], "A": [57, 61, 64], "Em": [55, 59, 64]}
+    hook = [(0, 0, 71, .7), (0, .75, 74, .7), (0, 1.5, 78, .95), (0, 2.5, 76, 1.4), (1, 0, 74, 1.7), (2, 0, 73, .7), (2, .75, 74, .7), (2, 1.5, 76, .95), (2, 2.5, 73, 1.4), (3, 0, 71, 1.7),
+            (4, 0, 71, .7), (4, .75, 74, .7), (4, 1.5, 78, .95), (4, 2.5, 81, 1.45), (5, 0, 78, 1.4), (5, 1.5, 76, .95), (5, 2.5, 74, 1.4), (6, 0, 76, .7), (6, .75, 74, .7), (6, 1.5, 71, .95), (6, 2.5, 74, 1.4), (7, 0, 73, 2.6), (7, 3, 69, .45), (7, 3.5, 69, .45)]
+    under = {69: 66, 71: 67, 73: 69, 74: 71, 76: 73, 78: 74, 81: 78}
+    loud, last = (16, 28), 36
+    # the piano: its own figure, then the weight under the tune
+    riff = [[(0, 66), (.75, 71), (1.5, 73), (2.5, 74), (3.5, 73)], [(0, 71), (1.5, 66), (2, 67), (3, 71)], [(0, 69), (.75, 74), (1.5, 73), (2.5, 69), (3.5, 66)], [(0, 64), (1.5, 69), (2, 73), (3, 71)]]
+    piano = []
+    for b, c in enumerate(s.bars[:last]):
+        lo, hi = left[c]
+        big, lift = 16 <= b < 24 or b >= 28, .06 * (b >= 4) + .05 * (b >= 8)
+        if b in (15, 27):
+            piano += [(b, 0, [lo, hi, 69], .9, .8)] + ([(15, 3, 66, .45, .62), (15, 3.5, 69, .45, .7)] if b == 15 else [])
+        elif big:
+            piano += [(b, q, [lo, hi] if q in (0, 2.5) else [m + 12 for m in air[c]], .8, v) for q, v in ((0, .84), (.75, .56), (1.5, .7), (2.5, .78), (3.25, .54))]
+        elif 24 <= b:  # the figure it began with, high up and quiet
+            piano += [(b, 0, [lo, hi], 3.6, .5)] + [(b, q, m + 12, .8, .34) for q, m in riff[b % 4]]
+        elif 12 <= b:
+            piano += [(b, q, [lo + 12, air[c][1] + 12], .45, .34 + (.2 if b > 13 else 0) + .03 * q) for q in (0, 1, 2, 3)]
+        else:
+            piano += [(b, 0, lo, 1.4, .5 + lift), (b, 1.5, hi, .9, .4 + lift), (b, 3, hi, .9, .36 + lift)] + [(b, q, m, .8, .56 + lift + .06 * (q == 0)) for q, m in riff[b % 4]]
+    piano += [(36, 0, [38, 50, 57, 62, 66], .5, .9), (36, 2, 66, .9, .4), (36, 3, 69, .9, .36), (37, 0, [50, 62, 74], 4, .42)]
+    # bellows
+    reed = [(b, 0, air[s.bars[b]] + ([air[s.bars[b]][0] - 12] if b >= 12 else []), 3.95 if b not in (15, 27) else .9, .8) for b in range(2, 36)] + [(36, 0, [50, 57, 62, 66], 7.6, .7)]
+    lungs = [(0, .1), (s.at(2), .1), (s.at(4), .5), (s.at(8), .5), (s.at(12), .3), (s.at(13), .32), (s.at(14, 3), 1), (s.at(15, 1), .9), (s.at(16), .8), (s.at(24), .45), (s.at(26), .5), (s.at(27, 1), .95), (s.at(28), .95), (s.at(35, 3), 1), (s.at(36), .55), (s.at(37), .5), (s.at(38), .08)]
+    squeeze = [(a + b, q, m, d, v) for a, v in ((16, .8), (28, .92)) for b, q, m, d in hook]
+    squeeze += [(b, q, under[m], d, v * .8) for b, q, m, d, v in squeeze]
+    squeeze += [(b, q, air[s.bars[b]][1:], .3, .5) for b in (14,) for q in (.5, 1.5, 2.5, 3.5)]
+    # the mouth organ tries it in the holes the piano leaves, has the empty floor to itself, and at the end goes over the top
+    harp = [(5, 2.5, 71, .45, .55), (5, 3, 74, .9, .65), (7, 2, 73, .7, .6), (7, 2.75, 74, .7, .62), (7, 3.5, 76, 1.4, .7), (9, 2, 71, .7, .6), (9, 2.75, 74, .7, .65), (9, 3.5, 78, 1.3, .8), (10, 1, 76, 1.4, .75), (10, 2.5, 74, 1.9, .7), (11, 2, 73, .9, .6), (11, 3, 71, .9, .6)]
+    harp += [(24, 0, 71, .7, .75), (24, .75, 74, .7, .75), (24, 1.5, 78, .95, .9), (24, 2.5, 76, 1.4, .8), (25, 0, 74, 1.4, .8), (25, 1.5, 71, 1.9, .7), (26, 0, 71, .7, .75), (26, .75, 74, .7, .8), (26, 1.5, 79, 1.4, .95), (26, 3, 78, .9, .85), (27, 0, 76, .8, .9)]
+    harp += [(29, 2, [74, 78], 1.8, .85), (31, 2, [74, 78], 1.8, .85), (33, 3, 81, .9, .9), (34, 0, 83, 2.9, .95), (34, 3, 81, .9, .8), (35, 0, [76, 81], 3.4, .95)]
+    # the answer
+    brass = [(a + b, q, m, d, v + .06 * (a > 16)) for a in loud for b, q, m, d, v in ((1, 2, [50, 57, 69], .45, .72), (1, 2.5, [50, 57, 69], .45, .7), (1, 3, [50, 62, 71], .95, .85), (3, 2, [47, 54, 66], .45, .75), (3, 2.5, [47, 54, 69], .45, .75), (3, 3, [47, 59, 71], .95, .9),
+             (6, 0, [52, 59, 67], 3.8, .6), (7, 0, [45, 57, 64], 2, .8), (7, 2, [45, 57, 69], 1.6, .95))] + [(b, 0, m, 3.7, .7) for b, m in ((28, [43, 55, 62]), (30, [45, 57, 64]), (32, [43, 55, 62]), (33, [50, 57, 66]))] + [(36, 0, [50, 57, 66], .5, .95)]
+    # feet and hands: one pair at first
+    floor = []
+    for b in range(4, 36):
+        far = .42 if b < 8 else .55 if b < 12 else .34 if b < 14 else .7 if b < 15 else .95 if b < 24 else .62 + .06 * (b - 24) if b < 27 else .95
+        if b in (15, 27):
+            floor += [(b, 0, "stomps", .95), (b, 0, "claps_all", .8)] + ([(27, 2, "stomps", .8), (27, 2.75, "stomps", .85), (27, 3.5, "claps_all", 1)] if b == 27 else [])
+            continue
+        way = [(0, "stomps", .9), (1.5, "stomps", .62), (2, "stomps", .75 * (b % 2)), (3, "claps_all", .85 * (b not in (4, 12, 13))), (1, "claps_all", .8 * (b >= 8 and b not in (12, 13)))]
+        if 24 <= b < 27:
+            way += [(.75, "stomps", .45 * (b % 2)), (2.5, "stomps", .6), (3.5, "claps_all", .5), (2.25, "claps_all", .4 * (b % 2))]
+        floor += [(b, q, n, v * far) for q, n, v in way if v]
+    floor += [(36, 0, "stomps", 1), (36, 0, "claps_all", .9)]
+    from .kit import play
+    crowd_ = sum(play([(s.at(b, q), n, v) for b, q, n, v in floor], T, 6).values())
+    fast = dict(KICK="x..x..x.x.....x.|x..x..x...x.x...", SNARE="....x.......x...")
+    rows = [(14, 15, dict(FLOOR="o.o.o.o.x.x.x.x.", SNARE="........o.o.xxxx")), (15, 16, dict(KICK="x...............", CRASH="x...............")), (16, 23, fast | dict(HAT="x.o.x.o.x.o.x.o.")), (23, 24, dict(KICK="x..x..x.........", SNARE="....x...o.xoxxxx", HAT="x.o.x.o.........")), (16, 17, dict(CRASH="x...............")),
+            (20, 21, dict(CRASH2="x...............")), (24, 25, dict(KICK="x...............", CRASH="x...............")), (27, 28, dict(KICK="x...............", CRASH="x...............", SNARE="............xoxx")), (28, 35, fast | dict(RIDE="x.o.x.o.x.o.x.o.")), (28, 29, dict(CRASH="x...............")), (32, 33, dict(CRASH2="x...............")),
+            (34, 35, dict(CRASH="x...............")), (35, 36, dict(KICK="x.....x.........", SNARE="....x...x.x.xxxx", TOM1="......xx........", FLOOR=".........x.x....", CRASH="x...............")), (36, 37, dict(KICK="x...............", SNARE="x...............", CRASH="x..............."))]
+    small = [(8, 12, dict(shaker="o-o-o-o-o-o-o-o-")), (16, 24, dict(tambourine="..o...o...o...o.")), (28, 36, dict(tambourine="o.o.o.o.o.o.o.o."))]
+    root = lambda b: up + ROOT[s.bars[b]] + 12 * (ROOT[s.bars[b]] < 28)
+
+    def growl(b):
+        r = root(b)
+        if b < 8 or b in (12, 13) or 24 <= b < 27 or b > 36:
+            return [(0, r, 7.5, .5)] if b in (24, 26) else []
+        if b in (15, 27, 36):
+            return [(0, r, .8 if b < 36 else 7, .9)]
+        if b < 12:
+            return [(0, r, 1.4, .56), (1.5, r, .9, .45), (3, r + (7 if b % 2 else -2 if s.bars[b] == "A" else 5), .9, .45)]
+        if b < 15:
+            return [(q / 2, r, .45, .4 + .05 * q) for q in range(8)]
+        step = {"G": (0, 0, 12, 7, 4), "D": (0, 0, 12, 7, 9), "A": (0, 0, 12, 7, 4), "Bm": (0, 0, 12, 10, 7), "Em": (0, 0, 12, 7, 3)}[s.bars[b]]
+        return [(q, r + m, d, v) for q, m, d, v in zip((0, .75, 1.5, 2.5, 3.25), step, (.7, .7, .9, .7, .7), (.9, .62, .74, .8, .62))]
+    solo = lines("piano_felt", piano, 3)
+    roll = picked(s, up, "l..32.1.3.2.1.3.|l..23.1.2.1.3.2.", 6, 9, .45, "measured", (15, 27, 36, 37))  # never stops from its first bar but where everybody does: what carries it along
+    ways = "D...d.u...u.d.uu", "D..ud.u.D.u.d.uu"
+
+    def hand(b):
+        way = "" if b < 8 or b in (12, 13, 14) or 24 <= b < 27 or b > 36 else "D..............." if b in (15, 27, 36) else ways[b >= 16]
+        return [(q, .72 if c == "D" else .5 if c == "d" else .34, "u3" if c == "u" else "d", 1) for q, c in enumerate(way) if c != "."]
+    strum = p.strum(s, dict(SHAPE), hand, up, body="wood")
+    glow = [(b, 0, [m + 12 for m in air[s.bars[b]][:2]], 3.95, .6) for b in [*range(16, 24), *range(28, 36)]]
+    parts = dict(solo=(solo, -19.5, .12), reeds=(lines("harmonium", reed, 2, bellows=lungs), -22, .14), squeeze=(p.side(lines("accordion", squeeze, 5), .25), -20.5, .12), harp=(p.side(lines("harmonica", harp, 4), -.3), -23, .2), brass=(lines("horns", brass, 6), -19.5, .14),
+                 floor=(crowd_, -25, .1), growl=(p.bass(s, growl, player="fingers", kick=p.feet(s, page(rows)), dirt=.35, sub=.25), -19, 0), glow=(lines("tape_strings", glow, 2), -27, .12),
+                 roll=(roll, -23, .12), strum=(strum, -22.5, .08), kit=(beat(s, rows, kit="live"), -17.5, .05), small=(beat(s, small), -29, .08))
+    return s, solo, parts
+
+
+PIECES = dict(harmonium=harmonium, accordion=accordion, people=crowd, felt=felt, tape=tape, synth=synth, drums=drums, bass=bass, harmonica=harmonica, horns=horns, together=together)
 
 
 def save(path, y):

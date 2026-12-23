@@ -225,4 +225,20 @@ and the drums 3 to 5, so that is the bar. A listening model said these things; n
 | `tape_flutes`, `tape_strings` | 3, **3** | "Several keys being held down together", which is what it is. Not a stand-in for flutes or strings |
 | `synth_bass`, `synth_poly` | 2, **2** | Heard as a synth, and meant to be: "as a deliberate synthesizer sound, it works" |
 
-The horns and the harmonica were tried and dropped: see the end of `banks/README.md`.
+## Built from records: round two (23 Dec 2026)
+
+Josh: "It's not copyright infringement to listen to the sounds of an instrument in a song and try to recreate it on your own. That is what we are doing here. We are taking multiple songs as reference here."
+Nine records he sent were measured, never sampled. A new kind of listen came with it: ours beside a free recording of a real person, neither named. That is the only bar that means anything, because
+these listeners don't give a real drum loop more than 6 to 8 either, and in a full band they mark every instrument down to 3 to 6.
+
+| | By itself, beside a real player | In a band, old then new | What it took, what is left |
+| --- | --- | --- | --- |
+| `drummer.py` | **snare 7, hats 7, kick 6**. Real loops: 6 to 8, and 4 to 6. "Probably my favourite groove of the three" | 3, then 3 to 5 | The balance of nine records' drums, octave by octave, within 1 dB; a real drummer's lateness, accents, ghost strokes and fills. Under a band they still say the snare is the same each time |
+| `bassist.py` | 2, 4, **6**. Real riffs: 8, and 3 for one that repeats | 4, then 4 to 6 | A string made of overtones was "an almost pure humming" (2). Recordings with the grain of a round-wound string, moved by a hand, got 6. "Rubbery" on hard notes |
+| `harp.py` | 4, 5, **5**. Real phrases: 6 and 8 | 3 to 5 before; 5 | Taken for a harmonica by most, for an accordion by some. Sustained high notes are "a very uniform buzz" |
+| `horns.py` | not tried | 3 and 4 before; 3 made of overtones; then **lead 5, low brass 4** | One recording bent through a whole breath beats joining several. Long chords: "someone holding down several keys" |
+| `accordion` | not tried | 5 or 6, still 5 to **6** | Two reeds a note, beating three times a second as five real ones do |
+| `stomps`, `claps_all` | 6 to 8 | 3 to 6; still 3 to 4 when bare in a mix | "Somebody walking across a wooden floor very close to the microphone": keep them 5 dB under the players, and let the room answer. Hands were "the same flat smack"; now cupped or flat, and never all of them |
+| `tape_*`, `synth_*` | not tried | tape 3, synth bass 1, poly 2 | As wide as the keys on Feels Like, Wildest Dreams and Watch, and moving as much. Still heard as keyboards, "and works that way" |
+
+The lesson under all of it: a tone made of sines is found out at once, however well it is played. Keep a recording underneath and let the hand, the breath or the string move it.

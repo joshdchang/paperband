@@ -1,0 +1,64 @@
+"""The live kit and the bass player (soundings/band/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
+import numpy as np
+
+from soundings import SR
+from soundings.band import bassist, drummer, show
+from soundings.players import ensemble
+
+BEAT = [(b * 1.6 + q * .1, n, v) for b in range(6) for n, way in (("kick", "x.....x...x....."), ("snare", "....x.......x..."), ("hat", "x.x.x.x.x.x.x.x.")) for q, c in enumerate(way) if c == "x" for v in (.7,)]
+
+
+def loud(y, a, b):
+    return 10 * np.log10((y[round(a * SR): round(b * SR)] ** 2).mean() + 1e-12)
+
+
+def test_every_stroke_is_there_and_a_hand_moved_it():
+    got = drummer.played(BEAT, drummer.steady(.4, 7), 3, ghosts=0)
+    assert sorted(k for _, k, _ in got) == sorted(k for _, k, _ in BEAT)
+    late = [min(abs(t - a) for a, n, _ in BEAT if n == k) for t, k, _ in got]
+    assert .002 < np.mean(late) < .02 and max(late) < .045
+    hats = [v for _, k, v in got if k == "hat"]
+    assert np.std(hats) > .04
+
+
+def test_ghosts_come_between_the_strokes():
+    got = drummer.played(BEAT, drummer.steady(.4, 7), 3, ghosts=1)
+    soft = [r for r in got if r[1] == "ghost"]
+    assert soft and all(v < .35 for *_, v in soft)
+
+
+def test_no_two_backbeats_alike():
+    st = drummer.play([(.1 + .5 * i, "snare", .75) for i in range(8)], 4.4, 2)
+    y = st["snare"].mean(1)
+    hits = [y[round((.1 + .5 * i) * SR):][: SR // 10] for i in range(8)]
+    for a, b in zip(hits, hits[1:]):
+        assert np.dot(a, b) / np.sqrt(np.dot(a, a) * np.dot(b, b)) < .97
+
+
+def test_a_page_plays_on_either_kit():
+    s = show.score(140, "D D", tail=.5)
+    page = show.page(dict(KICK="x.......x.......", SNARE="....x.......x...", HAT="x.x.x.x.x.x.x.x.", TOM1="..............x.", CRASH="x...............", shaker="x.x.x.x.x.x.x.x."))
+    for kit in ("big", "live"):
+        got = ensemble.drums(s, page, kit=kit)
+        assert set(ensemble.KIT) <= set(got) and all(len(got[k]) == s.N and np.isfinite(got[k]).all() for k in ensemble.KIT)
+        assert loud(got["shakes"], 0, 2) > -80
+
+
+def test_the_bass_follows_the_foot():
+    foot = [.52, 1.03, 1.49]
+    line = bassist.hands([(.5, 33, .4, .8), (1., 33, .4, .8), (1.5, 33, .4, .8)], np.random.default_rng(1), foot, slides=0, ghosts=0, lock=1)
+    assert all(abs(n["t"] - f - .006) < .012 for n, f in zip(line, foot))
+
+
+def test_a_slide_is_one_note_that_moves():
+    line = bassist.hands([(.5, 35, .5, .7), (1., 37, .5, .7)], np.random.default_rng(1), slides=1, ghosts=0)
+    assert len(line) == 1 and [m for _, m, _ in line[0]["path"]][-1] == 37
+
+
+def test_the_bass_is_in_tune_and_stops():
+    from banks.tools.measure import cents_off
+    for touch in bassist.TOUCH:
+        y = bassist.play([(.1, 40, 1.2, .7)], 2, 3, touch, slides=0, ghosts=0)
+        assert np.isfinite(y).all() and loud(y, 1.6, 2) < loud(y, .15, .6) - 30
+    y = np.repeat(bassist.play([(.1, 40, 1.8, .7)], 2, 3, slides=0, ghosts=0)[:, None], 2, 1)
+    assert abs(cents_off(y[round(.1 * SR):], SR, 40, start=.3, length=1.2)) < 20

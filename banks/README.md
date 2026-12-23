@@ -17,7 +17,7 @@ Recorded sounds shared by every song. `make-song` songs read them from here. Do 
 | `video` | What every film is drawn on and with. `tex`: paper, wax, hatching, holes and film grain, made in code (`soundings film setup` makes them again). `fonts`: three handwritings, rarely needed | `tex`: `soundings/video/engine.py` and `wax.py`. `fonts`, Google Fonts: Reenie Beanie (James Grieshaber, Typeco), Nothing You Could Do (Kimberly Geswein), Gaegu (The Gaegu Project Authors) | `tex`: ours. `fonts`: SIL Open Font License 1.1 |
 | `acoustic` | A steel guitar: six strings, each note alone at three strengths (`NM_note.ogg`: string, strength, pitch), plus strums, muted strokes, grip noises and rakes | Notes: Meta Steel Guitar, in Meta Open Sound. Strum and slaps: deadrobotmusic, Freesound 610011 and 570837. Chords, grips and rakes: eqavox, Freesound 683953. Mutes: Karoryfer Shinyguitar, D. Smolken | CC0, `acoustic/LICENSE`; every note's origin is in `acoustic/Source-map.txt` |
 | `band` | A band, one folder an instrument: basses, pianos, a Rhodes, mallets, strings, kicks, snares, hats, hands. Each folder's own README names its source | See the table below | CC0, except `rhodes` and `groove_midi` (CC BY 4.0) |
-| `guests` | Players who are not in the usual band: harmonium, button accordion, a worn piano from the inside, a flute, people stamping and clapping. One folder each, whose README names its source | See "What is in `guests`" below | CC0 |
+| `guests` | Players who are not in the usual band: harmonium, button accordion, a worn piano from the inside, a flute, three brass players, a harmonica, people stamping and clapping. One folder each, whose README names its source | See "What is in `guests`" below | CC0 |
 | `bows` | Cello and violin sections, held notes, folded to mono | VSCO 2 Community Edition, Versilian Studios | CC0 |
 | `edge` | Electric guitar for amplifiers: 14 notes from E2 to F sharp 5, two strengths, two takes, and hand noises | Karoryfer Emilyguitar | CC0, `edge/LICENSE` |
 | `electric` | A clean electric guitar, eleven notes from C3 to F sharp 5, two takes | Karoryfer Shinyguitar, D. Smolken | CC0 |
@@ -29,7 +29,7 @@ Everything above that says CC0 needs none. These do:
 | What | Used by | The line to print |
 | --- | --- | --- |
 | `band/rhodes` | any song that plays `keys.play("rhodes", ..)`; none does yet | jRhodes3d by Jeffrey Learman, https://github.com/sfzinstruments/jlearman.jRhodes3d, CC BY 4.0 |
-| `band/groove_midi`, and the timings measured from it in `soundings/band/feel.json` | any song that calls `feel.humanize` | Jon Gillick, Adam Roberts, Jesse Engel, Mark Sandler and David Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019. Groove MIDI Dataset, Google Magenta, CC BY 4.0 |
+| `band/groove_midi`, and what is measured from it in `soundings/band/feel.json` and `soundings/band/hands.json` | any song that calls `feel.humanize`, or `ensemble.drums(kit="live")` or `ensemble.feet` | Jon Gillick, Adam Roberts, Jesse Engel, Mark Sandler and David Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019. Groove MIDI Dataset, Google Magenta, CC BY 4.0 |
 | GuitarSet: not a bank and never heard, but `soundings/guitar/hand.json` is measured from it | `acoustic.charted` (Hold Still) and the guitar stems of Stay Till the Static | Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, https://zenodo.org/records/3371780, CC BY 4.0 |
 | The man who sings words, `soundings/person/who.py`. Not a bank: three sentences read by two of VCTK's talkers (p363 and p245) are what he is made from, and they are never heard themselves | any song with words sung by `him` | Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (two voices put one after the other, their balance altered, and sung anew by a model as one man) |
 | WeSpeaker's `voxceleb_resnet34_LM`, which tells one speaker from another. Never heard: it only checks that he is nobody | `python -m soundings.person.who far` | WeSpeaker, https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM, CC BY 4.0 |
@@ -89,7 +89,7 @@ Five solo guitars from FSD50K (90062, 33189, 180633, 369676, 369427, all CC0) we
 ## What is in `guests`
 
 Each licence was read on the source's own page or in its own files on 23 Dec 2026, and all are CC0 1.0. None needs credit; the line is there for whoever wants to give it.
-Played by `soundings/band/guests.py`. The two synths there are made in code and have no source.
+Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The two synths there are made in code and have no source.
 
 | Folder | What | Source | Credit, if you like |
 | --- | --- | --- | --- |
@@ -98,12 +98,14 @@ Played by `soundings/band/guests.py`. The two synths there are made in code and 
 | `piano_felt` | The piano of `band/piano_soft` (a worn Yamaha C2 with the soft pedal down), but from the microphones inside it and with nothing cleaned off. The felt is ours, in code | https://github.com/sfzinstruments/Osiris_Piano | Versilian Studios and Karoryfer Samples |
 | `piano_noise` | A piano's pedal going down and coming up, keys let go | https://github.com/sgossner/VCSL, Upright Piano, Knight | Versilian Studios |
 | `flute` | One flute, held notes; the tape keyboard is made from it | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
+| `horns` | A trumpet, a horn and a tenor trombone, held notes, two or three strengths. `soundings/band/horns.py` bends one of them through each breath | https://github.com/sgossner/VSCO-2-CE | Versilian Studios, Sam Gossner |
+| `harmonica` | Two Hohner harmonicas, every reed blown plainly, softly and with vibrato. `soundings/band/harp.py` holds it | https://github.com/sgossner/VCSL | Versilian Studios |
 | `people` | Eight people's feet on wood and ten people's hands, cut into single hits | FSD50K, the USC Red Library on archive.org, https://github.com/sfzinstruments/body_percussion and VCSL; every clip and its maker is in the folder's README | none asked |
 
 Looked for and left out, 23 Dec 2026:
 
 - **A gang or a choir ("ooh", "ah", "hey").** Nothing was found whose singers are known to have agreed to be sampled and whose licence allows a released song.
 - Elektrisk Salmesykkel (its recordings are sold separately), Squidpipes and the G-Town Church set (terms that limit what a song may do), a harmonium by Piotr Grabowski (no licence given), and soundfonts of unknown origin.
-- **Horns and a harmonica.** The trombone, horn and trumpet of VSCO 2 CE and the Hohner harmonicas of VCSL are CC0 and were tried, with players written for them. Blind listeners gave the
-  horns 3, 4 and 3 out of 10 and the harmonica 4, 4, 5 and 3 in a band, half the time taking it for a fiddle or an accordion. Both sets are single held notes: nothing in them was recorded going from one note
-  to the next, which is where a player with breath gives himself away. A bank with recorded slurs or bends would be worth trying.
+
+Measured and never heard, all CC0 from FSD50K: 95 harmonica clips (cbeeching 116869 to 116955 and others), 12 falls and a vibrato by an old trombone (374733 to 375075), a bass riff (104616), five accordions
+(255223, 328870, 368497, 402416, 424598) and two drum loops (431873, 242590). They told us how a breath, a slide or a pair of reeds behaves, and the bass, harmonica and drum clips stood beside ours in blind listening.

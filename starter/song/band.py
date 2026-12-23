@@ -15,7 +15,7 @@ def strum():
 
 
 def bass():
-    return p.bass(s, page.bass("bass"), sub=.7, smooth=True)
+    return p.bass(s, page.bass("bass"), player="fingers", kick=p.feet(s, page.drums()), sub=.3)
 
 
 def cello():
@@ -27,7 +27,7 @@ def vibes():
 
 
 def drums():
-    return p.drums(s, page.drums())
+    return p.drums(s, page.drums(), kit="live")
 
 
 PLAYERS = dict(piano=piano, strum=strum, bass=bass, cello=cello, vibes=vibes, drums=drums)

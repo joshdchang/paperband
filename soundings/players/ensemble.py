@@ -9,7 +9,8 @@ import soundfile as sf
 import soxr
 
 from .. import BANKS, ledger
-from ..sound import SR, band, bell, both, comp, fx, keys, put, room, shelf, silence, soft_kit, trim
+from ..sound import SR, band, bell, both, comp, db, fx, keys, put, room, shelf, silence, soft_kit, trim
+from ..band import bassist, drummer
 from . import acoustic, drums as big_kit, electric
 
 
@@ -89,16 +90,25 @@ def steel(s, *lanes, seed=7, pan=.2, **k):
 
 # low
 
-def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False):
+def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False, player=None, **hand):
     """An electric bass through a small amp. play(bar) -> [(beat, midi, beats, strength)]
     smooth: another bass, played with the fingers and no amp. The first one is a Growlybass with a pick: it buzzes as fast as the note itself, on every note, however little
     dirt it is given. He called a song "kinda scratchy" and two listeners who were told only that picked it, with the driven guitars. It has 13 to 30 dB more over 500 Hz.
     dirt: how much of the amp's growl is on top of the first one.
+    player: "fingers", "pick" or "palm", for every new song: one person's line instead of separate notes (band/bassist.py): it slides, mutes, and follows the foot if it is given
+    kick=feet(s, page.drums()). Also takes slides, ghosts and lock.
     sub: 0 to 1, a plain low note under either, between 35 and 62 Hz. Records are loudest there and a recorded bass has little."""
     rng = np.random.default_rng(seed)
     st = [(s.at(bar, q) - .008 + rng.normal(0, .002), [p], v * rng.uniform(.95, 1.04), s.long(bar, q, d), 0, True) for bar in range(s.total) for q, p, d, v in play(bar) or ()]
     if not st:
         return silence(s.N)
+    if player:
+        y = bassist.play([(t, p[0], d, min(1, v)) for t, p, v, d, *_ in st], secs(s), seed, player, **hand)
+        y = y * .1 / (y[np.abs(y) > 1e-4].std() + 1e-9)
+        y = fx(y, bell(70, 2, .7), bell(300, -4, .8), shelf(700, -11 if player == "pick" else 2), comp(-20, 2.5, 15, 120))
+        y = y + dirt * band(np.tanh(6 * y) * .1, 150, 2200, 2)
+        y = y + (sub * under(s, st) if sub else 0)
+        return both(y.astype("f"))
     if smooth:
         di = keys("bass_electric", [(t, p[0], d, min(1, v)) for t, p, v, d, *_ in st], secs(s), seed=seed, who="bass").mean(1)[: s.N]
         low, top = band(di, 32, 5000, 2), 0
@@ -181,13 +191,22 @@ def strings(s, row, seed=3):
 
 # drums
 
-def drums(s, play, seed=5, length=None):
-    """play(bar, H, X): H(beat, name, strength) hits the big kit, X the small one. Returns the stems a desk wants; KIT is their balance."""
+def asked(s, play, seed):
+    """What the page asks of the big kit and of the small one: [(seconds, name, 0-1)] each."""
     rng, ev, small = np.random.default_rng(seed), [], []
     for bar in range(s.total):
         def add(where):
             return lambda q, n, v, late=0.: where.append((s.at(bar, q) + late + rng.normal(0, .002), n, float(np.clip(v * rng.uniform(.94, 1.05), .05, 1))))
         play(bar, add(ev), add(small))
+    return ev, small
+
+
+def drums(s, play, seed=5, length=None, kit="big", **drummer):
+    """play(bar, H, X): H(beat, name, strength) hits the big kit, X the small one. Returns the stems a desk wants; KIT is their balance.
+    kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, note, tone, long and room."""
+    ev, small = asked(s, play, seed)
+    if kit == "live":
+        return one_drummer(s, ev, soft_kit.play(small, secs(s), seed=31), seed, **drummer)
     big, little = big_kit.play(ev, secs(s), seed, length or {}), soft_kit.play(small, secs(s), seed=31)
 
     def z(got, k):
@@ -204,7 +223,29 @@ def drums(s, play, seed=5, length=None):
     return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}  # a floor full of people, for songs that ask
 
 
+def sat(s, events, seed=5, loose=.6, ghosts=.5, take=None):
+    """What the person at the live kit does with a page."""
+    return drummer.played(events, [(s.at(b, q / 4), b, q) for b in range(s.total) for q in range(round(4 * s.meter(b)))], seed, loose, ghosts, take)
+
+
+def feet(s, play, seed=5, **drummer):
+    """The seconds the live kit's kick comes down, for a bass player to listen to: give it what drums() was given."""
+    return [t for t, k, _ in sat(s, asked(s, play, seed)[0], seed, **drummer) if k == "kick"]
+
+
+def one_drummer(s, events, little, seed, loose=.6, ghosts=.5, take=None, **sound):
+    """The live kit, at levels that make KIT its balance as well."""
+    big = drummer.play(sat(s, events, seed, loose, ghosts, take), secs(s), seed, **sound)
+
+    def z(k):
+        return little[k][: s.N] if k in little else silence(s.N)
+    out = {k: (big[k] * db(LIVE - KIT[k])).astype("f") for k in ("kick", "snare", "toms", "over", "hats", "air")}
+    out |= dict(foot=fx(z("kick"), bell(60, 3), bell(2500, 2)), clap=fx(band(z("clap") + z("snare"), 180, 9000)), shakes=fx(z("shaker") + .8 * z("tambourine"), comp(-36, 3, 1, 60)))
+    return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}
+
+
 KIT = dict(kick=6.5, foot=2, snare=6, toms=4.5, over=-5.5, hats=-9.5, clap=0, air=3, shakes=1)
+LIVE = -3  # dB: as loud as the big kit playing the same page
 PEOPLE = dict(stomps=-8, claps_all=-10)  # for a song whose drums ask for them: drums=KIT | PEOPLE
 
 

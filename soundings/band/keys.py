@@ -56,7 +56,7 @@ VOICES = {
     "pad": Voice("strings", 36, 88, (2.2, 1.8), edges=(), layers=(0,), parts=("cello", "viola", "violin"), pan={"cello": 0.0, "viola": 0.45, "violin": -0.45}, tilt=5, corner=700, attack=0.9, sustain=True, top=1800),
 }
 ALIASES = {"piano": "piano_soft", "bass": "bass_electric", "upright_bass": "bass_upright", "electric_piano": "rhodes", "vibes": "vibraphone", "sub": "sub_synth"}
-GUESTS = ("harmonium", "accordion", "piano_felt", "tape_flutes", "tape_strings", "synth_bass", "synth_poly")  # guests.py plays these
+GUESTS = ("harmonium", "accordion", "piano_felt", "tape_flutes", "tape_strings", "synth_bass", "synth_poly", "harmonica", "horns")  # guests.py plays these; horns.py and harp.py the winds
 INSTRUMENTS = sorted(VOICES) + ["sub_synth", *GUESTS]
 
 
@@ -270,7 +270,9 @@ def play(instrument, notes, seconds, seed=0, **how):
     """(n, 2) float32 at 48 kHz. Same seed, same audio. how: what only some instruments have, bellows= pedal= filter=; see guests.py."""
     instrument = ALIASES.get(instrument, instrument)
     if instrument in GUESTS:
-        from . import guests
+        from . import guests, harp, horns
+        if instrument in ("harmonica", "horns"):
+            return (harp if instrument == "harmonica" else horns).play(notes, seconds, seed, **how)
         return guests.play(instrument, notes, seconds, seed, **how)
     if instrument == "sub_synth":
         return sub(notes, seconds)

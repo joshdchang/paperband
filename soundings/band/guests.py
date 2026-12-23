@@ -111,7 +111,7 @@ def smooth(x, n):
 
 REEDS = dict(
     harmonium=dict(low=36, high=79, speak=0.07, scoop=14, sag=5, pump=1.25, air=-44, off=0.1, spread=0.035, dull=0.15, key=-34),
-    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51),
+    accordion=dict(low=45, high=81, speak=0.012, scoop=6, sag=2, pump=0, air=-52, off=0.05, spread=0.005, dull=0.5, key=-51, beat=2.8),
 )
 
 
@@ -155,10 +155,16 @@ def reeds(name, notes, seconds, seed=0, bellows=None):
         row = nearest(rows, midi, count[midi])
         long, start = max(0.08, long + rng.normal(0, 1.8 * how["spread"])), when + rng.normal(0, how["spread"])
         y, lead = held(name, row, midi, long + how["off"] + 0.05)
+        if "beat" in how:  # two reeds a note, one a little sharp: real ones swell against each other about three times a second (five CC0 clips of people playing), and it hides that ours are loops
+            other = sorted((r for r in rows if r is not row), key=lambda r: abs(r["midi"] - midi))[int(rng.integers(2))]
+            hz = 440 * 2 ** ((midi - 69) / 12)
+            z, _ = held(name, other, midi + 12 * np.log2(1 + how["beat"] * rng.uniform(0.75, 1.25) / hz), long + how["off"] + 0.05)
+            m = min(len(y), len(z))
+            y = 0.8 * y[:m] + rng.uniform(0.42, 0.6) * z[:m]
         k = max(0, round((start - lead) * SR / STEP))
         mine = p[k : k + len(y) // STEP + 3]
         mine = np.concatenate([mine, np.repeat(mine[-1:] if len(mine) else [0.0], max(0, len(y) // STEP + 3 - len(mine)))])
-        soft = np.clip(mine * (1 + (0.14 if how["pump"] else 0.09) * wander(rng, len(mine), 0.8)), 0.02, 1.2)  # no two reeds take the wind alike
+        soft = np.clip(mine * (1 + (0.14 if how["pump"] else 0.13) * wander(rng, len(mine), 0.8 if how["pump"] else 0.45)), 0.02, 1.2)  # no two reeds take the wind alike
         cents = -how["sag"] * (soft - 0.6) * 2 + 1.5 * wander(rng, len(mine), 1.5) - how["scoop"] * rng.uniform(0.5, 1.5) * np.exp(-np.arange(len(mine)) * STEP / SR / 0.05)
         bright = smooth(np.clip(how["dull"] + 1.05 * soft, 0, 1), len(y))
         f0 = 440 * 2 ** ((midi - 69) / 12)
@@ -270,20 +276,20 @@ def felt(notes, seconds, seed=0, pedal=None, close=1.0):
 
 # one strip of tape under every key
 
-TAPES = dict(tape_flutes=dict(low=55, high=91, top=4200, level=0), tape_strings=dict(low=43, high=88, top=6000, level=-1))
+TAPES = dict(tape_flutes=dict(low=55, high=91, top=6500, level=0), tape_strings=dict(low=43, high=88, top=9000, level=-1))
 
 
-@lru_cache(maxsize=128)
-def strip(name, midi):
+@lru_cache(maxsize=256)
+def strip(name, midi, machine=0):
     """What was recorded for this key, once, a long time ago: eight seconds with its own start, its own level and its own idea of the pitch. Never looped."""
-    rng, seconds = np.random.default_rng([midi, len(name)]), 8.0
+    rng, seconds = np.random.default_rng([midi, len(name), machine]), 8.0
     n = int((seconds + 0.2) * SR)
     y = np.zeros(n, "f")
     if name == "tape_flutes":
-        takes = [("flute", r, 1.0) for r in sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[:2]]
+        takes = [("flute", r, 1.0) for r in sorted(index("flute"), key=lambda r: (abs(r["midi"] - midi), r["take"]))[machine: machine + 2]]
     else:
         part = "cello" if midi < 55 else "viola" if midi < 64 else "violin"
-        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[:3]
+        close = sorted((r for r in index("strings") if r["part"] == part), key=lambda r: (abs(r["midi"] - midi), r["layer"]))[machine: machine + 3]
         takes = [("strings", r, 0.8) for r in close]
     for folder, row, g in takes:
         speed = 2 ** ((midi - row["midi"] - row["cents"] / 100 + rng.normal(0, 0.06)) / 12)
@@ -299,7 +305,18 @@ def strip(name, midi):
     return (y / np.sqrt(np.mean(np.tanh(1.3 * np.linspace(-1, 1, 99)) ** 2))).astype("f")
 
 
-def tape(name, notes, seconds, seed=0):
+def tape(name, notes, seconds, seed=0, wide=.85, pedal=None):
+    """The part played twice on the same machine on two different days, one to each side, with a foot on the volume pedal: that is how such keys stand on Feels Like, Wildest Dreams and Watch, where
+    what is different between the two speakers is within 2 or 3 dB of what they share, and a held note moves by 2 to 4 dB. pedal: [(seconds, 0-1)], the foot."""
+    n, t = int(seconds * SR), grid(seconds + 1)
+    foot = drawn(pedal, t) if pedal else np.convolve(leaned(notes, t, np.random.default_rng(seed + 5), .5, .6, .5), np.hanning(41) / 20, "same") / max(np.mean([r[3] for r in notes]), .05)
+    foot = smooth(np.clip(.38 + .68 * foot + .05 * wander(np.random.default_rng(seed + 9), len(t), .4), .15, 1.1), n)
+    one, two = (_machine(name, notes, seconds, seed + 100 * j, j) for j in (0, 1))
+    sides = np.stack([one * np.sqrt(1 + wide) + two * np.sqrt(1 - wide), one * np.sqrt(1 - wide) + two * np.sqrt(1 + wide)], 1) * np.float32(.72)
+    return tail(sides * foot)
+
+
+def _machine(name, notes, seconds, seed, machine):
     """Pressing a key pulls its tape past its head from the beginning, every time; after eight seconds there is no more tape. All the keys share one motor, so they waver together,
     and each strip slips a little on its own. How hard the key is held only presses the tape closer."""
     how, rng, n = TAPES[name], np.random.default_rng(seed), int(seconds * SR)
@@ -309,7 +326,7 @@ def tape(name, notes, seconds, seed=0):
     for when, midi, long, v in sorted(notes):
         if not how["low"] <= midi <= how["high"]:
             raise ValueError(f"{name} covers midi {how['low']}-{how['high']}, not {midi}")
-        x = strip(name, midi)
+        x = strip(name, midi, machine)
         long = min(long, 8.0 - 0.1)
         m = min(int((long + 0.09) * SR), len(x) - 4000)
         k = max(0, round(when * SR / STEP))
@@ -317,16 +334,16 @@ def tape(name, notes, seconds, seed=0):
         u = np.arange(m // STEP + 3) * STEP / SR
         gain = np.clip(u / 0.012, 0, 1) * np.clip((long + 0.07 - u) / 0.07, 0, 1) * (1 + 0.05 * wander(rng, len(u), 0.3))
         y = render_voice(x, np.stack([2 ** ((motor[k : k + len(u)] + slip) / 1200), gain], 1), STEP, m, 0.0)
-        y = lowpass(y, 1500 + 5500 * v, 1)
+        y = lowpass(y, 2600 + 8000 * v, 1)
         thud = lowpass(rng.normal(size=2400).astype("f"), 180) * np.exp(-np.arange(2400, dtype="f") / 420)
         y[:2400] += thud / np.abs(thud).max() * 0.012
         hiss = passband(rng.normal(size=m).astype("f"), 900, 7000, 1)
         y += hiss / hiss.std() * db(-54) * smooth(gain, m)[:, 0]
-        i = round((when + rng.normal(0, 0.009)) * SR)
+        i = round((when + rng.normal(0, 0.013)) * SR)
         a, b = max(0, -i), min(m, n - i)
         if b > a:
             out[i + a : i + b] += y[a:b] * db(FULL + 12 * np.log10(max(v, 0.05)) + how["level"])
-    return tail(np.repeat(passband(out, 90, 7500, 1)[:, None], 2, 1))
+    return passband(out, 90, 11000, 1)
 
 
 # a synthesiser with a warm-up time
@@ -398,7 +415,7 @@ def synth(name, notes, seconds, seed=0, filter=None):
         y = np.zeros(m, "f")
         side = np.zeros(m, "f")
         for j, (octave, level, shape) in enumerate([(0, 0.75, 0), (0, 0.55, 1), (-1, 0.7, 1)] if bass else [(0, 0.6, 0), (0, 0.6, 0), (0, 0.35, 1), (-1, 0.3, 1)]):
-            apart = (rng.normal(0, 3) if bass else (-6.5, 6.5, 0, 0)[j] + rng.normal(0, 2)) + 2.5 * wander(rng, len(u), 1.7) + warm + slide
+            apart = (rng.normal(0, 3) if bass else (-6.5, 6.5, 0, 0)[j] + rng.normal(0, 2)) + (2.5 if bass else 5.5) * wander(rng, len(u), 1.7 if bass else .8) + warm + slide
             hz = np.interp(np.arange(m), np.arange(len(u)) * STEP, f0 * 2 ** octave * 2 ** (apart / 1200)) / SR
             width = 0.5 + 0.17 * np.sin(2 * np.pi * rng.uniform(0.2, 0.5) * np.arange(m) / SR + rng.uniform(0, 6))
             z = level * saws(hz, width, rng.uniform(), shape)
@@ -410,7 +427,7 @@ def synth(name, notes, seconds, seed=0, filter=None):
         env = np.minimum(1 - np.exp(-u * 3 / rise), 1) * (keep + (1 - keep) * np.exp(-np.maximum(0, u - rise) / sink))
         env = np.where(u < long, env, np.interp(long, u, env) * np.exp(-(u - long) / (fall / 3)))
         open_ = (np.log2(170 / 55) + 2.1 * v + 1.6 * v * env / max(env.max(), 1e-3)) if bass else (np.log2(260 / 55) + 1.7 * v + 1.5 * v * env + 0.12 * wander(rng, len(u), 0.8))
-        cutoff = 55 * 2 ** (open_ + 0.45 * np.log2(f0 / (65 if bass else 262)) + 3.6 * (knob - 0.5) + rng.normal(0, 0.09))
+        cutoff = 55 * 2 ** (open_ + (0 if bass else .5) + 0.45 * np.log2(f0 / (65 if bass else 262)) + 3.6 * (knob - 0.5) + rng.normal(0, 0.09))
         cut = np.interp(np.arange(m), np.arange(len(u)) * STEP, cutoff)
         amp = np.minimum(1 - np.exp(-u * 4 / (0.005 if bass else rise)), 1) * ((0.72 + 0.28 * np.exp(-u / 0.5)) if bass else 1.0)
         amp = np.where(u < long, amp, np.interp(long, u, amp) * np.exp(-(u - long) / (fall / 3)))
@@ -419,7 +436,7 @@ def synth(name, notes, seconds, seed=0, filter=None):
         mid = ladder((y + noise).astype("f"), cut, res, drive) * amp
         both = np.stack([mid, mid], 1)
         if not bass:
-            edge = ladder(side.astype("f"), cut * 0.9, res, drive) * amp * 0.5
+            edge = ladder(side.astype("f"), cut * 0.9, res, drive) * amp * 0.95
             both = both + np.stack([edge, -edge], 1)
         ref = np.sqrt((mid[int(0.02 * SR) : int(0.5 * SR)] ** 2).mean()) + 1e-9
         both *= np.float32(db(FULL + RANGE * np.log10(max(v, 0.05)) - 1.5 * max(0, (midi - 72) / 12)) / ref) if bass else np.float32(0.9 * db(FULL + RANGE * np.log10(max(v, 0.05))) / (np.sqrt((mid**2).max()) / 2.2 + 1e-9))
@@ -433,11 +450,11 @@ def _ensemble(x, rng):
     """Two short delays that never stop moving, as the old string machines had."""
     n = len(x)
     s = np.arange(n) / SR
-    y = 0.72 * x
+    y = 0.62 * x
     for c in (0, 1):
         for rate, deep in ((0.45, 1.7), (5.1, 0.13)):
             at = np.arange(n) - (9 + 3 * c + deep * np.sin(2 * np.pi * rate * s + rng.uniform(0, 6))) * SR / 1000
-            y[:, c] += 0.3 * np.interp(at, np.arange(n), x[:, 1 - c] * 0.4 + x[:, c] * 0.6, left=0)
+            y[:, c] += (0.38, -0.38)[c] * np.interp(at, np.arange(n), x.mean(1), left=0)
     return y.astype("f")
 
 
@@ -465,10 +482,11 @@ def crowd(name, events, seconds, seed=0, size=0.8):
     places = rng.permutation(np.linspace(-0.85, 0.85, len(everyone)))
     who = [dict(takes=[r for r in rows if r["who"] == k], late=rng.normal(0, 0.011), pan=p, far=rng.uniform(0, 1), size=2 ** (rng.normal(0, 0.8) / 12), last=None) for k, p in zip(everyone, places)]
     for when, v in sorted(events):
-        loose = rng.normal(0, 0.006)
+        loose, keen = rng.normal(0, 0.006), rng.uniform(0.45, 1.05)
+        v = v * rng.uniform(0.72, 1.12)  # a room never puts the same weight into two steps
         for w in who:
-            mine = v * rng.uniform(0.65, 1.15)
-            if rng.uniform() > 0.55 + 1.2 * v:
+            mine = v * rng.uniform(0.45, 1.2)
+            if rng.uniform() > (0.55 + 1.2 * v if sound == "stomp" else keen * (0.6 + 0.6 * v)):  # some have a glass in the other hand
                 continue
             ranked = sorted(w["takes"], key=lambda r: r["level"])
             at = int(np.clip(mine * len(ranked) + rng.normal(0, 0.25 * len(ranked)), 0, len(ranked) - 1))
@@ -476,11 +494,19 @@ def crowd(name, events, seconds, seed=0, size=0.8):
             if take["file"] == w["last"] and len(ranked) > 1:
                 take = ranked[at - 1]
             w["last"] = take["file"]
-            y, lead = _one(take["file"], round(w["size"] * 2 ** (rng.choice([-1.2, -0.6, 0, 0.5, 1]) / 12), 5))  # never quite the same board
+            y, lead = _one(take["file"], round(w["size"] * 2 ** (rng.choice([-2.4, -1.2, -0.5, 0, 0.6, 1.4]) / 12), 5))  # never quite the same board
+            if sound == "clap":  # cupped or flat, and never twice the same way
+                y = lowpass(y, rng.uniform(1600, 9000), 1) * rng.uniform(0.8, 1.3)
             y = lowpass(y, 9000 - 4500 * w["far"] - 2500 * (1 - mine), 1)
+            if sound == "stomp":  # hard ones are short and all floor: a chest of drawers is what is left between 200 and 600 Hz
+                y = y - passband(y[:, None], 210, 620, 1)[:, 0] * 0.55 * min(1, 1.2 * mine)
+                y = y * np.exp(-np.maximum(0, np.arange(len(y), dtype="f") / SR - lead - 0.05) / (0.16 - 0.1 * min(1, mine)))
             g = db(level + 26 * np.log10(max(0.05, mine)) - 5 * w["far"] - 10 * np.log10(len(who)) + 2)
-            add(out, y[:, None] * np.sqrt([1 - w["pan"], 1 + w["pan"]]).astype("f"), when - lead + w["late"] + 0.006 * w["far"] + loose + rng.normal(0, 0.013), g)
-    return tail(out + 0.45 * size * room(out, 0.55 + 0.5 * size, 0.55, 4500))
+            add(out, y[:, None] * np.sqrt([1 - w["pan"], 1 + w["pan"]]).astype("f"), when - lead + (w["late"] + rng.normal(0, 0.013)) * (1.25 - 0.75 * min(1, v) if sound == "stomp" else 1.35) + 0.006 * w["far"] + loose, g)  # the harder feet are meant, the more they agree; hands never quite do
+    if sound == "stomp":  # heard from across the floor: the knock and the room, and little of the weight, which up close is somebody walking over the microphone
+        out = highpass(out, 75)
+        return tail(out * 0.8 + 0.95 * size * room(highpass(out, 140), 0.6 + 0.6 * size, 0.6, 4200))
+    return tail(out + 0.5 * size * room(out, 0.55 + 0.5 * size, 0.55, 4500))
 
 
 def play(name, notes, seconds, seed=0, **how):
