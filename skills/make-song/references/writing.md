@@ -53,6 +53,20 @@ would anybody else have written it?
 - Held notes should sit in the chord, or lean on it on purpose. `soundings score`
   lists held notes a semitone from a chord note.
 
+**A line has to go somewhere.** He tried to sing two verses of Before the Lights Come On and said: "Very hard to sing… It's like monotonous
+nothingness." The song he loves and chose to sing instead is Stay Till the Static. Every line of three notes or more, from the pages:
+
+| | Static | Before the Lights | Running Out of Land |
+| --- | --- | --- | --- |
+| different notes in a line | 4.2 of 5.3 | 2.6 of 5.8 | 2.8 of 5.6 |
+| the same note said again | 1% | 40% | 38% |
+| time spent on its commonest note | 45% | 57% | 53% |
+| from its lowest to its highest | 7.1 semitones | 5.2 | 4.6 |
+
+Both dull ones were written after the paragraph below, which says famous hooks repeat notes. They do, sung by a famous voice over a record. Written
+here it came out as talking on one note. So nearly every syllable moves, each line has its own arc and lands somewhere it didn't start, and a repeated note is a
+choice made once, for a word. Test it by singing the line on "la" with nothing under it, then by asking somebody to sing it back after one hearing.
+
 **The hook, measured** (Feels Like, Wildest Dreams, Watch, War, read from their split voices):
 17 to 36% of notes say the same note again (the stand-in can do this: her mouth shuts for most consonants), half the hook sits on two notes, it is silent for 20 to
 40% of its length, and it leaps more than a third 7 to 18% of the time. Ours wandered, never said

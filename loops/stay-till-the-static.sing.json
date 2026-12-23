@@ -53,5 +53,32 @@
    42,
    48
   ]
- ]
+ ],
+ "full": {
+  "Verse": 0.1,
+  "Stay": 0.55,
+  "New name": 0.2,
+  "Ten steps": 0.15,
+  "Lights": 0.3,
+  "Stay again": 0.7,
+  "The radio’s off": 0.05,
+  "Three": 0.1,
+  "The last time": 0.85
+ },
+ "clear": {
+  "Verse": 8,
+  "Stay": 5.5,
+  "New name": 7,
+  "Ten steps": 7.5,
+  "Lights": 6,
+  "Stay again": 5,
+  "The radio’s off": 9,
+  "Three": 8,
+  "The last time": 4.5
+ },
+ "hum": {
+  "Stay": -13,
+  "Stay again": -11,
+  "The last time": -10
+ }
 }

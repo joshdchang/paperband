@@ -109,7 +109,7 @@ def _said(row, group):
 
 def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", most=5.6, ready=1.1):
     """What the singing page is given. A turn is one line, or two short ones that are one thought, and it is whole bars long so that the band never trips where it goes round.
-    bars: when every bar begins. most: seconds of singing in a turn. ready: seconds of band before the first word, at least."""
+    bars: when every bar begins. most: seconds of singing in a turn. ready: seconds of band before the first word when he is only listening, at least."""
     out = []
     for part, rows in parts:
         turns = []
@@ -123,6 +123,14 @@ def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", m
             a = max([t for t in bars if t <= lines[0][0][0] - ready], default=0)
             z = min(t for t in bars if t >= lines[-1][-1][0] + lines[-1][-1][2] + .3)
             out[-1][1].append({"from": round(float(a), 4), "len": round(float(z - a), 4), "lines": lines})
+    # what leads into his turn is what leads into the line in the song: the line before it, sung to him, or one more bar of the band where nobody has been singing
+    turns, before = [u for _, some in out for u in some], None
+    for u in turns:
+        first = u["lines"][0][0][0]
+        near = before and first - before[-1][0] - before[-1][2] < 2.5
+        a = max([t for t in bars if t <= (before[0][0] - .1 if near else u["from"] - .5 * bar)], default=u["from"])
+        u |= {"lead": round(float(min(a, u["from"])), 4), "before": before if near else []}
+        before = u["lines"][-1]
     OUT.mkdir(parents=True, exist_ok=True)
     y, g = (sf.read(f, dtype="float32", always_2d=True) for f in (band, guide))
     assert y[1] == g[1] == SR, "both files have to be at 48 kHz"

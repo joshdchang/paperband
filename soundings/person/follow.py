@@ -146,7 +146,7 @@ def tries(paths, about, page=None):
         lines = [l for l in page if u["lines"][0][0][0] - .05 <= l.notes[0].start <= u["lines"][-1][0][0] + .05]
         whole = Take.read(path, 0).y
         for i, (at, where, long) in enumerate(note["turns"]):  # what he sings on the song's clock arrives late by what the phone adds; Followed finds the rest
-            a, z = round((at + note["late"]) * SR), round((at + note["late"] + long) * SR)
+            a, z = round((at + note["late"]) * SR), round((at + note["late"] + long + (.8 if note["late"] < .3 else .3)) * SR)  # a last word arrives late too, and is still his
             if lines and np.abs(whole[a:z]).max(initial=0) > .003:
                 found.setdefault(note["unit"], (lines, []))[1].append(Take(f"{path.stem}-{i + 1}", whole[a:z], where))
     return [found[k] for k in sorted(found)]

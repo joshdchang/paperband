@@ -20,6 +20,7 @@ start
 hum first
   loops [NAME ..]                play loops/NAME.txt round and round with nobody singing, and put it on the humming page
   take [NAME ..]                 what he hummed: no name lists them; a name sings it back in the program's voice and writes its notes as a page writes them
+  sung SONG                      what he sang on the singing page, the best try of every line, finished and put over the song's own band (private/sung)
   gestures [FOLDER ..]           measure how he moves from everything he has hummed, so that she can sing any tune that way (close.lead(gestures=Gestures()))
 
 write
@@ -314,7 +315,7 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(guitars="soundings.guitar.bench", loops="soundings.loops", take="soundings.voice.take", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(guitars="soundings.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 FIND = dict(found="soundings.players.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")

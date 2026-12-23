@@ -16,19 +16,22 @@ p{margin:0 0 14px;max-width:34em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,label:focus-within{outline:2px solid var(--on);outline-offset:4px;border-radius:8px}
 #stage{margin:22px 0 14px;padding:16px 0 10px;border-top:3px solid var(--line);transition:border-color .2s}
-#stage.you{border-color:var(--on)}
+#stage.go,#stage.you{border-color:var(--on)}
 #turn{display:flex;align-items:baseline;justify-content:space-between;min-height:40px;font-size:24px;font-weight:600;color:var(--dim)}
-#stage.listen #turn,#stage.you #turn{color:var(--bright)}
+#stage.listen #turn,#stage.go #turn,#stage.you #turn{color:var(--bright)}
 #stage.you #turn b{color:var(--on)}
 #turn b{font-weight:600}
-#count{font-size:34px;line-height:1;color:var(--on);font-variant-numeric:tabular-nums}
 #tune{display:block;width:100%;overflow:visible}
 #tune rect{fill:#3b464e;transition:fill .1s}
 #tune text{fill:#7d888e;font:600 21px var(--serif);transition:fill .1s}
 #tune .sung rect{fill:var(--on)}
 #tune .sung text{fill:var(--bright)}
 .listen #tune .sung rect{fill:#aab6bb}
-#tune line{stroke:var(--bright);stroke-width:1.5;opacity:.55}
+#tune .before text{font-size:17px;fill:#5f6b72}
+#tune .before.sung text{fill:#aab6bb}
+.listen #tune .before{opacity:0}
+#dot{fill:var(--bright);opacity:0}
+.go #dot,.listen #dot,.you #dot{opacity:1}
 label{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}
 input{width:20px;height:20px;accent-color:var(--on);flex:none}
 #sheet{margin-top:26px}
@@ -57,9 +60,9 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 </head>
 <body>
 <h1>Sing it</h1>
-<p>One line at a time. You hear it, then you sing it back, and it keeps taking turns until you tap <b>Next line</b>. Everything is kept and the best try of each line gets used, so get it wrong as often as you like.</p>
+<p>You hear a line. Then you get the line before it, and sing yours straight after. Come in when it feels right: the timing gets lined up afterwards, and your best try gets used. Tap <b>Next line</b> when you’re happy.</p>
 <div id="stage">
-<div id="turn"><b>First line</b><span id="count" aria-hidden="true"></span></div>
+<div id="turn"><b>First line</b></div>
 <svg id="tune" role="img"></svg>
 </div>
 <label><input type="checkbox" id="along" checked><span>Keep humming it quietly on my turn</span></label>
@@ -82,28 +85,52 @@ let ctx, song, units = [], band, guide, files, k = 0, turns = null, tape, blocks
 const loud = () => ({ band: $('phones').checked ? .75 : .32, him: $('phones').checked ? .95 : .5, along: $('along').checked ? ($('phones').checked ? .3 : .12) : 0 })
 
 // ---- the tune of a line, drawn: left to right is time, up and down is the note
+const RUN = .9
+let rows = []
 function draw(unit) {
-  const W = $('tune').parentElement.clientWidth, rowH = 118, up = 4.6, rows = unit.lines
-  $('tune').replaceChildren()
-  $('tune').setAttribute('viewBox', `0 0 ${W} ${rowH * rows.length}`)
-  $('tune').setAttribute('aria-label', rows.map(plain).join(' '))
+  const W = $('tune').parentElement.clientWidth, tall = 116, up = 4.6, over = 34
   const make = (tag, at, to) => { const e = document.createElementNS(NS, tag); for (const q in at) e.setAttribute(q, at[q]); to.append(e); return e }
-  const longest = Math.max(...rows.map(r => r.at(-1)[0] + r.at(-1)[2] - r[0][0]))
-  rows.forEach((row, j) => {
-    const zero = row[0][0], scale = (W - 34) / Math.max(longest, 1.8), foot = rowH * j + 74
-    let edge = 0
-    row.forEach(([t, m, d, w], i) => {
-      const g = make('g', { 'data-t': t }, $('tune')), y = foot - (m - song.low) * up
-      const x = Math.max((t - zero) * scale, edge)
-      make('rect', { x, y: y - 3, width: Math.max(5, (t + d - zero) * scale - x - 2), height: 6, rx: 3 }, g)
-      const s = make('text', { x, y: y + 24 }, g)
+  const size = px => {
+    $('tune').replaceChildren()
+    let far = 0, x = 0
+    unit.before.forEach(([t, , , w]) => {
+      const g = make('g', { 'data-t': t, class: 'before' }, $('tune')), s = make('text', { x, y: 20 }, g)
       s.textContent = w
-      edge = x + s.getComputedTextLength() + (w.endsWith('-') ? 1 : 6)
+      x += s.getComputedTextLength() + (w.endsWith('-') ? 0 : 5)
     })
-    unit.over = Math.max(unit.over || 0, edge - W)
-  })
-  if (unit.over > 0) for (const s of document.querySelectorAll('#tune text')) s.style.fontSize = '17px'
-  unit.over = 0
+    rows = unit.lines.map((row, j) => {  // a line begins with a little empty road, so the dot is seen coming
+      const last = unit.lines[j - 1]?.at(-1), run = last ? Math.min(RUN, Math.max(.25, row[0][0] - last[0] - last[2])) : RUN
+      return { row, zero: row[0][0] - run, end: row.at(-1)[0] + row.at(-1)[2] }
+    })
+    const scale = (W - 14) / Math.max(...rows.map(r => r.end - r.zero), 2.6)
+    rows.forEach((r, j) => {
+      const foot = over + tall * j + 72
+      const words = foot - (Math.min(...r.row.map(n => n[1])) - song.low) * up + 27
+      let edge = 0
+      r.y = m => foot - (m - song.low) * up
+      r.x = t => (t - r.zero) * scale
+      for (const [t, m, d, w] of r.row) {
+        const g = make('g', { 'data-t': t }, $('tune')), y = r.y(m), at = Math.max(r.x(t), edge)
+        make('rect', { x: r.x(t), y: y - 3, width: Math.max(5, d * scale - 2), height: 6, rx: 3 }, g)
+        const s = make('text', { x: at, y: words }, g)
+        s.style.fontSize = px + 'px'
+        s.textContent = w
+        edge = at + s.getComputedTextLength() + (w.endsWith('-') ? 1 : 5)
+      }
+      far = Math.max(far, edge)
+    })
+    return far <= W + 4
+  }
+  $('tune').setAttribute('viewBox', `0 0 ${W} ${over + tall * unit.lines.length}`)
+  $('tune').setAttribute('aria-label', unit.lines.map(plain).join(' '))
+  size(21) || size(18) || size(16)
+  make('circle', { id: 'dot', r: 6 }, $('tune'))
+}
+function follow(t) {  // where the song is now, on the line
+  const r = rows.findLast(r => t >= r.zero) || rows[0], n = r.row.findLast(n => t >= n[0]) || r.row[0]
+  $('dot').setAttribute('cx', Math.max(0, r.x(Math.min(t, r.end))))
+  $('dot').setAttribute('cy', r.y(n[1]))
+  $('dot').style.opacity = t < rows[0].zero || t > rows.at(-1).end + .3 ? 0 : 1
 }
 const plain = row => row.map(([, , , w]) => w.endsWith('-') ? w.slice(0, -1) : w + ' ').join('').trim()
 
@@ -111,29 +138,38 @@ function show(i, now) {
   k = i
   draw(units[k])
   units.forEach((u, j) => u.row.classList.toggle('now', now && j === k))
-  if (!now) { $('stage').className = ''; $('turn').firstChild.textContent = k ? 'Next up' : 'First line'; $('count').textContent = '' }
+  if (!now) { $('stage').className = ''; $('turn').firstChild.textContent = k ? 'Next up' : 'First line' }
 }
 
 // ---- him, you, him, you: planned ahead on the band's own clock
-function piece(sound, unit, at, gain) {
+const lasts = (u, you) => you ? u.from + u.len - u.lead : u.len, starts = (u, you) => you ? u.lead : u.from
+function piece(sound, u, at, you, him) {
   const node = ctx.createBufferSource(), g = ctx.createGain()
   node.buffer = sound
-  g.gain.setValueAtTime(0, at)
-  g.gain.linearRampToValueAtTime(gain, at + EDGE)
-  g.gain.setValueAtTime(gain, at + unit.len - EDGE)
-  g.gain.linearRampToValueAtTime(0, at + unit.len + EDGE)
   node.connect(g).connect(ctx.destination)
-  node.start(at, unit.from, unit.len + EDGE)
-  return { node, g }
+  node.start(at, starts(u, you), lasts(u, you) + EDGE)
+  const part = { node, g, at, you, him, end: at + lasts(u, you), over: at + u.lines[0][0][0] - .06 - starts(u, you) }
+  level(part)
+  return part
+}
+function level(p) {  // the band all through; the hum for the line before his, and then quietly or not at all
+  const v = loud(), now = ctx.currentTime, a = Math.max(p.at, now), g = p.g.gain
+  if (p.end < now) return
+  g.cancelScheduledValues(0)
+  g.setValueAtTime(now > p.at ? g.value : 0, a)
+  g.linearRampToValueAtTime(p.him ? (p.you && a >= p.over ? v.along : v.him) : v.band, a + EDGE)
+  if (p.him && p.you && a < p.over) { g.setValueAtTime(v.him, Math.max(a + EDGE, p.over)); g.linearRampToValueAtTime(v.along, Math.max(a + EDGE, p.over) + .05) }
+  const last = !p.him ? v.band : p.you ? v.along : v.him
+  g.setValueAtTime(last, Math.max(a + .1, p.end - EDGE))
+  g.linearRampToValueAtTime(0, p.end + EDGE)
 }
 function plan() {
   if (!turns) return
-  const u = units[k]
-  while (turns.at(-1).at < ctx.currentTime + 1.2) add(turns.at(-1).at + u.len, turns.at(-1).you ? 0 : 1)
+  while (turns.at(-1).at < ctx.currentTime + 1.2) add(turns.at(-1).at + lasts(units[k], turns.at(-1).you), turns.at(-1).you ? 0 : 1)
 }
 function add(at, you) {
-  const u = units[k], v = loud()
-  turns.push({ at, you, sounds: [piece(band, u, at, v.band), piece(guide, u, at, you ? v.along : v.him)] })
+  const u = units[k]
+  turns.push({ at, you, sounds: [piece(band, u, at, you, false), piece(guide, u, at, you, true)] })
 }
 function hush() {
   for (const t of turns || []) for (const { node, g } of t.sounds) {
@@ -154,10 +190,42 @@ function begin(i) {
   if (box.top < 0 || box.bottom > innerHeight - 110) scrollTo({ top: scrollY + box.top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
 }
 
+// ---- how late his ears are. Wireless headphones play a third of a second or more after the browser thinks they do, and few browsers say so: his own singing does
+const known = 'ears-' + (navigator.userAgent.match(/iPhone|iPad|Android/)?.[0] || 'computer')
+let lags = [], lag = null
+try { lag = JSON.parse(localStorage.getItem(known)) } catch {}
+const ears = () => lag !== null && $('phones').checked ? Math.max(0, lag - .08) : Math.max(tape?.late || 0, $('phones').checked ? .45 : .05)
+function listenFor(turn) {  // the shift that puts his voice best over the notes he was given
+  const u = units[k], step = .02, from = blocks[0]?.t, rate = tape.rate, n = Math.round((lasts(u, 1) + 1) / step), loudness = new Float32Array(n)
+  for (const b of blocks) for (let i = 0; i < b.x.length; i += 8) {
+    const at = Math.floor((b.t + i / rate - turn.at) / step)
+    if (at >= 0 && at < n) loudness[at] += (b.x[i] / 32768) ** 2
+  }
+  const dB = Array.from(loudness, v => 10 * Math.log10(v + 1e-9)), order = [...dB].sort((a, b) => a - b), top = order[Math.floor(n * .96)], low = order[Math.floor(n * .15)]
+  if (!from || top - low < 14) return
+  const sung = dB.map(v => v > top - 16 ? 1 : 0), want = new Float32Array(n), notes = u.lines.flat()
+  for (const [t, , d] of notes) for (let i = Math.round((t - u.lead) / step); i < (t + d - u.lead) / step; i++) want[i] = 1
+  const first = Math.round((notes[0][0] - u.lead) / step) - 10, mean = a => a.reduce((x, y) => x + y, 0) / a.length
+  let best = [-1, 0]
+  for (let s = -10; s <= 60; s++) {
+    const a = [], b = []
+    for (let i = first; i + s < n && i < n; i++) if (i + s >= 0) { a.push(want[i]); b.push(sung[i + s]) }
+    const ma = mean(a), mb = mean(b)
+    let ab = 0, aa = 1e-9, bb = 1e-9
+    a.forEach((v, i) => { ab += (v - ma) * (b[i] - mb); aa += (v - ma) ** 2; bb += (b[i] - mb) ** 2 })
+    const fit = ab / Math.sqrt(aa * bb)
+    if (fit > best[0]) best = [fit, s * step]
+  }
+  if (best[0] < .35) return
+  lags = [...lags, best[1]].slice(-7)
+  lag = [...lags].sort((a, b) => a - b)[lags.length >> 1]
+  try { localStorage.setItem(known, JSON.stringify(lag)) } catch {}
+}
+
 // ---- what was sung on this line goes off by itself while the next one starts
 function keep() {
   const now = ctx.currentTime, u = units[k], first = blocks[0]?.t
-  const sung = (turns || []).filter(t => t.you && t.at + .55 * u.len < now && t.at + .2 > (first ?? Infinity))
+  const sung = (turns || []).filter(t => t.you && t.at + u.lines[0][0][0] - u.lead + 1 < now && t.at + .2 > (first ?? Infinity))
   hush()
   const mine = blocks
   blocks = []
@@ -165,11 +233,11 @@ function keep() {
   if (!sung.length || !mine.length) return
   if (top < .004) { $('mic').textContent = 'I’m not getting any sound from the microphone. Is it the right one?'; return }
   if (top > .985) $('mic').textContent = 'That was too loud for the microphone in places. A bit further away next time.'
-  send(u, wav(mine.map(b => b.x), tape.rate), { unit: units.indexOf(u), turns: sung.map(t => [+(t.at - first).toFixed(4), +u.from.toFixed(4), +u.len.toFixed(4)]) }, sung.length)
+  send(u, wav(mine.map(b => b.x), tape.rate), { unit: units.indexOf(u), turns: sung.map(t => [+(t.at - first).toFixed(4), +u.lead.toFixed(4), +lasts(u, 1).toFixed(4)]) }, sung.length)
 }
 async function send(u, blob, about, tries) {
   const tell = s => { u.row.querySelector('em').textContent = s }
-  const late = tape.late
+  const late = lag ?? tape.late
   waiting++
   if (!u.kept) tell('Sending…')
   for (;;) {
@@ -244,18 +312,7 @@ $('go').onclick = () => tape && turns ? stop() : start(k)
 $('next').onclick = () => go(k + 1)
 $('back').onclick = () => go(k - 1)
 addEventListener('keydown', e => { if (turns && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' && k)) { e.preventDefault(); go(k + (e.key === 'ArrowRight' ? 1 : -1)) } })
-$('phones').onchange = $('along').onchange = () => {
-  const v = loud(), now = ctx?.currentTime
-  for (const t of turns || []) t.sounds.forEach(({ g }, i) => {
-    const want = i ? (t.you ? v.along : v.him) : v.band, end = t.at + units[k].len
-    if (end - EDGE < now) return
-    g.gain.cancelScheduledValues(now)
-    g.gain.setValueAtTime(t.at > now ? 0 : g.gain.value, Math.max(now, t.at))
-    g.gain.linearRampToValueAtTime(want, Math.max(now, t.at) + EDGE)
-    g.gain.setValueAtTime(want, Math.max(end - EDGE, Math.max(now, t.at) + EDGE))
-    g.gain.linearRampToValueAtTime(0, end + EDGE)
-  })
-}
+$('phones').onchange = $('along').onchange = () => { for (const t of turns || []) t.sounds.forEach(level) }
 addEventListener('beforeunload', e => { if (turns || waiting) e.preventDefault() })
 addEventListener('resize', () => song && draw(units[k]))
 setInterval(plan, 150)
@@ -263,13 +320,15 @@ setInterval(plan, 150)
 ;(function tick() {
   if (turns?.length) {
     plan()
-    const heard = ctx.currentTime - tape.late, u = units[k], now = turns.filter(t => t.at <= heard).at(-1)
+    const u = units[k], clock = ctx.currentTime, heard = clock - ears(), now = turns.filter(t => t.at <= heard).at(-1)
+    const done = turns.find(t => t.you && !t.read && clock > t.at + lasts(u, 1) + 1)
+    if (done && blocks.length) { done.read = 1; listenFor(done) }
     if (now) {
-      const t = u.from + heard - now.at, first = u.lines[0][0][0], left = Math.ceil((first - t) / song.beat - .15)
-      $('stage').className = now.you ? 'you' : 'listen'
-      $('turn').firstChild.textContent = now.you ? 'Your turn' : 'Listen'
-      $('count').textContent = now.you && left > 0 && left < 4 ? left : ''
-      for (const g of $('tune').children) g.classList.toggle('sung', t >= +g.dataset.t - .03)
+      const t = starts(u, now.you) + heard - now.at, mine = now.you && t > u.lines[0][0][0] - .5
+      $('stage').className = now.you ? (mine ? 'you' : 'go') : 'listen'
+      $('turn').firstChild.textContent = now.you ? (mine ? 'Your turn' : 'Get ready') : 'Listen'
+      for (const g of $('tune').querySelectorAll('g')) g.classList.toggle('sung', t >= +g.dataset.t - .03)
+      follow(t)
     }
   }
   requestAnimationFrame(tick)
