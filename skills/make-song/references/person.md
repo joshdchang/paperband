@@ -1,0 +1,45 @@
+# A singer with words: the plan
+
+Started 22 Dec 2026. He asked: "what can we do here now if you spawn a ton of subagents or had a lot of time, no external deps? like to make software
+that sounds like a general folksy male singer with as high quality as elias hix".
+
+**What he has said so far.** Of the first test (a woman, `h1-f2-score-2026`): "the voice sounds realistic so it will be good for testing i guess. but i
+would love a male voice that sounds like elias hix", then "even though it is somewhat realistic, it is very sappy and the phrasing is weird. it doesn't
+sound cool like a billy eilish". Of Elias Hix: he "lets exactly the right words sort of hang, hauntingly, and then flow beautifully into the guitar"; "warm".
+Of phrasing generated from three songs' statistics: "creepy". Of a voice from an older model: "deep in uncanny valley".
+
+**What we are making.** A man who does not exist: low, warm, close to the microphone, offhand, folk and indie, words half thrown away and one now and then
+left hanging. As good as the records he loves. Not a copy of anybody.
+
+## Rules that do not bend
+
+- **Nobody's voice is copied.** No recording of Elias Hix, Billie Eilish or any other artist is ever given to the model as an example, trained on, or matched
+  by ear or by number. The isolated voices in `/home/t3code/Music/Soundings/lab` (read only) are *measured* for behaviour: when a word lands, how long it is
+  held, how it is let go. Never for the sound of the voice. They never leave this machine and never go to a listener.
+- The model's own English and Chinese examples (`SoulX-Singer/example`) are cut from famous records. Never use them as a voice.
+- Josh's own takes in `private/takes` stay on this machine. They may be measured. Turning one into the new singer's voice is allowed here, never sent to a listener.
+- Voices to start from: VocalSet (CC BY 4.0, credit it), or anything else free for commercial use whose singers agreed to it.
+- Nothing here is judged by a number alone, and no count or threshold stands in for "good". A blind listener judges; he decides.
+
+## What exists
+
+Everything is in `/home/t3code/.cache/soundings-voices` (W), outside git. SoulX-Singer (Apache 2.0) through audio.cpp, on the processor.
+
+- `W/run.sh SECTION VOICE score|melody SEED [STEPS] [key=value ...]` sings `W/SECTION.json` with the example `W/refs/VOICE.wav` + `.json` into `W/out/`. About
+  75 s for a 13 s chorus. **Always sing through it**: two at a time on the whole machine, and it waits its turn. 8 steps is a quick sketch, 32 is real.
+- `W/make.py SECTION..` writes the song's words and notes for it (`cool`: an octave down, late, let go early, one word hangs). `W/over.py` lays takes over the real band, all alike. `W/true.py` says how far each note is from the written one.
+- `W/refs.py`, `ref.py`, `refs2.py` made the examples: `f1 f2` women, `m1 m6 m7 m10` men singing plainly, `m1b m6b m7b m10b` the same men breathy. `W/vocalset/*.parquet` is the whole set, with spoken, very soft and creaky recordings too.
+- `W/stems.py` puts takes into a copy of the song (`songs/before-the-lights-come-on/tries/voice`), which then mixes as usual.
+
+**Known.** The model takes its *manner* from the example as much as its tone: a trained singer being careful with a nursery rhyme gave a careful, sappy chorus.
+`score` lets it phrase by itself: clear words, believed by two listeners of two, too even. `melody` follows a pitch curve exactly (within .3 of a semitone), but
+the curve we gave it was measured from a hum with no gaps for consonants, and the words smeared ("mon", "the slide"). A curve that stops where the mouth closes has not been tried.
+
+## Who makes what
+
+| Part | Files | What it has to do |
+| --- | --- | --- |
+| Engine | `soundings/person/engine.py`, `words.py`, the `sing` command, setup, tests | Any song's page in, that singer's stems out: every English word, split over notes as the page splits it. Takes kept and never sung twice. Also ready for a Mac's graphics chip |
+| The man | `soundings/person/who.py`, the example it makes | One made-up folk singer, the same man in a whisper, talking and full voice |
+| Phrasing | `soundings/person/phrasing.py` | How each word is sung: when, how long, how it bends, how hard, where he breathes, which one hangs |
+| Takes | `soundings/person/takes.py`, `desk.py` | Many takes of a line, faults thrown out, the best pieces joined, and the way a close pop vocal is finished |
