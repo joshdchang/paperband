@@ -20,6 +20,7 @@ from scipy.signal import oaconvolve
 from ... import SR, ledger
 from ...sound import band, bell, both, comp, fx, room, shelf
 from .. import instrument
+from ..sings import sings
 
 SCALE, PICK, COIL, STEP = .61, .125, .034, 64  # metres: string, picking hand, pickup; and how often the hands are looked at
 OPEN = (47, 50, 52, 54, 56, 59, 64, 68, 63, 66)  # E9, low to high: B D E F# G# B E G# D# F#
@@ -75,11 +76,11 @@ def grips(strings, rng, loose):
 
 def pulled(path, long, slow, past=0.0):
     """Where a string is, every STEP samples: it sets off at each point and gets there in slow seconds times how far it goes, quickest in the middle, with a little left to do at the end.
-    past: how much of a semitone it goes too far (or stops short) before the ear puts it right."""
+    A point may say how long it takes itself: (when, midi, seconds). past: how much of a semitone it goes too far (or stops short) before the ear puts it right."""
     t = np.arange(round(long * SR / STEP) + 2) * STEP / SR
     y = np.full(len(t), float(path[0][1]))
-    for (_, a), (u, b) in zip(path, path[1:]):
-        w = slow * (.55 + .15 * abs(b - a))
+    for (_, a, *_), (u, b, *own) in zip(path, path[1:]):
+        w = own[0] if own else slow * (.55 + .15 * abs(b - a))
         x = np.clip((t - u) / w, 0, 1)
         y += (b - a) * (.93 * x ** 2 * (3 - 2 * x) + .07 * (1 - np.exp(-np.maximum(0, t - u) / (w * 1.2))))
         v = np.maximum(0, t - u - .7 * w) / .11
@@ -179,8 +180,8 @@ def play(n, strings, seed=0, who="steel", rock=.18, speed=5.1, slow=.25, hold=4.
             long = stop - at
             if long < .05 or at < 0 or at + long + .2 > n / SR:
                 continue
-            path = [path[0], *((u * h["when"], p) for u, p in path[1:])]  # it doesn't wait equally long before every slide
-            for (u, p), (w, _) in zip(path, [*path[1:], (long, 0)]):
+            path = [path[0], *((u, p, *own) if own else (u * h["when"], p) for u, p, *own in path[1:])]  # it doesn't wait equally long before every slide
+            for (u, p, *_), (w, *_) in zip(path, [*path[1:], (long, 0)]):
                 ledger.note(who, at + u, p, min(w, long) - u)
             # where it is: pulled there, and rocked once it has settled
             u, note = pulled(path, long + .15, slow * h["slow"] * (.6 if by_foot else 1.1), 0 if by_foot else h["past"])
@@ -190,7 +191,7 @@ def play(n, strings, seed=0, who="steel", rock=.18, speed=5.1, slow=.25, hold=4.
             come = np.clip((u - h["wait"]) / .6, 0, 1)
             note = note + rock * h["rock"] * bar[i] * still ** 2 * come + lean[i]
             # what it sounds like, and what the foot lets through
-            y = string(rng, note, min(p for _, p in path), hard, by_foot, h["pick"], bright, falls * h["dies"])
+            y = string(rng, note, min(p for _, p, *_ in path), hard, by_foot, h["pick"], bright, falls * h["dies"])
             tick = noise(rng, m, 1800, 6500) * np.exp(-np.arange(m) / (.0016 * SR))  # the pick leaves the last string and lands on this one
             y = foot(y, hold, min(.95, hide * h["hide"] * (1.15 - .4 * hard)), grow + h["swell"])
             q = np.arange(len(y)) / SR
@@ -223,3 +224,9 @@ def picked(notes, seconds, seed=0, rock=.2, slow=.34, hide=.8, bright=1.0, drive
         free[0].append([at, [(0, key)], long, hard])
     n = round(seconds * SR)
     return play(n + SR // 2, strings, seed, rock=rock, slow=slow, hide=hide, bright=bright, drive=drive, wet=wet, far=far)[:n]
+
+
+@sings("pedal_steel", up=0)
+def telling(lines, seconds, seed=0, **how):
+    from .telling import steel
+    return steel(lines, seconds, seed, **how)

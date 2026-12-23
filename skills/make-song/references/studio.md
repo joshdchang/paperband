@@ -273,6 +273,15 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   already. What differed: ours was bright to 6000 Hz (the sixth tone 9 dB under the first; theirs 17 to 24), was held level by the foot (theirs is 4 dB down in half a second), and never had a hand on a string between two
   notes (theirs: a hush of 50 to 110 ms with a touch in it). That is the "reed", the "brass", the "squeezed" sound. Put right, it was chosen over the old one in all four listens inside Glitter in the Milk, 6 against 4 for a person
   playing; a real one alone had 8 where it had 5. A bend made with a pedal is quick and keeps its colour; one made with the bar is slower, goes a little too far, and changes it.
+- **Rebuilding that whole song for our own players (23 Dec 2026, practice, not kept in git) found what the guitars had never been asked:**
+  - *A note was missing.* The body we play through was measured with the guitar held still, and it and its room lose up to 17 dB at 440 Hz: the open top string at the fifth fret, gone from every chord.
+    `ensemble.pick(..., body="measured", even=.9)` evens the narrow holes out. Use it in a new song; without it nothing changes, so the finished ones stay as they are.
+  - *A place, not hiss.* `where="place"` puts the picked guitar in a bare room with the microphones a step apart: what is heard between the notes at 2 to 6 kHz came within a decibel of the record's, from four under. It is wide: bring it in with `open_out(y, .7)`.
+  - *One string leads.* In a rolling pattern his open top string stands 5 to 18 dB over the fretted one beside it, and the thumb is under both. Our pages gave every string about the same. Write the `!` row by string, not by beat.
+  - *A slow bass slides to the next chord and plucks as it arrives:* `ensemble.bass(..., player="fingers", slides=0, reach=.9, lets=.4)`. He repeats the note on beat 4, and the slide starts from that one.
+  - *Bars are read off the bass and the crashes.* A grid counted from the guitar was .8 s wrong by the middle, and made up a bar of three beats and a drum loop that slipped. Neither was there.
+  - *The top of a record is often the singer.* Over 4 kHz it was his breath and consonants while he sang, and one soft cymbal a beat while the steel played. Look at the separated parts before adding air.
+  - Reversed swoops: `world/swoops.py`.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.

@@ -79,6 +79,32 @@ def body(kind=STEEL):
     return air, give
 
 
+def least(size, gain):
+    """The shortest filter with these dB at size // 2 + 1 even steps of frequency: (size // 4,)"""
+    fold = np.r_[1, np.full(size // 2 - 1, 2), 1, np.zeros(size // 2 - 1)]
+    return np.fft.irfft(np.exp(np.fft.rfft(np.fft.irfft(gain / 20 * np.log(10)) * fold)))[: size // 4]
+
+
+@lru_cache(16)
+def evened(kind, where, space, even, lo=170, hi=2200):
+    """The body with its narrow holes and lumps evened out, heard in this room. One guitar held still in one place has notes that are nearly missing: this one and its room lose 17 dB at 440 Hz, which is the open top
+    string at the fifth fret, and it was missing from every chord. A player moves, and chooses a guitar and a chair where it isn't so. even: how much of that is put right, 0-1."""
+    air, give = body(kind)
+    size = 1 << 16
+    f = np.maximum(np.fft.rfftfreq(size, 1 / SR), 20)
+    heard = 1 + space * np.fft.rfft(walls(**ROOMS[where]), size, axis=0).T if space else np.ones((2, 1))
+    grid = np.geomspace(60, 6000, 1600)  # 240 to the octave
+    both_of = lambda h: (np.abs(h.mean(0)) ** 2 + (np.abs(h) ** 2).mean(0)) / 2  # the two together, and each
+    out = []
+    for own in air:
+        power = np.interp(grid, f, np.convolve(both_of(np.fft.rfft(own, size) * heard), np.ones(5) / 5, "same"))
+        wide = lambda w: 10 * np.log10(np.convolve(np.pad(power, w, "edge"), np.hanning(2 * w + 1) / w, "same")[w:-w] + 1e-12)
+        gain = even * np.clip(wide(240) - wide(9), -8, 15) * np.clip(np.log2(grid / lo) * 2 + .5, 0, 1) * np.clip(np.log2(hi / grid) * 1.5 + .5, 0, 1)
+        h = least(size, np.interp(f, grid, gain, 0, 0))
+        out.append(signal.oaconvolve(own, h[None], axes=1)[:, : own.shape[1]])
+    return np.array(out, "f"), give
+
+
 def modes(s, midi, open_, damp, worn, odd, kind=STEEL):
     """What a string at this fret does: [Hz, loss across, loss along, out of tune], how many, its length. damp: a hand on it. worn: 1 is new strings, 2 a year old."""
     fret, k = midi - open_, np.arange(1, MODES + 1)
@@ -161,11 +187,12 @@ def doubled(touches, grips, tuning, stops, hammered, kind, rng):
 
 
 @lru_cache(4)
-def walls(size=(4.6, 3.7, 2.5), soak=.42, seconds=.5):
-    """A small furnished room heard by the two microphones: every bounce up to the sixth from where it really comes from. (n, 2), without the direct sound."""
+def walls(size=(4.6, 3.7, 2.5), soak=.42, seconds=.5, reach=.12, tail=(.062, .012, .012, 3200), bright=1500):
+    """A small furnished room heard by the two microphones: every bounce up to the sixth from where it really comes from. (n, 2), without the direct sound.
+    reach: metres of each microphone from the middle. tail: what is left after the bounces, (seconds to fall 9 dB, how loud, when it starts, how high it goes). bright: Hz a wall gives back however often it is struck."""
     rng = np.random.default_rng(9)
     size, me = np.array(size), np.array([1.9, 1.5, .75])
-    ears = me + np.array([[-.12, .42, .1], [.12, .42, .1]])
+    ears = me + np.array([[-reach, .42, .1], [reach, .42, .1]])
     n = round(seconds * SR)
     out = np.zeros((n, 2))
     direct = np.linalg.norm(ears - me, axis=1).mean()
@@ -178,15 +205,19 @@ def walls(size=(4.6, 3.7, 2.5), soak=.42, seconds=.5):
                 cell = np.array([i, j, k])
                 at = cell * size + np.where(cell % 2, size - me, me) + rng.normal(0, .05, 3)
                 far = np.linalg.norm(ears - at, axis=1)
-                w = 1200 * 1.7 ** -hit + 1500  # a wall gives back less of the top each time
+                w = 1200 * 1.7 ** -hit + bright  # a wall gives back less of the top each time
                 for e in (0, 1):
                     d = (far[e] - direct) / 343 * SR
                     m = np.arange(max(0, int(d)), min(n, int(d) + 90))
                     out[m, e] += direct / far[e] * (1 - soak) ** (hit * .5) * np.exp(-(m - d) * 2 * np.pi * w / SR) * (2 * np.pi * w / SR)
     t = np.arange(n) / SR
-    late = rng.standard_normal((n, 2)) * np.exp(-t / .062)[:, None] * np.clip((t - .012) / .02, 0, 1)[:, None]
-    late = signal.sosfilt(signal.butter(1, [160, 3200], "bandpass", fs=SR, output="sos"), late, axis=0)
-    return (out + late * .012).astype("f")
+    late = rng.standard_normal((n, 2)) * np.exp(-t / tail[0])[:, None] * np.clip((t - tail[2]) / .02, 0, 1)[:, None]
+    late = signal.sosfilt(signal.butter(1, [160, tail[3]], "bandpass", fs=SR, output="sos"), late, axis=0)
+    return (out + late * tail[1]).astype("f")
+
+
+# Where the guitar is. booth: furnished, close, nothing left of it between the notes. place: bare boards and a high ceiling, a second pair of microphones a step away, so that a guitar alone is somebody sitting somewhere.
+ROOMS = dict(booth={}, place=dict(size=(7.4, 5.6, 3.3), soak=.24, seconds=1.4, reach=.55, tail=(.26, .012, .02, 7000), bright=4200))
 
 
 def squeak(n, grips, tuning, rng):
@@ -208,14 +239,14 @@ def squeak(n, grips, tuning, rng):
     return y
 
 
-def play(touches, grips, tuning=STANDARD, n=None, seed=0, stops=(), hammered=(), worn=.9, near=1., space=.9, hand=1., parts=False, kind=STEEL):
-    """stops: (seconds, until, strings, how much). hammered: when a left finger sounds a string by itself. worn: see modes(). space: how much of the room. hand: how much of the
+def play(touches, grips, tuning=STANDARD, n=None, seed=0, stops=(), hammered=(), worn=.9, near=1., space=.9, hand=1., parts=False, kind=STEEL, where="booth", even=0.):
+    """where: a name from ROOMS. even: evened(), for new songs .8. stops: (seconds, until, strings, how much). hammered: when a left finger sounds a string by itself. worn: see modes(). space: how much of the room. hand: how much of the
     noise a hand makes. parts: also return every string's own force. kind: which instrument."""
     rng = np.random.default_rng(seed + 811)
     if kind.twin:
         touches, grips, tuning, stops, hammered, kind = doubled(touches, grips, tuning, stops, hammered, kind, np.random.default_rng(seed + 77))
     six = range(len(tuning))
-    air, give = body(kind)
+    air, give = evened(kind, where, space, even) if even else body(kind)
     end = n / SR
     lanes = [sorted((e for e in touches if e.string == s and e.start < end - .01), key=lambda e: e.start) for s in six]
     spans = [left(s, grips, [(a, b, how) for a, b, who, how in stops if s in who], [t for t, k in hammered if k == s], tuning[s], end) for s in six]
@@ -254,7 +285,7 @@ def play(touches, grips, tuning=STANDARD, n=None, seed=0, stops=(), hammered=(),
     mid, side = y.mean(1, keepdims=True), (y[:, :1] - y[:, 1:]) / 2
     y = mid + near * side * np.array([[1, -1]])
     if space:
-        r = walls()
+        r = walls(**ROOMS[where])
         y = y + space * np.stack([signal.oaconvolve(y[:, e], r[:, e])[:n] for e in (0, 1)], 1)
     y = y.astype("f")
     return (y, pull) if parts else y

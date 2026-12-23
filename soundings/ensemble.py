@@ -98,7 +98,7 @@ def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False, player=None, **hand):
     dirt it is given. He called a song "kinda scratchy" and two listeners who were told only that picked it, with the driven guitars. It has 13 to 30 dB more over 500 Hz.
     dirt: how much of the amp's growl is on top of the first one.
     player: "fingers", "pick" or "palm", for every new song: one person's line instead of separate notes (instruments/bassist.py): it slides, mutes, and follows the foot if it is given
-    kick=feet(s, page.drums()). Also takes slides, ghosts and lock.
+    kick=feet(s, page.drums()). Also takes slides, ghosts, lock, reach (it slides on to the next chord before it plucks it) and lets (how slowly a note is let go).
     sub: 0 to 1, a plain low note under either, between 35 and 62 Hz. Records are loudest there and a recorded bass has little."""
     rng = np.random.default_rng(seed)
     st = [(s.at(bar, q) - .008 + rng.normal(0, .002), [p], v * rng.uniform(.95, 1.04), s.long(bar, q, d), 0, True) for bar in range(s.total) for q, p, d, v in play(bar) or ()]

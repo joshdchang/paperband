@@ -27,8 +27,9 @@ TOUCH = ("fingers", "pick", "palm")
 # the hands
 
 
-def hands(notes, rng, kick=(), slides=.12, ghosts=.3, lock=.7):
-    """[dict(t, hard, dead, path [(seconds in, midi, seconds the move takes)], end, on (string))]. notes: [(seconds, midi, seconds long, 0-1)], one at a time."""
+def hands(notes, rng, kick=(), slides=.12, ghosts=.3, lock=.7, reach=0.):
+    """[dict(t, hard, dead, path [(seconds in, midi, seconds the move takes)], end, on (string))]. notes: [(seconds, midi, seconds long, 0-1)], one at a time.
+    reach: how often the hand sets off for the next note while this one still sounds, and that one is plucked as it gets there (a slow song: nearly every change of chord)."""
     notes, kick, out, place = sorted(notes), np.array(kick if len(kick) else [-9.]), [], 3.
     gaps = [b[0] - a[0] for a, b in zip(notes, notes[1:])]
     pulse, dig = np.median(gaps) if gaps else .3, 0.
@@ -66,6 +67,12 @@ def hands(notes, rng, kick=(), slides=.12, ghosts=.3, lock=.7):
     for a, b in zip(out, out[1:]):  # joined on the page is not always joined: a finger lets go early now and then
         if not a["dead"] and a["end"] >= b["t"] - .03 and b["t"] - a["t"] < .8 and rng.uniform() < .4:
             a["end"] -= rng.uniform(.03, .22) * (b["t"] - a["t"])
+    for a, b in zip(out, out[1:]) if reach else ():
+        far, long = b["path"][0][1] - a["path"][-1][1], b["t"] - a["t"]
+        if not a["dead"] and not b["dead"] and far and abs(far) <= 9 and a["end"] >= b["t"] - .05 and long > .4 and rng.uniform() < reach:
+            move = min(.4 * long, rng.uniform(.1, .17) + .012 * abs(far))
+            a["path"].append((long - move * rng.uniform(.95, 1.05), b["path"][0][1], move))
+            a["end"] = b["t"]
     return out
 
 
@@ -85,7 +92,7 @@ def picked(midi, v, take, seconds):
     return y * .7, 0.
 
 
-def voice(n, rng, touch, after, used):
+def voice(n, rng, touch, after, used, lets=.03):
     """One pluck and everything the left hand does until it stops: (audio, seconds before the pluck). after: whether another pluck follows at once."""
     stop, hard, midi = max(.03, n["end"] - n["t"] - (rng.uniform(.006, .016) if after else 0)), n["hard"], n["path"][0][1]
     size = min(stop, 9) + .25
@@ -120,7 +127,7 @@ def voice(n, rng, touch, after, used):
         way = np.where(t >= at, np.where(x < 1, .4 * line + .6 * frets, to - midi), way)
         dull += .5 * np.exp(-((t - at - .5 * move) / move) ** 2)
     # the level
-    fall = .004 if after else .03 * rng.uniform(.7, 1.5)
+    fall = .004 if after else lets * rng.uniform(.7, 1.5)
     gain = np.exp(-np.maximum(0, t - stop) / fall) * db(20 * np.log10(max(.08, hard)) + rng.normal(0, 1.1))
     if n["dead"]:
         gain = gain * np.exp(-np.maximum(t, 0) / rng.uniform(.012, .024)) * db(-1)
@@ -136,18 +143,19 @@ def voice(n, rng, touch, after, used):
 
 
 @instrument("bass_played", 26, 72)
-def play(notes, seconds, seed=0, touch="fingers", kick=(), slides=.12, ghosts=.3, lock=.7):
-    """The string as the pickup hears it, (n,). kick: the seconds the foot comes down (ensemble.feet). slides, ghosts: how much this player does of each. lock: how closely the foot is followed."""
+def play(notes, seconds, seed=0, touch="fingers", kick=(), slides=.12, ghosts=.3, lock=.7, reach=0., lets=.03):
+    """The string as the pickup hears it, (n,). kick: the seconds the foot comes down (ensemble.feet). slides, ghosts: how much this player does of each. lock: how closely the foot is followed.
+    reach: hands(). lets: seconds a note takes to go when no other follows it; .3 is a hand that opens instead of stopping the string."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     out, used = np.zeros(n + SR, "f"), deque(maxlen=12)
-    line = hands(notes, rng, kick, slides, ghosts, lock)
+    line = hands(notes, rng, kick, slides, ghosts, lock, reach)
     for i, one in enumerate(line):
         after = i + 1 < len(line) and line[i + 1]["t"] - one["end"] < .03
         if after:
             one["end"] = line[i + 1]["t"]
         if one["end"] <= one["t"]:
             continue
-        y, pre = voice(one, rng, touch, after, used)
+        y, pre = voice(one, rng, touch, after, used, lets)
         add(out, y, one["t"] - pre)
         for at, to, move in one["path"][1:]:  # the finger on the winding
             m = round((move + .03) * SR)

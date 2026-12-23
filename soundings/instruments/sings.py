@@ -42,6 +42,7 @@ class Word(NamedTuple):
     hums: bool  # it ends through the nose, and may ring on
     stops: bool  # it ends on a p, a t, an s: cut, not faded
     rest: float  # seconds of nothing before the next word; long after the last one
+    climbs: bool = False  # the page has it as ^WORD: it is come up into from well below, as a man does with the high word of a line
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,7 @@ def words(rows, hard=.6, late=0.0, up=0, touch=lambda line: 1.0):
             early, shut, lips = (0, 0.0, 0) if more else mouth.start(w)
             after = row[i + 1][0] if i + 1 < len(row) else rows[j + 1][0][0] if j + 1 < len(rows) else at + long + 9
             line.append(Word(at + late, key + up, long, float(np.clip(hard * (1.25 if lean else .8) * touch(j), .05, 1)), mouth.word(w), bool(lean), more, abs(early) / 1000, float(shut), float(lips),
-                             mouth.hums(w), mouth.shuts(w), max(0.0, after - at - long)))
+                             mouth.hums(w), mouth.shuts(w), max(0.0, after - at - long), w.lstrip().startswith("^")))
         out.append(line)
     return out
 
