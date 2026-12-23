@@ -112,7 +112,7 @@ def has(who, rows):
         under = steel([r for r in held if r], bright=.6, bar=.06, reach=0, hide=.8)
         return even(one(even(front, rows) + .28 * even(fx(under, bell(900, -4, .7)), rows)), rows)
     if who == "steel":
-        return even(one(even(steel(rows, bright=.65, bar=.08, reach=.12), rows) + .6 * even(struck(rows, "guitar", seed=5), rows)), rows)
+        return even(one(.55 * even(steel(rows, bright=.6, bar=.07, reach=.12), rows) + even(struck(rows, "guitar", seed=5), rows)), rows)
     raise ValueError(who)
 
 

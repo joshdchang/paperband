@@ -45,7 +45,7 @@ def match():
     """One small strike in the dark by itself, a good second before anybody plays, and the crackle of it taking. Left as it was recorded: levelled or thickened it turned into a latch or a zip fastener. Of six
     ways to begin, heard blind with no hint, this was the one called a match, and the one that made the listener lean in."""
     out = silence(s.N)
-    x = cut("415155", .6, 3.9, 0, (.01, 1.6))
+    x = cut("415155", .6, 3.1, 0, (.01, 1.2))
     x = (x * 10 ** (np.interp(np.arange(len(x)) / SR, (.8, 1.6), (0, 3)) / 20))[:, None].repeat(2, 1).astype("f")  # and it goes on burning under the first notes
     x = fx(band(x, 120, 9000), shelf(3000, -4))
     x = x + .12 * room(x, .5, 1., 5000)[:len(x)]
