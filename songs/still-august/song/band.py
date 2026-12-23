@@ -133,7 +133,7 @@ def piano():
     for c in ("c2", "c3"):
         for b in bars(c):
             ch = s.chord(b)[1]
-            rows += [(b, 1, ch[2] + 12, 2.5, .5), (b, 1.5, ch[3] + 12, 2, .55), (b, 3, ch[1] + 12, 1.5, .42)]
+            rows += [(b, 1, ch[2] + 12, 2.5, .5), (b, 1.5, ch[3] + 12, 2, .55)] + [(b, 3, ch[1] + 12, 1.5, .42)] * (s.bars[b] != "Ebm")  # there the lake comes early, and it is hers
     return play("piano_felt", rows)
 
 
