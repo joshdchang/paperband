@@ -3,7 +3,7 @@
 This file is only the shapes the parts hand each other. Everything is on the song's own clock, in seconds, and in midi notes.
 
     as_written(TUNE)          the page, as Lines           (here)
-    phrasing                  Lines in, Lines out          when, how long, how it bends, how hard, where he breathes
+    phrasing                  Lines in, Lines out          when, how long, how hard, where he breathes
     who                       a Singer                     the same man in each of his manners
     engine                    Lines and a Singer in, Takes and finished stems out
     takes                     several Takes of the same Lines in, one out"""

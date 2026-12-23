@@ -189,7 +189,7 @@ So: the quiet manner with the words held; strength that comes and goes inside a 
 | --- | --- | --- |
 | Engine | `soundings/person/engine.py`, `words.py`, the `sing` command, setup, tests | Any song's page in, that singer's stems out: every English word, split over notes as the page splits it. Takes kept and never sung twice. Also ready for a Mac's graphics chip |
 | The man | `soundings/person/who.py`, the example it makes | One made-up folk singer, the same man in a whisper, talking and full voice |
-| Phrasing | `soundings/person/phrasing.py` | How each word is sung: when, how long, how it bends, how hard, where he breathes, which one hangs |
+| Phrasing | `soundings/person/phrasing.py` | How each word is sung: when, how long, how hard, where he breathes |
 | Takes | `soundings/person/takes.py`, `desk.py` | Many takes of a line, faults thrown out, the best pieces joined, and the way a close pop vocal is finished |
 
 ## Working on it
