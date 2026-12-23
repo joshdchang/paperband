@@ -4,7 +4,7 @@
     sung_by("said", s, TUNE, HOW, ..)      the words, near a whisper, on the tune: a verse that is nearly talk (said.py). "am_michael", or any name in whisper.VOICES, is somebody else saying them
     sung_by("tenor", s, TUNE, HOW, ..)     the words, sung by somebody who doesn't exist (worded.py). Men: tenor boy deep uncle rough him; women: treble girl alto high aunt gran
 
-    sung_by("told", s, TUNE, HOW, ..)      one player's bow and an electric guitar's finger as one singer, who slides, sags and lets go as people do (told.py); a section's HOW is one of its ways: low, still, open, keys. The best there is so far
+    sung_by("told", s, TUNE, HOW, ..)      several instruments heard as one singer (told.py); a section's HOW is one of its ways: low, open, keys, blown. The one he said sounds good; a better one is being made
     sung_by("cello", s, TUNE, HOW, ..)     any instrument there is, playing her words (instruments/sings.py). This is who has the lead in a song; the made-up singers are for trying how a line is said, and for teaching it
     sung_by({"v1": "piano_felt", "c1": "pedal_steel"}, ..)     somebody else in each section
 

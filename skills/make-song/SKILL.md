@@ -244,10 +244,9 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 really refined great way such that it does not sound too orchestral and i can sub out later for my own voice recording."
 (23 Dec 2026.) So the words are still written first, and the instrument plays the words: leaned on, thrown away, breathed.
 
-- `sung_by("told", s, TUNE, HOW)` in `voice.py` is the singer made of instruments: one player's bow, an electric guitar's finger inside its
-  notes, and a performer who decides how each word is said. HOW is `low`, `still`, `open`, `keys` or `blown` for a section (`soundings/voice/told.py`);
-  another `seed` is another take, and takes differ by up to two points out of ten, so make several and keep one. It beat the plain cello and its own
-  older self, blind;
+- `sung_by("told", s, TUNE, HOW)` in `voice.py` is several instruments heard as one singer (`soundings/voice/told.py`). A new one is being made round the
+  whispered saxophone; until he likes it, a song is led by `"saxophone"`, `"piano_felt"` or a guitar. An instrument says words by when it comes, how
+  heavily, how it is touched and where it breathes. Never bend it like a voice: that was "a whiny voice cracking up", though listeners gave it 8.5;
   any instrument's name works too, and `{"v1": "piano_felt", "c1": "told"}` hands the tune over. Cast them as you would a singer.
 - **It carries words by timing, weight, breath and touch, and never by imitating a voice.** Bends, sags and cracks measured from real singers and
   given to a bow were "a whiny voice cracking up". What he has liked is steady, warm and dark: the whispered saxophone, the hum in Static, the first blend.

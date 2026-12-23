@@ -76,3 +76,5 @@ Next round, less guitar in the lowest and highest notes, its brightest part take
 | Second half | 8 / **8.5** / 6: the quiet ending had been calmed too much, so half of that was given back |
 | Glitter's choruses again: new / old | 7.5 / 5.5 |
 | The practice song: the saxophone it had / `low` / `blown` | 8 / 6 / 7.5, and second listener 7 / 6 / 8, a third 7 / not asked / 8. A low man's line wants somebody blowing in it |
+
+**And then Josh heard it, the version that had 8 and 8.5 (version 5):** "this sounds terrible lol it sounds like a whiny voice cracking up". So every number in the two tables above is worth nothing for whether he wants a singer: nearly all of them asked for more reaching, more words that matter, more bends in the right place, and none of them minded. Its pitch wandered 43 cents inside a long note where everything he has liked wanders 7 to 15; its notes jumped 2.8 dB where he likes 1.5. The code is in git at 5b4b190 (`telling.py`, `onethroat.py`) and nothing uses it. A bend that belongs to a voice is a cartoon of one on an instrument.

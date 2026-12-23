@@ -15,7 +15,7 @@ from .mix import DESK
 from .score import SCORE as s, TUNE
 
 HOW = dict(verse=.5, lift=.8, end=.35)
-TOLD = dict(verse="low", lift="open", end="still")  # the take he was given is the singer's own seed
+TOLD = dict(verse=dict(body=.7, size=.12), lift="open", end=dict(body=.7, size=.12))  # its low way is an octave down, and this verse is low already
 
 
 def who(text):
