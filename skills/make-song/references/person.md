@@ -49,23 +49,36 @@ and the last line "feels like he's neatly finishing an exercise when it ought to
 
 ## The man
 
-Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. Two of VocalSet's men, m7 on "ah" and then m6 on "oh", go up and down a chord, about four seconds each. The model is told they are
-one man and sings every song straight from that. Straight tone makes `ease`, his usual manner; breath makes `quiet`. No other processing.
+Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. Two young men who are not singers read sentences for VCTK (CC BY 4.0): speaker 363, 22, from Toronto, and speaker 245, 25, from Dublin.
+He is 363, then 245, then 363 again, seven seconds in all: "Everyone is taking a breath and waiting." "We felt at the moment, it was not possible." "It was the turning point of the afternoon." The model is told that is one man. He has one manner.
 
-**He is nobody.** A take of him (`h1N`, at ease) is at most .48 like anything either man sang or said in words, by a speaker model where two different men are usually .52 and one man in two songs .72. Against the isolated artists
-the most is .39. Check a take with `python -m soundings.person.who far A.wav`.
+**Then the talking is given a record's balance** (`who.record`), because the model sings as brightly as it is spoken to, and a booth is dark: 2 to 4 kHz was at -29 dB of the whole and is now at -17.5, where the middle of the four records Josh sent is. 4 to 8 kHz only gets
+from -40 to -32 (the records: -25). Five broad bands, the same for both men, nobody's own sound in them. `make(much=0)` leaves it out. Whether the singing is better for it had not been heard when this was written.
+
+**What two blind listeners said, 22 Dec 2026, before the balance was added** (the hidden pair tied both times).
+
+- `inlet-714`, the first chorus line bare, ten takes. 363 alone first: "sounds like he's actually asking somebody to come along", 23 to 29. 245 alone second and third, as the hidden pair: "very easy to picture him sitting down and singing this", 19 to 25. The pairs of 345 and 363 "slightly hollow"; 364 and 345 with 364 "polished";
+  345 changes voice on the way. The trained man Josh turned down (`Z76`): "pushing", 30 to 40.
+- `pine-862`, the whole first chorus, finished as folk. 363 and 245 in turn, in either order, moving the way Josh hums (`perform(moves=Gestures())`), clearly first: "raw", 19 to 25, "convincingly one singer", "I would listen on". The same man on the page's own notes second. `Z76` last: "trying too hard", "over-singing", "performing a character".
+
+**He is nobody, in this order.** Two takes of that chorus against all 47 men of VCTK talking (two different men: usually .21, one pair in twenty over .41; one man twice: .94):
+
+| | like 245 | like 363 | nearest of the 47 |
+| --- | --- | --- | --- |
+| 363, 245, 363 (him) | .13 to .21 | .21 to .22 | a man he isn't made of, .30 to .32 |
+| 245, 363, 245 | .32 to .40 | .01 to .08 | **245** |
+
+(Two ways of reading the sound for the same model, hence the ranges.) A man sung from his own sentences alone comes out .40 to .61 like himself talking, and nearest to himself, for every one of the likeliest talkers but 334, so the test does see a copy. The order with two sentences of 245 leans to him: use the other. Against the isolated artists the most is .33.
+Not measured: takes sung with the record's balance, or six semitones up. Do it before he is used: `python -m soundings.person.who far A.wav`.
+
+**Where these two speak up.** 245 never does: of 279 sentences the highest sits at midi 46. 363 does, at 50 to 54: "The figures are bad, but not that bad" (310), "Why is he not fighting for the Union?" (195), "I didn't really expect to be called up" (150), "I'm really looking forward to seeing the fight" (398). VCTK is read aloud in a booth, so nobody calls out in it.
 
 **Tried and lost.**
 
-- *Averaging throats* (three to five men sing the same page, the shape of their mouths is averaged moment by moment). The furthest from anybody by number, and a listener put all three last: "soft and almost blurry", "slightly processed". It takes the grain away.
-- *Two men in turn* keeps it. Made from m11 and m4, belting, it beat m11 alone, and the hidden pair tied (`cedar-241`: "a working folk-rock singer in his forties"). Josh had just called m4 "too nasaly and old" and "opera", so that man is gone. The listeners before that had not been asked about age or nose. Always ask, and hide `m4p`.
-- *Singing him into being* (the model sings a folk page as him, and that take is the example). Stiff: "a slightly over-rounded, almost instructed way of making the vowels", "somebody demonstrating how to sing a low note"
-  (`inlet-608`), behind plain m7, who was sung straight from his vowels. Each time the model copies itself it gets smoother.
-- *Belting.* Never again. In raw vowels m4 and m11 have about the most energy of the men from 2 to 5 kHz, and m6 and m7 about the least.
-- *People who aren't singers.* Two volunteers from vocadito (CC BY 4.0, folk songs, agreed to public release) gave clear words, but "40 to 50, weathered, more talking than singing" and "hollow and distant": the model copies a phone's microphone as well. VCTK's talkers (CC BY 4.0) were cut and lined up but never sung.
-- *Quiet, by who breathes* (`quartz-765`): m7 "24 to 29, warm, low, slightly rough, convincing songwriter"; m6 "23 to 28, clean, young"; "could easily be the same man"; m4 nasal on "home" and "rain".
-
-**What a number can't say here.** The speaker model can't tell that one man's belt and his whisper are the same man (.35, against .30 for two men). It can show that he is nobody; only a listener can say that two manners are one man.
+- *Trained singers* (VocalSet), whatever they were doing. Straight, breathy or belting, one or two in turn: "too nasaly and old", "astupid opera kind of way", "he sounds bored and like he is trying too hard", "too singery, like music theatery instead of raw folksy". An exercise sounds like an exercise.
+- *Averaging throats*, the shape of three to five mouths averaged moment by moment: "soft and almost blurry". It takes the grain away; two men in turn keep it.
+- *Singing him into being* (a take of him becomes the example): "a slightly over-rounded, almost instructed way of making the vowels". Each time the model copies itself it gets smoother.
+- *Volunteers singing into their phones* (vocadito): "hollow and distant". The model copies the microphone as well.
 
 ## Phrasing
 
