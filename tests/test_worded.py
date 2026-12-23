@@ -32,6 +32,11 @@ def test_a_verse_runs_into_its_chorus_in_one_go_and_a_long_rest_ends_it(asked):
     assert sorted(([q.section for q in lines], seeds) for lines, seeds in asked) == [(["v1", "c1"], (1,)), (["v2"], (3,))]
 
 
+def test_a_song_can_say_where_a_new_go_starts(asked):
+    worded.lead(S, TUNE, HOW, begins=("c1",))
+    assert sorted([q.section for q in lines] for lines, _ in asked) == [["c1"], ["v1"], ["v2"]]
+
+
 @pytest.mark.parametrize("who, down", [("tenor", 12), ("treble", 0)])
 def test_he_is_asked_for_the_hums_own_pitch_in_his_octave(asked, who, down):
     worded.lead(S, TUNE, HOW, who=who, gestures=Gestures())

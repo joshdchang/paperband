@@ -35,12 +35,12 @@ def person(who):
     return Singer(who, dict(a=Example(at / f"{who}.wav", at / f"{who}.json")))
 
 
-def goes(tune):
-    """The sections, in the order of the song, put together into what is sung at one go: a verse and its chorus belong to one person."""
+def goes(tune, begins=(), longest=LONG):
+    """The sections, in the order of the song, put together into what is sung at one go: a verse and its chorus belong to one person. begins: sections that start a new go wherever they fall."""
     out = []
     for name in dict.fromkeys(k for k, _ in tune):
         a, z = close.span([r for k, r in tune if k == name])
-        if out and z - out[-1][1] < LONG and a + .9 - out[-1][2] < REST:
+        if out and name not in begins and z - out[-1][1] < longest and a + .9 - out[-1][2] < REST:
             out[-1][0].append(name)
             out[-1][2] = z
         else:
@@ -93,11 +93,11 @@ def finished(y, note, vol=VOL):
     return y
 
 
-def _sung(s, groups, who, seeds, steps, **how):
+def _sung(s, groups, who, seeds, steps, longest=LONG, **how):
     """[[Line, ..], ..] sung, each group in long goes, onto one empty song."""
     out = np.zeros(s.N, "f")
     with ThreadPoolExecutor(engine.SLOTS) as pool:
-        for got in pool.map(lambda q: engine.takes(q[0], who, (q[1],), steps, longest=LONG + 2, rest=REST, **how), zip(groups, seeds)):
+        for got in pool.map(lambda q: engine.takes(q[0], who, (q[1],), steps, longest=longest + 2, rest=REST, **how), zip(groups, seeds)):
             for (one,) in got:
                 at = max(0, int(one.start * SR))
                 y = one.y[max(0, -int(one.start * SR)):][: s.N - at]
@@ -105,9 +105,10 @@ def _sung(s, groups, who, seeds, steps, **how):
     return out
 
 
-def lead(s, tune, how, seed=841, vary=.4, reach=.075, touch=None, gestures=None, who="tenor", down=None, seeds=None, steps=16, sounds=None):
+def lead(s, tune, how, seed=841, vary=.4, reach=.075, touch=None, gestures=None, who="tenor", down=None, seeds=None, steps=16, sounds=None, begins=(), longest=LONG):
     """close.lead's own arguments, and who is singing. gestures: a Gestures, or its class, and then every section begins with a new one: a section that changes doesn't change the ones after it, and those needn't be sung again.
-    sounds: {"unpack": "AH1 N P AE1 K"}, a word said the way you want it. A small word that matters needs a quarter of a second as well: give it some of the note before."""
+    sounds: {"unpack": "AH1 N P AE1 K"}, a word said the way you want it. A small word that matters needs a quarter of a second as well: give it some of the note before.
+    begins: ("unpack",), a new go starts there, so that what comes after it is one person to the end. longest: seconds in one go, 45 at the very most."""
     down, seeds, touch = (12 if who in MEN else 0) if down is None else down, seeds or {}, touch or {}
     lines, loud = {}, {}
     for name, (bright, wide, low, chest, late) in how.items():
@@ -125,8 +126,8 @@ def lead(s, tune, how, seed=841, vary=.4, reach=.075, touch=None, gestures=None,
         got = [line(b, a, late, name, j, r, m, touch.get((name, j), 1)) for j, (r, m) in enumerate(zip(rows, moved))]
         lines[name] = [replace(q, notes=tuple(replace(n, pitch=n.pitch - down) for n in q.notes)) for q, _ in got]
         loud[name] = [v for _, row in got for v in row]
-    groups = goes([(k, r) for k, r in tune if k in how])
-    y = _sung(s, [[q for k in g for q in lines[k]] for g in groups], person(who), [next((seeds[k] for k in g if k in seeds), 1) for g in groups], steps, sounds=sounds)
+    groups = goes([(k, r) for k, r in tune if k in how], begins, longest)
+    y = _sung(s, [[q for k in g for q in lines[k]] for g in groups], person(who), [next((seeds[k] for k in g if k in seeds), 1) for g in groups], steps, longest, sounds=sounds)
     out, note = np.zeros((s.N, 2), "f"), float(np.median([p for k, r in tune for _, p, *_ in r])) - down
     for name, a, z in rooms([(k, r) for k, r in tune if k in how], s.N / SR):
         i, j = int(a * SR), int(z * SR)
