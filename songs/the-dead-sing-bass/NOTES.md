@@ -56,6 +56,13 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
   is one man on one low breath, the answer is there before he has finished and all on the note at once, and the side that comes in at the end is eighteen people, low and soft and near, on her own two notes, with nothing after them. Breaths are kept for the empty
   side only; everybody else has feet. In verse two whoever is there low under her lines says "ooh" and not "la".
 
+- The choir (heath-273, maple-791, blind, eight and seven squares of the same fourteen seconds, with duplicates). What the song had been singing with came last or next to last, 2.5 to 3 of 10, "a bright, comic instrumental quality": every syllable stretched
+  slowly, pushed by a big lift at 2.9 kHz and a filter for each mouth. The people lane's own throats beat it, and then what each singer does inside a note mattered more than which throat: his own swell, his own 15 to 40 cents away from the note and back, his own mouth
+  opening while the next one's shuts. 2 went to 6, "stirring", "haunting". That is `players/square.py` now. Still short of real: "the sound settles into one very stable, polished mass".
+- The break's snare (larch-191, five drops with a duplicate): damped with its body 8 dB forward first, "weighty, cracking, rounded, carries well"; the rest a near tie.
+- Verse two (umber-422 and grove-987 both put the weakest twenty seconds there; the low answers were too far behind her): she can't finish anything now. He says her last word for her and the band stops to let him; by the last line they get to the end of the tune an eighth
+  before she does, on "you're in before the tune". The door lines lost two bars.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |
