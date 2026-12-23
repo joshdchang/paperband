@@ -129,7 +129,8 @@ used in `NOTES.md`.
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
 | **An electric guitar somebody is playing** (a string model on a plank, `guitar/solid.py`). Tapped and picked clean, in F A C G C E or any tuning | `clean.tapped(s.N, notes, seed, pickup="middle")`; a second guitar gets another pickup | ours |
 | the same, pushing a song along in eighths, and singing over it with bends | `driven.eighths(s, play, seed, pan)`, twice, a side each, `driven.lead(s, line, seed)` | ours |
-| the same, strummed through fuzz with the arm in the hand: the wall | `arm.dips`, `arm.strummed`, `arm.stack` | ours |
+| the same as a person plays it: down and up strokes with gaps, each leaning on other strings, through a loud amplifier and a clean one: the wall | `arm.strummed(s, play, bar, tuning, seed)`, then `arm.stack(di, seed, side)`; `arm.dips` for the arm, `arm.howl` for a held phrase end that feeds back | ours |
+| **Breath on a voice** that follows its notes, over 3 kHz only: any lower and it was heard as a growl | `voice.airy.breath(y, seed, lift, soft, low=3000)` | ours |
 | The older electric guitar, and a picked bass, with amplifiers | `electric.strings` then `electric.amp` (also inside `ensemble.ring`, `mutes`, `chime`); for songs already made with it | CC0 |
 | **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
 | **The acoustic, strummed** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
