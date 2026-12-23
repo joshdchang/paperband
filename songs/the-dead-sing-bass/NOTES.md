@@ -45,6 +45,17 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - Second listener (yarrow-131, the earlier opening and a duplicate hidden among them): the new one first, duplicate tied, the people 6.5 against 5.5, "That change of scale is the hook. It made me sit up immediately"; the ending "a performance finishing,
   everybody leaving the listener waiting, and then somebody remembering there's one last thing to say". Still wrong: held notes fuse into one bright thing; wants one singer you can follow. More throats come with the bank.
 
+- The chorus's last line, rounds four (twelve endings, vale-946) and five (six, fjord-731). "I can feel you in my teeth" came sixth of twelve; "I've got your note", up to the top, a hole, "in my teeth" low, came first: "It was the one where I felt the
+  premise happen in the music itself." Then the listener's own advice, "Make 'teeth' the opening 'in' exactly one octave lower", which is the song's idea said better than I had. The rhythm that won leans back over the bar (4 3 3 6): "she comes back in
+  high on I've... the first time I could hear her getting cross with them". The break, the sub and the dead throw that rhythm back, one each chorus.
+- Three choruses: the hole is filled by the break, by the sub, by the dead. The answer was at 33 Hz until 03:00, where hardly any speaker goes; it is the call itself now, 65 to 87 Hz.
+- The middle, first listener (heath-737): "a funeral procession that breaks into a dance, and eventually the dead get to lead it", 7.5 of 10, weakest 1:04 to 1:24. A rewind there read as "a playback malfunction": gone. One man on the empty side who can't wait came in
+  instead, just before "you're in before the tune". Under "who's that keeping time" the break itself comes up through the boards.
+
+- Heard beside seven other openings and endings, ours was "the funniest of the record, at both ends": three tentative la's, and "one last rather pathetic la and a final emphatic blow". That is the wrong song; calling the dead in has to raise the hair. So the keyer
+  is one man on one low breath, the answer is there before he has finished and all on the note at once, and the side that comes in at the end is eighteen people, low and soft and near, on her own two notes, with nothing after them. Breaths are kept for the empty
+  side only; everybody else has feet. In verse two whoever is there low under her lines says "ooh" and not "la".
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

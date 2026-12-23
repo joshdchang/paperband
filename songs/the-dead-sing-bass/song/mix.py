@@ -11,15 +11,15 @@ from .score import SCORE as s, SHEET as page, STOPS
 
 BUS = dict(drums=dict(brk=0, kick=5, snare=1), floor=dict(sub=0), tramp=dict(feet=0, below=1), sides=dict(treble=-1.5, alto=-2, tenor=0, walls=-2), man=dict(keyer=0), right=dict(bass_side=0), under=dict(lows=0), dead=dict(dead=0, early=0), cellar=dict(cellar=0), hits=dict(stab=0), place=dict(chair=0, breath=0, hum=0), voice=dict(lead=0))
 PLAN = dict(
-    drums={"square": 6, "break": 6, "v1": 2, "pre1": (2, 5), "c1": 6.5, "after1": 7, "v2": 2, "pre2": (2, 5), "c2": 7, "window": (2, 6), "c3": (7.8, 9.5), "shapes": 9, "out": (6, 0)},
-    floor={"c1": 7, "after1": 8, "v2": 4, "pre2": 4.5, "c2": 8, "floor": 6, "window": 5, "c3": 8, "shapes": 8.5, "out": 7, "dead": 7},
-    tramp={"open": 2, "square": 4, "break": 3, "v1": 0, "pre1": 0, "c1": 0, "after1": 1, "v2": -4, "pre2": (0, 4), "c2": 0, "floor": 5, "window": 1, "c3": 2, "shapes": 2, "out": 2, "dead": 4, "last": 4},
-    sides={"open": 2, "square": 7, "break": 5, "after1": 4, "c2": 1, "c3": (1, 5), "shapes": 6, "out": 0},
-    man=dict(open=0), right=dict(last=7), under={"c2": -9, "floor": -8, "c3": -12, "shapes": -12, "out": (-5, 0), "dead": (0, 1)}, dead={"v2": 5, "c3": (6, 9), "shapes": 7}, cellar={"floor": 6, "window": (6, 3)},
+    drums={"square": 6, "break": 6, "v1": 2, "pre1": (2, 5), "c1": 6.5, "after1": 7, "v2": 2, "pre2": (2, 5), "c2": 8.3, "window": (2, 6), "c3": (9, 11), "shapes": 9.5, "out": (6, 0)},
+    floor={"c1": 6.5, "after1": 8, "v2": 4, "pre2": 4.5, "c2": 9, "floor": 6, "window": 5, "c3": 9.5, "shapes": 8.5, "out": 7, "dead": 7},
+    tramp={"open": 2, "square": 4, "break": 3, "v1": 0, "pre1": 0, "c1": 0, "after1": 1, "v2": -4, "pre2": (0, 4), "c2": 0, "floor": 5, "window": 1, "c3": 2, "shapes": 2, "out": 2, "dead": 2},
+    sides={"open": 6, "square": 8, "break": 5, "after1": 4, "c2": 3, "c3": (3, 7), "shapes": 6, "out": 0},
+    man=dict(open=0), right=dict(last=(-4, 1)), under={"c2": -9, "floor": -8, "c3": -12, "shapes": -12, "out": (-5, 0), "dead": (0, 1)}, dead={"c1": 6, "v2": (2, 7), "c2": 6, "c3": (8, 11), "shapes": 8}, cellar={"floor": 6, "window": (6, 3)},
     hits={"pre1": -7, "c1": -3, "after1": -4, "pre2": -7, "c2": -4, "c3": -2, "shapes": -3})
 SING = dict(v1=2.5, pre1=3, c1=5.5, v2=2.5, pre2=3, c2=6, floor=2, window=3.5, c3=6.5, out=4.5)
 FADE = {}
-TONE = dict(dead=lambda y: fx(y, bell(850, 3, .8), bell(2500, 4, .8)), lead=lambda y: fx(band(y, 120, 16000), bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(5000, 4)))
+TONE = dict(brk=lambda y: fx(band(y, 95, 16000), bell(4800, -4, .7)), dead=lambda y: fx(y, bell(850, 3, .8), bell(2500, 4, .8)), lead=lambda y: fx(band(y, 120, 16000), bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(5000, 4)))
 
 
 def treat(x, d):

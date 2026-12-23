@@ -74,11 +74,12 @@ def marks(y, p):
     return out
 
 
-def move(y, p, semis=None, when=None, size=1.0):
+def move(y, p, semis=None, when=None, size=1.0, m=None):
     """The same mouth on other notes and at other times: whole periods are laid down closer or further apart. semis: how far to move the pitch, every 5 ms of the result.
-    when: for every 5 ms of the result, which second of y is heard there. size: how big a man he is: 1.05 is a longer throat and a darker voice on the same notes."""
+    when: for every 5 ms of the result, which second of y is heard there. size: how big a man he is: 1.05 is a longer throat and a darker voice on the same notes.
+    m: marks(y, p), if they are kept."""
     n = len(y) if when is None else int(len(when) * SR / GRID)
-    m = marks(y, p)
+    m = marks(y, p) if m is None else m
     at = np.array([a for a, *_ in m])
     out, sure = np.zeros(n + 4096), np.zeros(n + 4096)
     pad, t, singing = 4096, 0., False

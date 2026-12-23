@@ -65,3 +65,37 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 ## Still weak after turn one
 
 - The wall is taken for strings or brass. The voice, high up, is taken for a reed or a horn.
+
+## Turn two
+
+- **The guitars**, alone, four takes: the old wall 4 and 3 for a person playing, the new strum 5 to 6 ("the chords have a good bounce"). In the song, the next listener: "the guitars are the most convincing players", and a picked passage it said not to touch. They are strings now
+  (`arm.strummed`), a third of them through an amplifier that hardly breaks up; two tunings, two hands, the arm down on every big stroke.
+- **The other half of the tune** (the parent's idea, and the right one): the hook turned over, the same three notes to a step but starting from the top. First listen 8 ("a physical lift"; "the glorious return"). But the old bridge without it also had 8, for its long bare
+  stretch and "that last high note hanging over the chord... I was expecting the drums to come back much sooner". So now both: eight bars alone, climbing to HALF, and then the half.
+- **The voice, first try, was worse**: air all over it became "a mechanical growl", "almost an engine revving". The older, simpler one was "tender", only too perfect. Air belongs over 3 kHz and nowhere else.
+- **Second listen to the middle**: the long bridge into the half beat the short one, 85% sure, 8 of 10: "The quiet passage earns the big return, and I want to hear that ascent again." Wanted: two calls that aren't twins ("a little squeaky and almost comic"), the big part to grow
+  instead of staying at one height, her last note to survive into the first big chord, a stop that isn't "very edited", and one long held note in verse two. All done; "it only knows the one tune" now comes first, because it is the lowest.
+- **Third listen to the middle**: 9 of 10 where the band comes in under HALF: "The high note is already hanging there when the band opens up beneath it... the closest thing to chills". Replay? "Yes, immediately." The short version of the same passage: no. The
+  picked guitar into verse two again "especially convincing as playing". Wanted: her held note to stay audible a moment longer (done, 2.5 dB).
+- **The ends, checked again, and I had made both worse.** A blind listener chose the older ending 95% sure, 9 against 7: cutting from the brake to the music box in one bar had thrown away "the big sustained sound coming apart and revealing that little tune underneath". And
+  the older entrance, 75% sure, 8.5 against 8: more weight, "as though the thing that was far away has arrived right on top of me". The new guitars play better and weigh less. Also a "stiff brush" scraping in the last bet: the air I had put on the second and third voice.
+- First repair: the horn got its three bars back after the band, but the comb came in the same bar as her last word and played half its tune. A second blind listener still chose the older ends, 80% and 90%: "Let the silence after the last hum last longer before bringing in the
+  music box"; "I had less time to feel its absence". And at the start, "the low approaching motor sound and the sheer weight of the band's entrance".
+- **So the long ending stays, against the note that it should go in one move**: two people chose it without knowing. What is kept of that note: she asks it straight and quietly, and the switch goes under her last word. The van rumbles again, with the hiss off its tyres. Under the strumming, only when the
+  van goes by and when it stops, the first version's guitars ring as well (`sweep`). No air on her voice where the band stops. The verses are nearly talked: far fewer bends low down, where listeners laughed.
+- **Fourth listen to the middle**: 9 again at the band under HALF, 8 at the first chorus, would replay all three clips ("Yes, very much. The quiet part earns the arrival of the loud part"). That is three listeners in a row. Asked for more room for the half's tune: the chords are 1 dB down, the tune 1 up.
+  Still true: "I would have called it a flute... before I called it a human voice."
+- **The opening is settled**: the new guitars over the old weight beat the old opening, 85% sure, 8.5 ("the most convincing band of the four... I can follow the players and still get the full shock of the entrance").
+- **The ending, twice more, still lost to the first one**, 80% each. First because the motor had gone quiet under the last question: "makes the little remaining voice hurt more". Put back. Then only because of the voice in the last chorus: "a much stronger sense of someone trying to sing over the band".
+  The straight, doubled, even singer is right for the first two choruses and wrong for the last. So in the last chorus, the bet and the question she has every bend back, no word is cut short, the other two stand further behind, and for the last four bars the right hand
+  stops strumming and lets it ring.
+- The snare with a body (`weight=8, flams=.4`, from the instruments lane): a listener couldn't tell the two mixes apart. It stays, because it was right alone.
+- **Fifth listen to the middle**: 8, would replay everything. The picked guitar and "the drop" after it, again not to be touched.
+
+- **The ending, last listen, three versions side by side: the new one first**, 80% sure, 8.5: "I felt a real pang here. The little hum later makes it feel as if something of the singer has been left behind." The first one second (8, its answer "a bit like a cartoon creature"), the straight one third (7).
+  It asked for a second more of quiet at the end; that was the clip, which stopped before the song did.
+
+## Still weak after turn two
+
+- Every listener says the voice, alone, is a flute, a horn or a synth: the same roundness on every note, no mouth closing, no breath taken. In verse one it is "cute". The shape of the phrases is what they believe.
+- The drums are "very regular", and the loud middle of the half still crowds its own tune a little.

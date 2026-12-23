@@ -147,7 +147,7 @@ again when he has hummed more.
 His turn begins with the line before it, sung to him: a count on the screen was no use ("I find it very hard to match the start of the line"),
 because it ran ahead of what he heard. Cue a singer with sound. The picture waits by what the browser says his headphones add (`outputLatency`, .17 s, asked while
 sound is playing: at the start it says 0), and never by how late he sings, or he and the picture chase each other (to 1.1 s in ten minutes: "i feel like the dot does not match the adio").
-`soundings sung SONG` makes the vocal: the best try of every line, lined up, tuned lightly, over the band. It is his, and stays in `private/`.
+`soundings sung SONG` makes the vocal: the best try of every line, lined up, tuned lightly, over the band. It is his, and stays in `private/`. How far to touch it: references/person.md, "A real person's own recording".
 The whole passage at once was "really hard to sing when I'm hearing the song for the first time". `person/follow.py` reads
 what he sang (`tries`). Trying to sing a song is also the hardest test of its tune: that is when he called one "monotonous nothingness".
 

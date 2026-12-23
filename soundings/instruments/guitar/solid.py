@@ -23,6 +23,7 @@ from .hand import Hand, Planned
 from .flattop import STEEL, Touch, bend, left
 
 SCALE, STEP = .648, 96
+KNOCK = .3  # a finger knocks no louder than this against its own note; without it the soft high notes were all wood, "a recurring little plunk"
 OPEN = (41, 45, 48, 55, 60, 64)  # F A C G C E
 # Light nickel strings, and nothing takes their movement away but themselves and the finger that holds them.
 PLANK = replace(STEEL, mass=tuple(m * SCALE * 1e-3 for m in (6.4, 4.2, 2.5, 1.55, .62, .40)), stiff=(5e-5, 4.2e-5, 3.4e-5, 6e-5, 3e-5, 1.8e-5),
@@ -148,7 +149,9 @@ def played(n, notes, seed=0, tuning=OPEN, pickup="both", blend=.5, worn=.8, unev
             u, hard = np.arange(k) / SR, v * feel[i][0] * rng.uniform(.5, 1.4)
             low = np.sin(2 * np.pi * rng.uniform(85, 150) * u + rng.uniform(0, 6)) * np.exp(-u / rng.uniform(.006, .014)) * np.minimum(1, u / .001)
             top = filtered_noise(rng, k, 500, 4500) * np.exp(-u / (.0022 if how in ("tap", "pull") else .0012))
-            noise[a:a + k] += (hard * (2.2 * low * dict(tap=1., pull=.35).get(how, .5) + 1.1 * top)).astype("f")
+            knock = hard * (2.2 * low * dict(tap=1., pull=.35).get(how, .5) + 1.1 * top)
+            over = np.sqrt(np.mean(knock[:1200] ** 2)) * size * thump / (np.sqrt(np.mean(strings[s][a:a + 1200] ** 2)) + 1e-9)
+            noise[a:a + k] += (knock * min(1., KNOCK / (over + 1e-9))).astype("f")
         if how == "slide" and tuning[s] < 58:
             k = round(.12 * SR)
             if 0 <= a - k // 2 < n - k:

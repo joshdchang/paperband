@@ -7,7 +7,7 @@ from scipy.ndimage import uniform_filter1d
 from soundings.world import ice
 from soundings.world.field import whole
 from soundings import SR
-from soundings.sound import band, bell, fx, put, room, silence, trim
+from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE as s, SHEET as page
 
 S = s.S
@@ -43,20 +43,21 @@ def splinters():
 
 
 def runs():
-    """The lake breaking, close. Before anybody has said anything it goes the whole way across, past your feet; two more answer from further out, in time. Once more under "that's the good noise"."""
+    """The lake breaking, close. Before anybody has said anything it goes the whole way across, past your feet; one thing answers, a long way off. Once more, and that time it is where the machine begins."""
     out = silence(s.N)
 
-    def crack(bar, beat, loud, way=1, top=None, **how):
+    def crack(bar, beat, loud, way=1, top=None, edge=0, **how):
         y = ice.rift(splinters(), way=way, **how)
         y = band(y, 25, top) if top else y
+        y = fx(y, shelf(4500, edge)) if edge else y
         y = y / np.abs(y).max()
-        e = np.abs(y).max(1)
-        put(out, loud * y, s.at(bar, beat) - np.flatnonzero(e > .7)[0] / SR, 0)
-    crack(1, 0, .19, seed=5, seconds=1.1, width=420, deep=1.6)
+        put(out, loud * y, s.at(bar, beat) - .46 * how["seconds"], 0)  # it is nearest, and heaviest, on the beat
+    crack(1, 0, .145, edge=-5, seed=5, seconds=1.1, width=420, deep=1.6)
     mine = [r for r in page.notes("pew", 50, .7) if r[0] < s.S("cabin")]
     for i, (b, q, *_, v) in enumerate(mine):
-        crack(b, q, .15 * v ** 1.3, way=(-1, 1)[i % 2], top=3200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
-    crack(S("pre1"), 0, .2, way=-1, seed=3, seconds=.7, width=300, deep=1.6)
+        crack(b, q, .1 * v ** 1.3, way=(-1, 1)[i % 2], top=2200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
+    crack(S("pre1"), 0, .15, top=260, seed=3, seconds=.9, width=300, near=40, deep=3., after=2.2)  # the good noise: all weight
+    crack(S("h1"), 0, .18, edge=-3, way=-1, seed=5, seconds=1.9, width=700, near=12, deep=1.6)  # the one from the beginning, and this time it is the first beat of the machine
     # what comes back for "holding", the first time: low, and from the other side of the lake. The second time nothing does, and nobody says so
     crack(S("h1", 7), 0, .1, top=420, seed=31, seconds=.5, width=200, near=60, deep=2.2, after=1.8)
     return out

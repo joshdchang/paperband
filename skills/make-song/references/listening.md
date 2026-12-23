@@ -77,6 +77,17 @@ is in the recording or in the player.
 Evening the loudness removes "louder is better". It also hides a change that is
 only about overall level.
 
+## Several songs side by side
+
+A listener with one song hears whether it works. Only one with all of them hears that two are the same trick. When songs are made
+together, or before a new one joins the old, `python -m soundings.listen.blind ends a.mp3 b.mp3 ...` sends the first and last 24 seconds of each
+and asks which stops you, which you'd skip, which two do the same thing, and whether the voice is the same person every time.
+
+On the eight of 23 Dec 2026 each had already been through its own listens. Side by side three of them sped up into the music, two ended on a big finish,
+a gap and one small sound, and six had the same singer: "the pitch curves beautifully, but the sound stays remarkably unchanged through the curves". None of that is audible
+in one song. Two things won: **a question asked out loud and answered wrong** (two knocks, a wait, a different knock back), and **something violent beside something gentle with no
+reason given**. What came last each time was a striking first sound followed by an agreeable band, which "settles the question quite quickly".
+
 ## 3. How to read what it says
 
 | It says | Trust |

@@ -6,44 +6,42 @@
 # The lake is the drum machine. It starts by itself, the guitar has been waiting for it, and at the end the guitar leaves the same holes and nothing falls into them.
 bpm 120
 key D
-form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, bridge 9, h3 12, end 11
+form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, bridge 9, h3 16, end 11
 
-# Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. A second answers, higher. A third. They are in time.
+# Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. Something answers from a long way off. Then a guitar, which has nothing to do with that noise until 0:40.
 == ice 1-4
 chords   D|D|D|D
-pew      ................|................|5---............|1'------5-------
-pew!     ................|................|7               |6       4
+pew      ................|................|5---............|................
+pew!     ................|................|6               |
 fingers  ................|................|................|........5...4.3.
 # The guitar has been waiting. The tune is an old one: it goes up to look and comes down. The lake falls in the holes.
 == cabin 1-4
 chords   D|C|G|D
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.2.|l...4.3.l.3.4...|l...4.3.l...4.3.
 tune     3---5---..3-2---|4---2---..1-2---|2---4-----6-5---|3-----..........
-pew      ................|............5---|................|........1'------
-pew!     ................|            5   |                |        4
-kick     ................|................|5.......4.......|5.......4.......
+pew      ................|............5---|................|................
+pew!     ................|            4   |                |
+kick     ................|................|4.......3.......|4.......3.......
 
 # The one who isn't afraid talks. Facts and orders, ten feet away. The guitar is the walking.
 == v1 1-4
 chords   D|D|C|G
-sing     5-3-1'-6-5-----.|....2-5-32----..|4--346---42-6---|4-2---1-....3-2-
+sing     5-3-6--5-3-----.|....2-5-32----..|4--346---42-6---|4-2---1-....3-2-
 words    STAY ten FEET off ME it IS n't THAT TWO of us STAND ing is ONE too MAN y WALK like
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.2.4.3.|l...4.3.l.3.4...
-kick     5.......4.......|%|%|%
-pew      ................|............5---|................|................
-pew!     ................|            4   |                |
+kick     4.......3.......|%|%|%
 == v1 5-9
 chords   D|D|C|G|G
 sing     3-5-6--53---....|..1-2-4---213-2-|..2-4---3-2-....|6--53-4-2---....|..1-2---........
 words    YOU'VE al READ y LEFT there's a HORSE on the BOT tom still STAND ing UP NO bod y's ON it i'd SAY
 fingers  l...4.3.l.3.4.2.|l...4.3.l.2.4.3.|l...4.3.l.3.4.2.|l...4.3.l.3.4...|l...4...........
-kick     5.......4.......|%|%|%|5...............
+kick     4.......3.......|%|%|%|5...............
 moan     ................|................|C---------------|C---------------|C---------------
 moan!    ................|................|3               |4               |4
 pew      ................|................|............5---|................|................
 pew!     ................|                |            4   |                |
 
-# It cracks right under them. The guitar stops dead. He says what that was as if it were the weather.
+# The whole sheet groans, right under them. The guitar stops dead. He says what that was as if it were the weather. Then the crack from the beginning comes back, runs at them all through "take your hat off", and gets there on LIE DOWN.
 == pre1 1-3
 chords   G|D|A
 sing     ................|..5-3-6--5--....|5--31'--7-......
@@ -75,21 +73,22 @@ arp      1535253515352535|%|%|%
 chords   Bm|G|D|A
 sing     ..5-5-6-2'----..|..5-5-6-1'----..|....5-6-1'----5-|................
 words    it ON ly SINGS it ON ly SINGS when it's HOLD ing
-kick     9.....6...6.....|9.....6...6.....|7...............|............5.6.
+kick     9.....6...6.....|9.....6...6.....|7...............|................
 snare    ........8.......|........8.......|................|................
 tick     4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.|................|................
 split    ............5...|................|................|................
 bass     r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-|r-..............|................
 moan     C---------------|C---------------|................|................
-fingers  l...4.3.l.3.4.2.|l...4.3.l.3.4.2.|l...............|................
-arp      1535253515352535|1535253515352535|................|........1.5.3.2.
+fingers  l...4.3.l.3.4.2.|l...4.3.l.3.4.2.|l...............|........4...3.2.
+arp      1535253515352535|1535253515352535|................|................
 glass    ................|................|................|................
-# The guitar has the tune now, and the machine is what goes round under it: they have changed places.
+# The guitar has the tune now, and the machine is what goes round under it: they have changed places. (With the octave bass and the sixteenths it was "cheerful adventure music", three listeners; with hardly any bass, another missed "the forward movement underneath": so it runs, and doesn't bounce.)
 == after1 1-4 like h1 1-4
 sing     off
 tune     1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 glass    1---5---........|..3-5-6--5-3-...|1---5---........|..3-5-7--6-5-...
 fingers  l.......l.......|%|%|%
+bass     r-r-r-r-r-r-r-f-|%|%|%
 tom      off
 
 # The machines keep going under him. He is enjoying himself.
@@ -98,12 +97,14 @@ chords   Bm|Bm|G|G
 sing     1'-656---3-.....|..3-2-3-5-----..|4-5-6--446--5---|4-2---..........
 words    SAY some thing HEA vy SEE if it MINDS i da DROVE a pi AN o O ver
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.3.4.2.|l...4.3.l...4.3.
+tune     ................|................|................|......1'6-4-2-4-
 arp      1.5.3.2.1.2.3.5.|%|%|%
 kick     8.....5...5.....|%|%|%
 snare    ........3.......|%|%|%
 tick     3...3...3...3...|%|%|%
+tick~    -6|-6|-6|-6
 bass     r-....r-..r-....|%|%|%
-drip     ................|............1'5-|................|........1'6-4-..
+drip     ................|............1'5-|................|................
 pew      ................|................|................|........1-------
 pew!     ................|                |                |        5
 == v2 5-8
@@ -130,11 +131,14 @@ tick     3.2.3.2.3.2.3.2.|4.3.4.3.5.4.5.5.
 bass     r-....r-..r-....|r-r-r-r-r-r-r-r-
 moan     C---------------|C---------------
 
-# Straight in this time, nobody stops.
+# Straight in this time, nobody stops. The second EAR leans on the top note and falls off it. (Holding LIE and EAR long was tried: "stiff and horn-like".)
 == h2 1-4 like h1 1-4
+sing     1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-1'7---6-5-
+words    LIE DOWN put your EAR on it LIE DOWN put your EAR ~ on it
 drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|1'5-3-5-1'5-3-5-|2'7-5-7-2'7-5-7-
-# He says it again, everything stops for the lake again, and this time it doesn't answer. Neither of them says so.
+# He says it again, everything stops for the lake again, but "when it's holding" is said low, to himself, and this time it doesn't answer. Neither of them says so.
 == h2 5-8 like h1 5-8
+sing     ..5-5-6-2'----..|..5-5-6-1'----..|....2-3-5-----1-|................
 kick     9.....6...6.....|9.....6...6.....|7...............|................
 arp      1535253515352535|1535253515352535|................|................
 drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|................|................
@@ -169,15 +173,16 @@ split    ................|%|%|%
 tom      ................|%|%|%
 bass     r---------------|%|%|r-r-r-r-r-r-r-r-
 arp      1.5.3.2.1.2.3.5.|%|%|1535253515352535
-lead~    -4|-4|-3|-2
+lead~    -3|-3|-2|-2
+two~     -4|-4|-3|-2
 bass~    -9|-9|-7|-2
 kick~    -6|-6|-5|0
 moan~    -10|-10|-8|-4
 fingers~ 7|7|6|3
-# Everything, and the tune goes where it hadn't been: EAR is as high as LIE.
+# Everything, and the tune goes where it hadn't been: EAR is as high as LIE, and then LIE is higher. The second time it is the other one who says "put your ear on it", and nobody else does.
 == h3 5-8 like h2 1-4
-sing     1'--5---........|..3-5-1'--6-5-..|1'--5---........|..3-5-1'--7-6-..
-words    LIE DOWN put your EAR on it LIE DOWN put your EAR on it
+sing     1'--5---........|..3-5-1'--6-5-..|2'--5---........|................
+words    LIE DOWN put your EAR on it LIE DOWN
 two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
 snare    ....6.......7...|%|%|%
@@ -187,22 +192,37 @@ sing     ..5-5-6-2'--....|..........5-6-1'|--5-------------|--------........
 words    i ON ly SING! when i'm HOLD ing
 kick     9.....6...6.....|................|9.....6...6.....|9.....6...6.....
 tick     4.2.4.2.4.2.4...|................|4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.
-bass     r-r-o-r-r-r-o-..|................|r-r-o-r-r-r-o-f-|r---------------
+bass     r-r-o-r-r-r-o-..|................|r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-
 moan     C-------------..|................|C---------------|C---------------
 fingers  l...4.3.l.3.4...|................|l...4.3.l.3.4.2.|l...4.3.l.3.4.2.
 arp      15352535153525..|................|1535253515352535|1535253515352535
 drip     1'6-3-6-1'6-3-..|................|1'5-3-5-1'5-3-5-|2'7-5-7-2'7-5-7-
 glass    ................|................|........6-5-3---|2---------------
-snare    ....6.......6...|................|....6.......6...|....6...........
+snare    ....6.......6...|................|....6.......6...|....6.......6.6.
+# He has stopped. The other one tells him what he told them, and by the last line the machines have gone and there is only that.
+== h3 13-16 like h3 5-8
+sing     off
+two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
+two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
+tune     ................|..3-5-6--5-3-...|................|................
+glass    1'--5---........|..3-5-6--5-3-...|1'--5---........|................
+kick     9.....6...6.....|9.....6...6.....|9.....6...6.....|8...............
+snare    ....6.......7...|....6.......7...|....6.......7...|................
+tick     4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.|................
+split    ............5...|................|............5...|................
+bass     r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-|r---------------
+arp      1535253515352535|1535253515352535|1535253515352535|1.5.3.2.1.......
+drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|1'5-3-5-1'5-3-5-|................
+two~     3|3|3|2
 
 # The machines stop and each crack is further off than the last. The guitar plays what it played at the beginning and leaves the lake the same holes. The second time nothing falls into the hole, and the lake's own sound, which has been there since the first second, is not there.
 == end 1-4
 chords   D|C|G|D
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.2.|l...4.3.l.3.4...|l...4.3.........
 tune     3---5---..3-2---|4---2---..1-2---|2---4-----6-5---|3-----..........
-kick     8.......5.......|6.......4.......|4...............|................
-pew      ................|............5---|................|........1'--5---
-pew!     ................|            4   |                |        3   3
+kick     4.......3.......|4.......3.......|3...............|................
+pew      ................|............5---|................|................
+pew!     ................|            4   |                |
 moan     C---------------|C---------------|................|................
 == end 5-6
 chords   G|D

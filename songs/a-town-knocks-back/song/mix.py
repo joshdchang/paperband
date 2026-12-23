@@ -13,7 +13,7 @@ from .score import SCORE as s, STOPS
 
 TOWN = ("doors", "snares", "tenors", "basses", "cymbals", "tune", "low", "crowd")
 BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle=-2), nails=dict(nail=0), bass=dict(bass=0), hums=dict(hum=0), other=dict(other=0),
-           town=dict(doors=5, snares=4.5, tenors=-1, basses=6.5, cymbals=-7.5, tune=-1, low=-3, crowd=0), walk=dict(feet=0), breath=dict(breath=0), room=dict(bed=0, night=-10), words=dict(words=0), voice=dict(lead=0))
+           town=dict(doors=5, snares=3, tenors=-1, basses=6.5, cymbals=-7.5, tune=-1, low=-3, crowd=0), walk=dict(feet=0), breath=dict(breath=0), room=dict(bed=0, night=-10), words=dict(words=0), voice=dict(lead=0))
 PLAN = dict(
     tap=dict(open=2, stay=1),
     whisper=dict(open=0, stay=0),
@@ -54,7 +54,7 @@ def treat(x, d):
     x["feet"] = away(d, x["feet"], "walk")
 
 
-TONE = dict(basses=lambda y: fx(y, bell(150, 5, .8), bell(48, -2, .9)), bass=lambda y: fx(y, bell(150, 5, .7)), tune=lambda y: fx(y, bell(480, -2, .8), bell(2600, 4, .7)), low=lambda y: fx(y, bell(170, 3, .8), bell(420, -2, .7), bell(1900, 3, .8)), crowd=lambda y: fx(y, bell(190, 3, .8), bell(760, -4, .7), bell(2600, 5, .7), shelf(5000, 4)), lead=lambda y: fx(y, bell(1150, -2.5, .9), bell(3000, 2, .8)))
+TONE = dict(snares=lambda y: fx(y, bell(3400, -3, .8), shelf(6000, -3)), basses=lambda y: fx(y, bell(150, 5, .8), bell(48, -2, .9)), bass=lambda y: fx(y, bell(150, 5, .7)), tune=lambda y: fx(y, bell(480, -2, .8), bell(2600, 4, .7)), low=lambda y: fx(y, bell(170, 3, .8), bell(420, -2, .7), bell(1900, 3, .8)), crowd=lambda y: fx(y, bell(190, 3, .8), bell(760, -4, .7), bell(2600, 5, .7), shelf(5000, 4)), lead=lambda y: fx(y, bell(1150, -2.5, .9), bell(3000, 2, .8)))
 DESK = Desk(s, BUS, PLAN, tone=TONE, sing=SING, fade=FADE, hall={}, near=dict(hum=.05), stops=STOPS, loud="c3", asis=(), crew=("words", "whisper"), treat=treat, throw=None, goal=-11,
             yields=dict(tune=6, snares=2, low=5, tenors=2, hum=5), sides=.3, duck=dict(bass=2))
 

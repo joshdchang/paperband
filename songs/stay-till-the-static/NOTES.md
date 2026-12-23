@@ -157,3 +157,25 @@ Another fault of the first pass: he sings straight through from the line before,
 **He heard the mended one, 23 Dec 2026:** "In the recording, I kind of sing the 1st note, brushed and don't have the right emphasis on things. And I don't really have like, I think we can just, Somehow through some
 creative technique. It's okay if something a little processed. Make it sound super duper pretty. Um. And also, I think there's probably some computational stuff we can do to make it sound more natural. Well, also maybe
 reducing some of like the breathing and hissing noises." ("brushed" is rushed, by speech to text.) So: his timing and his weight can be changed, prettiness comes before being untouched, and less breath and hiss.
+
+A minute later: "i also sound very restrained".
+
+**What was tried, the same night, and what listeners who weren't told heard.** The one he had is in every listen, twice, and nobody told the two copies apart.
+
+| | beauty | lets it out | a real person | |
+| --- | --- | --- | --- | --- |
+| what he had | 7.5 to 8.5 | 7 to 7.5 | 8.5 to 9 | "a little guarded" |
+| every word moved to the page's time, weighed like the page's hum | 8 | 7 | 7.5 to 8 | watery; "of" and the first "stay" lost |
+| only the words weighed again, breath at -24 dB | 7.8 to 8.5 | 6.5 to 7.5 | 8 | two listeners split; all they heard was the breath, and one missed it: "the feeling that he is there" |
+| choruses sung again by the model, his mouth open | 7 | 8 | 7 | "a narrower, harder, slightly nasal ringing" |
+| verses sung again too | 6.5 | 6.5 | 6.5 | "thinner, pinched, shiny. I find myself listening to the treatment" |
+| him in the middle, two of him let out at the sides | 8.5 | 7.5 to 8 | 8.5 | "a clearer, sweeter center to the voice" |
+| the same, with the three words he rushed most moved, and "goes" held | 8.5 | 7.5 | 8.5 | no difference heard; this is the one he was given |
+
+Restrained can be measured. When a man on the records leans on a word, 6 to 21 dB down is what's left at the bottom (80 to 300 Hz) and 4 to 6 down is what's at 700 to 1500; his was 3 down and 11 down. Moving it there on his own words
+(up to 6 dB, on the strong ones) nobody heard as letting go, only as clearer. The model can do it for real if the few seconds it copies are his most open words, brought to where the records are: -1.9, -5.2, -15.5, -20.8 became -11.6, -4.1, -4.7, -7.7,
+his pitch within .05 of a semitone and his loudness following at .95. That is somebody singing out; it is also somebody whose voice is a little less nice. At the sides it gives him the size and leaves him his voice.
+
+And the less of his timing is moved the better: words 60 ms out, moved, lost to words left alone, three listens running. A tenth of a second is where it begins to be worth it.
+All of this is `person/leaning.py`, used by `soundings sung`. Made again by that program from the raw recording, against the file he was given (which was put together by hand), a listener who wasn't told put the program's first by a hair ("55%") and the file he was given, hidden twice, 60 to 40 against itself: the same thing. The voices at his sides were not sung again for that; they were the ones already made.
+ What it can't do: he sang it quietly. A loud take can be made softer.

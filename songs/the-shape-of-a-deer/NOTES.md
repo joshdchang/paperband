@@ -48,7 +48,7 @@ The joint sound itself is real engineering: a tyre slaps the far side of the gap
 - **What is in the seat is a lamp.** It was a coat until the parent agent, reading all eight songs, found five with a coat in. A table lamp with the belt on sits up better than a person did, trips the belt light, and makes the hook plain: somebody left the lights on in it.
 - **Something interrupts the question every time, on the highest note there is:** the moon in the seat, the lamp in the car, the peach in the door, and in the end a real deer in the road, to the same four notes.
 - The shape of a deer is cut off twice: in the dark, "the shape of a", and the lights come back on.
-- The bass stands on F from the lock to 1:31. It moves for the first time when nobody is singing (`clouds`), and again in the last chorus.
+- The bass stands still, on D in the verses and F in the choruses, and moves for the first time when nobody is singing (`clouds`), and again in the last chorus.
 - Nobody dies. The hole in the road is only a shape.
 
 ## The hook
@@ -84,6 +84,43 @@ addressing somebody else… the return means something different because of what
 - The opening: "suddenly a great open ahhh. I realise the engine was a musical build-up… several voices apparently singing together". The old one was still "warm brass". "Those first eight seconds are the strongest part for me." Against: "the danger seems to disappear almost completely when the cheerful tune arrives", around 14 seconds; the high calls "cute, almost comical".
 - The ending: "This landed the hardest for me… it sounds like one person struggling to get a breath out." "The quiet made me hold my own breath a little… the length felt right." Against: the spoken half of the name, "that's the most accidentally funny moment… remove the little dop".
 - Done since, and **not heard by anybody yet**: the half is under the wheel and hardly there; the people on the stairs and the ringing road go on under the first verse; the guitars wait for the pre-chorus.
+
+## Turn two, 03:00
+
+The parent agent's order, after hearing what the first listeners said: the lead grown up ("somebody who has driven since Macon: low, dry, near, half spoken, straight notes, no swoops, short words short; the high calls belong to the doo-wop voices behind"); nothing cheerful after 14 seconds, "so the first bright
+chord of the song is the chorus"; a middle that is "3am at ninety miles an hour"; everything really off at "turn your lights off", and the last chorus the biggest thing in the song. Later, after a listener had compared all eight openings (this one seventh, "sounds like a film trailer"; the ending second, "painfully bodily", leave it):
+no acceleration, no wash of voices, one man and then a second by the other door, and "the drums should be the road".
+
+- **The lead went down a fourth** (C4 to C5) and lost the gestures measured from Josh's humming, which are what swooped. The verse is close to one note. In the chorus he opens his mouth.
+- **The verse stands on D and the chorus on F.** The road and the bass man are F all night; with the bass on D under them that F is a sad note, and when the bass comes up to it on "who" it is the first bright chord. The rule "the bass never moves until the middle" became "it stands on two notes until the middle".
+- **The car is at speed when we join it.** The back wheel turns out to be a mouth over five joints: shut, humming, open (`voice.man`). Then a second man on the right doing the same, a third, a fourth, and snaps (`voice.corner`), dry.
+- **In the verses the kick is the joints.** The drummer's own kick waits for the chorus.
+- Gone: the bass man's answers to the lamp and the belt light, the stairwell under the verse, the ringing guitars in threes everywhere but the pre-chorus.
+- **The middle is twelve bars** and a guitar climbs through it to the highest note in the song and stays there until the lights go (`band.cry`).
+- **In the dark there is only the road and him.** The bass man is gone too, until he is asked "is it yours?".
+
+**Five (`inlet-952`, 12 to 40 s, first new lead against round four).** Pairs identical. The new lead "generally grown-up, low and understated"; the old "distinctly cute and cartoonish". But the old arrangement first: "more spacious, more hypnotic and a little eerier". The palm-muted guitar in the verse was "springy", the tune "bobs". Both changed.
+
+**Six (`kelp-218`, the verse, against round four).** Heard three copies of the new one as identical and put them first, "fairly high" confidence. "Much more grown-up. I picture a man in his thirties, quiet, thoughtful… Hypnotic, gently moving, faintly eerie… The higher melody feels earned after the restrained verse." Asked for him to commit to the first big note of the chorus.
+
+**Seven (`kelp-322`, `pine-970`, the middle; `larch-428`, the return).** Pairs identical. The first middle "circles"; with the climb, "a much clearer destination… the sudden disappearance of everything feels earned… I wouldn't sacrifice that size". The return "a genuine release… that wait is what makes the chorus feel earned". Against: a bright wash over him in the last
+chorus (a ride and a tambourine, since turned down or gone), and a voice that begins, holds and leaves every note the same way.
+
+**Eight (`willow-626`, `quartz-771`, `cedar-750`, `maple-701`, the opening at a steady speed).** Pairs identical every time.
+- The first steady opening lost to the old accelerating one: "dum, bum, ah… a little rhythmic vocal routine. It's quite catchy, but it lets some of the mystery escape." The acceleration stays out all the same: another song of tonight has it.
+- Then a version that lost badly, and why: his notes joined up (nobody could say he was a man), an open "ah" at the drop ("comically grand… an old keyboard choir"), and breath at half the level of the lead ("rough, sweeping, scraping"). All three undone. Air in the lead is .07 to .14 now.
+- Then: "I was hooked around 7–8 s, when something apparently human appeared in that rather inhospitable sound." The answers became one long hum to a bar: "more haunting… the arrival feels more earned". "I want to hear where that new instrument goes."
+- Last asked for and done, **not heard by anybody**: at the drop the bass man breaks his pattern once and holds a note over the next joint.
+
+**Nine (`maple-203`, the return; `pine-666`, the second verse).** The return "the most affecting thing in the excerpt… from someone apparently alone to a room full of sound". The second verse "a man about 35–45, fairly reserved".
+
+**Ten (`kelp-135`, `reed-417`, the ending).** Both would leave the ticks, the wait and the voiced breath alone: "the part where I stopped listening to a song and started worrying about somebody." The half name went unnoticed, so it stays. The falling, ringing road under the brakes was "a little cartoonish", "an electronic notification": now the bass man's
+mouth shuts as the car slows, the opening backwards, and the next listener put that first.
+
+**Eleven (`grove-527`, the whole song).** Would play it again, "for the guitar, the winding vocal melody and the last return of the band. Fairly confident." Best: 2:06 to 2:13. Weakest: the regular grunts at 0:07 (now hums), the ticks (left, on the parent's order), and the second chorus not going anywhere (now the bright guitar and the lamps stop for "I could
+read the map by you", which he nearly says). Its first wish, and everybody's: a lead with "more individual phrasing… I wouldn't confidently identify the lead as a person singing". That is the stand-in.
+
+From other lanes tonight: the verse and first-chorus guitars listen to the singer (`accompany.Part`), and the snare has its body back (`weight=8`).
 
 ## Sounds
 

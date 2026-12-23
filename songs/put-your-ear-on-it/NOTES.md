@@ -36,7 +36,7 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 - The band stops for "when it's holding" and the lake answers in the hole. In the last chorus SING! is cut short and the bar after it is empty of band, voice and lake. It is the ending, in small.
 - The machine arrives at 0:40.3: the synthesiser has learned what the guitar was picking and plays it in sixteenths; it comes in shut under "take your hat off" and is opened.
 - The second voice is a man, an octave under, and makes no sound before "you're allowed now".
-- The last chorus says "I only sing when I'm holding". Then he stops singing.
+- The last chorus says "I only sing when I'm holding". Then he stops singing, and the other one tells him what he had told them.
 - The last words are the beginning of "say something heavy", same tune, one word short. The last sound is the song's first bar again, step, step, in the same places: they have both stood up, and where the lake cracked before, it doesn't.
 
 - On the bottom of the lake there was a car with its lights still on. Another of the night's songs has lights left on in a car, so it is a horse, still standing up, which is better: standing is what you must not do here. "You're not cold, you're counting" became "you're holding your breath. That's its job" for the same reason, and because holding is the hook's word.
@@ -70,6 +70,22 @@ Turn two, 23 Dec. The whole song, one fresh listener: would play it again "for t
 - All three choruses had been sung with the same movements. Now every section draws its own.
 - The last chorus was sixteen bars, two alike ("I'd heard enough of that pattern"). Now twelve: the two of them quiet over a heartbeat, then everything with EAR as high as LIE, then the turn.
 - Snare "a short blast of tearing paper": shorter, heavier, softer, and nearly gone from verse two.
+
+Turn two, the rounds after that (a new listener each time, hidden duplicate always heard as the same):
+- Whole song, nine in a row would play it again (moderately to fairly sure). Best: the arrival at 0:35 to 0:43 ("I genuinely wanted to hear what came next"), the unanswered hole and the bridge ("where I feel the most human intention in the music"), the turn at 2:20 ("the strongest emotional payoff"), the ending ("quite solitary").
+- Beside the night's other songs, blind: the opening came second of nine ("I can't reconcile that violent noise with the gentleness of the guitar. I want to hear whether they meet again"), the ending third ("it sounds like someone has left"). "By the third, I was conscious of somebody placing dramatic effects at intervals": so one great crack, one far answer, and the third is the machine's arrival, landing on LIE DOWN. That beat the version without it, "makes the beat land beautifully".
+- Springy plucks after the first chorus "a little like a game soundtrack": the synthesiser is rounder and the guitar has the tune there.
+- The second chorus "sounded very much like the first": now the second LIE and the second EAR were held ("stiff and horn-like", out again); instead the second EAR leans on the top note, and "when it's holding" is said low, to himself, before the hole nothing answers. That beat the old one, and two whole-song listeners in a row then chose that place, 1:35 to 1:49, as the best in the song.
+- A made-up tenor as the second person (`voice/people.py`): the only version heard as a voice, and ranked last, "separate voice samples stitched together". The hummed one stayed.
+- The lead "a slightly comic, cute quality… save the big upward slides for particular moments": most notes now begin on the note. Every whole-song listener still asks for "a more human delivery" first. Nobody has ever taken it for a person: "a breathy flute crossed with a bowed string instrument". Still the weakest thing.
+- The interlude: bare, it lost twice to the running plucks ("I miss the forward movement"). They run, further back, and the bass no longer jumps octaves ("cheerful adventure music").
+- The second voice at 1:58 "a small brass instrument or a cartoon animal complaining": darker, more hum, quieter there.
+- The last chorus "almost immediate cut to guitar… I could hear the arrangement trying to give me a climax more than I could feel one": four more bars. He has stopped; the other one tells him to lie down and put his ear on it. Beat the short one, confidently: "give the melody time to resolve before the quieter ending".
+- The first crack: loved in the side-by-side, named the worst moment by three whole-song listeners ("the opening of an action film"). Kept, 2 dB lower, without its edge; the answer is further off.
+- The pickup out of the hole, low synth plucks, "unintentionally comic", twice: the guitar plays it. Both hidden copies beat both of the old: "makes the return of the beat feel much more inviting".
+- With the longer last chorus, the best place became 2:16 to 2:29: "where the song feels most expansive… a sense of release".
+- The first line leapt to the hook's top note, and the first entrance was "a slightly comic little woodwind": it now stays low and LIE has that note to itself. Slight preference, low confidence, "more like someone humming". Only that stretch and the measurements were checked after this change, not the whole song again.
+- Still wrong, by every whole-song listener: the lead; verse two wanders (1:06 to 1:22); the first crack is bigger than what follows it.
 
 ## Sounds used
 

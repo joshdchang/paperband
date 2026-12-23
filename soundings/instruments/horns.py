@@ -137,6 +137,9 @@ def three(lines, apart, rng):
             late = (-.022, .006, .034)[min(2, order[k][j])] * apart * (1 if d > .3 else .5) + rng.normal(0, .007) * apart
             end = d * (1 - apart * (rng.uniform(.1, .28) if last and short[k] == j else rng.uniform(-.03, .1)) * (last or rng.uniform() < .3))
             got.append((max(0., t + late), m, max(.09, end), float(np.clip(v * np.exp(lean * apart), .05, 1))))
+        for i, (t, m, d, _) in enumerate(line[:-1]):  # notes that touched still touch: the slide from one to the next is the best thing a horn does
+            if line[i + 1][0] - (t + d) < .09:
+                got[i] = (got[i][0], m, got[i + 1][0] - got[i][0] + min(.02, t + d - line[i + 1][0]), got[i][3])
         out[part] = got
     return out
 

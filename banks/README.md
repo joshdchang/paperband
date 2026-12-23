@@ -22,6 +22,7 @@ Recorded sounds shared by every song. `make-song` songs read them from here. Do 
 | `bows` | Cello and violin sections, held notes, folded to mono | VSCO 2 Community Edition, Versilian Studios | CC0 |
 | `edge` | Electric guitar for amplifiers: 14 notes from E2 to F sharp 5, two strengths, two takes, and hand noises | Karoryfer Emilyguitar | CC0, `edge/LICENSE` |
 | `electric` | A clean electric guitar, eleven notes from C3 to F sharp 5, two takes | Karoryfer Shinyguitar, D. Smolken | CC0 |
+| `people` | Made-up men and women singing one syllable at a time (fa sol la mi, ah oh ooh, dum doh bom, sha wah), one folder each, with where the vowel starts in `index.json`. Played by `soundings/voice/people.py`, made by `banks/tools/people.py`. Nobody in it is a real singer: each is a talker played slower or faster and sung anew by a model, and measured to be like nobody, that talker included | Talkers: VCTK. Singing: SoulX-Singer (Apache 2.0) | CC BY 4.0: print the line below |
 
 ## What needs credit when used
 
@@ -33,6 +34,7 @@ Everything above that says CC0 needs none. These do:
 | `band/groove_midi`, and what is measured from it in `soundings/instruments/feel.json` and `soundings/instruments/hands.json` | any song that calls `feel.humanize`, or `ensemble.drums(kit="live")` or `ensemble.feet` | Jon Gillick, Adam Roberts, Jesse Engel, Mark Sandler and David Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019. Groove MIDI Dataset, Google Magenta, CC BY 4.0 |
 | GuitarSet: not a bank and never heard, but `soundings/instruments/guitar/hand.json` is measured from it | `acoustic.charted` (Hold Still) and the guitar stems of Stay Till the Static | Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, https://zenodo.org/records/3371780, CC BY 4.0 |
 | The man who sings words, `soundings/person/who.py`. Not a bank: four sentences read by one of VCTK's talkers (p363) are what he is made from, and they are never heard themselves | any song with words sung by `him` | Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower, and sung anew by a model as another man) |
+| `people` | any song that calls `voice/people.py` or `square.side` | the same line as the man who sings words, ending: changed (played slower or faster, and sung anew by a model as other people) |
 | WeSpeaker's `voxceleb_resnet34_LM`, which tells one speaker from another. Never heard: it only checks that he is nobody | `python -m soundings.person.who far` | WeSpeaker, https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM, CC BY 4.0 |
 | The whales in `water` | `soundings/world/whales.py` | NOAA Office of National Marine Sanctuaries and US Navy, SanctSound (no licence line is printed beside it; credit them) |
 

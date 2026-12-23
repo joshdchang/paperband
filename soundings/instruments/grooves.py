@@ -11,13 +11,13 @@
 
 and parts with a shape, that go somewhere and stop on purpose: `shaped(name, s, sections)`, and `holes(name, sections)` for where everybody else has to stop too
 
-    racing     a big fast song: verse | lift | chorus | last. The foot goes away in the lift, everything stops for a breath, and the second half of the chorus goes up a gear
+    racing     a big fast song: verse | lift | chorus | last. The foot never stops; the low drum climbs under it in the lift, one beat of nothing, and halfway through the chorus it goes up a gear
     gathering  a minute of holding back: verse | drop. One figure from the first bar, one more thing let go every quarter of the way, the foot let loose at the end
 
 `hard` is 0-1, or a function of the bar for one that grows. Each says in `HANDS` how the player at the live kit should sit."""
 import numpy as np
 
-HANDS = dict(motorik=dict(loose=.35, ghosts=.1, own=.25), headlong=dict(loose=.8, ghosts=0, own=.3, push=7), chopped=dict(loose=.9, ghosts=.9, own=.7, push=-5, room=.7, long=.12))
+HANDS = dict(motorik=dict(loose=.35, ghosts=.1, own=.25, flams=.4), headlong=dict(loose=.8, ghosts=0, own=.3, push=7, flams=.4), chopped=dict(loose=.9, ghosts=.9, own=.7, push=-5, room=.7, long=.12))
 SPOT = {"x": .78, "X": .95, "o": .52, "-": .3, ",": .17}
 
 
@@ -107,43 +107,42 @@ def both(*plays):
 # picked at random "fidgeting". So nothing here is drawn by lot but how hard and how late: what a drummer decides is what to leave out before the chorus, and when to change hands.
 
 def racing(kind, i, n, rng, hook):
-    """Fast and wide: four on the floor, the hat opening between the feet, everybody's rhythm in the last bar.   verse | lift | chorus | last (a chorus with the arm on the crash)"""
-    odd, end, got, extra = i % 2, i == n - 1, [], []
+    """Fast, and it carries: the foot on every beat and the backbeat never stop from the first bar to the last. What changes is everything above them.   verse | lift | chorus | last (a chorus that starts in top gear)
+
+    The first one took the foot away before the chorus, stopped twice and had a cleverer figure. Beside a plain beat, the same band, blind: 6 against 8 and 8. "The quieter passage pulls my attention away from the pulse." """
+    odd, end, extra = i % 2, i == n - 1, []
+    got = [(q, "kick", .86) for q in (0, 4, 8, 12)] + [(q, "snare", .84) for q in (4, 12)]
+    late = 0.
     if kind == "verse":
-        got = rows(dict(kick="x...x.o...x.x..." if odd else "x...x...x...x...", snare="....x.......x...", hat="-.o.-.o.-.o.-.o."))
-        got = [(q, k, v * (1.15 if k == "kick" else .78)) for q, k, v in got]
-        extra = [(12, "tambourine", .5)] * odd
-        late = .004
-    elif kind == "lift":  # the foot goes, and is missed
+        got += [(q, "hat", .52 if q % 4 == 0 else .38) for q in range(0, 16, 2)]
+        if end and n > 2:
+            got = [g for g in got if g[:2] != (14, "hat")] + [(14, "hat_open", .55)]
+        late = .003
+    elif kind == "lift":  # nothing is taken away: the low drum comes in under it and climbs, then the hands
         up = (i + np.arange(16) / 16) / n
-        got = [(q, "floor", .3 + .5 * up[q]) for q in range(0, 16, 2)] + [(q, "snare", (.2 + .62 * up[q]) * (1 if q % 4 == 0 else .72)) for q in range(0, 16, 2 if i < n // 2 else 1) if i >= n // 4]
-        extra = [(q, "tambourine", (.12 + .34 * up[q]) * (1 if q % 4 == 2 else .6)) for q in range(0, 16, 2)]
-        if end:  # and then nobody: what is left is two strokes and the breath before the one
-            got = [g for g in got if g[0] < 8] + [(8, "kick", .9), (8, "snare", .95), (14, "snare", .7), (15, "snare", .85)]
-            extra = []
-        late = 0.
+        got += [(q, "floor", .34 + .5 * up[q]) for q in range(0, 16, 2)] + [(q, "hat", .42) for q in range(0, 16, 4)]
+        extra = [(q, "tambourine", (.16 + .4 * up[q]) * (1 if q % 4 == 0 else .6)) for q in range(0, 16, 2)]
+        if i >= n // 2:
+            got += [(q, "snare", .16 + .5 * up[q] ** 2) for q in range(0, 16, 2) if q not in (4, 12)]
+        if end:  # one beat with nobody in it, and two strokes to fall in by
+            got = [g for g in got if g[0] < 12] + [(14, "snare", .75), (15, "snare", .9)]
+            extra = [g for g in extra if g[0] < 12]
     else:
-        gear = i % 8 > 3  # the second half goes up one: the foot runs with the bass, the arm goes from the hat to the crash, the backbeat stays where it was and gets hands on it
-        got = rows(dict(kick=("X..XX.X.X.XXX.X." if odd else "X..XX.X.X..XX...") if gear else "X...X.xX..X.X..." if odd else "X...X...X...X...", snare="....X.......X..."))
-        if kind == "last" or gear:
-            got += [(q, "crash2" if q % 8 else "crash", .62 if q % 8 else .72) for q in (0, 4, 8, 12) if q or i % 8]
-        else:
-            got += [(q, "hat_open", .56 + .08 * (q == 14)) for q in (2, 6, 10, 14)] + [(q, "hat", .32) for q in (0, 4, 8, 12)]
-        if i % 8 == 3 and not end:  # a catch: the arm stops in the air, and the foot alone runs up to the next one
-            got = [g for g in got if g[0] < 8] + [(8, "kick", .95), (8, "snare", .9), (13, "kick", .8), (14, "kick", .95), (15, "snare", .8)]
-        if i % 8 == 0:
+        top = kind == "last" or i >= n // 2
+        got = [(q, "kick", .97) for q in (0, 4, 8, 12)] + [(10, "kick", .8)] * odd + [(q, "snare", .97) for q in (4, 12)]
+        got += [(q, "hat_open", .62) for q in (2, 6, 10, 14)]
+        extra = [(q, "tambourine", v * (.86 if top else .64)) for q, v in enumerate(SHAKEN)]
+        if top:  # up a gear: the arm on the crash, people's hands on the backbeat, the low drum pushing into every one
+            got += [(q, "crash2" if q % 8 else "crash", .8) for q in (0, 4, 8, 12)] + [(q, "floor", .82) for q in (6, 7, 14, 15)]
+            extra += [(q, "clap", .9) for q in (4, 12)]
+        elif i % 8 == 0:
             got += [(0, "crash", .95)]
-        extra = [(q, "tambourine", v * (.6 if i < 4 else .74)) for q, v in enumerate(SHAKEN) if q < 8 or i % 8 != 3]
-        if gear and not end:
-            extra += [(4, "clap", .9), (12, "clap", .95)]
-        if i % 8 == 7 and not end:  # everybody leans over the bar line together
-            got = [g for g in got if g[0] < 14] + [(14, "kick", .85), (14, "snare", .8), (14, "crash2", .6)]
-        if end:  # the tune's own rhythm, going down the drums
+        if end:  # the tune's own rhythm going down the drums, over a foot that keeps walking
             at = [q for q, c in enumerate(hook) if c != "."]
             way = ["snare", "snare", "tom1", "tom2", "floor"]
-            got = [(q, "kick", .8) for q in (0, 4, 8, 12)] + [(q, way[min(4, 5 * j // len(at))], .6 + .35 * j / len(at)) for j, q in enumerate(at)] + [(q, "floor", .6 + .3 * j / len(at)) for j, q in enumerate(at) if j > len(at) // 2]
-            extra = []
-        late = -.005
+            got = [(q, "kick", .9) for q in (0, 4, 8, 12)] + [(q, way[min(4, 5 * j // len(at))], .65 + .33 * j / len(at)) for j, q in enumerate(at)] + [(q, "floor", .6 + .35 * j / len(at)) for j, q in enumerate(at) if j > len(at) // 2]
+            extra = [g for g in extra if g[1] == "tambourine"]
+        late = -.004
     return got, extra, late
 
 
@@ -151,28 +150,32 @@ SHAKEN = (.30, .12, .24, .14, .78, .13, .26, .16, .32, .11, .25, .14, .84, .15, 
 
 
 def gathering(kind, i, n, rng, hook):
-    """A minute of holding back. One figure from the first bar to the last; a quarter of the way at a time somebody lets one more thing go.   verse (as long as it lasts) | drop (a bar or two of almost nothing)"""
+    """A minute of holding back. One figure from the first bar to the last; a quarter of the way at a time somebody lets one more thing go.   verse (as long as it lasts) | release (six or eight bars of what it was for) | drop (a bar or two of almost nothing)"""
     odd, x = i % 2, i / max(1, n - 1)
     if kind == "drop":
         return ([(0, "kick", .7), (0, "crash2", .3)] if i == 0 else []) + ([(q, "foot", .4) for q in (4, 12)]) + ([(12, "snare", .5), (14, "snare", .7), (15, "snare", .8)] if i == n - 1 else []), [], 0.
+    if kind == "release":  # the figure from the first bar as hard as he can and as plain as he can: it is held, not decorated. The bass should leave him the pushes (1.5 and 2.5)
+        got = [(q, "kick", v) for q, v in ((0, 1.), (6, .88), (10, .95))] + [(4, "snare", .95)] * (i > 1 or n < 5) + [(12, "snare", 1.)]
+        got += [(q, "crash" if q == 0 and i % 4 == 0 else "hat_half", .85 if q == 0 and i % 4 == 0 else .56 if q % 4 == 0 else .36) for q in range(0, 16, 4 if i < 2 and n > 4 else 2)]
+        if i == n - 1:
+            got = [g for g in got if g[0] < 10] + [(10, "snare", .8), (12, "tom1", .85), (13, "tom2", .8), (14, "floor", .95), (15, "floor", 1.)]
+        return got, [(q, "tambourine", v) for q, v in ((4, .5), (12, .6))] * (i > 1), 0.
     step, turn = min(3, int(4 * i / n)), (i + 1) * 4 // n != i * 4 // n and i < n - 1  # turn: the last bar before something is added
     hard = .5 + .4 * x
     got = [(q, "kick", v * (hard + .1)) for q, v in ([(0, 1), (6, .72), (10, .85)] + [(14, .6)] * (odd and step > 1))]
     got += [(q, "rim" if step < 2 else "snare", hard * (.95 if step < 2 else 1.02 if step < 3 else 1.12)) for q in ((12,) if step == 0 else (4, 12))]
     if step < 3:
         got += [(q, "hat", hard * (.34 if q % 4 else (.58, .4, .5, .44)[q // 4])) for q in range(0, 16, 4 if step == 0 else 2)]
-    elif i * 4 // n != max(0, i - 2) * 4 // n:  # what it was all holding back: two bars of the figure it began with, by the whole weight of the body, and air round it
-        got = [(0, "kick", 1.), (6, "kick", .85), (10, "kick", .95), (12, "snare", 1.), (12, "floor", .8)] + [(0, "crash", .9)] * (i * 4 // n != (i - 1) * 4 // n) + [(q, "foot", .5) for q in (4, 8)]
-    elif i < n - 2:  # and then what it was all holding back: the same figure, wide open, and nothing clever
-        got = [(q, k, v) for q, k, v in got if k != "kick"] + [(q, "kick", v) for q, v in ([(0, 1.), (3, .85), (6, 1.), (8, .75), (10, 1.), (11, .85), (14, .95)] if odd else [(0, 1.), (3, .85), (6, .95), (10, 1.), (13, .85)])] + [(q, "ride", .62 if q % 4 == 0 else .4) for q in range(0, 16, 2)] + [(0, "crash2", .55)] * (not odd)
+    elif i < n - 2:  # and then what it was all holding back: the figure from the first bar, late snare and all, by the whole weight of the body
+        got = [(q, "kick", v) for q, v in [(0, 1.), (6, .95), (10, 1.)] + [(14, .9), (15, .8)] * odd] + [(q, "floor", .7) for q in (6, 10)] + [(12, "snare", 1.), (12, "tom2", .7)] + [(q, "ride" if q or odd else "crash", .55 if q or odd else .75) for q in (0, 4, 8, 12)]
     else:  # two bars of floor tom, climbing, are the way out of it
         got += [(q, "floor", (.5 + .4 * (q / 16 + i + 2 - n) / 2) * (1 if q % 4 == 0 else .8)) for q in range(0, 16, 2)]
     if step == 2 and x > .62:  # the figure from the first bar comes back with the body behind it, and pushes the door open
         got = [(q, k, min(1, v * 1.35) if k == "kick" else v) for q, k, v in got] + [(q, "floor", .5 + .3 * (x - .62) / .13) for q in (6, 10)]
-    if turn:  # ghosts are only for saying that something is coming
-        got += [(7, "snare", .16), (9, "snare", .2), (15, "snare", .3)]
-        got = [g for g in got if g[:2] != (14, "hat")] + [(14, "hat_half", .5 * hard + .2)] * (step < 3)
-    extra = [(q, "shaker", (.34 if q % 4 == 2 else .2) * (.7 + .4 * x)) for q in range(0, 16, 2)] * (step in (1, 2)) + [(q, "tambourine", .2 + .25 * x) for q in ((12,) if step == 2 else (4, 12))] * (step > 1)
+    if turn:  # before anything is added, everything else goes: the figure alone, with air round it
+        got = [(0, "kick", hard + .25), (6, "kick", hard + .05), (10, "kick", hard + .15), (12, "rim" if step == 0 else "snare", hard + .2), (4, "foot", .4), (8, "foot", .4)]
+        return got, [], .009 - .009 * x
+    extra = [(q, "shaker", (.34 if q % 4 == 2 else .2) * (.7 + .4 * x)) for q in range(0, 16, 2)] * (step == 1) + [(q, "shaker", .4) for q in (2, 6, 10, 14)] * (step == 2) + [(q, "tambourine", .2 + .25 * x) for q in ((12,) if step == 2 else (4, 12))] * (step > 1)
     return got, extra, .009 - .009 * x  # far behind to begin with, and on it by the end
 
 
@@ -185,9 +188,7 @@ def holes(name, sections):
     for kind, a, z in sections:
         n = z - a
         if name == "racing" and kind == "lift":
-            got.append((z - 1, 2.25, 4))
-        if name == "racing" and kind in ("chorus", "last"):
-            got += [(a + i, 2.25, 4) for i in range(3, n - 1, 8)]
+            got.append((z - 1, 3.1, 4))
         if name == "gathering" and kind == "drop":
             got.append((a, 1, 4 * n))
     return got

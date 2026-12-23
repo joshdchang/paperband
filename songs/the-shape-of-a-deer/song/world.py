@@ -1,4 +1,4 @@
-"""The car. Everything here asks the page how fast it is going. The road's own tone, bent three and a half semitones, is an F, an F and an A: at full speed it is in the song's key, and until then it is on its way there."""
+"""The car. Everything here asks the page how fast it is going. The road's own tone, bent three and a half semitones, is an F, an F and an A."""
 import numpy as np
 
 from soundings.world import road
@@ -9,27 +9,25 @@ from .score import FOOT, KEY, SCORE as s, STILL, fast, joints
 
 
 def wheels():
-    """At first the wheels are all there is. When the man is singing they are the click in front of his consonant."""
-    lock = s.at(s.S("lock"))
+    """The road is the drum: in the verses its joints are the only kick there is. In the choruses the drummer has one of his own, and they are the click in front of the man's consonant."""
+    where = lambda t: next(n for n, (a, k) in reversed(s.form.items()) if t > s.at(a) - .15 or n == "away")
 
     def hard(t, i):
-        return 1.0 if t < lock - .2 else .55 if t > FOOT - .3 else .5
+        return dict(away=1.0, lock=.95, v1=1.0, pre1=1.0, on1=.9, v2=.9, dark=1.0, brake=.55).get(where(t), .5)
     return road.thumps(s, joints(), hard=hard)
 
 
 def tyres():
     y = road.rolling(s, fast, 0, STILL, begin=3.0)
-    t = np.arange(s.N) / SR
-    lock = s.at(s.S("lock"))
-    return y * np.interp(t, [0, lock - .1, lock + 1.6, lock + 5, FOOT - .05, FOOT + .25, STILL - .3, STILL], [.9, 1.0, .5, .16, .16, .8, .9, 0]).astype("f")[:, None]
+    v, p, d, c = (s.at(s.S(k)) for k in ("v1", "pre1", "dark", "c3"))
+    return y * np.interp(np.arange(s.N) / SR, [0, .35, v, v + 2, p, d - .1, d + .4, c - .1, c, FOOT - .05, FOOT + .25, STILL - .3, STILL], [0, .6, .55, .32, .16, .16, .5, .5, .16, .16, .8, .9, 0]).astype("f")[:, None]
 
 
 def sings():
-    """The same road through the notes the stairwell is about to open on. Nobody should be able to say when it stops being tyres. It goes on under the first verse, and comes back when the headlights go off."""
+    """The same road ringing on the notes the four men stand on, a long way under them. It comes back when the headlights go off."""
     y = road.rolling(s, fast, 0, STILL, begin=3.0, sings=(53, 60, 65, 69), power=.7, dark=(1200, 5000), q=40)
-    t = np.arange(s.N) / SR
-    lock = s.at(s.S("lock"))
-    return y * np.interp(t, [0, .6, lock, lock + .5, s.at(s.S("pre1")) - 1, s.at(s.S("pre1")), s.at(s.S("dark")), s.at(s.S("dark")) + 1, s.at(s.S("c3")) - .2, s.at(s.S("c3")), FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .5, 1, .55, .4, 0, 0, .6, .6, 0, 0, .9, .8, 0]).astype("f")[:, None]
+    p, d, c = (s.at(s.S(k)) for k in ("pre1", "dark", "c3"))
+    return y * np.interp(np.arange(s.N) / SR, [0, 2, p - 1, p, d, d + 1, c - .2, c, FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .28, .22, 0, 0, .6, .6, 0, 0, .3, .2, 0]).astype("f")[:, None]
 
 
 # seconds after the key, how loud. It cools fast and then slowly: every wait is longer than the last

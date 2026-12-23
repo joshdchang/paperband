@@ -1,20 +1,18 @@
-"""Who sings: a grown person lying in the dark, an inch from an ear, hardly singing. Every word is whispered, and under the whisper is just enough voice to know the note, down where that person talks.
+"""Who sings: a grown person lying in the dark, an inch from an ear, hardly singing. Every line is said whole, once, by one mouth; its timing is bent on to the tune, and breath and a little voice go through it together (soundings/voice/line.py).
 
-The first lead slid from note to note, high up, and three listeners heard a ghost, a theremin and "a little creature". So: straight on to the notes, no swells, small words short, and a scoop only on NINE."""
+The first lead slid from note to note, high up, and three listeners heard a ghost, a theremin and "a little creature". So: straight on to the notes, no swells, small words short."""
 import re
-from functools import lru_cache
 
 import numpy as np
-from scipy.signal import butter, sosfiltfilt
 
-from soundings import BUILD
-from soundings.sound import bell, comp, fx, put, shelf, silence, trim
-from soundings.voice import people, whisper
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
+from soundings.voice import whisper
+from soundings.voice.line import Line
 from .score import SCORE as s, TUNE
 
 DOWN = -12
 # how each word is said (Kokoro's letters: A is ay, I is eye, O is oh)
-SAYS = dict(that="ðˈæt", wasnt="wˈʌznt", me="mˈi", i="ˈI", only="ˈOnli", touched="tˈʌʧt", the="ðə", pillow="pˈɪlO", youre="jʊɹ", breathing="bɹˈiðɪŋ", like="lˈIk", somebody="sˈʌmbˌɑdi", counting="kˈWntɪŋ", can="kæn", hear="hˈɪɹ", your="jʊɹ", eyes="ˈIz", are="ɑɹ", open="ˈOpən",
+SAYS = dict(that="ðˈæt", wasnt="wˈʌznt", me="mˈi", i="ˈI", only="ˈOnli", touched="tˈʌʧt", the="ðə", pillow="pˈɪlO", youre="jʊɹ", breathing="bɹˈiðɪŋ", like="lˈIk", somebody="sˈʌmbˌɑdi", counting="kˈWntɪŋ", can="kən", hear="hˈɪɹ", your="jʊɹ", eyes="ˈIz", are="ɑɹ", open="ˈOpən",
             you="jˈu", said="sˈɛd", good="ɡˈʊd", night="nˈIt", shutting="ʃˈʌTɪŋ", a="ə", drawer="dɹˈɔɹ", theres="ðɛɹz", drum="dɹˈʌm", on="ɑn", hill="hˈɪl", knock="nˈɑk", twice="twˈIs", **{"if": "ɪf"}, wake="wˈAk", once="wˈʌns", sleep="slˈip", they="ðˈA", came="kˈAm", come="kˈʌm", nine="nˈIn", miles="mˈIlz",
             **{"in": "ɪn"}, dark="dˈɑɹk", an="ɐn", inch="ˈɪnʧ", ah="ˈɑ", ee="ˈi", oh="ˈO", learned="lˈɜɹnd", name="nˈAm", but="bʌt", vowels="vˈWəlz", thats="ðˈæts", ruth="ɹˈuθ", her="hɜɹ", nightgown="nˈItɡˌWn", **{"with": "wɪð"}, big="bˈɪɡ", theyre="ðɛɹ", standing="stˈændɪŋ", beans="bˈinz", who="hˈu", told="tˈOld", them="ðɛm",
             where="wˈɛɹ", we="wi", wipe="wˈIp", feet="fˈit", hats="hˈæts", off="ˈɔf", nobody="nˈObədi", cough="kˈɔf", mind="mˈInd", third="θˈɜɹd", stair="stˈɛɹ", it="ɪt", tells="tˈɛlz", sixty="sˈɪksti", people="pˈipəl", holding="hˈOldɪŋ", their="ðɛɹ", breath="bɹˈɛθ", dont="dˈOnt", turn="tˈɜɹn", over="ˈOvəɹ", theyll="ðAl", take="tˈAk",
@@ -33,94 +31,84 @@ def words(row):
 
 
 # Lines that are only said, all in one breath, the way people talk when they have stopped performing. No voice under them.
-SAID = {"that wasnt me": "ðæt wˈʌznt mˌi.", "who told them where we sleep": "hˌu tˈOld ðɛm wˌɛɹ wi slˈip?", "dont turn over": "dˌOnt tɜɹn ˈOvəɹ.", "theyll take it for a yes": "ðAl tˌAk ɪt fɔɹ ə jˈɛs.", "say something": "sˌA sˈʌmθɪŋ.", "or say nothing": "ɔɹ sˌA nˈʌθɪŋ.", "you come an inch": "jˈu kˌʌm ɐn ˈɪnʧ."}
+SAID = ("that wasnt me", "i only touched the pillow", "youre breathing like somebody counting", "i can hear your eyes are open", "you said good night like shutting a drawer", "thats ruth in her nightgown", "with no shoes on", "theyve put out evry light", "who told them where we sleep", "nobody knock",
+        "mind the third stair", "it tells on you", "sixty people", "holding their breath", "dont turn over", "theyll take it for a yes", "say something", "or say nothing", "you come an inch")
+QUIET = set("the a an are your youre in her with them we on for it their like theyll theyve can theres".split())  # words nobody leans on when they talk
+talk = lambda row: " ".join(SAYS[w].replace("ˈ", "ˌ" if w in QUIET else "ˈ") for *_, w in words(row)) + "."
+
+
 line = lambda row: " ".join(w for *_, w in words(row))
 
 
-@lru_cache(None)
-def said(word, long):
-    """One word about that long, said to one person, and where in it the vowel begins. Kept in build/words; nobody hears this voice, only what its mouth does."""
-    kept = BUILD / f"words/{word}-{long}.npz"
-    if kept.exists():
-        z = np.load(kept)
-        return z["x"], float(z["vowel"])
-    w, level = 240, lambda x: np.sqrt((x[: len(x) // 240 * 240].reshape(-1, 240) ** 2).mean(1))
-    x = whisper.spoken(SAYS[word] + ".", 1.0)
-    e = level(x)
-    on = np.flatnonzero(e > e.max() * .06)
-    speed = float(np.clip(round((on[-1] - on[0]) * w / 48000 / max(long, .1), 1), .5, 1.7))
-    if abs(speed - 1) > .05:
-        x = whisper.spoken(SAYS[word] + ".", speed)
-        e = level(x)
-        on = np.flatnonzero(e > e.max() * .06)
-    v = level(sosfiltfilt(butter(2, [150, 900], fs=48000, btype="bandpass", output="sos"), x))
-    vowel = int(np.argmax(v > v.max() * .5)) * w / 48000
-    a, z = max(0, on[0] * w - 720), min(len(x), on[-1] * w + 2400)
-    x, vowel = trim(x[a:z].copy(), .006, .04), vowel - a / 48000
-    kept.parent.mkdir(exist_ok=True)
-    np.savez(kept, x=x, vowel=vowel)
-    return x, vowel
+def told(row, who="af_nicole", speed=.8):
+    """A line, said whole by somebody, ready to be laid on its notes."""
+    W = words(row)
+    return Line([SAYS[w] for *_, w in W], who, speed), [(row[a][0], row[z][0] + row[z][2] * .92 - row[a][0]) for a, z, _ in W]
 
 
-def each(tune=TUNE):
-    """Every word she says herself: (section, seconds, how long, leaned on, word, [(seconds after its vowel, note)])."""
-    for section, row in tune:
-        if line(row) in SAID or section == "c3" and row[0][0] > THEIRS:
-            continue
-        for a, z, word in words(row):
-            t, lean = row[a][0], max(q[4] for q in row[a:z + 1])
-            long, most = row[z][0] + row[z][2] - t, (.9 if section in ("c1", "c2") else .62) if lean else .4
-            yield section, t, round(min(long * .92, most), 1), lean, word, [(q[0] - t, q[1] + DOWN) for q in row[a:z + 1]]
-
-
-THEIRS = s.at(s.S("c3", 1), 3.9)  # from here on in the last chorus the tune is the town's
 power = lambda y: np.sqrt((y ** 2).mean()) + 1e-9
+FULL = s.at(s.S("c3", 1), 3.9)  # from here on in the last chorus she sings with the town
 
 
-def breathed(tune=TUNE):
-    """Every word of the song, whispered."""
+def hers():
+    """(section, when it begins, breath, voice) for each line she sings."""
+    for j, (section, row) in enumerate(TUNE):
+        if line(row) not in SAID:
+            who, when = told(row, speed=.62)  # slowly, so that there is less to stretch
+            yield (section, row[0][0], *who.on(when, [(t, p + DOWN) for t, p, *_ in row], seed=j))
+
+
+def breathed():
+    """The whisper."""
     out = silence(s.N)
-    for section, row in tune:
-        if letters := SAID.get(line(row)):
-            y = whisper.say(letters, .9)
+    for section, row in TUNE:
+        if line(row) in SAID:
+            y = whisper.say(talk(row), .82)
             put(out, y / power(y) * .06, row[0][0] - .06, 0)
-    for section, t, long, lean, word, notes in each(tune):
-        x, vowel = said(word, long)
-        y = whisper.breathed(x, seed=len(word))
-        put(out, y / power(y) * .06, t - vowel, (0 if lean else -5) + (2 if section == "stairs" else 0), 0)
+    for section, t, begin, y, _ in hers():
+        if t < FULL or section != "c3":
+            put(out, y / power(y) * .06, begin, 2 if section == "stairs" else 0)
     return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90))
 
 
-def lead(tune=TUNE):
+def lead():
     """The little voice there is in it, out of the same mouth at the same moment."""
     out = silence(s.N)
-    for section, t, long, lean, word, notes in each(tune):
-        x, vowel = said(word, long)
-        y = whisper.voiced(x, [(q + vowel, p) for q, p in notes])
-        put(out, np.stack([y, y], 1) / power(y) * .07, t - vowel, 0 if lean else -4, 0)
-    return fx(out, bell(190, 2, .8), bell(2800, -3, .8), shelf(4500, -5), comp(-24, 2.5, 6, 90)) + sung()
+    for section, t, begin, _, y in hers():
+        y = np.stack([y, y], 1)
+        put(out, y / power(y) * .07, begin)
+    return fx(out, bell(190, 2, .8), bell(2800, -2, .8), shelf(4500, -4), comp(-24, 2.5, 6, 90))
 
 
-OPEN = dict(knock="ah", twice="la", inch="la", nine="la", miles="ah", dark="ah", wake="la", sleep="la", came="la", ah="ah", ee="la", oh="oh", learned="oh", name="la", vowels="ah", a="oh", once="ah")
+TOWN = "am_michael bf_emma am_onyx af_bella bm_george am_fenrir af_sarah bm_lewis am_adam af_kore bm_fable am_puck bf_isabella af_heart".split()
 
 
-def outloud(rows, hard=1.0):
-    """The same lines for people who sing syllables: [(second, note, seconds, syllable, how hard)]."""
-    out = []
-    for r in rows:
-        for a, z, word in words(r):
-            for j in range(a, z + 1):
-                t, p, d, _, lean = r[j]
-                out.append((t, p, d * .92, OPEN.get(word, "la") if j == a else "la", hard * (1 if lean else .8)))
-    return out
-
-
-def sung():
-    """The one time she sings: the whole town is in the room and nobody could be woken by it. A made-up young woman, and under her a made-up man."""
-    rows = outloud([r for k, r in TUNE if k == "c3" and r[0][0] > THEIRS])
-    who = (people.Who("treble", 1.0, -.08, 0, .004, 0, .8, 1.5, "she"), people.Who("tenor", 1.0, .2, .1, .014, -4, .8, -2, "he"))
-    y = people.sing(s.N, dict(she=rows, he=[(t, p - 12, *q) for t, p, *q in rows]), who, wet=-20, seed=6)
-    return fx(y, bell(2900, 2, .8), comp(-22, 2.5, 6, 90)) * .9
+def town(rows, people=28, seed=3):
+    """The same words from people who don't sing for a living: every one another mouth, another size, late or early, off by his own amount, and not all of them in the same place."""
+    close, out, away, rng = silence(s.N), silence(s.N), silence(s.N), np.random.default_rng(seed)
+    pans = rng.permutation(np.linspace(-1, 1, people))
+    for j in range(people):
+        name = TOWN[j % len(TOWN)]
+        man, size = name[1] == "m", rng.normal(1, .045)
+        down = -12 if man and j % 4 else -24 if man else (-12 if j % 2 else 0)
+        late, off, far, loud = rng.normal(.02, .045), rng.normal(-5, 18), rng.random() < .45, rng.normal(0, 2.2) - (5 if down == 0 else 0)
+        for k, row in enumerate(rows):
+            who, when = told(row, name)
+            slip = late + rng.normal(0, .025)
+            begin, air, y = who.on([(t + rng.normal(0, .02), d * rng.uniform(.7, 1.1)) for t, d in when], [(t, p + down) for t, p, *_ in row], seed=100 * j + k, size=size, off=off, loose=2.2)
+            y = y / power(y) * .07 + air.mean(1) / power(air) * .009
+            y = np.stack([y, y], 1)
+            if j < 5:  # at the bed's end, bending down to you
+                near = pans[j] * .5 + (.5 if pans[j] > 0 else -.5)
+                put(close, y, begin + slip * .5, loud + 3, near)
+            elif far:  # still in the garden: later, darker, and off the wall across the road
+                wait = rng.uniform(.03, .14)
+                put(away, fx(y, shelf(3200, -8)), begin + slip + wait, loud - 3, pans[j])
+                put(away, band(y, 300, 2400), begin + slip + wait + .19, loud - 12, -pans[j])
+            else:
+                put(out, y, begin + slip, loud, pans[j])
+    out = close + out + away + .35 * room(band(out * .5 + away, 200, 6000), .9, .8, 4500)
+    return fx(out, bell(300, -2, .7), bell(2600, 3, .8), comp(-20, 2.5, 8, 120)) / np.sqrt(people) * 2
 
 
 PLAYERS = dict(lead=lead, words=breathed)

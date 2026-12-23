@@ -3,8 +3,8 @@
 The van's tune is written on the page in D. What it really plays is a quarter of a tone higher: coming towards you that is E flat, going away it is D."""
 import numpy as np
 
-from soundings import ledger
 from soundings.instruments import musicbox
+from soundings import ledger
 from soundings.world import van
 from soundings.world.field import found, whole
 from soundings import SR
@@ -38,10 +38,19 @@ def low(notes):
     return out
 
 
-def play(rows, start, long):
+def street(x, t, p, hidden=None, **how):
+    """van.drive, worked out only for as long as the van is there."""
+    got = van.heard(t, p)[0]
+    a, z = max(0, int(got[0] * SR)), min(s.N, int((got[-1] + 3) * SR))
+    out = silence(s.N)
+    out[a:z] = van.drive(x, t - a / SR, p, z - a, hidden=None if hidden is None else hidden - a / SR, **how)
+    return out
+
+
+def play(rows, start, long, motor=.2):
     """What leaves the horn: rows are (seconds on the van's clock, midi, hard, bar)."""
     x = musicbox.comb([(t - start, m + .5, v) for t, m, v, _ in rows] + [(t - start, m + .5, v) for t, m, v in low(rows)], long)
-    return van.horn(x + musicbox.motor(long) * .5, 2.4)
+    return van.horn(x + musicbox.motor(long) * motor, 2.4)
 
 
 def chime():
@@ -56,27 +65,27 @@ def chime():
         rows.append((zero + n * beat if n < 0 else te(s.at(b, q)), m, v, b))
     # and it goes on playing round the corner after the band has stopped listening
     x = play(rows, t[0], t[-1] - t[0])
-    out += van.drive(x, t, p, s.N, near=3.2, power=.72, hidden=corner, wet=.4)
+    out += street(x, t, p, near=3.2, power=.72, hidden=corner, wet=.4)
     now = np.arange(s.N) / SR
     out *= (10 ** (np.interp(now, [road.T, road.T + .5, s.at(S('pass', 4)), s.at(S('v1', 2))], [0, 7, 5, 0]) / 20)).astype('f')[:, None]  # it stays with the band until she sings
     # the other side of the block
     t, p = road.away()
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("after", "after")]
-    out += 1.1 * van.drive(play(rows, t[0], t[-1] - t[0]), t, p, s.N, near=3.2, power=.72, hidden=1e6, wet=1.2)
+    out += 1.1 * street(play(rows, t[0], t[-1] - t[0]), t, p, near=3.2, power=.72, hidden=1e6, wet=1.2)
     # and it answers her: what do you want for it?
     a = s.at(S("v2"))
     t, p = van.track([(a - 4, 30, 34), (a + 26, 30 - 26 * V, 34)])
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("v2", "v2")]
     if rows:
         x = van.horn(musicbox.comb([(q - t[0], m, v) for q, m, v, _ in rows], t[-1] - t[0]), 2.4)
-        out += 1.3 * van.drive(x, t, p, s.N, near=3.2, power=.72, hidden=1e6, wet=1.2)
+        out += .8 * street(x, t, p, near=3.2, power=.72, hidden=1e6, wet=1.2)
     # coming back, and stopping
     t, p = road.coming_back()
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("back", "stop") if b < S("stop", 5)]
     tunes = c3_tune()
     rows += [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tunes]
-    x = play(sorted(rows), t[0], t[-1] - t[0])
-    y = van.drive(x, t, p, s.N, near=3.2, power=.72, wet=.55)
+    x = play(sorted(rows), t[0], t[-1] - t[0], .5)  # when it stands there with the horn open you hear what drives it
+    y = street(x, t, p, near=3.2, power=.72, wet=.55)
     when = np.arange(s.N) / SR
     ride = np.interp(when, [s.at(S("back")), s.at(S("c3")), s.at(S("bet"))], [13, 9, 0])
     off = s.at(*OFF)
@@ -119,7 +128,7 @@ def comb():
     for t, _, v in rows:
         scrape(t - rng.uniform(.03, .055), .05 * v, 70)
     t = s.at(S("stop", 5), 2.6)
-    while t < rows[-1][0] + .9:
+    while t < rows[-1][0] + 2.4:  # it goes on turning, past where the last note should be, and there is no tine there
         scrape(t, .022 * rng.uniform(.5, 1), 40)
         t += .0415 * (1 + .12 * np.sin(2 * np.pi * 1.27 * t)) + rng.normal(0, .0015)
     y = x + z[:len(x)]
@@ -145,23 +154,23 @@ def engine():
     (t, p), corner = road.going_by()
     long = t[-1] - t[0]
     motor = band(np.stack([loop("433866", .1, 1.9, long)] * 2, 1), 45, 900)[:, 0]
-    out += van.drive(motor * .10, t, p, s.N, near=2.6, power=1.0, hidden=corner, wet=.3)
+    out += street(motor * .10, t, p, near=2.6, power=1.0, hidden=corner, wet=.3)
     t, p = road.coming_back()
     long = t[-1] - t[0]
-    y = van.drive(band(np.stack([loop("433866", .1, 1.9, long, 2)] * 2, 1), 45, 900)[:, 0] * .10, t, p, s.N, near=2.6, power=1.0, wet=.3)
+    y = street(band(np.stack([loop("433866", .1, 1.9, long, 2)] * 2, 1), 45, 900)[:, 0] * .10, t, p, near=2.6, power=1.0, wet=.3)
     when, off = np.arange(s.N) / SR, s.at(*OFF)
-    y *= np.clip((off + .22 - when) / .25, 0, 1).astype("f")[:, None] ** 1.5
+    y *= (10 ** (np.interp(when, [s.at(S("stop", 2), 2), s.at(S("stop", 3))], [0, -1]) / 20) * np.clip((off + .22 - when) / .25, 0, 1) ** 1.5).astype("f")[:, None]  # it idles lower while she asks
     return out + y
 
 
 def tyres():
     """A real car going by in a suburb at night, dulled with snow. Its loudest moment is where the van is."""
-    x = band(whole("275164").copy(), 120, 2600)
+    x = band(whole("275164").copy(), 120, 1700)
     e = np.convolve(x.mean(1) ** 2, np.ones(4800) / 4800, "same")
     peak = int(np.argmax(e)) / SR
     x = trim(x[: round((peak + 3.5) * SR)].copy(), 1.0, 2.0) / np.sqrt(e.max())
     out = silence(s.N)
-    put(out, x[max(0, round((peak - road.BY) * SR)):], max(0, road.BY - peak), -26)
+    put(out, x[max(0, round((peak - road.BY) * SR)):], max(0, road.BY - peak), -28)
     y = trim(x[: round((peak + .3) * SR)].copy(), 1.0, .5)
     put(out, y, road.STOP - .5 - peak, -27)
     return out

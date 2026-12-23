@@ -1,10 +1,12 @@
 """What he sang is lined up by where his voice is, a note he chose stays his, and the voices behind him sing where and when he did."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from soundings import SR
-from soundings.person import Line, Note
+from soundings.person import Line, Note, leaning
 from soundings.person.himself import READER, _late, _octave, above, alone, as_sung, chords, his_tune, let_go, likeness, only, ready, rounder, steady, turns, within
 from soundings.person.takes import loud, pitch
 from soundings.person.takes import Heard, Said, Take
@@ -177,3 +179,61 @@ def test_a_harmony_is_another_try_on_other_notes_at_his_times():
         assert abs(np.nanmedian(p[(c > 11.55) & (c < 12.1)]) - h.said[1].note.pitch) < .5
     a, b = (h.take.y[SR: 3 * SR] for _, _, h in got)
     assert not np.array_equal(a, b)  # nobody is his own copy
+
+
+def _hum(seconds=20):
+    e = np.full(seconds * leaning.GRID, -60.)
+    for n, db_ in zip(LINE[0].notes, (-30., -20., -26.)):
+        e[int(n.start * leaning.GRID): int(n.end * leaning.GRID)] = db_
+    return e, -24.
+
+
+def test_what_a_word_weighs_is_the_hum_and_then_what_the_words_say():
+    hard = lambda **w: [s.note.hard for s in leaning.weights(_read(), _hum(), w).said]
+    at, six, o = hard()
+    assert six > o > at
+    assert hard(at=12)[0] > at and hard(at=12)[1:] == [six, o]
+
+
+def test_only_a_word_he_rushed_is_moved():
+    h = _read()
+    h.said[2] = replace(h.said[2], start=h.said[2].start - .12, end=h.said[2].end)  # the last word comes 120 ms early
+    new = leaning.nudged(h)
+    assert [round(s.start, 3) for s in new.said[:2]] == [round(s.start, 3) for s in h.said[:2]]
+    assert .04 < new.said[2].start - h.said[2].start < .1
+    own = slice(int(.5 * SR), int(2.05 * SR))  # up to where "six" is let go: the silence after it is what gives
+    assert np.array_equal(new.take.y[own], h.take.y[own])
+
+
+def test_a_held_word_is_longer_and_the_ones_before_it_are_not():
+    h = _read()
+    new = leaning.nudged(h, held={"o": .1})
+    assert new.said[2].end - h.said[2].end == pytest.approx(.1, abs=.02)
+    assert new.said[1].end == pytest.approx(h.said[1].end, abs=.01)
+
+
+def test_a_big_word_goes_to_the_open_mouth_and_a_little_one_stays():
+    h = _read()
+    h.said = [replace(s, note=replace(s.note, hard=x)) for s, x in zip(h.said, (.5, 1.5, .5))]
+    new, at = leaning.opened(h), lambda y, s: leaning.colour(y[int((s.start + .1 - 10) * SR): int((s.end - .1 - 10) * SR)])
+    small, big = h.said[0], h.said[1]
+    assert (at(new.take.y, big) - at(h.take.y, big))[2] > 2
+    assert np.abs(at(new.take.y, small) - at(h.take.y, small))[2] < 1
+
+
+def test_an_s_goes_down_and_a_vowel_does_not():
+    h = _read()
+    i = slice(int(2.3 * SR), int(2.45 * SR))
+    h.take.y[i] += np.random.default_rng(2).normal(0, .08, i.stop - i.start).astype("f")
+    y, size = leaning.softened(h).take.y, lambda z: np.sqrt((z ** 2).mean())
+    assert size(y[i]) < .8 * size(h.take.y[i])
+    v = slice(int(1.6 * SR), int(2.0 * SR))
+    assert size(y[v]) == pytest.approx(size(h.take.y[v]), rel=.03)
+
+
+def test_the_words_have_the_last_say():
+    v = leaning.Fader(16 * SR, 1., words={"at": -6, "o$": -3})
+    v.said = _read().said
+    v.put("dry", np.ones(6 * SR, "f"), 10.)
+    level = lambda t: v.stems["dry"][int(t * SR), 0]
+    assert level(11.2) == pytest.approx(10 ** (-6 / 20), rel=.05) and level(11.8) == pytest.approx(1, rel=.05) and level(13.) == pytest.approx(10 ** (-3 / 20), rel=.05)

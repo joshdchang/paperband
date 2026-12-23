@@ -6,6 +6,7 @@ soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: i
 python -m soundings.listen.blind players a.wav ...   different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
 soundings audition singing FROM LONG a.wav ...  the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
 soundings audition finished FROM LONG a.wav ... the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
+python -m soundings.listen.blind ends a.mp3 ...      only how each song begins and how it ends: which stops you, which would you skip, and which two are the same trick?
 python -m soundings.listen.blind flaws FROM TO a.wav   one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
@@ -166,6 +167,23 @@ whole.wav is the passage as they heard it. The others are each one player of it 
 """
 
 
+ENDS = LISTEN + """Each letter is a different song from one record. a-start is how song a begins (its first 24 seconds) and a-end is how it ends (its last 24). Hear all the starts first, in order, then all the ends.
+
+""" + VOICE + """
+THE STARTS. For each: write down what you heard and the second at which it had you, if it did. Then: would you have let it play on, turned it up, or skipped it? Did it feel like something was about to happen, or like a song beginning?
+1. Rank them by how badly you need to hear what comes next, with a reason and how sure you are.
+2. Which two are the most alike, and in what (the same kind of event, the same shape, the same sound, the same speed)? Is any of them a trick you have heard before?
+3. Which one will you still be able to describe to a friend tomorrow, and how would you describe it?
+4. Anything comic, cute, theatrical, cheap or noisy, with times.
+
+THE ENDS. For each: what happens, and what were you left with?
+5. Rank them by how long you'd sit still afterwards.
+6. Which two are the most alike? Which one just stops, or fades because nobody knew what else to do?
+
+Last: the two weakest starts and the two weakest ends, and for each the one change that would help it most.
+"""
+
+
 def hear(path, silent=False):
     x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map_metadata", "-1", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True, timeout=60).stdout, "f4")
     assert silent or (len(x) > SR and np.isfinite(x).all() and np.abs(np.diff(x)).std() > 1e-5), f"{path} has no sound in it"
@@ -252,6 +270,17 @@ def players(paths):
     finish(d, key, PLAYERS.format(files=listed(d)))
 
 
+def ends(paths, long=24):
+    """A record's songs side by side, only where each begins and where it ends."""
+    d, key = place(), []
+    for letter, i in zip("abcdefghijklmnop", random.sample(range(len(paths)), len(paths))):
+        x = hear(paths[i])
+        write(d / f"{letter}-start.wav", even(x[: long * SR]))
+        write(d / f"{letter}-end.wav", even(x[-long * SR:]))
+        key.append(f"{letter} = {paths[i]}")
+    finish(d, key, ENDS.format(files=listed(d)))
+
+
 def hooks(paths):
     """Which one is still in your head. One of them is there twice. The hooks file says who is singing to whom, in one line: scene She is on a pier, shouting to ..."""
     from song.score import CHORDS
@@ -296,5 +325,5 @@ def point(word, a, long, folder):
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     asks = dict(playing=PLAYING, singing=SINGING, finished=FINISHED, let_out=LET_OUT)
-    dict(blind=lambda: blind(rest), players=lambda: players(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
+    dict(blind=lambda: blind(rest), players=lambda: players(rest), ends=lambda: ends(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
          flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()

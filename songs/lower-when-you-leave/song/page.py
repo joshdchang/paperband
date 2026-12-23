@@ -13,8 +13,8 @@ TEXT = dict(
     v2=["What do you want for it?", "What did you have?", "One glove and the door key,", "the plug from the bath.", "The snow came in,", "sat on the stairs.", "It won't say whose it is."],
     c2=LEFTS + LEFTS[:2] + TURN[2:],
     wheel=TURN + TURN[:2],
-    bridge=["It on-ly knows the one tune.", "I've on-ly heard the half."],
-    again=["Leave.", "Go round a-gain,", "go round a-gain.", "I'll move the kerb."],
+    bridge=["It on-ly knows the one tune.", "Go round a-gain,", "go round a-gain.", "I'll move the kerb.", "I've on-ly heard the half."],
+    again=["Leave."],
     c3=LEFTS + LEFTS[:2] + TURN[2:] + TURN + TURN[:2],
     bet=["A pound says you stop.", "Two says you", "won't."],
     stop=["Is that how you sound?"])
@@ -28,8 +28,8 @@ MOMENTS = [
     ("back", 0, 0, "Streets away, in the wrong key. That means it is coming."),
     ("c3", 0, 0, "So this one is a semitone higher."),
     ("bet", 1, 0, "Everybody stops to see who wins."),
-    ("stop", 0, 0, "What it really plays is halfway between the two keys. Nobody on a kerb ever hears that."),
-    ("stop", 5, 0, "The engine is off and the horn is dead. This is the thing itself, a small steel comb, as far as the last word but one."),
+    ("bet", 3, 0, "It brakes. What it really plays is halfway between the two keys. Nobody on a kerb ever hears that."),
+    ("stop", 5, 3.5, "The engine took the horn with it. This is the thing itself, a small steel comb, as far as the last word but one."),
 ]
 LOOK = dict(ground="#0d1320", line="#26324a", dim="#8694ad", text="#dbe3ee", bright="#ffffff", light="#ffd27a", title="'Avenir Next','Futura','Century Gothic','Liberation Sans',sans-serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")
 _go = lambda n, b=0, q=0: round(s.at(s.S(n, b), q), 2)

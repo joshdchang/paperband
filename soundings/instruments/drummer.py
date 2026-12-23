@@ -52,10 +52,11 @@ def toned(y, which):
 # hands
 
 
-def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None, own=0., push=0.):
+def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None, own=0., push=0., flams=0.):
     """The same strokes as somebody would play them. events: [(seconds, name, 0-1)]; clock: [(seconds, bar, sixteenth)], every sixteenth of the song (steady() makes a plain one).
     loose: 0 a machine, 1 as far from the click as that drummer was. ghosts: how much of the left hand's own is added. take: which performance in hands.json.
-    own: how much of the playing is nobody's but the drummer's: a small thing at the end of every fourth bar that is only a repeat, a drag into a backbeat, leaning in as eight bars go by. push: ms ahead of everybody (minus: behind)."""
+    own: how much of the playing is nobody's but the drummer's: a small thing at the end of every fourth bar that is only a repeat, a drag into a backbeat, leaning in as eight bars go by. push: ms ahead of everybody (minus: behind).
+    flams: how many of the backbeats get both sticks, a soft one just before the hard one; .4 is a drummer enjoying it. It changes the crack without changing the drum: blind, 7 and 7 against 5."""
     rng = np.random.default_rng(seed)
     if not events:
         return []
@@ -105,6 +106,12 @@ def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None, own=0., push=0
                     if d == "snare" and v < .45 and not any((s + j, "snare") in has for j in (-1, 0, 1)) and rng.uniform() < .4 + ghosts and (bar, s) in place:
                         out.append((place[bar, s] + (ms - centre) * loose / 1000, "ghost", float(np.clip(v * .75 * (.6 + ghosts), .06, .3))))
                         has.add((s, "snare"))
+    if flams:
+        two, last = np.random.default_rng([seed, 31]), True
+        for t, name, v in sorted(out):
+            last = not last and name == "snare" and v > .5 and two.uniform() < flams if name == "snare" and v > .5 else last  # never two in a row
+            if last and name == "snare" and v > .5:
+                out.append((max(0, t - two.uniform(.018, .034)), "snare", float(v * two.uniform(.2, .42))))
     return sorted(out)
 
 
@@ -218,9 +225,10 @@ def skin(v, rng, note, cloth=0.):
 
 
 @instrument("live_kit", struck=(*NAMES, "ghost", "rim", *(k for k in SMALL if k not in ("tom", "rim"))))
-def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6, beater=0.):
+def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6, beater=0., weight=0.):
     """{kick, snare, toms, hats, over, air} of (n, 2). note: the kick's, in Hz. long: seconds until its low note has let go. tone: the snare's note. room: how far away the listener stands, 0 to 1.
-    cloth: how far the snare is damped, 0 to 1. At 1 it dies as fast as a real one measured alone, whose note is 16 dB down after a thirtieth of a second; at 0 the hollow note comes and goes from stroke to stroke, and a listener called it switching between hits. beater: dB more of the beater's knock, for a foot that has to be heard through a loud bass."""
+    cloth: how far the snare is damped, 0 to 1. At 1 it dies as fast as a real one measured alone, whose note is 16 dB down after a thirtieth of a second; at 0 the hollow note comes and goes from stroke to stroke, and a listener called it switching between hits. beater: dB more of the beater's knock, for a foot that has to be heard through a loud bass.
+    weight: dB more of the snare's body, 130 to 1100 Hz, for a drum in a full band. On three records of four it stands 12 to 22 dB over everybody else down there at the stroke; ours stood 4 over, and all that was left of it was "short, papery"."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)
     out = {k: np.zeros((n + SR, 2), "f") for k in ("kick", "snare", "toms", "hats", "over")}
     used, left = defaultdict(lambda: deque(maxlen=OLD)), np.zeros(4)
@@ -271,6 +279,8 @@ def play(events, seconds, seed=0, note=54, long=.16, room=.5, tone=178, cloth=.6
     out["kick"], out["snare"] = toned(out["kick"], "kick"), toned(out["snare"], "snare")
     if beater:
         out["kick"] = out["kick"] + highpass(out["kick"], 1500, 1) * np.float32(db(beater) - 1)
+    if weight:
+        out["snare"] = out["snare"] + highpass(lowpass(out["snare"], 1100, 1), 130, 1) * np.float32(db(weight) - 1)
     out["over"] = highpass(out["over"], 180)
     out["air"] = walls(sum(out[k] * g for k, g in dict(kick=.25, snare=.8, toms=.7, hats=.25, over=.9).items()), room, seed)
     for k, g in MIX.items():

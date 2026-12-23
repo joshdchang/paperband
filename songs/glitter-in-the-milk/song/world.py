@@ -41,19 +41,20 @@ HOW = dict(air=.6, bar=0, iron=1.0, tone=.6, body=.4, dry=1.0, sung=.7)
 
 
 LOCK, PACE = 12, (2.0, 2.52, 1.78, 2.86, 2.24, 1.62, 2.66, 2.0)  # beats
-ON = [0, 1.7, 3.4, 5.1, 6.8, 8.5, 10.2, LOCK]
+ON = [0, .9, 1.7, 2.9, 4.3, 6.1, 8.2, LOCK]
 
 
 def stalls():
-    """One every step and a half, each at its own steady speed, none of them in step and none of them hurrying; the eighth is switched on and all of them lock. Off again so that she can hear what is being hummed; on again behind the two of them."""
+    """Three are going before you have looked round, each at its own steady speed, none of them in step and none of them hurrying; the eighth is switched on, there is a breath, and all of them lock. Off again so that she can hear what is being hummed; on again behind the two of them."""
     on, low = ON, [m - 12 for m in ROW]
     play = lambda a, z, seed, **k: milking.stalls(s, low, a, z, path("latches"), LATCHES, seed, each=2, lean={0: -2, 1: -.5, 3: 1.5, 6: 1.5}, far=.8, **HOW, **k)
+    held = np.interp(np.arange(s.N) / SR, [s.at(0, LOCK) - .2, s.at(0, LOCK) - .05], [.7, 1]).astype("f")[:, None]  # out of step they are only a noise in a room
     end = S("off") if "off" in s.form else s.total
     last = [BEAT(end + 3, 2), BEAT(end + 3), BEAT(end + 2, 2), BEAT(end + 2), BEAT(end + 1, 2), BEAT(end + 1), BEAT(end, 2), BEAT(end)]
     if "ask" not in s.form:
-        return play(on, last, 3, free=(LOCK, PACE))
+        return play(on, last, 3, free=(LOCK, PACE)) * held
     quiet, again = BEAT(S("ask"), 0), BEAT(S("rise"))
-    return play(on, [quiet + (7 - j) + 1 for j in range(8)], 3, free=(LOCK, PACE)) + play([again + 2 * j for j in range(8)], last, 4)
+    return play(on, [quiet + (7 - j) + 1 for j in range(8)], 3, free=(LOCK, PACE)) * held + play([again + 2 * j for j in range(8)], last, 4)
 
 
 def hurry():

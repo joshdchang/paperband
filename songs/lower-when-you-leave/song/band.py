@@ -39,7 +39,7 @@ def held(x, a):
     i = round(road.T * SR)
     y = x.copy()
     y[:i] = 0
-    return arm.swell(y, s, road.T, 5, -1)
+    return band(arm.swell(y, s, road.T, 5, 1), 60, 3000)  # a rush, not a grinder
 
 
 def hands(name, book, tuned, seed, deep, side, howls=(), **sound):
@@ -77,6 +77,21 @@ def wash():
     return arm.guitar(s, play, a, 31, 0, 6, "warm", 1.0, .1, .34)
 
 
+def sweep():
+    """The van going by, the last four bars of the last chorus and the van stopping: both of them once more, every string let ring and only the arm moving. Weight, where there is nothing to play but the moment."""
+    y = np.zeros((s.N, 2), "f")
+    for k, book, seed, deep, side, dry in (("wall", LEFT, 11, .45, -.85, .95), ("wall.2", RIGHT, 23, .6, .8, .95)):
+        play = []
+        for b in [b for b in range(s.total) if (s.section(b)[0] in ("pass", "bet") or S("c3", 12) <= b < S("bet")) and page.by_bar(k).get(b)]:
+            ring = [m for m in book[s.bars[b].rstrip("^")] if m]
+            play.append((s.at(b), ring, .95, s.long(b, 0, 4) * 1.05, True))
+            if b < S("bet", 2):  # and the hand doesn't stop
+                play += [(s.at(b, i / 2), ring[(2 if i % 2 else 0):], .58 if i % 2 == 0 else .45, s.U * 1.1, i % 2 == 0) for i in range(1, 8)]
+        a = arm.lean(s, [(r[0], .9) for r in play if r[2] > .9], seed, deep) + road.lean(arm.STEP)[: s.N // arm.STEP + 2] + ups()
+        y += arm.guitar(s, play, a, seed, side, 6, "chime", .4, dry, bite=.5)
+    return y + arm.swell(y, s, road.T, 5, -1)
+
+
 def tune():
     """The half nobody had heard: one string high up, pushed hard, with the arm in it."""
     from soundings.instruments.guitar import solid
@@ -102,7 +117,7 @@ def bass():
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live")
+    return p.drums(s, page.drums(), kit="live", weight=8, flams=.4)
 
 
-PLAYERS = dict(wall=wall, wide=wide, wash=wash, tune=tune, shine=shine, bass=bass, drums=drums)
+PLAYERS = dict(wall=wall, wide=wide, wash=wash, sweep=sweep, tune=tune, shine=shine, bass=bass, drums=drums)

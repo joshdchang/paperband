@@ -18,6 +18,7 @@ from ..sound import band, bell, comp, fx, trim
 
 HOME = BANKS.parent / "models" / "kokoro"
 FROM = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/"
+VOICES = "af_nicole af_heart af_bella af_kore af_sarah am_adam am_michael am_fenrir am_onyx am_puck bf_emma bf_isabella bm_george bm_lewis bm_fable".split()
 WIN, HOP = 960, 120
 
 
@@ -91,7 +92,7 @@ def pieces(y, cuts):
 
 if __name__ == "__main__":
     HOME.mkdir(parents=True, exist_ok=True)
-    for q in ("onnx/model_quantized.onnx", "voices/af_nicole.bin", "tokenizer.json"):
+    for q in ("onnx/model_quantized.onnx", "tokenizer.json", *(f"voices/{v}.bin" for v in VOICES)):
         to = HOME / q.split("/")[-1]
         if not to.exists():
             urllib.request.urlretrieve(FROM + q, to)

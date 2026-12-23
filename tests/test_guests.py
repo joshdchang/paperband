@@ -66,3 +66,6 @@ def test_three_horns_are_three_people():
     got = three(chord, 1.6, np.random.default_rng(1))
     spread = [max(t) - min(t) for t in zip(*[[r[0] for r in line] for line in got.values()])]
     assert .02 < np.mean(spread) < .13 and max(spread) < .16
+    slurred = {k: [(i * .4, m + i, .4, .8) for i in range(6)] for k, m in dict(one=62, two=65).items()}
+    for line in three(slurred, 1.6, np.random.default_rng(2)).values():
+        assert all(abs(a[0] + a[2] - b[0]) < .03 for a, b in zip(line, line[1:]))

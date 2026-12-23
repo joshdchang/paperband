@@ -2,12 +2,12 @@
 #
 # The van's tune is the chorus: four lefts, each a step further up, the same kerb in between, "and here you are". It comes with the sound a semitone sharp, because it is coming.
 # As it passes on the first LEFT it falls into D and the band is there. The song lives in D, the key of leaving. The last chorus is in E flat: it is coming back.
-# Then it stops, and for the first time anybody hears what it really plays, halfway between the two. The tune gets as far as "you sound lower when you" and the last note never comes.
+# Then it stops, and for the first time anybody hears what it really plays, halfway between the two. Now it is close enough to say "and here you are. You sound lower when you" and the last note never comes.
 #
 # Rows chime (the van, written in D) and wall / wall.2 (two guitarists: D d down, U u up, H one stroke left to ring).
 bpm 152
 key D
-form come 6, pass 4, v1 8, c1 8, after 4, v2 8, c2 8, wheel 8, bridge 4, half 8, again 4, back 4, c3 16, bet 4, stop 10
+form come 6, pass 4, v1 8, c1 8, after 4, v2 8, c2 8, wheel 8, bridge 8, half 8, again 2, back 4, c3 16, bet 4, stop 10
 
 # It is already playing when you notice it: the end of the tune, from round a corner. Then the whole of it, down the street at you.
 == come 1-6
@@ -102,8 +102,8 @@ snare    ........7.......|%|%|%
 hat      4.3.4.3.4.3.4.3.|%|%|%
 == v2 5-8
 chords   Em7|G|Asus|A
-sing     3---2-....1-5---|4-2-..6---5-3-5-|2---..3-5---4-6-|--3-2-------..3-
-words    BATH ~ the SNOW came IN SAT on the STAIRS ~ it WON'T say WHOSE it IS you
+sing     3---2-....1-5---|4-6-----------..|1'--7-6-5-----..|2-5-4-6-3-2-..3-
+words    BATH ~ the SNOW came IN SAT on the STAIRS it WON'T say WHOSE it IS you
 chime    ................|................|................|..........1'7---
 wall     D-------d.......|D-----------....|D...d.u.D.u.d.u.|D.u.D.u.D.......
 wall.2   D.u..uD...u.D.u.|D.u..uD...u.D.u.|D.u..uD...u.D.u.|D.u.D---........
@@ -155,31 +155,35 @@ ride     7...5...7...5...|%|%|................
 tamb     ....5.......5...|%|%|................
 crash    8...............|................|................|................
 
-# It has gone. Snow, one guitar with the arm down, and somebody who has worked it out. Hardly anything under them, so that what comes next has somewhere to come from.
+# It has gone. Snow, one guitar with the arm down, and somebody who has worked it out. A long time with nothing under them, each answer a little higher than the last, up to HALF.
 == bridge 1-4
-chords   Em7|Em7|G|Asus
-sing     ..1-3---2-5---2-|4---3-------....|..1-3---2-6---5-|3-----------....
-words    it ON ly KNOWS the ONE TUNE i've ON ly HEARD the HALF
+chords   Em7|Em7|Bm7|Bm7
+sing     ..1-3---2-5---2-|4---3-------....|3---5-3-6---....|3---5-3-1'--....
+words    it ON ly KNOWS the ONE TUNE GO ROUND a GAIN GO ROUND a GAIN
 wall     D-------d.......|D-------........|D-------d.......|D-------........
-kick     5.....4.........|%|%|4...............
-snare    ................|................|................|............6.8.
+kick     5.....4.........|%|%|%
+== bridge 5-8
+chords   G|G|G|Asus
+sing     ....3-5---3-2---|------------....|..3-5---3-1'--7-|2'--------------
+words    i'll MOVE the KERB i've ON ly HEARD the HALF
+wall     D-------d.......|D-------........|D-------d...d...|D-------d.d.D.D.
+bass     ................|................|4,------------..|5,----5,--5,5,5,
+kick     5.....4.........|%|5.....4.....4...|5...5...6.6.7.7.
+snare    ................|................|................|........4.5.6.8.
 
 # And here is the other half, once. The van's tune turned over: the same three notes to a step, only now it starts at the top and comes down. Everybody has it, and nobody has words for it. The second time it goes as high as
 # this song goes, then finds its way back to the line everybody knows. The drums, one blow a bar all song, are twice as fast.
 == half 1-4
 chords   G|D/F#|Em7|Bm7
+sing     --------........|................|................|................
 chime    3'--1'2'--1'7---|1'6-----..5-6-7-|1'--------..7-1'|2'--1'6-6-5-..1'
 lead     3'--1'2'--1'7---|1'6-----..5-6-7-|1'--------..7-1'|2'--1'6-6-5-..1'
-crowd    3---1-2---1-7,--|1-6,----..5,6,7,|1---------..7,1-|2---1-6,6,5,..1-
-crowd:   AH ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 wall     D.u.d.U.d.u.D.u.|%|%|D.u.d.U.d.u.D.u.
 wall.2   D...D.u...D.u.u.|%|%|D...D.u...D.D.u.
 bass     4,4,4,4,4,4,5,6,|3,3,3,3,3,3,5,3,|2,2,2,2,2,2,3,5,|6,6,6,6,6,6,7,1-
 kick     9.....7.8.7.....|%|%|9.....7.8.7...7.
 snare    ....9.......9...|%|%|....9.......9.6.
-hat      5.3.5.3.5.3.5.3.|%|%|%
 ride     7.5.7.5.7.5.7.5.|%|%|%
-tamb     ..5...5...5...5.|%|%|%
 crash    9...............|................|................|................
 == half 5-8
 chords   G|D/F#|Em7|A
@@ -192,19 +196,16 @@ wall.2   D...D.u...D.u.u.|%|%|D...D.u.D.D.....
 bass     4,4,4,4,4,4,5,6,|3,3,3,3,3,3,3,5,|2,2,2,2,2,2,3,4,|5,5,5,5,5,5,7,7,
 kick     9.....7.8.7.....|%|%|9.....7.9.9.....
 snare    ....9.......9...|%|%|....9...9.9.....
-hat      5.3.5.3.5.3.5.3.|%|%|%
 ride     7.5.7.5.7.5.7.5.|%|%|%
 tamb     ..5...5...5...5.|%|%|%
 crash    9...............|................|................|................
 
 # LEAVE. The note the van never gets to: she puts it there herself, low, and there is nobody else in the street.
-== again 1-4
-chords   D|Bm7|G|G
-sing     1-----------....|3---5-3-6---....|3---5-3-1'--....|..3-5-3-2'------
-words    LEAVE GO ROUND a GAIN GO ROUND a GAIN i'll MOVE the KERB
-wall     H---------------|D-------d.......|D-------d.......|D---------------
-bass     ................|6,------------..|4,------------..|4,------------..
-kick     ................|5.....4.........|%|................
+== again 1-2
+chords   D|D
+sing     1---------------|--------........
+words    LEAVE
+wall     H---------------|--------........
 
 # Streets away, in the wrong key. This time you know what that means.
 == back 1-4
@@ -228,6 +229,7 @@ crowd:   LEFT and LEFT and LEFT and LEFT and HERE you ARE
 tamb     ....5.......5...|%|%|%
 == c3 9-12 like wheel 1-4
 == c3 13-16 like wheel 1-4
+wall.2   H---------------|H---------------|H---------------|H---------------
 sing     6-----..1'7-5-5-|3-----..1'7-5-5-|2'----------....|..............1-
 words    LEAVE LOW er when you LEAVE LOW er when you LEAVE a
 
@@ -245,7 +247,8 @@ snare    ........9.......|................|................|................
 hat      5.3.5.3.5.3.5.3.|5.3.5.3.........|................|................
 crash    ................|................|8...............|................
 
-# It has stopped. The note in the crack between the two keys. The handbrake; the engine; the horn dies with it, and what is left is a small steel comb a foot away.
+# It has stopped, and the horn is still going, in the crack between the two keys. Handbrake. Somebody asks it something, straight and quietly, over the engine. The engine is switched off under the last word and takes the horn with it.
+# Nothing, for as long as it takes to notice. Then a small steel comb a foot away, saying as much of the line as it has.
 == stop 1-10
 chords   D|D|D|D|D|D|D|D|D|D
 chime    5---3-6---3-1'--|3-2'----..1'7-5-|3---............|................|................|..............3-|5---3-6---3-1'--|3-2'----..1'7-5-|3---........3-5-|1'--7-5-5-......
