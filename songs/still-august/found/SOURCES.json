@@ -1,0 +1,37 @@
+{
+ "bareB": {
+  "by": "SpliceSound",
+  "file": "bareB.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 369638",
+  "title": "01-30 Footsteps, Wood, Barefoot, Running 2.wav"
+ },
+ "dock": {
+  "by": "lwdickens",
+  "file": "dock.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 275252",
+  "title": "footsteps wooden dock low boomy.wav"
+ },
+ "dripB": {
+  "by": "jamesabels",
+  "file": "dripB.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 166959",
+  "title": "Multiple_Drips_004.wav"
+ },
+ "jumpB": {
+  "by": "yurkobb",
+  "file": "jumpB.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 280220",
+  "title": "jump-into-water-02.flac"
+ },
+ "splashE": {
+  "by": "ssierra1202",
+  "file": "splashE.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 391969",
+  "title": "splashes on pool"
+ }
+}

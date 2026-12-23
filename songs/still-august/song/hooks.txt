@@ -1,0 +1,53 @@
+scene It is the first cold night of October. One of them has just jumped off the end of a dock into a lake, and the water is still as warm as summer. The other one is standing on the dock with their shoes on. The one in the water is calling to them.
+bpm 84
+key Bb
+middle 58
+form call 9, sink 9, plain 9, rock 9, told 9, leap 9, slow 9, turn 9
+
+== call 1-9
+chords   Bb|Eb|Gm|F|Bb/D|Eb|Ebm|Bb|Bb
+sing     ..3-5-----------|..3-6-----------|5-3-5---3-2-1-2-|----1-..........|..3-5-----------|..3-6-----------|5-3-2-6b----5-3-|----------......|................
+words    come IN come IN it's still AU gust in the WA ter come IN come IN no bo dy's TOLD the LAKE
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== sink 1-9
+chords   Bb|Dm|Eb|Bb/D|Bb|Dm|Eb|Ebm|Bb
+sing     ..5-3-----------|..5-2-----------|..1-2-3---6---5-|3-2-3---1---....|..5-3-----------|..5-2-----------|..1-2-3-----5---|6b------5-3-1---|--------........
+words    come IN come IN it's still AU GUST in the ~ WA ter come IN come IN no bo dy's TOLD the ~ ~ LAKE
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== plain 1-9
+chords   Bb|Gm|Eb|F|Bb|Gm|Eb|Ebm|Bb
+sing     ..1-2---5-----3-|2-1-3---1-......|......3-6---5-3-|5-----2-........|..1-2---5-----3-|2-1-3---1-......|......3-6---5-3-|6b----5-3-......|................
+words    it's STILL AU gust in the WA ter no BO dy's told the LAKE it's STILL AU gust in the WA ter no BO dy's told the LAKE ~ 
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== rock 1-9
+chords   Bb|Bb/D|Eb|F|Gm|Bb/D|Eb|Eb/F|Bb
+sing     3-5-3-1-2---....|3-5-3-1-6---..5-|3---2-1---2-3---|2-----..........|3-5-3-1-2---....|3-5-3-1-6---..5-|3---2-1---2-1---|------..........|................
+words    come on in the WA come on in the WA it's STILL AU gust DOWN ~ HERE come on in the WA come on in the WA it's STILL AU gust DOWN HERE
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== told 1-9
+chords   Eb|Bb/D|Cm|Bb|Eb|Bb/D|Ebm|Ebm|Bb
+sing     ..3-5-6---5-3-2-|1---3-......1-2-|3---5-3-2---1---|................|..3-5-6---5-3-2-|1---3-......1-2-|6b--5---3b------|......1-2-......|3---------......
+words    it's still AU gust in the WA ter no bo dy's TOLD the LAKE it's still AU gust in the WA ter no bo dy's TOLD the LAKE come ON IN
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== leap 1-9
+chords   Bb|Ab|Eb|Bb|Bb|Ab|Ebm|F|Bb
+sing     1-5-----------..|1-7b----------..|6---5-3---5-3-1-|2-----1-........|1-5-----------..|1-7b----------..|6b--5-3b--5-3b1-|2---------......|1-----------....
+words    come IN come IN it's STILL AU gust in the WA ter come IN come IN no BO dy's told the LAKE ~ ~
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== slow 1-9
+chords   Eb|Bb/D|Gm|F|Eb|Bb/D|Ebm|Bb|Bb
+sing     ......1-6-------|5---3-2-1-2-----|1-....1-5---5---|3-----2-1-------|......1-6-------|5---3-2-1-5-----|5-....5-6b--5---|3-----2-1-------|................
+words    it's STILL AU gust in the WA ter no BO dy's TOLD the LAKE it's STILL AU gust in the WA ter no BO dy's TOLD the LAKE
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
+
+== turn 1-9
+chords   Gm|Eb|Bb|F|Gm|Eb|Ebm|Bb|Bb
+sing     ..5-3---..5-2---|..5-1-----2-3-5-|----3-2---3-1---|....2-----......|..5-3---..5-2---|..5-1-----2-3-6-|--5-3b--2-5-3---|--..............|................
+words    come IN come IN come IN it's still AU gust in the WA ter come IN come IN come IN no bo dy's ~ TOLD the LAKE ~
+strum    D...d...D...d.u.|%|%|%|%|%|%|%|%
