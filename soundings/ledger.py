@@ -30,6 +30,7 @@ def clear():
 def save(name):
     p = BUILD / "notes" / f"{name}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
+    p.unlink(missing_ok=True)  # it may be a link into another copy of the song
     p.write_text(json.dumps(_rows))
 
 
