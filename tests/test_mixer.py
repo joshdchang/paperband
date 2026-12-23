@@ -84,3 +84,11 @@ def test_names_that_do_not_exist_are_said(mix):
         mix(plan=dict(low=dict(chorus=0)))
     with pytest.raises(AssertionError, match="bus the desk does not"):
         mix(plan=dict(brass=dict(v1=0)))
+
+
+def test_a_fader_keeps_the_songs_own_time_when_only_a_part_is_mixed(mix):
+    d = mix()
+    a = SONG.edges("c1")[0]
+    whole = d.fader([a + 1, a + 1.5], [1, 0])
+    d.skip = round(a * SR) // d.grid * d.grid
+    assert np.allclose(d.fader([a + 1, a + 1.5], [1, 0])[: SR], whole[d.skip: d.skip + SR], atol=1e-4)

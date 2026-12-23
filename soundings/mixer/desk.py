@@ -126,6 +126,10 @@ class Desk(Console):
             out = np.minimum(out, self.line([a - .02, a + .03, z, z + .008], [1, 0, 0, 1]))
         return out
 
+    def fader(self, t, v):
+        """A hand on a fader, for treat(): values at seconds of the whole song, whichever part of it is being mixed, straight lines between. x["choir"] *= d.fader([a, a + .1], [1, 0])"""
+        return self.curve(self.line(np.asarray(t, float) - self.skip / SR, v))
+
     def there(self, row):
         """1, and 0 wherever a bus has no line in the plan: what it last played gets a third of a second to ring out, and it is back before its first hit, which is never quite on the beat."""
         out, since = np.ones(len(self.clock)), None
