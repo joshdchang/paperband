@@ -92,3 +92,10 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 - The snare with a body (`weight=8, flams=.4`, from the instruments lane): a listener couldn't tell the two mixes apart. It stays, because it was right alone.
 - **Fifth listen to the middle**: 8, would replay everything. The picked guitar and "the drop" after it, again not to be touched.
 
+- **The ending, last listen, three versions side by side: the new one first**, 80% sure, 8.5: "I felt a real pang here. The little hum later makes it feel as if something of the singer has been left behind." The first one second (8, its answer "a bit like a cartoon creature"), the straight one third (7).
+  It asked for a second more of quiet at the end; that was the clip, which stopped before the song did.
+
+## Still weak after turn two
+
+- Every listener says the voice, alone, is a flute, a horn or a synth: the same roundness on every note, no mouth closing, no breath taken. In verse one it is "cute". The shape of the phrases is what they believe.
+- The drums are "very regular", and the loud middle of the half still crowds its own tune a little.
