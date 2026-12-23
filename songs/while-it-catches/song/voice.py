@@ -103,6 +103,11 @@ def has(who, rows):
         return silence(s.N)
     if who == "felt":
         return even(one(even(struck(rows, close=.7), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
+    if who in ("wood", "cloth"):  # one voice made of two: fingers start the word, and a bar holds the vowel on, underneath
+        front = struck(rows, "guitar", seed=5) if who == "wood" else struck(rows, close=.7)
+        held = [[q for q in r if q[2] > .45] for r in rows]
+        under = steel([r for r in held if r], bright=.6, bar=.1, reach=.3, hide=.92)
+        return even(one(even(front, rows) + .55 * even(under, rows)), rows)
     if who == "steel":
         return even(one(steel(rows)), rows)
     raise ValueError(who)
