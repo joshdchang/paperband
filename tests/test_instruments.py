@@ -56,3 +56,12 @@ def test_two_notes_at_once_are_two_strings():
     assert sorted(s for _, s in fingering(chord, STANDARD)) == [0, 1, 2, 3, 4, 5]
     with pytest.raises(ValueError, match="no string left"):
         fingering([*chord, (0., 45, 1., .5)], STANDARD)
+
+
+def test_a_recording_that_clicks_is_left_out_once(monkeypatch):
+    """The electric bass's lowest notes come from two frets up, slowed: once, also when two frets up is one of the low ones."""
+    from soundings.instruments import keys
+    asked, recorded = [], keys.recorded
+    monkeypatch.setattr(keys, "recorded", lambda name, notes, *rest: (asked.extend(n[1] for n in notes), recorded(name, notes, *rest))[1])
+    keys.play("bass_electric", [(0, 27, .3, .6), (.4, 33, .3, .6)], 1)
+    assert sorted(asked) == [29, 33]

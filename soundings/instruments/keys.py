@@ -203,19 +203,25 @@ def sub(notes, seconds, seed=0):
     return fade(out, 0, .02)
 
 
-def play(name, notes, seconds, seed=0):
+def recorded(name, notes, seconds, seed=0):
     """Every note from the nearest recording as loud, in turn where there are several, two layers together near a border."""
-    rng, voice = np.random.default_rng(seed), VOICES[name]
+    rng = np.random.default_rng(seed)
     turns = defaultdict(lambda: int(rng.integers(4)))
     out = np.zeros((int(round(seconds * SR)), 2), "f")
-    for when, midi, duration, velocity in sorted(n for n in notes if n[1] >= voice.clicks):
+    for when, midi, duration, velocity in sorted(notes):
         turns[midi] += 1
         y, lead = note(name, midi, duration, float(np.clip(velocity, 0.02, 1)), turns[midi])
         add(out, y, when - lead)
-    fade(out, 0, .02)
+    return fade(out, 0, .02)
+
+
+def play(name, notes, seconds, seed=0):
+    """The notes as recorded; those whose recordings click, once from two frets up, slowed."""
+    clicks = VOICES[name].clicks
+    out = recorded(name, [n for n in notes if n[1] >= clicks], seconds, seed)
     slow = 2 ** (-2 / 12)
-    for i, (when, midi, duration, velocity) in enumerate(n for n in notes if n[1] < voice.clicks):
-        y = play(name, [(.02, midi + 2, duration * slow, velocity)], duration * slow + .4, seed + i)
+    for i, (when, midi, duration, velocity) in enumerate(n for n in notes if n[1] < clicks):
+        y = recorded(name, [(.02, midi + 2, duration * slow, velocity)], duration * slow + .4, seed + i)
         k = np.arange(0, len(y) - 1, slow)
         put(out, np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f"), when - .02 / slow)
     return out
