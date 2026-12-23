@@ -39,6 +39,12 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 - "Whose coat is that" went, because One House to the Left owns that line; "Those are not boots" is what somebody in a barn says to dancing shoes. "Put your ear on her side" became "Lay your head on her side", which is how people milk.
 - The machines are switched off, one at a time, while she asks what was playing, and on again behind the two of them.
 
+- Turn two. The rise is made of the barn, not of a synthesiser's noise: the machines come back one stall at a time, somebody opens up the pump so that the note it has hummed all night climbs from C to G, one valve is worked by hand faster and faster (the roll), and then two bars of nearly nothing: "Go to bed." "No." The floor lands on LOUD at 2:30.8.
+- Whole supersaw chords are nowhere before that second. Eight bars of nobody talking after it ("sky"): the beam plays the tune and the steel goes a third over it like a second singer.
+- The steel fills the holes she leaves and is never under a word.
+- She is dry until "still last night on you": notes clipped, hit straight. From there she holds them.
+- The last question falls instead of rising: she already knows.
+
 ## The hook
 
 | Round | Listener | Order | What was said, and what I did |

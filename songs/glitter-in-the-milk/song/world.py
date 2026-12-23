@@ -13,6 +13,10 @@ BEAT = lambda bar, q=0.0: 4 * bar + q
 KNOCKS, WOOD = (.095, .43, .775, 1.11), 1.43
 
 
+# somebody opens the pump up while the machines come back on: from the C it has hummed all night to a G, and it stays there through "Go to bed. No."
+REV = [(s.at(S("rise")), 0), (s.at(S("rise") + 4), 2.2), (s.at(S("bed")), 7), (s.at(S("c3")) - .02, 7), (s.at(S("c3")) + .5, 0)] if "rise" in s.form else None
+
+
 def door():
     """The big door on its rail, thrown from inside: it rolls, and it stops against its post on the first beat."""
     out, want = silence(s.N), s.at(0, 0)
@@ -31,13 +35,14 @@ def door():
     return out + .7 * room(out, 2.2, 1.3, 3200)
 
 
-HOW = dict(air=.9, bar=0, iron=2.0, tone=.6, body=.35)
+LATCHES = (.62, 4.06, 4.885, 6.295, 6.8, 7.145, 9.06, 12.635, 14.295, 17.16, 22.775, 24.22, 24.595, 27.43, 27.725, 28.515)  # iron latches on a wooden case, thrown one after the other
+HOW = dict(air=.7, bar=0, iron=1.0, tone=.6, body=.3, dry=1.3, sung=.55)
 
 
 def stalls():
     """Switched on slowly at first and then as fast as you can walk. Off again so that she can hear what is being hummed; on again behind the two of them."""
     on, low = [0, 2, 4, 6, 7, 8, 9, 10], [m - 12 for m in ROW]
-    play = lambda a, z, seed: milking.stalls(s, low, a, z, path("knocks"), KNOCKS, seed, lean={0: -2, 1: -.5, 3: 1.5, 6: 1.5}, far=.8, **HOW)
+    play = lambda a, z, seed: milking.stalls(s, low, a, z, path("latches"), LATCHES, seed, each=2, lean={0: -2, 1: -.5, 3: 1.5, 6: 1.5}, far=.8, **HOW)
     end = S("off") if "off" in s.form else s.total
     last = [BEAT(end + 3, 2), BEAT(end + 3), BEAT(end + 2, 2), BEAT(end + 2), BEAT(end + 1, 2), BEAT(end + 1), BEAT(end, 2), BEAT(end)]
     if "ask" not in s.form:
@@ -46,10 +51,23 @@ def stalls():
     return play(on, [quiet + 2 * (7 - j) + 2 for j in range(8)], 3) + play([again + 2 * j for j in range(8)], last, 4)
 
 
+def hurry():
+    """The roll before the last chorus is one of the valves worked by hand: on the beat, then twice, then four times, and climbing."""
+    if "rise" not in s.form:
+        return silence(s.N)
+    b, rows = S("rise"), []
+    for bar in range(3, 8):
+        n = (0, 0, 0, 4, 4, 8, 8, 16)[bar]
+        for k in range(n):
+            u = (bar - 3 + k / n) / 5
+            rows.append((s.at(b + bar, 4 * k / n), 55 + round(12 * u), .35 + .65 * u - (.12 if k % 2 else 0)))
+    return milking.hurry(s, rows, path("latches"), LATCHES[:6], **HOW)
+
+
 def pump():
     """It starts with the switch and it stops in the last bars, and what it does to the ear when it stops is the point of it."""
     cut = s.at(S("off") + 4) if "off" in s.form else s.N / SR - 1
-    return milking.pump(s, path("fridge"), s.at(0, 0), cut, note=36, up=2.0, down=2.6)
+    return milking.pump(s, path("fridge"), s.at(0, 0), cut, note=36, up=2.0, down=2.6, rev=REV)
 
 
 def bottle():
@@ -61,4 +79,4 @@ def bottle():
     return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 7, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75)
 
 
-PLAYERS = dict(bottle=bottle, door=door, stalls=stalls, pump=pump)
+PLAYERS = dict(hurry=hurry, bottle=bottle, door=door, stalls=stalls, pump=pump)

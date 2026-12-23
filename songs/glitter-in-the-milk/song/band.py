@@ -48,9 +48,50 @@ def asks(bar, hard=.9):
     return grip(bar - 1, 3.0, [[(0, 67), (.5, 69)]], 1.0, .6 * hard) + grip(bar, 0.0, [[(0, 57)], [(0, 64)], [(0, 69), (.7, 72)]], 3.7, hard)
 
 
+def fill(bar, beat, low, high, beats=1.8, hard=.55):
+    """Two strings in the hole she leaves, sixths and thirds the way players have them: picked, slid, and let go before she comes back."""
+    n = len(low)
+    each = beats / n
+    out = []
+    for j, (a, b) in enumerate(zip(low, high)):
+        path = lambda x: [(0, x[0]), (.16, x[1])] if isinstance(x, tuple) else [(0, x)]
+        out += grip(bar, beat + j * each, [path(a), path(b)], each * (.96 if j < n - 1 else 1.25), hard * (.85 + .15 * (j == n - 1)))
+    return out
+
+
+def fills():
+    """Where she stops, it answers. Never under a word."""
+    r = []
+    if "v1" in s.form:
+        b = S("v1")
+        r += fill(b + 1, 0.25, [(62, 64), 67], [(71, 72), 76], 1.5) + fill(b + 3, .25, [(65, 64), 60], [(74, 72), 69], 1.5, .5) + fill(b + 4, 2.75, [(64, 62), 60, (57, 60)], [(72, 71), 69, (67, 69)], 1.5, .5) + fill(b + 7, .75, [59, (60, 62)], [67, (69, 71)], 2.2, .6)
+    if "pre1" in s.form:
+        b = S("pre1")
+        r += fill(b + 1, 1.75, [(62, 64), 60], [(71, 72), 67], 1.4, .45) + fill(b + 3, .5, [62, (65, 67)], [71, (74, 76)], 2.0, .65)
+    for k in ("c1", "c2", "c3"):
+        if k in s.form:
+            b, v = S(k), .75 if k == "c3" else .6
+            r += fill(b + 1, 2.25, [(65, 69), 65], [(77, 81), 77], 2.0, v) + fill(b + 7, 1.75, [(65, 67), 62], [(74, 76), 71], 1.6, v)
+    if "v2" in s.form:
+        b = S("v2")
+        r += fill(b + 1, .25, [(65, 64), 60], [(74, 72), 69], 1.5) + fill(b + 3, .5, [60, (62, 64), 67], [69, (71, 72), 76], 2.6, .55)
+    if "pre2" in s.form:
+        b = S("pre2")
+        r += fill(b + 1, .5, [(62, 64), 60], [(71, 72), 67], 1.8, .5) + fill(b + 3, .75, [62, (65, 67)], [71, (74, 76)], 1.9, .65)
+    return r
+
+
+def over(b, hard=1.0):
+    """The second singer: the floor's tune is under it, and it leans a third above, and at the end goes where the tune can't."""
+    r = grip(b - 1, 3.0, [[(0, 64), (.4, 67)], [(0, 71), (.4, 72)]], 1.0, .7 * hard) + grip(b, 0, [[(0, 67), (.35, 69)], [(0, 74), (.35, 76)]], 2.9, hard) + grip(b, 3, [[(0, 69)], [(0, 76)]], .9, .7 * hard)
+    r += grip(b + 1, 0, [[(0, 69), (.4, 72)], [(0, 77), (.4, 81)]], 2.4, hard) + grip(b + 1, 2.5, [[(0, 72), (.25, 69)], [(0, 81), (.25, 77)]], 1.4, .8 * hard)
+    r += grip(b + 2, 0, [[(0, 69), (.3, 72)], [(0, 77), (.3, 79)]], 1.9, .95 * hard) + grip(b + 2, 2, [[(0, 67)], [(0, 76)]], 1.4, .8 * hard) + grip(b + 2, 3.5, [[(0, 65), (.3, 67)], [(0, 74), (.3, 76)]], .5, .7 * hard)
+    return r + grip(b + 3, 0, [[(0, 67), (.4, 65)], [(0, 76), (.4, 74)]], 1.9, .9 * hard) + grip(b + 3, 2, [[(0, 62), (.5, 67)], [(0, 71), (.5, 76)]], 1.8, .85 * hard)
+
+
 def steel():
     """It has the tune before she does, because it is what the one who came in was humming. In the first chorus it asks the question she leaves out. In the last bars it starts to, and lets go."""
-    form, r = s.form, []
+    form, r = s.form, fills()
     if "lean" in form:
         r += call(S("lean"))
     if "floor" in form:
@@ -71,6 +112,9 @@ def steel():
         r += grip(b + 4, 0.0, [[(0, 57)], [(0, 64)], [(0, 69), (1.2, 72)]], 7.0, .5) + grip(b + 6, 0.0, [[(0, 55), (2, 59)], [(0, 62)], [(0, 71), (2.0, 74)]], 7.6, .8)
     if "c3" in form:
         r += asks(S("c3") + 5, 1.0)
+    if "sky" in form:
+        b = S("sky")
+        r += call(b, 1.0) + over(b + 4)
     if "off" in form:
         b = S("off")
         r += grip(b + 1, 2.0, [[(0, 55)], [(0, 60)], [(0, 67), (.7, 69)]], 2.2, .5) + grip(b + 2, .2, [[(0, 57), (1.4, 55)], [(0, 64)], [(0, 69), (1.4, 72)]], 6.5, .55)
@@ -78,7 +122,7 @@ def steel():
     return p.side(pedalsteel.play(s.N, strings, 5, **HANDS), .1)
 
 
-HANDS = dict(slow=.23, bright=.8, grow=.4)
+HANDS = dict(slow=.23, bright=1.25, grow=.12, hide=.5, hold=8, click=2.2, rock=.16, wet=.6)  # the pick is what says steel once a band is round it; held level it is a reed
 
 
 def between():
@@ -91,7 +135,11 @@ def between():
 def opened(a, z):
     """One hand on one filter, all song: (seconds, 0-1)."""
     n = s.N / SR
-    return [(0, a), (n * .45, a + .5 * (z - a)), (n * .85, z), (n, z)]
+    if "c3" not in s.form:
+        return [(0, a), (n, z)]
+    t = lambda k: s.at(S(k))
+    m = a + .45 * (z - a)
+    return [(0, a), (t("ask"), m), (t("rise"), a * .6), (t("rise") + .5 * (t("bed") - t("rise")), m), (t("bed") - .05, min(1, z + .12)), (t("bed") + .3, a), (t("c3") - .02, a), (t("c3") + .02, z), (n, z)]
 
 
 def row():
@@ -113,21 +161,46 @@ def pad():
     for b in range(s.total):
         if s.section(b) in (("c4", 6), ("c4", 7)):  # what is left before the switch-off is the machines' own figure
             continue
-        if s.section(b)[0] in ("floor", "c1", "go", "c2", "rise", "c3", "c4"):
+        if s.section(b)[0] in ("floor", "c1", "go", "c2", "rise", "c3", "sky", "c4"):
             low, tones = s.chord(b)
             notes += [(s.at(b), m + 12 * (m < 60), s.long(b, 0, 4) * .985, .62) for m in tones]
     y = keys("synth", notes, s.N / SR, patch="glitter", who="pad", knob=opened(.2, .72), gate=synth.steps(s, "7-.8-.6.8-.7-.6."))
     return y
 
 
+def saws():
+    """Hands up: whole chords, wide, from the bottom of the piano to the top, leaning back from every kick. They are nowhere in the song until the last word of the breakdown."""
+    notes = []
+    for b in range(s.total):
+        k, i = s.section(b)
+        if k in ("c3", "sky", "c4") and not (k == "c4" and i > 5):
+            low, tones = s.chord(b)
+            up = sorted({m + 12 * o for m in tones for o in (0, 1)})
+            notes += [(s.at(b), low + 12, s.long(b, 0, 4) * .99, .7), (s.at(b), low + 19, s.long(b, 0, 4) * .99, .6)] + [(s.at(b), m, s.long(b, 0, 4) * .99, .85) for m in up if m < 82]
+    y = keys("synth", notes, s.N / SR, patch="glitter", who="saws", knob=[(0, .62)], voices=12)
+    return synth.breathe(y, [s.at(e.bar, e.beat) for e in page.events("kick") if int(e.what) > 8], 13, .27)
+
+
+def sparks():
+    """Glitter: the machines' three loud notes, two octaves up and thrown from side to side. A few in the second chorus, all of it at the end."""
+    notes = []
+    for b in range(s.total):
+        k, i = s.section(b)
+        if k in ("c1", "c2", "c3", "sky", "c4") and not (k == "c4" and i > 5):
+            up = [m + 24 for m in s.chord(b)[1]]
+            for j, q in enumerate((0, 3, 6, 8, 11, 14)):
+                notes.append((s.at(b, q / 4), up[(0, 2, 1, 3, 2, 1)[j]], s.long(b, 0, .3), .8 if q in (0, 6, 14) else .6))
+    y = keys("synth", notes, s.N / SR, patch="pluck", who="sparks", knob=[(0, .8)], low=700)
+    return .7 * y + synth.echo(y, s.long(0, 0, .75), again=.5, level=-4, dark=9000, low=900)
+
+
 def beam():
     """The same tune as the steel, on the thing that plays it in the room they came from. Only where nobody sings."""
     rows = []
-    for k in ("go",):
-        if k in s.form:
-            b = S(k)
+    for b, k in [(S("go"), 1)] * ("go" in s.form) + [(S("sky"), 1), (S("sky") + 4, 1)] * ("sky" in s.form):
+        if k:
             rows += [(b - 1, 3, 67, .5), (b - 1, 3.5, 69, .5), (b, 0, 72, 3), (b, 3, 67, .5), (b, 3.5, 69, .5), (b + 1, 0, 74, 3.6), (b + 2, .5, 76, 1.5), (b + 2, 2, 72, 1.5), (b + 2, 3.5, 69, .5), (b + 3, 0, 71, 2.4)]
-    return keys("synth", [(s.at(b, q), m, s.long(b, q, d) * 1.01, .8) for b, q, m, d in rows], s.N / SR, patch="beam", who="beam", knob=opened(.3, .7))
+    return keys("synth", [(s.at(b, q), m - 12 * (b < S("ask") if "ask" in s.form else 0), s.long(b, q, d) * 1.01, .8) for b, q, m, d in rows], s.N / SR, patch="beam", who="beam", knob=opened(.3, .7))
 
 
 def twelve():
@@ -153,4 +226,4 @@ def thump():
     return out
 
 
-PLAYERS = dict(fingers=fingers, strum=strum, steel=steel, between=between, row=row, drums=drums, thump=thump, pad=pad, beam=beam, twelve=twelve)
+PLAYERS = dict(fingers=fingers, strum=strum, steel=steel, between=between, row=row, drums=drums, thump=thump, pad=pad, saws=saws, sparks=sparks, beam=beam, twelve=twelve)
