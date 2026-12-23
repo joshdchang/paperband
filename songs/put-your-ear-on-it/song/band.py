@@ -44,13 +44,13 @@ def glass():
     a = _ice(keys("synth", row, p.secs(s), seed=5, who="glass", patch="glass"), 16)
     c = keys("synth", row, p.secs(s), seed=6, who="glass", patch="beam")
     b = ice.voice(s, row, metres=22, tilt=1.5, odd=.5, seed=7, quiver=(.07, 5), fade=.16, attack=.007)
-    return a / (a.std() + 1e-9) * .035 + c / (c.std() + 1e-9) * .04 + b / (b.std() + 1e-9) * .028
+    return a / (a.std() + 1e-9) * .035 + c / (c.std() + 1e-9) * .012 + b / (b.std() + 1e-9) * .028
 
 
 def arp():
     """The machine learns what the guitar has been picking and plays it in sixteenths. On the page 1 to 4 are the chord from the bottom and 5 to 8 the same an octave up. It comes in shut under "take your hat off", and somebody opens it."""
     at = lambda k, bar=0: s.at(s.S(k, bar), 0)
-    hand = [(0, .16), (at("pre1", 2), .16), (at("h1"), .5), (at("h1", 1), .62), (at("after1"), .6), (at("after1", 3), .78), (at("v2"), .3), (at("v2", 8), .26), (at("h2"), .62), (at("h2", 7), .7), (at("after2", 1), .74), (at("bridge"), .16),
+    hand = [(0, .16), (at("pre1", 2), .16), (at("h1"), .5), (at("h1", 1), .62), (at("after1"), .6), (at("after1", 3), .78), (at("v2"), .3), (at("v2", 8), .26), (at("h2"), .62), (at("bridge"), .16),
             (at("bridge", 7), .16), (at("h3"), .2), (at("h3", 3), .26), (at("h3", 4), .68), (at("h3", 11), .84), (at("end"), .84)]
     row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (0 if int(e.what) < 5 else 12), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
     row += [(a, n + 12, d, v * .6) for a, n, d, v in row if a >= at("h3", 4) - .01]  # an octave on top, the last time only
@@ -84,7 +84,7 @@ def _mono(name, a, long):
     return y / np.abs(y).max()
 
 
-REAL = dict(snare=([_mono("field1", a, .22) for a in (.955, 12.76, 3.17, 8.68)], .5), split=([_mono("field1", a, .16) for a in (3.45, 4.05, 10.575, 13.12)], .8),
+REAL = dict(snare=([_mono("field1", a, .22) for a in (.955, 12.76, 3.17, 8.68)], .2), split=([_mono("field1", a, .16) for a in (3.45, 4.05, 10.575, 13.12)], .35),
             kick=([_mono("crack1", .0, .2)], .12), tick=([_mono("field1", a, .06) for a in (.965, 8.69, 10.585, 4.06, 13.13)], .7))
 
 

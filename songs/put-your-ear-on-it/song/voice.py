@@ -17,10 +17,10 @@ class Person(Gestures):
     """His movements, and on top of them the thing a listener missed (it was "a flute" to five of them): no two notes begin alike. Straight in, scooped from under, leaned on, or out of a breath;
     a long one thins or blooms, not both; the shake comes in the last third and only sometimes; a little word is let go of early."""
 
-    WAYS = dict(straight=.34, scoop=.26, lean=.22, breath=.18)
+    WAYS = dict(straight=.52, scoop=.1, lean=.24, breath=.14)
 
     def perform(self, lines, begin, seconds, seed, late=0.0, **rules):
-        b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3))  # the vowels have to be told apart
+        b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3, much=.55))  # the vowels have to be told apart
         rng = np.random.default_rng(seed + 77 + int(begin))
         t = np.arange(len(b.pitch)) / RATE + begin - late
         f, e, lips, shape, airy = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.shape.copy(), b.airy.copy()
@@ -60,9 +60,9 @@ class Person(Gestures):
                         e *= 1 - on * .62 * up((x - .15) / .85)
                         shape *= (1 - (on * .14 * up((x - .2) / .8) * (1 - up((x - 1) / .1))))[:, None] ** np.array([1, .4, 0])
                         airy = np.maximum(airy, on * .7 * up((x - .5) / .5) * (u < d + .2))
-                    if d > .8 and rng.random() < .45:
+                    if d > .8 and rng.random() < .3:
                         f += on * up((x - .66) / .16) * up((d + .03 - u) / .1) * rng.uniform(.12, .24) * np.sin(2 * np.pi * (rng.uniform(4.5, 5.2) * u + rng.uniform(.1, .5) * np.maximum(u - .6 * d, 0) ** 2 + .12 * np.sin(2.1 * u + j)))
-                if end and rng.random() < .45:
+                if end and rng.random() < .18:
                     f -= near * rng.uniform(.8, 2) * up((u - d + .1) / .16)
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 

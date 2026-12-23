@@ -42,7 +42,7 @@ def splinters():
 
 
 def runs():
-    """The lake breaking, close. Before anybody has said anything it goes the whole way across, past your feet; two more answer from further out, in time. Once more under "that's the good noise", and in every hole the band leaves for "holding"."""
+    """The lake breaking, close. Before anybody has said anything it goes the whole way across, past your feet; two more answer from further out, in time. Once more under "that's the good noise"."""
     out = silence(s.N)
 
     def crack(bar, beat, loud, way=1, top=None, **how):
@@ -56,8 +56,8 @@ def runs():
     for i, (b, q, *_, v) in enumerate(mine):
         crack(b, q, .15 * v ** 1.3, way=(-1, 1)[i % 2], top=3200, seed=4 + 7 * i, seconds=(.4, .3, .22)[i], width=170, near=55, deep=1.5, after=1.6)
     crack(S("pre1"), 0, .2, way=-1, seed=3, seconds=.7, width=300, deep=1.6)
-    for i, k in enumerate(("h1", "h2")):
-        crack(S(k, 7), 0, .17, way=(1, -1)[i], seed=31 + i, seconds=.5, width=260, near=20, deep=1.5, after=1.4)
+    # what comes back for "holding", the first time: low, and from the other side of the lake. The second time nothing does, and nobody says so
+    crack(S("h1", 7), 0, .1, top=420, seed=31, seconds=.5, width=200, near=60, deep=2.2, after=1.8)
     return out
 
 

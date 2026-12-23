@@ -9,21 +9,21 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=dict(kick=0, snare=-3.5, tick=-9, split=-6, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
+BUS = dict(drums=dict(kick=0, snare=-4.5, tick=-5, split=-9, tom=-3), far=dict(pew=-3), bass=dict(bass=0), steel=dict(fingers=0), glass=dict(glass=0), arp=dict(arp=0), drip=dict(drip=0), moan=dict(moan=0), other=dict(two=0), voice=dict(lead=0), air=dict(steps=-12.5, runs=16, lake=-8, night=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
-    drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, after2=6, h3=8, end=(-3, -8)),
-    far=dict(ice=2, cabin=-2, v1=-4, v2=-2, end=(-3, -10)),
-    bass=dict(h1=5.5, after1=6, v2=2, h2=6, after2=5, h3=6.5),
-    steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-8, after1=-8, v2=-4, h2=-9, after2=-9, bridge=-3, h3=-8, end=(-1, -2)),
-    glass=dict(h1=-5, after1=1, h2=-5, after2=1, h3=-4),
-    arp=dict(pre1=(-16, -8), h1=-.5, after1=1, v2=-9, h2=-1.5, after2=1, h3=(-6, 1)),
+    drums=dict(ice=-5, cabin=-6, v1=-5, pre1=(-4, 2), h1=7, after1=7, v2=(3, 4), h2=7.5, h3=8, end=(-3, -8)),
+    far=dict(ice=2, cabin=-6, v1=-7, v2=-5, end=(-3, -10)),
+    bass=dict(h1=5.5, after1=6, v2=2, h2=6, h3=6.5),
+    steel=dict(ice=-1, cabin=1, v1=-3, pre1=-3, h1=-8, after1=2, v2=-4, h2=-9, bridge=-3, h3=-8, end=(-1, -2)),
+    glass=dict(h1=-5, after1=-4, h2=-5, h3=-4),
+    arp=dict(pre1=(-16, -8), h1=-.5, after1=-1.5, v2=-9, h2=-1.5, h3=(-6, 1)),
     drip=dict(v2=-9, h2=-8, h3=-7),
-    moan=dict(v1=-13, pre1=-10, h1=-5, after1=-5, v2=-9, h2=-4, after2=-6, bridge=(-8, -4), h3=-3, end=-10),
+    moan=dict(v1=-13, pre1=-10, h1=-5, after1=-5, v2=-9, h2=-4, bridge=(-8, -4), h3=-3, end=-10),
     other=dict(bridge=-5, h3=-4))
 SING = dict(v1=1.5, pre1=2, h1=5, v2=3, h2=5.5, bridge=1.5, h3=6, end=.5)
 FADE = dict(v1=-.5, end=-1)
-TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 2.5, .8), shelf(6500, 2)), two=lambda y: fx(y, bell(300, -3, .7), bell(2400, 2, .7)), fingers=lambda y: fx(y, bell(98, -5, 1.4), bell(250, -2), shelf(5000, 1.5)))
+TONE = USUAL["tone"] | dict(snare=lambda y: fx(y, shelf(3200, -2.5)), lead=lambda y: fx(y, bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 2.5, .8), shelf(6500, 2)), two=lambda y: fx(y, bell(300, -3, .7), bell(2400, 2, .7)), fingers=lambda y: fx(y, bell(98, -5, 1.4), bell(250, -2), shelf(5000, 1.5)))
 
 
 def treat(x, d):
