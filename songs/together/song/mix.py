@@ -51,6 +51,10 @@ def treat(x, d):
     for k, much in dict(crowd=-9, squeeze=4, harp=4).items():
         if k in x:
             x[k] = x[k] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in his], [0, much, much, much if much > 0 else 0])))
+    if "crowd" in x:  # a choir behind a guitar tells people what to feel: far off, until the tune is his
+        x["crowd"] = x["crowd"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 11), 2), at(S("c3", 12)))], [-12, 0])))
+    if "harp" in x:
+        x["harp"] = x["harp"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 9), 3), at(S("c3", 10)))], [0, 11, 11, 0])))
     opens(d, x, "harp", [(at(S("v1")), 0), (at(S("v1", 4)), .15), (at(S("lift1")), .45), (at(S("c1")), 1), *gone, *home[1:]])
     opens(d, x, "squeeze", [(at(S("v1", 4)), 0), (at(S("lift1")), .6), (at(S("lift1", 2)), 1), *home])
     opens(d, x, "horns", [(at(S("c1")), .5), (at(S("c1", 4)), 1), *home])

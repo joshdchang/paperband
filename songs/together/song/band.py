@@ -29,7 +29,7 @@ def piano():
 
 
 def harp():
-    far = of("open", "spin", "home") | {b for b in of("v1") if b < s.S("v1", 4)}  # behind a wall he can be up there; in the room that is a whistle, and he plays the low end
+    far = of("open", "spin", "home") | {b for b in of("v1") if b < s.S("v1", 4)} | {s.S("c3", 8), s.S("c3", 9)}  # behind a wall he can be up there; in the room that is a whistle, and he plays the low end
     return keys("harmonica", sec([(b, q, m - 12 * (b not in far), d, v) for b, q, m, d, v in page.notes("harp", 74, .7)]), T, 4)
 
 
