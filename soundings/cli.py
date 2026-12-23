@@ -312,7 +312,14 @@ def setup(args):
     subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "native", check=True, timeout=600)
     engine.library()
     print("engine: built")
-    for what, there in (("ffmpeg", shutil.which("ffmpeg")), ("banks (soundings banks get)", (BANKS / "band/kick_soft/index.json").exists()), ("listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)", (MODELS / "hf").exists()), ("a singer with words (soundings sing setup, 1.5 GB)", person.here()), ("page pictures: agent-browser", shutil.which("agent-browser"))):
+    needed = {
+        "ffmpeg": shutil.which("ffmpeg"),
+        "banks (soundings banks get)": (BANKS / "band/kick_soft/index.json").exists(),
+        "somebody to sing the words (soundings sing setup, 1.5 GB)": person.here(),
+        "somebody to say the words (python -m soundings.voice.whisper, 90 MB)": (MODELS / "kokoro/model_quantized.onnx").exists(),
+        "listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)": (MODELS / "hf").exists(),
+        "page pictures: agent-browser": shutil.which("agent-browser")}
+    for what, there in needed.items():
         print(("have     " if there else "missing  ") + what)
     return 0
 
