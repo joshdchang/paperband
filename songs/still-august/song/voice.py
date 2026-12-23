@@ -1,13 +1,14 @@
-"""Who carries the tune, until Josh sings it: three players heard as one person, saying the words on the page and not only the notes.
+"""Who carries the tune, until Josh sings it: instruments heard as one person, saying the words on the page and not only the notes.
 
-She is in the water, talking up at somebody on a dock. Talking (verses): a felt piano, near, says every word, and an octave under it a cello grows out of the ones that are held. Calling (choruses): a pedal steel,
-every word picked where it is, with that cello coming up under the long ones. Right down (the bridge) the piano begins it alone and the cello comes to it.
+She is in the water, talking up at somebody on a dock. It is one pedal steel all through. Talking (verses and the bridge) it is low and near, a felt piano starting every word (soundings/voice/told.py). Calling (choruses) it is
+an octave higher, every word picked where it is, with a cello coming up under the long ones. "A definite singer", a listener said of the calling; three polite players sharing the verse were nobody.
 All of it is one stem, lead, on the voice bus: without it there is a hole the size of one voice, and nobody in the band has her line."""
 import numpy as np
 
 from soundings import SR, instruments, ledger
 from soundings.instruments.bowed import bow_take
 from soundings.sound import band, bell, comp, db, fx, put, render_voice, room, shelf, silence, trim
+from soundings.voice.told import told
 from .score import SCORE as s, SHEET as page, TUNE
 
 T, STEP = s.N / SR, 48
@@ -100,7 +101,7 @@ def steel(rows, up=0, seed=12):
         for j, (t, p, d, w, lean) in enumerate(r):
             pulled = w == "au" or w.startswith("~")
             notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (.8 if lean else rng.uniform(.5, .6)), *(("pull",) if pulled else ())))
-    return instruments.play("pedal_steel", notes, T, seed, rock=.1, slow=.2, hide=.45, bright=.8, wet=.35, far=.12)
+    return instruments.play("pedal_steel", notes, T, seed, rock=.1, slow=.2, hide=.45, bright=.65, wet=.3, far=.12)
 
 
 def loud(y, vol):
@@ -129,14 +130,14 @@ def near(y, wide=.35):
 
 
 def lead():
-    v1, v2, call, deep = words("v1"), words("v2"), words("c1", "c2", "c3"), words("down")
-    say = lambda rows, vol, seed=6: loud(near(keys(rows, 0, seed)), vol)
-    hold = lambda rows, vol, seed=3: loud(bow(blooms(rows), -12, seed, dip=.4, top=9000), vol)
-    out = say(v1, -21) + hold(v1, -30) + say(v2, -21, 7) + hold(v2, -26, 4)
-    out += loud(steel(call), -20) + loud(bow(blooms(call, .7), -12, 8, top=9000), -29)
-    out += say(deep, -21, 9) + hold(deep[len(deep) // 2:], -26, 10)
-    out = fx(only(out, v1 + v2 + call + deep), comp(-22, 2, 12, 140))
-    return out + .10 * room(band(out, 200, 5000), .5, .5, 4500)
+    """One player all through: low and near with fingertips when she talks, an octave up and picked when she calls."""
+    call = words("c1", "c2", "c3")
+    talk = dict(start="piano_felt", begin=.8, vowel=.9, body=.35, size=.15, octave=-12)
+    y = told(s, [q for q in TUNE if q[0] in ("v1", "v2", "down")], how=dict(v1=talk, v2=talk, down=talk | dict(begin=1.0, vowel=.7)))
+    y = loud(y, -21)
+    c = loud(near(steel(call)), -20) + loud(near(only(keys(call, 0, 6, hard=.5), call)), -29) + loud(bow(blooms(call, .7), -12, 8, top=9000), -29)
+    y += fx(only(c, call), comp(-22, 2, 12, 140))
+    return y + .08 * room(band(y, 200, 5000), .5, .5, 4500)
 
 
 def answers():

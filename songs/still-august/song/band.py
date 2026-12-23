@@ -83,7 +83,7 @@ def even(y, vol):
 def deep():
     out = silence(s.N)
     piano, reeds, chord, low, guitar, bells = dry(bars(*WET))
-    y = even(piano, -16) + even(reeds, -25) + even(chord, -35) + even(low, -27) + even(guitar, -14) + even(bells, -21)
+    y = even(piano, -15) + even(reeds, -33) + even(chord, -46) + even(low, -34) + even(guitar, -13) + even(bells, -20)
     y = water.under(y.astype("f"))
     # The line that is there from the first footstep, both times: this same music, backwards, coming up through the boards
     for a in (s.at(S("under")), s.at(S("c3"))):
@@ -92,6 +92,9 @@ def deep():
         t = np.linspace(0, 1, len(back), dtype="f")[:, None]
         back = band(back, 60, 1400) * (1 - t) + band(back, 60, 6000) * t
         put(out, trim(back * (.03 + .97 * t ** 3), .3, .03), a - len(back) / SR - .02, -1)
+    t = np.arange(s.N) / SR
+    for a in (s.at(S("under")), s.at(S("c3"))):  # the water is heard first, for as long as it takes to be under it
+        y *= np.interp(t, [a - .05, a, a + .3, a + .9], [1, .1, .2, 1]).astype("f")[:, None]
     return out + y
 
 

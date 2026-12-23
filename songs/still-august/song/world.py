@@ -32,7 +32,7 @@ def feet(at, skin=.55, wood=.28):
         k = band(mono2(run[round((RAN[j] - .07) * SR):round((RAN[j] + .36) * SR)]), 40, 14000)
         b = band(found("dock", DOCK[(j * 2) % 5] - .06, .6, semis=rng.uniform(-.5, .5)), 50, 9000)
         put(out, trim(k / np.abs(k).max(), .02, .09) * skin * near * (1.3 if last else 1), t - .07)
-        put(out, trim(b / np.abs(b).max(), .01, .2) * wood * near * (1.8 if last else 1), t - .06)
+        put(out, trim(b / np.abs(b).max(), .01, .2) * wood * near * (1.8 if last else .35), t - .06)
     out = fx(band(out, 160, 14000), shelf(500, 11))  # the recording is nearly all boom, and boom is a drum: a foot is what is above it
     return out + .12 * room(band(out, 200, 6000), .5, .5, 6000)
 
@@ -57,16 +57,16 @@ def boards():
 
 
 def splash():
-    """In the air for a twentieth of a second, and then we are the one who jumped: the top goes, and what is left is the weight of it and the bubbles."""
+    """Half a second of it as anybody on the dock would hear it, or nobody knows what it is (without its top it was an explosion), and then we are the one who jumped: the top goes, and what is left is the weight of it and the bubbles."""
     out = silence(s.N)
-    y = fx(band(found("jumpB", .30, 2.4, peak=.8), 70, 7500), bell(3500, -5, .6), bell(220, 4, .7))
+    y = fx(band(found("jumpB", .22, 2.6, peak=.8), 110, 13000), shelf(1200, 3))
     t = np.arange(len(y)) / SR
-    shut = np.interp(t, [0, .30, .75, 2.4], [0, 0, 1, 1]).astype("f")[:, None]
-    y = y * (1 - shut) * np.interp(t, [0, .35, .8], [1, .9, .3]).astype("f")[:, None] + 1.3 * band(y, 40, 520) * shut
+    shut = np.interp(t, [0, .55, 1.25, 2.4], [0, 0, 1, 1]).astype("f")[:, None]
+    y = y * (1 - shut) * np.interp(t, [0, .55, 1.3], [1, .9, .3]).astype("f")[:, None] + 1.3 * band(y, 40, 520) * shut
     bub = found("209459", 2.05, 5.6, peak=.6)
     b = trim(fx(band(bub, 160, 3000), bell(300, 2)), .02, 1.0)
     for at in DIVES:
-        put(out, trim(y, .002, 1.2), at - .02, 1)
+        put(out, trim(y, .002, 1.2), at - .08, 2)
         put(out, b[: round(4.6 * SR)], at + .12, -7, -.15)
     return out
 
@@ -87,7 +87,7 @@ def drips():
     """Coming up: water running off somebody, close, and then only a drop or two."""
     out = silence(s.N)
     y = found("splashE", 5.68, .9, peak=.4)
-    for up in (s.at(s.S("v1")), s.at(s.S("up"))):
+    for up in (s.at(s.S("v1")),):
       put(out, trim(fx(band(y, 350, 7000), shelf(4000, -4)), .05, .5), up - .28, -9, .1)
       for t, d, g, p in ((up + .30, .32, -10, -.3), (up + .62, .55, -13, .3), (up + 1.6, 1.0, -16, -.1)):
         put(out, trim(fx(band(found("dripB", d, .16, peak=.4), 400, 6000), shelf(4000, -5)), .01, .08), t, g, p)
