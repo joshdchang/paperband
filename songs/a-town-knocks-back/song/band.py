@@ -182,8 +182,12 @@ def feet():
 
 
 def crowd():
-    """The town, with the words. All they have of the name is its vowels."""
-    return voice.town(page.sings("crowd"))
+    """The town. Six people who can be told apart, singing the way people sing walking home, and behind them the rest, who only have the vowels."""
+    rows, lean = page.sings("crowd"), s.at(s.S("lean"))
+    near = [r for r in rows if r[0][0] < lean]
+    alone, back, x = s.at(s.S("c3", 7), 1.0), s.at(s.S("wall")), np.arange(s.N) / 48000  # "but only", and then she is by herself for "the vowels"
+    hush = np.interp(x, [alone, alone + .3, back, back + .1], [1, 0, 0, 1]).astype("f")[:, None]
+    return (.4 * voice.town(near) + 1.1 * voice.walking(near)) * hush + voice.town([r for r in rows if r[0][0] >= lean])
 
 
 def air(at, long, into, together, seed, people=26):
