@@ -55,7 +55,7 @@ def take(rows, seed, vary, air, late=0.0, much=.6):
 def lead():
     plain = ("v1", "v2")  # low down his bends turn to rubber: the verses are nearly talked
     song = [k for k in s.form if k not in (*plain, "stop")]
-    return take(said(song), 841, .6, .1) + take(said(plain), 841, .6, 0, much=.25) + take(said(("stop",), short=1), 841, .2, 0, much=.1)  # and the last thing is only asked
+    return take(said(song), 841, .6, .1) + take(said(plain), 841, .6, 0, much=.25) + take(said(("stop",)), 841, .75, 0, much=.6)  # and the last thing is only asked
 
 
 BAND = ("c1", "c2", "wheel", "c3")

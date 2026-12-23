@@ -115,7 +115,7 @@ def bass():
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live")
+    return p.drums(s, page.drums(), kit="live", weight=8, flams=.4)
 
 
 PLAYERS = dict(wall=wall, wide=wide, wash=wash, sweep=sweep, tune=tune, shine=shine, bass=bass, drums=drums)

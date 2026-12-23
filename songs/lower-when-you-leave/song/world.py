@@ -45,10 +45,10 @@ def street(x, t, p, hidden=None, **how):
     return out
 
 
-def play(rows, start, long):
+def play(rows, start, long, motor=.2):
     """What leaves the horn: rows are (seconds on the van's clock, midi, hard, bar)."""
     x = van.comb([(t - start, m + .5, v) for t, m, v, _ in rows] + [(t - start, m + .5, v) for t, m, v in low(rows)], long)
-    return van.horn(x + van.motor(long) * .12, 2.4)
+    return van.horn(x + van.motor(long) * motor, 2.4)
 
 
 def chime():
@@ -82,7 +82,7 @@ def chime():
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("back", "stop") if b < S("stop", 5)]
     tunes = c3_tune()
     rows += [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tunes]
-    x = play(sorted(rows), t[0], t[-1] - t[0])
+    x = play(sorted(rows), t[0], t[-1] - t[0], .5)  # when it stands there with the horn open you hear what drives it
     y = street(x, t, p, near=3.2, power=.72, wet=.55)
     when = np.arange(s.N) / SR
     ride = np.interp(when, [s.at(S("back")), s.at(S("c3")), s.at(S("bet"))], [13, 9, 0])
@@ -157,7 +157,7 @@ def engine():
     long = t[-1] - t[0]
     y = street(band(np.stack([loop("433866", .1, 1.9, long, 2)] * 2, 1), 45, 900)[:, 0] * .10, t, p, near=2.6, power=1.0, wet=.3)
     when, off = np.arange(s.N) / SR, s.at(*OFF)
-    y *= (10 ** (np.interp(when, [s.at(S("stop", 2), 2), s.at(S("stop", 3))], [0, -4]) / 20) * np.clip((off + .22 - when) / .25, 0, 1) ** 1.5).astype("f")[:, None]  # it idles lower while she asks
+    y *= (10 ** (np.interp(when, [s.at(S("stop", 2), 2), s.at(S("stop", 3))], [0, -1]) / 20) * np.clip((off + .22 - when) / .25, 0, 1) ** 1.5).astype("f")[:, None]  # it idles lower while she asks
     return out + y
 
 
@@ -170,7 +170,7 @@ def tyres():
     out = silence(s.N)
     put(out, x[max(0, round((peak - road.BY) * SR)):], max(0, road.BY - peak), -28)
     y = trim(x[: round((peak + .3) * SR)].copy(), 1.0, .5)
-    put(out, y, road.STOP - .5 - peak, -29)
+    put(out, y, road.STOP - .5 - peak, -27)
     return out
 
 
