@@ -7,7 +7,7 @@
 TUNE is what the page gives a voice (sheet.py): her lines, her words. Two or three instruments are one person: something struck begins the word, as a consonant does; something that slides and swells holds it,
 as a vowel does; something wide stands behind both when the band is big. One hand plays them all: the same moments, the same slides, the same swell, and they let go together.
 
-It plays the words, not only the notes. A syllable written in CAPITALS is leaned on; the others are lighter, shorter and a hair early. Once in a line a step into the
+It plays the words, not only the notes. A syllable written in CAPITALS is leaned on; the others are lighter, shorter and a hair early, and lightest of all when a line begins on one. Once in a line a step into the
 longest word is slid to; everything else is said again, a repeated note always. The last word of a line falls away before its written end: that is the breath. Put it on the voice bus and nowhere else, and he can stand where it stands."""
 import numpy as np
 
@@ -55,7 +55,7 @@ def said(line, way):
             d = max(.4, d * (1 - way["breath"]))
         elif not on and d < .5:
             d *= .86
-        got.append((t + (.008 if on else -.006), m + way["octave"], d, ((.84 if d > .7 else .76) if on else .52) * (.9 + .2 * ((i * 7 + round(t * 10)) % 5) / 4), on))  # no two alike
+        got.append((t + (.008 if on else -.006), m + way["octave"], d, ((.84 if d > .7 else .76) if on else .44 if i == 0 else .52) * (.9 + .2 * ((i * 7 + round(t * 10)) % 5) / 4), on))  # no two alike
     return got
 
 
