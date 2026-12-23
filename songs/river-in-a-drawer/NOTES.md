@@ -1,0 +1,40 @@
+# River in a Drawer
+
+**The idea:** two sisters play a clapping game that gets faster every time round, and the rule, "don't you miss me", is first a rule, then a plea, then a question; at the end one pair of hands goes on with the pattern and there is a hole where the other hand should be.
+
+**He asked for:** "8 different concepts. They should be completely different… I want each of them to be a fusion of something… Something that taking 2 elements and going really deep and confidently into each of them… not overdoing it… I want you to try sort of crazy things, interesting things that haven't been tried before… going through deep rounds of iteration and getting to the point of pure sophistication, really well thought out in every moment. I think the most important part is the intro, and the ending… They should feel momentous, like something you kind of are just hooked immediately."
+And on words: "I think you're making your lyrics too, like, sappy in narrative. Instead of something sort of interesting and direct. And mystical almost."
+
+**Where the two worlds touch:** two hands meeting. It is the snare of a bare bass record and the whole of a clapping game. A clapping game's three-move cycle (own, right, left) laid over a line in four lands on 1, the and of 2, and 4, which is also where a modern bass puts its weight: three, three, two.
+
+## World A: clapping games
+
+- The moves: own hands, both hands of the other, one hand across (right to right, left to left), thighs, arms crossed on the chest, backs. [Clapping game](https://en.wikipedia.org/wiki/Clapping_game). One written-out Mary Mack: chest, thighs, own, right, own, left, own, both ([DLTK](https://www.dltk-kids.com/games/miss_mary_mack_clapping_game.htm) and others): eight moves, one bar of eighths, which is our verse.
+- "A little faster each time round", and players agree beforehand what counts as a miss ([The Games Handbook](https://www.thegameshandbook.com/game/miss-mary-mack/)).
+- "There is no canonical version of any game though children often fight over whose version is 'right' or 'real'." The rhymes are handed from older to younger children, siblings and cousins, with "wear and repair during transmission" (the Opies, *The Singing Game*, 1985, quoted by [Burn](https://discovery.ucl.ac.uk/id/eprint/10014342/1/Burn_Opie_chapter.pdf)).
+- Three claps set against a line of words ([USC folklore archive](https://folklore.usc.edu/tag/clapping/)). The reading that a three-move cycle rubs against four is ours; the scholarly sources for it (Marsh, Gaunt) could not be opened tonight.
+- A clap is a bottle: the air between the palms rings at a note set by the size of the hollow, and soft flesh kills it quickly ([Fu and others 2025](https://doi.org/10.1103/PhysRevResearch.7.013259), [Cornell](https://news.cornell.edu/stories/2025/03/dynamic-acoustics-hand-clapping-elucidated)). Ours, measured, ring at 390 to 890 Hz. So hands can be tuned, and here they are.
+- What outsiders get wrong: they make it cute and even. It is a contest, it is exact, and the faces are blank.
+
+## World B: dark, almost empty bass pop
+
+- Kick and bass: "To me they're one instrument, they need to be together, and work in harmony." Two sub tracks carry the riff, a distorted one doubles them only in the hooks; the bass is pushed down by the kick ([Sound on Sound, Inside Track](https://www.soundonsound.com/techniques/inside-track-billie-eilish-bad-guy)).
+- "The plan with the album was for most things to be super-dry." Even tape hiss is taken out because "there's so much space and silence in their music that the hiss ruins that" (the same).
+- "Almost devoid of high-frequency content and reverb"; odd sounds make the joins between sections ([Sound on Sound](https://www.soundonsound.com/people/billie-eilish)).
+- The sparseness is an effect, not a count: that song has 68 tracks, 21 of them voices.
+- What outsiders get wrong: they think it is quiet. It is a few huge things with nothing between them.
+
+## Decisions
+
+- D dorian: the bright sixth (B natural) in the verses, the dark one under the chorus.
+- The other sister sings nothing until halfway, and her first word is "You."
+
+## Listeners, round by round
+
+## Sounds used
+
+| Sound | Source | Licence |
+| --- | --- | --- |
+| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/players/hands.py` | CC0 |
+| Fetched for this song | found/SOURCES.json | CC0 |
+| Bass and kick | ours, `soundings/players/trapdoor.py` | ours |

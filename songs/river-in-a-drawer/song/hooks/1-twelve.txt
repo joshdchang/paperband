@@ -1,0 +1,65 @@
+# Twelve ways to say the rule of the game. D is 2. Two of them have other words for the hook.
+scene Two sisters, face to face, playing a clapping game that gets faster until somebody misses. One of them is singing to the other.
+bpm 108
+key C
+form fall 9, tres 9, swing 9, two 9, low 9, ask 9, climb 9, stay 9, swim 9, who 9, hand 9, early 9
+
+== fall 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ................|2'----6-1'--6---|................|2'----6-7---5---|................|4-6-----4-6-----|1'--6-5-6-------|2'----6-5---4---|2---............
+words    DON'T you MISS me DON'T you MISS me MY hand YOUR hand NOTH ing be TWEEN DON'T you MISS me ~
+
+== tres 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ................|6--5--4---5---..|................|6--5--1'----6-..|................|6--5--4---5---..|....4-5-6-5-3---|4--3--2-........|................
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS me MY hand YOUR hand SWIM DON'T you MISS
+
+== swing 1-9
+chords   Dm|Dm|C|Bb|A|Dm|C|Bb|Dm
+sing     ............1-2-|6-----5-3-------|............2-3-|1'----6-5-------|............3-5-|2'----1'6---5-6-|--..........4-5-|6---4---3---1---|2-----..........
+words    don't you MISS me ~ don't you MISS me ~ don't you MISS me ~ ~ ~ if you MISS you SWIM ~ ~
+
+== two 1-9
+chords   Dm|Bb|F|C|Dm|Bb|F|C|Dm
+sing     ................|1'------6-1'5---|----............|1'------6-1'2'--|----............|1'------6-1'5---|--..4-6---4-6---|..1'--6-5---3---|2-----..........
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS me my HAND your HAND NOTH ing be TWEEN ~
+
+== low 1-9
+chords   Dm|Dm|G|Bb|A|Dm|G|Bb|Dm
+sing     ................|4---..3-4---2---|................|7---..6-7---5---|................|4---..3-4---2---|................|7b--..6-5---3---|2-----..........
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS me DON'T you MISS me ~
+
+== ask 1-9
+chords   Dm|Bb|Bb|Gm|Gm|F|C|Dm|Dm
+sing     ................|4---..5-4---6---|................|5---..6-5---7b--|................|6---..7b6---1'--|..2'--1'6-5-6---|..4---5---3-----|2-----..........
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS me YOUR hand MY hand ~ DON'T you MISS me
+
+== climb 1-9
+chords   Dm|Bb|Bb|C|C|F|C|Dm|Dm
+sing     ................|2---..4-6---5---|................|4---..6-1'--6---|................|6---..1'2'------|--..1'6-5-6-----|4-5-4-3-2-......|................
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS ~ ~ ~ me IF you MISS and SWIM
+
+== stay 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ................|6-6-..6-4---....|6-6-..6-5---....|6-6-..6-1'------|--6-5-..........|6-6-..6-4---....|6-6-..6-5---....|..4-5-6-5-4-3-2-|----............
+words    DON'T you miss ME DON'T you miss ME DON'T you miss ME ~ ~ DON'T you miss ME DON'T you miss ME IF you MISS you HAVE to SWIM
+
+== swim 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ............4-5-|6-----5-4-5-1'--|--..............|............4-5-|6-----5-4-3-5---|--..............|2'----1'6---5---|4-----3-2-------|----............
+words    if you MISS you HAVE to SWIM if you MISS you HAVE to SWIM DON'T you MISS me DON'T you MISS
+
+== who 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ................|2'--6-1'--......|2'--6-7-5-......|................|2'--6-1'--......|4-5-6-1'2'------|--..............|2'----6-5---4---|2-----..........
+words    WHO'S it NOW WHO was it THEN WHO'S it NOW WHO was it THEN ~ DON'T you MISS me ~
+
+== hand 1-9
+chords   Dm|Bb|Bb|F|F|C|C|Dm|Dm
+sing     ................|4-6-----4-1'----|--6-5-6-........|................|4-6-----4-2'----|--1'6-5-........|................|2'----6-5---4---|2-----..........
+words    my HAND your HAND NOTH ing tween my HAND your HAND NOTH ing tween DON'T you MISS me ~
+
+== early 1-9
+chords   Dm|Bb|C|Dm|Dm|Bb|C|Dm|Dm
+sing     ............2'--|--6-1'--6-......|............2'--|--6-7---5-......|............2'--|--6-1'--6---....|4-6-----4-6-----|1'--6-5-3---....|2-----..........
+words    DON'T you MISS me DON'T you MISS me DON'T you MISS me my HAND your HAND NOTH ing be TWEEN ~
