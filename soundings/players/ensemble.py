@@ -29,15 +29,16 @@ def hands(shapes):
 
 # guitars
 
-def pick(s, shapes, play, capo, seed=4, who="picked", tune=()):
+def pick(s, shapes, play, capo, seed=4, who="picked", tune=(), body="model", **air):
     """A close acoustic, one string at a time. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)]
-    tune: [(bar, beat, midi, beats, 0-1)], a melody on the top strings by the same hand"""
-    return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune])
+    tune: [(bar, beat, midi, beats, 0-1)], a melody on the top strings by the same hand
+    body="flattop": the recorded guitar, for every new song. Alone it stands in one place; for a wide one play it twice with two seeds and put side() round each."""
+    return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune], body=body, **air)
 
 
-def strum(s, shapes, play, capo, seed=21):
-    """An acoustic strummed twice by the same hands, one take each side. play(bar) as in acoustic.strum."""
-    a, b = (acoustic.strum(s, hands(shapes), play, seed=seed + q, capo=capo) for q in (0, 37))
+def strum(s, shapes, play, capo, seed=21, body="cut", **air):
+    """An acoustic strummed twice by the same hands, one take each side. play(bar) as in acoustic.strum. body="flattop": the recorded guitar, for every new song."""
+    a, b = (acoustic.strum(s, hands(shapes), play, seed=seed + q, capo=capo, body=body, **air) for q in (0, 37))
     return side(a, -.8) + side(b, .8)
 
 
@@ -77,6 +78,13 @@ def mutes(s, play, seed=5, pan=-.4, drive=7):
 def glide(s, rows):
     """A clean electric sliding between long high notes, far off: rows as in acoustic.glide."""
     return fx(acoustic.glide(s, rows), bell(2600, -2, .8))
+
+
+def steel(s, *lanes, seed=7, pan=.2, **k):
+    """A steel guitar singing: the bar slides, slowly, and is hardly ever still. Each lane is one string: [(bar, beat, [(beats in, midi), ...], beats long, 0-1)], one row for each pick. Two lanes, one of them
+    standing still while the other moves, is the sound people know it by. electric.steel says how it is played and takes the rest."""
+    rows = [[(s.at(b, q), [(s.long(b, q, u), m) for u, m in path], s.long(b, q, d), v) for b, q, path, d, v in lane] for lane in lanes]
+    return side(electric.steel(rows, s.N, seed, **k), pan)
 
 
 # low
@@ -218,6 +226,6 @@ DESK = dict(
     tone=dict(ring=lambda y: fx(y, bell(340, -4, .7), bell(2600, 1.5), shelf(4500, 1.5)), others=lambda y: fx(y, bell(330, -3.5, .7), bell(2600, 2)), joiners=lambda y: fx(y, bell(330, -3, .7)),
               cello=lambda y: fx(y, bell(300, -2.5, .7), bell(1900, 1.5)), piano=lambda y: fx(y, bell(330, -3, .7)), lead=lambda y: fx(y, bell(330, -2, .7), bell(2500, 2.5, .8)),
               strum=lambda y: fx(y, bell(300, -5, .7), shelf(5000, 2)), fingers=lambda y: fx(y, bell(250, -3), bell(1500, 1.5), shelf(4500, 3)), second=lambda y: fx(y, bell(250, -4), shelf(4500, 2))),
-    yields=dict(fingers=5, second=5, strum=6.5, ring=7, chime=5.5, mutes=5.5, cello=3.5, violin=2.5, vibes=3, piano=5, strings=3, others=2.5, joiners=2, clap=1.5, snare=1, bass=2.5, glide=3, over=1.5),
-    hall=dict(lead=.12, others=.22, joiners=.32, fingers=.06, snare=.07, clap=.1, strum=.04, ring=.06, chime=.1, piano=.1, toms=.05),
+    yields=dict(fingers=5, second=5, strum=6.5, ring=7, chime=5.5, steel=5, mutes=5.5, cello=3.5, violin=2.5, vibes=3, piano=5, strings=3, others=2.5, joiners=2, clap=1.5, snare=1, bass=2.5, glide=3, over=1.5),
+    hall=dict(lead=.12, others=.22, joiners=.32, fingers=.06, snare=.07, clap=.1, strum=.04, ring=.06, chime=.1, steel=.06, piano=.1, toms=.05),
     near=dict(lead=.09, others=.15, joiners=.14, fingers=.08, strum=.09, snare=.08, clap=.08, bass=.02, ring=.06, piano=.06))

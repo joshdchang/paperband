@@ -15,3 +15,4 @@ class Pluck:
     release: float
     mute: float
     legato: bool = False
+    slid: int = 0  # semitones the finger slides in from, on a note that is already ringing

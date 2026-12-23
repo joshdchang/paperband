@@ -2,6 +2,7 @@
 
 soundings blind [other.mp3 ...]                 all of this song in 29-second pieces, three pieces of each other song, neutral names
 soundings audition FROM LONG a.wav b.wav ...    the same passage of several versions, evened in loudness, one of them hidden twice
+soundings audition playing FROM LONG a.wav ...  the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
 
 The clips and a brief go to a folder whose name gives nothing away; the key stays in this song's build/blind/."""
 import os
@@ -54,6 +55,19 @@ PICK = LISTEN + """They are versions of the same passage. Some may be identical.
 
 """ + VOICE + """
 For each: one or two sentences on what stands out, good and bad. Then rank them from the one you would most want to hear in a song to the least, saying how sure you are of each step, and name any that sound the same to you. Last: what the best one still gets wrong.
+"""
+PLAYING = LISTEN + """They are takes of the same short piece for guitar. Nobody sings. Some may be identical. Listen on your own terms, once through each before you compare.
+
+For each one, in plain words and with times:
+1. What instruments are there, and how is each being played (fingers, a pick, strummed, something sliding)?
+2. Is a real person playing real instruments, or is it a machine or samples? Say how sure you are, from 0 (certainly a machine) to 10 (certainly a person), and what gives it away.
+3. Is it robotic anywhere? Scratchy or harsh? Too clean? Does the instrument ring, with a warm body, or is it thin, boxy or dull? Point at places.
+4. Did it make you feel anything, and where? Would you play it again?
+
+Then rank them from the one you would most want to hear again to the least, saying how sure you are of each step, and name any that sound the same to you. Last: what keeps the best one from sounding like
+a great record of a great player? Name the one thing that matters most.
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
 """
 
 
@@ -139,7 +153,7 @@ def blind(others):
     finish(d, key, FULL.format(files=listed(d)))
 
 
-def audition(a, long, paths):
+def audition(a, long, paths, brief=None):
     assert len(paths) > 1, "give at least two versions"
     a, long, d = float(a), min(float(long), LONG), place()
     takes = [*paths, random.choice(paths)]
@@ -149,7 +163,7 @@ def audition(a, long, paths):
         write(d / f"{letter}.wav", even(hear(takes[i])[int(a * SR): int((a + long) * SR)]))
         key.append(f"{letter} = {takes[i]}")
     key.append("one version is there twice: if the listener ranks those two far apart, its ranking is noise")
-    finish(d, key, PICK.format(files=listed(d)))
+    finish(d, key, (brief or PICK).format(files=listed(d)))
 
 
 def hooks(paths):
@@ -195,4 +209,4 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    dict(blind=lambda: blind(rest), audition=lambda: audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()
+    dict(blind=lambda: blind(rest), audition=lambda: audition(*rest[1:3], rest[3:], PLAYING) if rest[0] == "playing" else audition(*rest[:2], rest[2:]), point=lambda: point(*rest))[what]()

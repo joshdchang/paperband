@@ -5,11 +5,12 @@ import json
 from functools import lru_cache
 
 import numpy as np
+import soundfile as sf
 import soxr
 from scipy.signal import butter, fftconvolve, sosfilt
 
 from .. import BANKS, ledger
-from ..sound import SR
+from ..sound import SR, band, bell, both, comp, fx, put, render_voice, room, shelf
 
 
 @lru_cache(None)
@@ -119,3 +120,78 @@ def amp(di, drive, cab="brit", tight=130, push=6, bite=0.0, seed=0, sag=0.0):
     y = fftconvolve(y, speaker(cab, seed))[: z - a].astype("f")
     out[a: a + len(y)] = y * (.1 / (np.sqrt((y ** 2).mean()) + 1e-9))
     return out
+
+
+def steel(lanes, n, seed=0, shake=.09, drive=6, cab="warm", swell=.07, far=.5, seconds=2.8):
+    """A steel guitar: a bar sliding on strings that were picked once, a foot on the volume, an amplifier, a long room. (samples, 2)
+
+    lanes: one list for each string that sounds, usually one or two, of picks [(seconds, [(seconds in, midi) ..], seconds long, how hard 0-1)]. The bar is moving most of the time:
+    each pick is a path through notes, and between two of its points the pitch leaves and arrives slowly. On the record this was measured from, a step of a tone to a fourth took .4 to .9
+    seconds, a new pick came every 1 to 1.6 seconds and often just before the bar moved, and one string stayed while the other moved under it.
+    shake: semitones of the hand's rocking once it has arrived. swell: how slowly the foot lets a pick through. far: how much of the room, which keeps the note just left sounding under the next.
+    """
+    tune = json.loads((BANKS / "electric" / "tuning.json").read_text())
+    have = sorted({int(k.split("_")[0]) for k in tune})
+    rng, dry = np.random.default_rng(seed), np.zeros(n, "f")
+    for lane in lanes:  # each string gets its own path through the amplifier: together they ground on each other, "crowded and buzzy"
+        di = np.zeros(n, "f")
+        lane = sorted(lane, key=lambda r: r[0])
+        for j, (t, path, long, v) in enumerate(lane):
+            stop = min(t + long, lane[j + 1][0] + .02 if j + 1 < len(lane) else 1e9)
+            size = round((stop - t) * SR)
+            if size < 400:
+                continue
+            for (u, m), (w, _) in zip(path, [*path[1:], (long, 0)]):
+                ledger.note("steel", t + u, m, min(w, stop - t) - u)
+            step = 48
+            c = np.arange(0, size + 2 * step, step) / SR
+            pitch, still, off = np.full(len(c), path[0][1] + rng.normal(0, .03)), np.zeros(len(c)), 0.
+            for (a, p), (b, q) in zip(path, path[1:]):
+                if p == q:
+                    continue
+                # No two slides alike: she waits, goes, and slows before she is there or runs past it, and the ear puts the last bit right.
+                wide = b - a
+                a = a + rng.uniform(0, .22) * wide
+                b = a + wide * rng.uniform(.62, 1.02)
+                x = np.clip((c - a) / max(.05, b - a), 0, 1) ** np.exp(rng.normal(-.05, .28))
+                off = float(np.clip(rng.normal(-.12, .2), -.42, .24)) * min(1, abs(q - p) / 3) * np.sign(q - p)
+                pitch += (q - p + off) * (.5 - .5 * np.cos(np.pi * x))
+                pitch -= off * (.5 - .5 * np.cos(np.pi * np.clip((c - b - .02) / rng.uniform(.12, .34), 0, 1)))
+            rock = shake * rng.uniform(.3, 1.6)
+            speed = np.abs(np.gradient(pitch, c))
+            for i in range(1, len(c)):  # the hand only rocks where the bar rests, and needs a moment to begin
+                still[i] = min(1, still[i - 1] + step / SR / .8) if speed[i] < 1 else still[i - 1] * .9
+            wander = np.interp(c, np.arange(0, c[-1] + .5, .25), rng.normal(0, .02, len(np.arange(0, c[-1] + .5, .25))))
+            pitch += wander + rock * still * np.sin(2 * np.pi * np.cumsum(4.7 + .5 * np.interp(c, [0, c[-1]], rng.normal(0, 1, 2))) * step / SR)
+            near = min(have, key=lambda b: abs(b - pitch.max()))
+            key = f"{near}_{1 + j % 2}"
+            raw, _ = sf.read(BANKS / "electric" / f"{key}.flac", dtype="float32")
+            rate = 2 ** ((pitch - near - tune[key] / 100) / 12)
+            raw = np.pad(raw, (0, max(0, int(rate.sum() * step) + 4800 - len(raw))))
+            y = render_voice(raw, np.stack([rate, np.ones(len(rate))], 1).astype("f"), step, size)
+            # The foot goes down as the string dies: what it loses after its first moment it gets back, up to 16 dB. A steel bar is heavy and hardly takes
+            # anything from the overtones, a finger does, and these strings were held by a finger. So the overtones get theirs back separately.
+            parts = [lowpass(y, 750, 2)]
+            parts.append(y - parts[0])
+            for q, back in ((0, 6), (1, 12)):
+                e = np.sqrt(np.convolve(parts[q] ** 2, np.ones(4801) / 4801, "same")) + 1e-6
+                parts[q] = parts[q] * np.minimum(e[: SR // 3].max() / e, back) ** .8
+            y = parts[0] + 1.35 * parts[1]
+            y = y / (np.sqrt((y ** 2).mean()) + 1e-9) * (.35 + .65 * v) * .05
+            u = np.arange(size) / SR
+            y *= np.clip(u / (swell * (1.6 - v)), .22, 1) * np.clip((stop - t - u) / .09, 0, 1) ** 1.3
+            y *= 1 + .16 * np.sin(np.pi * np.clip(u / (stop - t), 0, 1))
+            y = y + 3.2 * (y ** 2 - (y ** 2).mean())  # each string through its own pickup: the octave, which a clean recording high up the neck has little of
+            y[:240] *= np.linspace(0, 1, min(240, size), dtype="f")
+            # A steel bar on wound strings whispers while it moves.
+            whisper = band(rng.standard_normal(size, dtype="f"), 900, 3600) * np.interp(u, c, np.minimum(speed / 14, 1)).astype("f")
+            y = y + .0009 * whisper
+            a = round(t * SR)
+            if 0 <= a < n:
+                di[a: a + size] += y[: n - a].astype("f")
+        dry += lowpass(amp(di, drive, cab, 90, 1, 0, seed + 3), 3300, 2) * (np.sqrt((di ** 2).mean()) / .05)
+    y = fx(both(dry), bell(420, 2.5, .7), bell(1500, -2, .8), comp(-24, 2.2, 25, 220))
+    back = np.zeros_like(y)
+    put(back, band(y, 250, 3000), .19, -9)
+    put(back, band(y, 300, 2400), .38, -16)
+    return y + back[:, ::-1] + far * room(y + back, seconds, 1.15, 3600)
