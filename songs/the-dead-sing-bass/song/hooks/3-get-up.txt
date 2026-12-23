@@ -1,0 +1,29 @@
+scene One person in a square of singers is singing to somebody in the row of chairs that is empty, and wants them to come in on time.
+bpm 170
+key Ab
+form manners 9, escape 9, escapelow 9, underneath 9
+
+# the winner of the second round, untouched
+== manners 1-9
+chords   F5|F5|F5|Eb|F5|F5|F5|Eb|F5
+sing     ................|3'--6'------....|3'--5'------....|2'3'----1'------|6---------..5-6-|1'----......5-6-|2'----........2'|3'--2'--1'--5---|6---------......
+words    come IN come IN the DEAD SING BASS don't get UP don't get UP i KEPT the LOW ONE WARM
+
+# the second "up" gets away from her, and is cut off
+== escape 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|Ab|F5
+sing     ................|3'--6'------....|3'--5'------..2'|3'----1'--------|6---------..5-6-|1'----......5-6-|6'--............|..2'3'--2'1'----|5---6-------....
+words    come IN come IN the DEAD SING BASS don't get UP don't get UP! i KEPT the LOW ONE WARM
+
+# the same, and the low one goes under where you think the floor is
+== escapelow 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|Eb|F5
+sing     ................|3'--6'------....|3'--5'------..2'|3'----1'--------|6---------..5-6-|1'----......5-6-|6'--..........2'|3'--2'1'--5-----|3---------......
+words    come IN come IN the DEAD SING BASS don't get UP don't get UP! i KEPT the LOW ONE WARM
+
+# what comes after it: one call, a hole, and the high line that winds down
+== underneath 1-9
+chords   F5|F5|F5|Ab|F5|F5|F5|Ab|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|3'--6'------....|..............2'|3'--2'1'--5-----|3---------......
+words    come IN the DEAD come IN from UN der NEATH come IN i KEPT the LOW ONE WARM
+

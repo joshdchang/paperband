@@ -1,0 +1,10 @@
+# scene: one person in a square of singers is singing to somebody in the row of chairs that is empty, and wants them to come in on time
+bpm 170
+key Ab
+form plunge 9, climb 9, whosthat 9, comein 9, getup 9, wall 9, chair 9, teeth 9, late 9, cold 9, low 9, shapes 9
+
+# up a fifth, up again, and off the edge
+== plunge 1-9
+chords   F5|F5|F5|Eb|Eb|Ab|F5|F5|C5
+sing     ............6---|3'-------5'-----|6-------........|5'--3'--2'------|5'--3'--2'------|1'2'3'--2'1'2'6-|----........6---|3'-------5'-----|6---..6-1'2'1'5-3---
+words    the DEAD SING BASS DON'T get UP DON'T get UP i can FEEL you in my TEETH the DEAD SING BASS and THEY come UN der NEATH

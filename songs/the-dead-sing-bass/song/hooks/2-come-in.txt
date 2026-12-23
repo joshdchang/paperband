@@ -1,0 +1,41 @@
+scene One person in a square of singers is singing to somebody in the row of chairs that is empty, and wants them to come in on time.
+bpm 170
+key Ab
+form asbefore 9, empty 9, drop 9, onthree 9, rising 9, manners 9
+
+# the winner of the first round, untouched
+== asbefore 1-9
+chords   F5|F5|F5|Eb|F5|Ab|Ab|Eb|F5
+sing     ................|3'--6'------....|3'--5'------....|2'3'2'1'5---6---|................|3'--6'------....|3'--5'------....|2'3'2'1'5---6---|................
+words    come IN come IN the DEAD are ON the FLOOR come IN come IN i LEFT you ROOM for MORE
+
+# the second time, one of the two calls is left for them
+== empty 1-9
+chords   F5|F5|F5|Eb|F5|F5|F5|Eb|F5
+sing     ................|3'--6'------....|3'--5'------..2'|3'--2'--1'--....|6---------......|3'--6'------....|..............2'|3'--2'1'--5-----|6---------......
+words    come IN come IN the DEAD sing THE BASS come IN i KEPT the LOW one WARM
+
+# the title falls off the end of the call, all the way down
+== drop 1-9
+chords   F5|F5|F5|Eb|F5|F5|F5|Eb|F5
+sing     ................|3'--6'------....|3'--5'------....|2'3'----1'------|6---------......|3'--6'------....|................|2'3'--2'1'--5---|6---------......
+words    come IN come IN the DEAD SING BASS come IN i KEPT the LOW ONE WARM
+
+# the call comes off the beat, and the title is three flat words with room round them
+== onthree 1-9
+chords   F5|F5|F5|Eb|F5|F5|F5|Eb|F5
+sing     ................|..3'6'--------..|..3'5'--------..|..2'3'--..1'----|6---------......|..3'6'--------..|................|..2'3'--2'1'5---|6---------......
+words    come IN come IN the DEAD SING BASS come IN i KEPT the LOW one WARM
+
+# the second half asks higher and the title answers it
+== rising 1-9
+chords   F5|F5|F5|Eb|F5|Ab|Ab|Eb|F5
+sing     ................|3'--6'------....|3'--5'------....|2'3'--2'1'--5---|6---------......|3'--6'------....|................|5'6'--5'3'--1'--|2'--1'6-------..
+words    come IN come IN i KEPT the LOW ONE WARM come IN the DEAD come IN from UN der NEATH
+
+# come in, and then the other thing you say at a door
+== manners 1-9
+chords   F5|F5|F5|Eb|F5|F5|F5|Eb|F5
+sing     ................|3'--6'------....|3'--5'------....|2'3'----1'------|6---------..5-6-|1'----......5-6-|2'----........2'|3'--2'1'--5-----|6---------......
+words    come IN come IN the DEAD SING BASS don't get UP don't get UP i KEPT the LOW one WARM
+
