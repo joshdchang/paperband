@@ -89,7 +89,7 @@ Five solo guitars from FSD50K (90062, 33189, 180633, 369676, 369427, all CC0) we
 ## What is in `guests`
 
 Each licence was read on the source's own page or in its own files on 23 Dec 2026, and all are CC0 1.0. None needs credit; the line is there for whoever wants to give it.
-Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The two synths there are made in code and have no source.
+Played by `soundings/band/guests.py`, `horns.py` and `harp.py`. The synthesiser, `synth.py`, is code and has no source.
 
 | Folder | What | Source | Credit, if you like |
 | --- | --- | --- | --- |

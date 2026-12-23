@@ -33,7 +33,7 @@ def keys(name, notes, seconds, seed=0, who=None, **how):
     """Recorded instruments. notes: [(seconds, midi, seconds long, how hard 0-1)].
     bass_electric 26-72, bass_upright 24-55, piano_soft, piano_upright, rhodes (needs credit), vibraphone, marimba, glockenspiel,
     strings, pad; sub_synth is the only one of these that is not a recording. And the players in band/guests.py, who take one thing more, `how`:
-    harmonium, accordion (bellows), piano_felt (pedal), tape_flutes, tape_strings (wide, pedal), synth_bass, synth_poly (filter), harmonica (key, fat, hands, drive), horns (fall)."""
+    harmonium, accordion (bellows), piano_felt (pedal), tape_flutes, tape_strings (wide, pedal), synth (patch, knob, gate, and any setting in band/synth.py), harmonica (key, fat, hands, drive), horns (fall)."""
     for t, p, d, _ in notes:
         ledger.note(who or name, t, p, d)
     bad = [n for n in notes if name == "bass_electric" and n[1] < 30]  # its two lowest recordings click: play them from two frets up, slowed

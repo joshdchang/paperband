@@ -6,7 +6,7 @@ from banks.tools.measure import cents_off
 from soundings import SR
 from soundings.band import guests, keys, kit
 
-LOW, HIGH = dict(synth_bass=33, tape_flutes=62), dict(synth_bass=45)
+LOW = dict(tape_flutes=62)
 
 
 def loud(y, a, b):
@@ -15,7 +15,7 @@ def loud(y, a, b):
 
 @pytest.mark.parametrize("name", keys.GUESTS)
 def test_in_tune_and_no_note_twice(name):
-    for m in (LOW.get(name, 60), HIGH.get(name, 74)):
+    for m in (LOW.get(name, 60), 74):
         y = keys.play(name, [(.1, m, 1.8, .6), (2.4, m, 1.8, .6)], 4.6, 3)
         assert np.isfinite(y).all() and loud(y, .4, 1.4) > -45
         assert abs(cents_off(y[round(.1 * SR): round(1.9 * SR)], SR, m, start=.5, length=1.2)) < 25  # half of what the ear forgives in reeds
@@ -25,7 +25,7 @@ def test_in_tune_and_no_note_twice(name):
 
 def test_same_seed_same_sound():
     row = [(.1, 60, .8, .6), (1, 67, .8, .7)]
-    for name in ("harmonium", "synth_poly", "piano_felt"):
+    for name in ("harmonium", "synth", "piano_felt"):
         assert np.array_equal(keys.play(name, row, 2.2, 5), keys.play(name, row, 2.2, 5))
 
 
@@ -42,7 +42,7 @@ def test_the_pedal_lets_a_note_ring():
 
 def test_the_filter_opens():
     bright = lambda y: (lambda p: p[4000:].sum() / p.sum())(np.abs(np.fft.rfft(y[SR: 2 * SR].mean(1), 2 * SR)) ** 2)
-    shut, wide = (keys.play("synth_poly", [(0, 60, 2.4, .7)], 2.6, 1, filter=[(0, v)]) for v in (.2, .9))
+    shut, wide = (keys.play("synth", [(0, 60, 2.4, .7)], 2.6, 1, knob=[(0, v)]) for v in (.2, .9))
     assert bright(wide) > 4 * bright(shut)
 
 
