@@ -40,6 +40,9 @@ singer who writes his own material", "somebody singing quietly to themselves and
 example's manner and the late, short words are most of it. Still wrong with the winner: the second "lights" (11 to 12.5 s) "a soft, pretty, almost sighing sound", and the last "on" of the first line settles into a smooth hum: "I'd love him to lose
 interest in that word halfway through singing it". `m1b` is as offhand but swallows "the"; `m7b` curls the last "on" and turns soulful; `m10b` sounds put on. Loud breaths before a line sound "deliberately dramatic".
 
+**What he said of that winner, 22 Dec 2026:** "much better, but this is maybe too subtle and kinda breaks weirdly. i want it to feel more full and less amateur, like elias hix on a chorus or noah kahan or such". So the quiet man is right for a verse and wrong as a chorus. A chorus opens: higher, in full chest voice, words held into each other and not chopped, the same
+man stacked beside and above himself, and finished like a record. "Breaks weirdly" is to be found and fixed (the silences between cut words and where the voice cracks), not covered with reverb. The records to measure for how a chorus is sung full are the isolated voices of the songs he loves, as before; nobody's voice is copied.
+
 ## Who makes what
 
 | Part | Files | What it has to do |

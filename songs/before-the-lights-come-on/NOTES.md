@@ -39,6 +39,7 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 | --- | --- | --- | --- | --- |
 | A test, not a version: the first chorus sung with words by a singing model (SoulX-Singer), a woman | 22 Dec 2026 | "is there a better voice model we can find that's not uncanny?" and, after it, "the voice sounds realistic so it will be good for testing i guess. but i would love a male voice that sounds like elias hix" | | A man, low and warm, not a copy of anybody |
 | The same test | 22 Dec 2026 | "one thing i didn't like about the most recent singer is that even though it is somewhat realistic, it is very sappy and the phrasing is weird. it doesn't sound cool like a billy eilish" | The model copies the manner of its example, a trained singer being careful with a nursery rhyme, and every note was held for its full written length | |
+| A test: the same chorus, sung by a quiet made-up man (`h1c-m6b-score-5`), an octave down, words late and let go early | 22 Dec 2026 | "much better, but this is maybe too subtle and kinda breaks weirdly. i want it to feel more full and less amateur, like elias hix on a chorus or noah kahan or such" | Asked for quiet and got only quiet. The words are cut to about half their written length with silence between, a low octave where no chest opens, one voice, nothing done to it afterwards. The offhand man stays for the verses; a chorus is sung up, full, held and stacked |
 
 ## Sounds used
 
