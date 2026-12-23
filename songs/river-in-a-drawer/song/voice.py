@@ -267,7 +267,7 @@ def answer():
 
 def lead():
     """She says it, near a whisper, on the tune, with every word (soundings/voice/line.py). Two listeners put this before the hum: "sound like a person", "someone telling a story"."""
-    hush = dict(v1=.9, c1=.8, v2=.65, who=.6, v3=.85)  # she teases, then insists
+    hush = dict(v1=.7, c1=.8, v2=.6, who=.55, v3=.6)  # she teases, then insists
     shaken = dict(v1=.7, c1=.8, v2=1.0, v3=1.6, c3=1.4, c4=1.4)  # she begins as if it were nothing. By the time she gets to her sister she can't hold a note still
     where = lambda r: s.section(s.where(r[0][0] + .05)[0])[0]
     out, moves = said([r for k, r in TUNE if k != "miss"], HERS, lambda r: hush.get(where(r), 1.0), loose=lambda r: shaken.get(where(r), 1.1))
