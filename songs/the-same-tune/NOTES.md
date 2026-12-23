@@ -78,3 +78,17 @@ Next round, less guitar in the lowest and highest notes, its brightest part take
 | The practice song: the saxophone it had / `low` / `blown` | 8 / 6 / 7.5, and second listener 7 / 6 / 8, a third 7 / not asked / 8. A low man's line wants somebody blowing in it |
 
 **And then Josh heard it, the version that had 8 and 8.5 (version 5):** "this sounds terrible lol it sounds like a whiny voice cracking up". So every number in the two tables above is worth nothing for whether he wants a singer: nearly all of them asked for more reaching, more words that matter, more bends in the right place, and none of them minded. Its pitch wandered 43 cents inside a long note where everything he has liked wanders 7 to 15; its notes jumped 2.8 dB where he likes 1.5. The code is in git at 5b4b190 (`telling.py`, `onethroat.py`) and nothing uses it. A bend that belongs to a voice is a cartoon of one on an instrument.
+
+## A singer built round the saxophone (23 Dec 2026): the saxophone alone is better
+
+Josh: "I feel like we should include the sax in whatever singer we build". So the whispered saxophone led, untouched, and other things were laid inside its notes, at its pitch and on its breath. Every one of these stayed inside the range he has liked; blind, each version hidden twice, out of ten for "would you want it close to your ear for a whole song".
+
+| Laid in | Said | The saxophone alone, same listener |
+| --- | --- | --- |
+| A warm hold (cello, pedal steel) loud enough to hear, and a guitar's fingertip. Three mixes: alone, first half / second half / in the band | 5 to 6.5 / 5 to 7 / 5 to 7: "nasal", "a second player", "wavering" | 8.5 / 9 / 8.5 |
+| Far less: a felt piano's touch on the words that matter, with or without a dark cello; or a guitar's touch, the cello only in the chorus. Alone, first half / second half | 8 / 7 to 8 (the piano rang on through his breaths) | 8 / 8.5 |
+| The same three in the band | nobody could tell them from the saxophone, 7.5 each | 7.5 |
+| **The blended singer 6**: the piano's touch and the dark cello, nothing left ringing. Alone, first half / second half | 7.5 / 7.75, "only different, at most" | 8 / 7.5 |
+
+Loud enough to hear, it spoils the breath; quiet enough not to, it isn't there. So `told` is as it was and nothing new was built into it: a song that wants this singer asks for `sung_by("saxophone", ...)`. These listeners were wrong about version 5, so this is evidence about faults and not about what he will like.
+The saxophone here was the working copy of that day, a little steadier than the file called Saxophone 3 (13 cents inside a long note, the file 22; its own fault either way is a buzz in the lowest notes).
