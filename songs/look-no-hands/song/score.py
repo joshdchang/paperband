@@ -4,8 +4,8 @@ First ten seconds: a sprinkler ticking, a bell, the card speeding up until it si
 Bridge: she stops pedalling, the bass note falls apart into ticks, and then the hill takes hold of it. Last five: the wheel runs down and a screen door claps, once.
 
 Alt pop: straight eighths, plain triads with G and D left ringing, bass on the root. Nothing swung, no sevenths for colour. Middle C is 60."""
-from soundings.voice import mouth
-from soundings.score import L, Score, moved  # noqa: F401
+from paperband.voice import mouth
+from paperband.score import L, Score, moved  # noqa: F401
 
 SAY = dict(street="ee", lights="ai", look="uu", hose="oh", gar="ah", screen="ee", claps="ae", door="aw", sha="ae", tired="ai", cor="aw", try_="ai", hands="ae", teeth="ee", sup="uh", supper="uh",
            moon="oo", yet="eh", have="ae", hav="ae", same="ei", fish="ih", ry="ee", swal="ah", lows="oh", eve="eh", shut="uh", dogs="aw", spokes="oh", care="eh", ful="uu", gate="ei", goes="oh", left="eh",

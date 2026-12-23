@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from soundings import SR, sound
-from soundings.measure import held
-from soundings.mixer import ROOMS, Desk, Room
-from soundings.score import Score
+from paperband import SR, sound
+from paperband.measure import held
+from paperband.mixer import ROOMS, Desk, Room
+from paperband.score import Score
 
 SONG = Score(120, [("v1", 2), ("c1", 2), ("v2", 2), ("end", 2)], ["C"] * 8, dict(C=(48, [60, 64, 67])), tail=1.0)
 T = np.arange(SONG.N) / SR

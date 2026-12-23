@@ -7,11 +7,11 @@ import soundfile as sf
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import istft, resample_poly, stft
 
-from soundings import SR
-from soundings import instruments
-from soundings.world.field import path
-from soundings.sound import warp
-from soundings.sound import band, bell, fx, put, room, shelf, trim
+from paperband import SR
+from paperband import instruments
+from paperband.world.field import path
+from paperband.sound import warp
+from paperband.sound import band, bell, fx, put, room, shelf, trim
 from .score import SCORE
 
 at, S, N, U = SCORE.at, SCORE.S, SCORE.N, SCORE.U

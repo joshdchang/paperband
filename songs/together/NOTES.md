@@ -6,7 +6,7 @@ there are other people in the walls. They are playing two different tunes, and f
 **He asked for** (23 Dec 2026, his words): "I do like the direction with Together though, starting to sound better directionally. We can do so much more though to make it increedibly compelling." And of everything made that night: "I think the
 most important part. Is the intro, and the ending... They should feel momentous, like something. You kind of. Are just hooked immediately", "taking 2 elements and going really deep and confidently into each of them", "deep rounds of iteration".
 
-It grew out of the half minute of the same name that the instruments were tested on (`soundings/instruments/show.py`), which is still there. Nothing of its tune is left.
+It grew out of the half minute of the same name that the instruments were tested on (`paperband/instruments/show.py`), which is still there. Nothing of its tune is left.
 
 ## What decides everything
 

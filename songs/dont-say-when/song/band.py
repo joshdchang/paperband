@@ -2,8 +2,8 @@
 The number after a name is the midi note that 1 is for that player."""
 import numpy as np
 
-from soundings import ensemble as p
-from soundings.instruments.guitar import folk
+from paperband import ensemble as p
+from paperband.instruments.guitar import folk
 from .score import SCORE as s, SHEET as page
 
 CAPO = 0

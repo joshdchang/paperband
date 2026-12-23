@@ -1,4 +1,4 @@
-from soundings import ensemble as p
+from paperband import ensemble as p
 
 PLACE, TITLE, ABOUT, COLOUR = 2, "Under the window", "One warm guitar. Then the whole room.", "#a9b98a"
 FORM = dict(low="low", high="open", alone="alone")

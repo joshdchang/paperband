@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundings.person import who
+from paperband.person import who
 
 pytest.importorskip("librosa")
 SR = 48000

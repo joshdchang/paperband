@@ -31,7 +31,7 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 
 ## Decisions
 
-- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/world/ice.py`).
+- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`paperband/world/ice.py`).
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
 - The band stops for "when it's holding" and the lake answers in the hole. In the last chorus SING! is cut short and the bar after it is empty of band, voice and lake. It is the ending, in small.
 - The machine arrives at 0:40.3: the synthesiser has learned what the guitar was picking and plays it in sixteenths; it comes in shut under "take your hat off" and is opened.
@@ -88,7 +88,7 @@ Turn two, the rounds after that (a new listener each time, hidden duplicate alwa
 - The first line leapt to the hook's top note, and the first entrance was "a slightly comic little woodwind": it now stays low and LIE has that note to itself. Slight preference, low confidence, "more like someone humming". Only that stretch and the measurements were checked after this change, not the whole song again.
 - Still wrong, by every whole-song listener: the lead; verse two wanders (1:06 to 1:22); the first crack is bigger than what follows it.
 
-Real words, 23 Dec, before dawn (`soundings/voice/worded.py`): a made-up man sings the page on the hum's own line, an octave down. Three blind listens put him first, 6.5 to 7 for a person against 0 to 1.
+Real words, 23 Dec, before dawn (`paperband/voice/worded.py`): a made-up man sings the page on the hum's own line, an octave down. Three blind listens put him first, 6.5 to 7 for a person against 0 to 1.
 - In the choruses he "sounds younger and more like a woman". The whole song went a tone down, D to C: the guitar takes its capo off and nobody's fingers change. One listen, the old key three times against it: 7 for a person and 8 to play again, against 6.5 and 7; "a little more weight and character in the lower voice". Now "a man, roughly 25 to 35".
 - Still said of him: "the low 'I say' and the high 'lie down' feel like two different mouths".
 - "Stay", the first word, was heard as "stick": twice as long now. "Two of us standing" in even eighths. "HAT" squeezed on the hook's top note: lowered, so LIE is the first high note of the song. ONE is a 5th of the key: an octave down it ground on the guitar's root.

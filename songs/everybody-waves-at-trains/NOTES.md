@@ -10,7 +10,7 @@
 
 **What is withheld, and when it arrives:** bass and the back beat at full weight, first chorus (0:23); chains, a third of the way into it; the high whistles and the second voice, chorus 2; the minor chord under "already", chorus 2; the train itself, from outside, at 1:27; nothing but her and the grass, 1:36; the platform singing the hook, chorus 3 (2:00); her over everybody else's "oh", just before the train goes (2:24).
 
-**Made entirely of recordings.** No synthesiser and no drum kit. The engine is now part of the program: a tape keyboard, a sieve that tunes struck metal and noise let through only on a chord (`soundings/instruments/tape.py`), the railway as a band (`soundings/world/railway.py`), a mouth put on a whistle (`soundings/voice/whistle.py`), how each line is meant (`soundings/voice/manner.py`), and the drive-past (`soundings/world/passing.py`). The band plays the song a second time at constant speed (`song/reel.py`) and that recording is what goes past the field.
+**Made entirely of recordings.** No synthesiser and no drum kit. The engine is now part of the program: a tape keyboard, a sieve that tunes struck metal and noise let through only on a chord (`paperband/instruments/tape.py`), the railway as a band (`paperband/world/railway.py`), a mouth put on a whistle (`paperband/voice/whistle.py`), how each line is meant (`paperband/voice/manner.py`), and the drive-past (`paperband/world/passing.py`). The band plays the song a second time at constant speed (`song/reel.py`) and that recording is what goes past the field.
 
 ## Versions
 

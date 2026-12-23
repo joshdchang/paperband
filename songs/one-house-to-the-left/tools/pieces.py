@@ -1,6 +1,6 @@
 """One song in order, for somebody new who isn't told where anything is: python -m tools.pieces [song.wav]. The parent's rounds: 0:50 to 1:30, the heart, the weakest twenty seconds, both ends."""
 import sys
-from soundings.listen import blind as b
+from paperband.listen import blind as b
 
 ASK = b.LISTEN + """They are one song, in order, in pieces that overlap by a second. The number is the piece's place; the time is where in the song it begins, so give times as the song's own. The voice is a stand-in that hums the vowels of the words until
 a singer sings it: judge its tune, its phrasing and what it makes you feel, not that it has no words.

@@ -43,9 +43,9 @@ stops kept breaking a beat that had only just started.
   stripped section makes her single and dry again.
 
 **Which style it reads as comes from a few sounds.** When he names one ("this is alt pop"),
-put his reference and your chorus through `soundings name FILE "an alt pop song" "a rock song"
+put his reference and your chorus through `paperband name FILE "an alt pop song" "a rock song"
 "an indie folk song" "an electronic pop song"`, then find who is responsible with
-`soundings blame chorus bass+hat only:kick+bass+lead+clap`. In Look, No Hands the first chorus
+`paperband blame chorus bass+hat only:kick+bass+lead+clap`. In Look, No Hands the first chorus
 came out 81% rock: a picked bass through an amplifier, loose hats, a crash and a roomy
 snare did it. Kick, one low note, voice and claps alone read as alt pop, so the chorus was
 rebuilt from those four. Fingerpicked guitar pulled the verse to folk; a stepwise falling
@@ -127,7 +127,7 @@ instrument or with who stops playing.
 ## How a record is put together
 
 Measured on four records he sent against v5 of Running Out of Land, the one he called "cluttered", then
-"poor production" (`soundings records` prints the same rows for any song):
+"poor production" (`paperband records` prints the same rows for any song):
 
 | | Records | Ours then | What does it |
 | --- | --- | --- | --- |

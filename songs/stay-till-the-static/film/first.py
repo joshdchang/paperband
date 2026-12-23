@@ -1,5 +1,5 @@
 """Film 1: a pencil drawing that static rubs out, and what you hum back comes back in crayon, not quite right. Its pictures are in scenes.py."""
-from soundings.video import song; song.use("first")
+from paperband.video import song; song.use("first")
 from film import scenes
 class Shots:
     """one drawing for two film frames; the camera is inside the pictures"""

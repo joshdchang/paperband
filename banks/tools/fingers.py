@@ -1,5 +1,5 @@
 """What six guitarists' picking hands did, whole takes long, from GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, https://doi.org/10.5281/zenodo.3371780, CC BY 4.0): python -m banks.tools.fingers FOLDER, where FOLDER has
-ann/TAKE.jams and hex-pickup_original/TAKE.wav (every string by itself). Goes to soundings/instruments/guitar/fingers.npz: numbers only, no sound. LEFT_OUT are the players' takes ours is held against."""
+ann/TAKE.jams and hex-pickup_original/TAKE.wav (every string by itself). Goes to paperband/instruments/guitar/fingers.npz: numbers only, no sound. LEFT_OUT are the players' takes ours is held against."""
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -133,4 +133,4 @@ if __name__ == "__main__":
         k = np.unique(R[:, 0], return_index=True)[1]
         print(f"{name:20s} {len(R):4d} notes, {int(R[0, 2])} to a beat of {T * 1000:.0f} ms, off {R[k, 3].std() * 1000:3.0f} ms | dB spread {R[:, 7].std():.1f}, note to note {np.median(np.abs(np.diff(R[:, 7]))):.1f} | front {R[:, 8].std():.1f} | landed first {(R[:, 9] > 0).mean():.2f}, {np.median(R[R[:, 9] > 0, 9]) * 1000:.0f} ms | rings {np.median(R[:, 11] / np.minimum(R[:, 12], 4)):.2f}")
     M = [np.column_stack([np.full(len(g[3]), i), g[3]]) for i, g in enumerate(got)]
-    np.savez_compressed(Path(__file__).parents[2] / "soundings/instruments/guitar/fingers.npz", names=np.array([g[0] for g in got]), beat=np.array([g[1] for g in got], "f4"), take=np.concatenate([np.full(len(g[2]), i) for i, g in enumerate(got)]).astype("i2"), rows=np.concatenate([g[2] for g in got]).astype("f4"), moves=np.concatenate(M).astype("f4"))
+    np.savez_compressed(Path(__file__).parents[2] / "paperband/instruments/guitar/fingers.npz", names=np.array([g[0] for g in got]), beat=np.array([g[1] for g in got], "f4"), take=np.concatenate([np.full(len(g[2]), i) for i, g in enumerate(got)]).astype("i2"), rows=np.concatenate([g[2] for g in got]).astype("f4"), moves=np.concatenate(M).astype("f4"))

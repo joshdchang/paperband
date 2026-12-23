@@ -1,9 +1,9 @@
-"""Levels, section by section, in dB against her, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
+"""Levels, section by section, in dB against her, and what happens once. paperband mix [final], then paperband records to see it beside four records."""
 
-from soundings import moves
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import bell, fx, shelf
+from paperband import moves
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

@@ -4,7 +4,7 @@
 
 **He asked for** (23 Dec 2026, by way of the morning's brief): "They should still sound full and beautiful." Of Glitter in the Milk: "directionally better but still not inspired". Then "also i want you to make them way more folksy", and "It's also just sort of feel scattered and noisy."
 
-**References and what was measured in them:** no recording was used for this one. The mix was put beside four records he sent with `soundings records`.
+**References and what was measured in them:** no recording was used for this one. The mix was put beside four records he sent with `paperband records`.
 
 **What is withheld, and when it arrives:** the widest leap, and home. "Drive" goes up to 5, then 6, then 1', and then 2', over a chord that has gone dark (B minor over D). It never lands on 1' over the home chord until the last chorus is over.
 

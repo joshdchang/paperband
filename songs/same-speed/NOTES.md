@@ -26,7 +26,7 @@ In the tunnel the words take the wheels' rhythm: be THERE, be THERE. Then silenc
 | --- | --- | --- |
 | 2727 inside a train car (the ride, our wheels), 0636 Eurostar car in a tunnel, 3341 freight train crossing (their wheels, the thump of air), 1063 train passing | bigsoundbank.com, Joseph Sardin | CC0 by its licence page (page not re-read today) |
 | Electric guitars and bass, strummed acoustic, soft piano, strings, rock kit, shaker, tambourine | shared banks, per skills/make-song/references/studio.md | CC0 |
-| Picked guitar, voices | the program's string model; the hum from Stay Till the Static and the mouth from its recut (`soundings/voice/hum.py`, `soundings/voice/singer.py`, with `shake="more"`) | ours |
+| Picked guitar, voices | the program's string model; the hum from Stay Till the Static and the mouth from its recut (`paperband/voice/hum.py`, `paperband/voice/singer.py`, with `shake="more"`) | ours |
 
 Fetched and not used: 0635, 2985, 3010.
 

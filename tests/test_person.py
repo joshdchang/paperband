@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundings import SR
-from soundings.person import Example, Line, Note, Singer, as_written, engine, words
-from soundings.person.words import say
+from paperband import SR
+from paperband.person import Example, Line, Note, Singer, as_written, engine, words
+from paperband.person.words import say
 
 
 def heard(text, **how):

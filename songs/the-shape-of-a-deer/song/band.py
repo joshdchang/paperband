@@ -1,8 +1,8 @@
 """The motorway: one drummer, one bass, and later the lights. What they play is on the page."""
-from soundings import ensemble as p
-from soundings.instruments.guitar import accompany, driven
-from soundings import instruments
-from soundings.sound import band, room
+from paperband import ensemble as p
+from paperband.instruments.guitar import accompany, driven
+from paperband import instruments
+from paperband.sound import band, room
 from .score import SCORE as s, SHEET as page
 
 

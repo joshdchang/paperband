@@ -1,4 +1,4 @@
-"""Make soundings/instruments/guitar/body.npz: what a guitar's body does to the strings, from one struck at the bridge.
+"""Make paperband/instruments/guitar/body.npz: what a guitar's body does to the strings, from one struck at the bridge.
 
     python banks/tools/body.py qualified_selected_impulses.mat
 
@@ -18,7 +18,7 @@ from scipy.io import loadmat
 
 SR, N, GUITAR = 48000, 16384, 19
 F = np.fft.rfftfreq(N, 1 / SR)
-OUT = Path(__file__).parents[2] / "soundings" / "guitar" / "body.npz"
+OUT = Path(__file__).parents[2] / "paperband" / "guitar" / "body.npz"
 
 
 def struck(path):

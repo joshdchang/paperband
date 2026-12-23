@@ -3,8 +3,8 @@
 ## The folder
 
 `film/film.py` is the film: its idea, look, pictures, `FILM`, and `grade`. Split it
-when it gets long (`from film.pictures import *`). The plumbing is `~/soundings/soundings/video/`.
-`song.json` and `env.npz` come from `soundings film listen`. Shared between films: paper and wax
+when it gets long (`from film.pictures import *`). The plumbing is `~/soundings/paperband/video/`.
+`song.json` and `env.npz` come from `paperband film listen`. Shared between films: paper and wax
 textures and fonts in `~/soundings/banks/video`, the model that cuts people out in `~/soundings/models`.
 
 ## Notation
@@ -33,7 +33,7 @@ FILM=Cuts([(0,pic(w_moon)),(b(5),pic(w_road,(1.,1.2)))])   # or any s(t,u,l) -> 
   through pictures one per half bar.
 - `plate('her',t)` → grey and person mask of a traced clip. `eat(mask,share,t)`
   gives drifting patches, `halo(mask)` room round a figure, `kal` a kaleidoscope.
-- `soundings.video.props`: a car, trees, road, walker, hand and footprint as examples of
+- `paperband.video.props`: a car, trees, road, walker, hand and footprint as examples of
   drawing in code, with a small 3-D camera.
 - `FILM.jumps()` is the camera's largest step in one frame, in doublings. Over
   about 0.5 looks like a cut.
@@ -46,14 +46,14 @@ methods. Write it in the film.
 Search [mixkit.co](https://mixkit.co/free-stock-video/) for the *motion* (a head
 turning, hands meeting, a walk from behind), plain backgrounds, bodies apart.
 
-**Licences differ clip by clip.** Run `soundings film licence ID …` before using one. Only
+**Licences differ clip by clip.** Run `paperband film licence ID …` before using one. Only
 `videoFree` goes in a film; `videoRestricted` never does, not even traced;
 `UNKNOWN` counts as no. Write ids and the date in `NOTES.md`, and tell him to read
 the licence himself before a release. Never trace someone else's music video, or
 make a film of a real, known person. No invented act by a recognisable person, no
 sexual content.
 
-`soundings film clip her FILE --person --crop .1 0 .86` traces it; open `film/plates/her.jpg`.
+`paperband film clip her FILE --person --crop .1 0 .86` traces it; open `film/plates/her.jpg`.
 Dark or washed-out faces: `PLATE['her']=dict(gamma=.55,hi=80)`. Lettering and logos
 in clips: blank them with `thin(grey,(x0,y0,x1,y1))`. A phone or bag that doesn't
 belong: draw over it or pick another clip.
@@ -71,7 +71,7 @@ belong: draw over it or pick another clip.
 | chevrons in the wax | a texture folded back at its edge | textures must tile (`crayon._w`) |
 | a mark appears and nobody sees it | the camera had moved, or a figure covers it | peek at that exact second; `hold` |
 | an "open" thing that looks stuck on | nothing drawn behind it | draw what opening it reveals |
-| NameError on `_gx` | `import *` skips underscores | `from soundings.video.engine import _gx,_gy` |
+| NameError on `_gx` | `import *` skips underscores | `from paperband.video.engine import _gx,_gy` |
 | random read errors in workers | one `.npz` handle shared between processes | load it into a dict first |
 | colour pulsing unpleasantly | texture or hue changing on every frame | six redraws a second, three hues |
 | very slow pixels | numpy over two million pixels, many times | one numba loop, as in `kern.py` |
@@ -85,6 +85,6 @@ are 3 to 4 GB. When a film is settled, its `film/out/frames` can go; the rest ca
 
 ## When something is missing
 
-`soundings film setup` makes the paper and wax again and names anything else that is gone.
+`paperband film setup` makes the paper and wax again and names anything else that is gone.
 `~/soundings/banks/README.md` says where the fonts and `models/rvm.onnx` come from. A missing
 Python library: `cd ~/soundings && uv sync --extra listen --extra video --extra test`.

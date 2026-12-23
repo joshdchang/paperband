@@ -4,13 +4,13 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from soundings import BANKS
-from soundings import ledger
-from soundings.instruments import big_kit as rock
-from soundings.instruments.guitar import acoustic
-from soundings import SR, instruments
-from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
-from soundings.instruments import small_kit
+from paperband import BANKS
+from paperband import ledger
+from paperband.instruments import big_kit as rock
+from paperband.instruments.guitar import acoustic
+from paperband import SR, instruments
+from paperband.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
+from paperband.instruments import small_kit
 from .cut import TRACKS, stem
 from .score import SCORE as s, STEPS_AT
 

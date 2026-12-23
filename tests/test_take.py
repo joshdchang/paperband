@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.signal import resample_poly
 
-from soundings.voice import mouth, singer, take
+from paperband.voice import mouth, singer, take
 
 LINE = [(.5, 57, .4, "SAY", 2), (.9, 60, .3, "it", 0), (1.3, 62, .7, "a", 2), (2.4, 60, .3, "GAIN", 2), (2.7, 55, .8, "ah", 2)]
 

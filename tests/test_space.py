@@ -1,8 +1,8 @@
 """The place a singer stands in: silent when he hasn't sung, wide, and still there when he stops."""
 import numpy as np
 
-from soundings import SR
-from soundings.voice.space import around, mist
+from paperband import SR
+from paperband.voice.space import around, mist
 
 
 def him(at=1.0, long=1.5, seconds=5):

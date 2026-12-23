@@ -1,6 +1,6 @@
 # Cold Enough
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** a kitchen chair sits half a mile out on a frozen lake. The hook asks "Is it cold enough, cold enough to walk to you?", first afraid of falling through, then asking the other person to meet halfway.
 

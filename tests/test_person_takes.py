@@ -4,9 +4,9 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.person import Line, Note, takes, vocal
-from soundings.person.takes import Heard, Said, Take, comp, loose, mend, pitch
+from paperband import SR
+from paperband.person import Line, Note, takes, vocal
+from paperband.person.takes import Heard, Said, Take, comp, loose, mend, pitch
 
 
 def voice(notes, seconds, off=0.0, seed=0):

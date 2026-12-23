@@ -1,7 +1,7 @@
 """Film 3, The Fall: one unbroken move, in for 2:32 and back out in twelve beats. He liked the cuts better; its pictures live on in film.py."""
-from soundings.video import song; song.use("first")
+from paperband.video import song; song.use("first")
 from film.worlds import *
-from soundings.video.stage import ez
+from paperband.video.stage import ez
 IT=[x[0] for x in IN]; HOP=BAR/2; HOLD={w_square:136.6,w_count:143.75}; T_END=T_OUT+12*HOP
 FL=[(0,0),(b(17)+1,0),(b(19)-.3,.30),(b(19)+1,0),(b(24),0),(b(27)-.2,.34),(b(27)+1.2,0),(b(51),0),(b(53)-.2,.34),(b(53)+1,0),(b(58),0),(b(61)-.25,.72),(b(61)+.9,0),(b(71),0),(b(71)+.6,.12),(T_END-.5,.34),(T_END+1,0),(b(80),0),(181,1.02),(190,1.02)]
 def flake(t): return float(np.interp(t,[x[0] for x in FL],[x[1] for x in FL]))

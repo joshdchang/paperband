@@ -1,6 +1,6 @@
 """Someone is on the boat and it has left. They shout something and all she gets is her own name. She has until the water is too wide."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 mouth.SAID.update({"rea": "eh", "size": "ai", "ter's": "er", "get": "eh", "ting": "ih", "lea": "ee", "ly": "ee", "heard": "er", "name": "ei", "gulls": "uh", "are": "er", "gain": "eh", "say": "ei", "wide": "ai", "side": "ai", "loud": "au", "mov": "oo", "al": "aw", "lean": "ee", "o": "oh"})
 FORM = [("open", 4), ("verse", 4), ("hook", 8), ("end", 1)]
 CHORDS = {"G": (31, [55, 59, 62, 66]), "D": (38, [57, 62, 66, 69]), "Bm": (35, [54, 59, 62, 66]), "A": (33, [57, 61, 64, 69])}

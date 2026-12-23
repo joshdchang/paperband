@@ -2,7 +2,7 @@
 They are never in one picture until the lights stay on; the static keeps taking the picture, and the next cut brings something back."""
 from functools import partial
 from film.worlds import *
-from soundings.video.engine import _gx,_gy
+from paperband.video.engine import _gx,_gy
 who=partial(who,push='Drums'); ez=ease; HB=BAR/2; E8=BAR/6; NO=None
 @lru_cache(64)
 def _man(k):

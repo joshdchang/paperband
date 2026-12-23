@@ -1,5 +1,5 @@
 """The listening page: telephone wires at dusk. The tune runs along them, one drop of honey a syllable."""
-from soundings.page import spelled
+from paperband.page import spelled
 from .score import HOW, SCORE, TAPES, TUNE, tape
 
 at, S = SCORE.at, SCORE.S

@@ -3,12 +3,12 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings import SR
-from soundings.sound import band
-from soundings.voice import worded
-from soundings.voice.gesture import Gestures
-from soundings.voice.lead import sung_by
-from soundings.voice.throat import RATE, blur
+from paperband import SR
+from paperband.sound import band
+from paperband.voice import worded
+from paperband.voice.gesture import Gestures
+from paperband.voice.lead import sung_by
+from paperband.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
@@ -110,7 +110,7 @@ def lead():
 
 
 def hummed():
-    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    """The same without words, for whoever is going to sing it: paperband mix hum."""
     return sung_by("hum", s, TUNE, HOW, gestures=Person, **SAME)
 
 

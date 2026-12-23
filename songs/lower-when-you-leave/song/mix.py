@@ -1,11 +1,11 @@
-"""Levels, section by section, in dB against the singer. The voice is in the wall, not on it, but nobody has to look for it. soundings mix [final]"""
+"""Levels, section by section, in dB against the singer. The voice is in the wall, not on it, but nobody has to look for it. paperband mix [final]"""
 import numpy as np
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings import SR
-from soundings.sound import bell, fx, shelf
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband import SR
+from paperband.sound import bell, fx, shelf
 from . import SLUG, TITLE, road
 from .score import SCORE as s, STOPS
 

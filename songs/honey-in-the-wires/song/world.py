@@ -3,12 +3,12 @@ All of it is recorded (bigsoundbank.com, free of rights) and leaned very slightl
 almost exactly E flat and G."""
 import numpy as np
 
-from soundings import SR
-from soundings import instruments
-from soundings.world.foley import bend, cut, events, mono
-from soundings.sound import warp
-from soundings.sound import band, bell, fx, put, room, shelf, trim
-from soundings.voice.throat import performance, sing
+from paperband import SR
+from paperband import instruments
+from paperband.world.foley import bend, cut, events, mono
+from paperband.sound import warp
+from paperband.sound import band, bell, fx, put, room, shelf, trim
+from paperband.voice.throat import performance, sing
 from .band import pair
 from .score import SCORE, TAPES, tape
 

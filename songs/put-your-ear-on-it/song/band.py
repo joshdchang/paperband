@@ -1,16 +1,16 @@
 """Who the players are. One guitar in a cabin, and the lake. What they play is on the page, song.txt; the number after a name is the midi note that 1 is for that player.
 
-Every electronic sound is ice or has been through it: the drums are cracks heard from different distances (soundings/world/ice.py), the bass and the lead are two old machines sent
+Every electronic sound is ice or has been through it: the drums are cracks heard from different distances (paperband/world/ice.py), the bass and the lead are two old machines sent
 through a few metres of a frozen sheet, which gets their high notes here first, and the held chord is the real lake at Yellowstone, moaning through strings tuned to the song."""
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from soundings import ensemble as p
-from soundings.instruments import sampler
-from soundings.world import ice
-from soundings.world.field import whole
-from soundings import SR, instruments
-from soundings.sound import band, put, silence
+from paperband import ensemble as p
+from paperband.instruments import sampler
+from paperband.world import ice
+from paperband.world.field import whole
+from paperband import SR, instruments
+from paperband.sound import band, put, silence
 from . import world
 from .score import K, SCORE as s, SHEET as page, TUNE
 

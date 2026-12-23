@@ -1,7 +1,7 @@
-"""Levels, section by section, in dB against the singer. soundings mix [final]"""
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import band, bell, fx, shelf
+"""Levels, section by section, in dB against the singer. paperband mix [final]"""
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

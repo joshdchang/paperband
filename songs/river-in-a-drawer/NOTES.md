@@ -71,7 +71,7 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
    Changed: the hands are dead even and end at nine a second, softer, not wilder; a longer silence; the bass note louder. The whisper starts with the note and never before it, about half as loud; hardly any line is pushed, sighed or leaned into. In chorus two she says half of the rule and holds it, and leaves "miss" out of the next line too. The men hold one note where she says three.
 26. **The end, only "don't you", there twice, against the whole line.** The whole line first, "fairly confident": it "makes the passage feel musically complete... a lovely downward turn". Third time a listener has said so, so the whole line stays. The high note "smooth and buzzy".
 27. **Whole song, v13** (another listener). "I would play it again. The hand rhythm, the strange tenderness of the melody and the sudden changes in space stayed with me." The farewell "got to me more emotionally than most of the busy section". "I found it occasionally cute, but the whole song didn't feel childish." Bad: 1:15 to 1:21, bare, "a funny little horn being interrupted by somebody hitting a desk"; the bridge drifts; too much clatter in the last round.
-   Changed: the sister has words now. She says "who was it then?", "your hand", "you", "me" and her half of the story, near a whisper, with a made voice said whole and bent on to the tune (`soundings/voice/line.py`). The slap in the bare bar is a knuckle; the last round has fewer hits and a cleaner bass.
+   Changed: the sister has words now. She says "who was it then?", "your hand", "you", "me" and her half of the story, near a whisper, with a made voice said whole and bent on to the tune (`paperband/voice/line.py`). The slap in the bare bar is a knuckle; the last round has fewer hits and a cleaner bass.
 28. **Three ends: all hummed, all in words (there twice), hummed then words.** All in words first, both times, sure: "sound like a person", "the most convincing human expression". Hum then words "two different performers". The hum last: "more like a bowed instrument".
 29. **Verse one and the first chorus: the hum, the words by two made voices (one there twice), the words with the hum under the hook.** The words by the first voice (bf_emma) first, both times, and not told apart: "a convincing sense of someone telling a story", the refrain "lands cleanly and confidently". Then with the hum under it, then the other voice ("more spoken than sung"). The hum last, "fairly strong": "a humming person crossed with a muted brass instrument". Wrong with the best: the long "salt" is buzzy, and the two "miss me"s are said alike.
 30. **The whole song: her words (there twice) against the hum (v14).** The words, both times "yes, I'd play it again"; the hum "no". Six out of ten apart, sure of it, and the pair that was the same was found. "There's something genuinely unsettling about the combination of the handclaps, the enormous low notes and the domestic details"; "I want to hear what happened to that family"; "a playground game gradually becomes a song about someone who is gone". Best 1:41 to 1:49, the hand going through. She is "mostly talking in tune, with passages of actual singing", not bored: "a storyteller". Bad: "a deliberately spooky number" at 0:30 to 0:46, words "individually packaged", "the prolonged M in miss" like an effect, the bare last line rasps. The hum's last line was "surprisingly beautiful".
@@ -91,12 +91,12 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 
 | Sound | Source | Licence |
 | --- | --- | --- |
-| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/instruments/hands.py` | CC0 |
+| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `paperband/instruments/hands.py` | CC0 |
 | Fetched for this song | found/SOURCES.json | CC0 |
-| Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `soundings/voice/people.py` | see banks/README.md |
+| Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `paperband/voice/people.py` | see banks/README.md |
 | Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
-| Her words and her sister's | Kokoro 82M's made voices `bf_emma` and `af_nicole`, Apache 2.0, through `soundings/voice/line.py` | free |
-| Bass and kick | ours, `soundings/instruments/trapdoor.py` | ours |
+| Her words and her sister's | Kokoro 82M's made voices `bf_emma` and `af_nicole`, Apache 2.0, through `paperband/voice/line.py` | free |
+| Bass and kick | ours, `paperband/instruments/trapdoor.py` | ours |
 
 ## Verdicts
 

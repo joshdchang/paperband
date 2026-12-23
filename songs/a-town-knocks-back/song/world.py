@@ -1,8 +1,8 @@
 """Where it happens. Under a blanket: nothing but the bed giving when somebody moves. The night outside is only heard because a town is in it."""
 import numpy as np
 
-from soundings.world.field import found
-from soundings.sound import band, fx, put, shelf, silence, trim
+from paperband.world.field import found
+from paperband.sound import band, fx, put, shelf, silence, trim
 from .score import SCORE as s
 
 

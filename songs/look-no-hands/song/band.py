@@ -1,11 +1,11 @@
 """The band. Alt pop: it drives in straight eighths and leaves the strings ringing. One function per player."""
 import numpy as np
-from soundings.instruments import big_kit
-from soundings.instruments.guitar import electric
-from soundings.instruments.guitar.acoustic import glide, picked
-from soundings import SR, instruments
-from soundings.sound import band, bell, both, comp, fx, put, silence
-from soundings.instruments import small_kit
+from paperband.instruments import big_kit
+from paperband.instruments.guitar import electric
+from paperband.instruments.guitar.acoustic import glide, picked
+from paperband import SR, instruments
+from paperband.sound import band, bell, both, comp, fx, put, silence
+from paperband.instruments import small_kit
 from .score import CHORDS, HOOK, SCORE as s
 
 N = s.N

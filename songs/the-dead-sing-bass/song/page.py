@@ -1,4 +1,4 @@
-"""The listening page: a hollow square from above, three sides full and one not. soundings page builds and hosts it."""
+"""The listening page: a hollow square from above, three sides full and one not. paperband page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE as s, SHEET
 

@@ -1,4 +1,4 @@
-"""The listening page: a car at the foot of a hill, its lights on, in the snow. soundings page builds and hosts it."""
+"""The listening page: a car at the foot of a hill, its lights on, in the snow. paperband page builds and hosts it."""
 from .score import HOW, LOST, SCORE as s, STEPS_AT  # noqa: F401
 
 IDEA = "The same song, cut again. The opening, the guitars, the strings, the tune and the words are the ones you know. This time, when the words say the static takes the song, it does. The voice is a stand-in that only sings the vowels."

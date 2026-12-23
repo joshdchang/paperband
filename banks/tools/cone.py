@@ -2,8 +2,8 @@
 python banks/tools/cone.py RECORDING NOTES.json      notes: [[seconds, midi, seconds long, how far it moved, dB]]. The recording is measured, and nothing of it is kept but one curve."""
 import json, sys
 import numpy as np, soundfile as sf
-from soundings import SR
-from soundings.instruments.guitar import dobro as d
+from paperband import SR
+from paperband.instruments.guitar import dobro as d
 
 
 def tones(y, sr, at, midi, a=.03, b=.22):

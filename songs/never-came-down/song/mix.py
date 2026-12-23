@@ -1,4 +1,4 @@
-"""Levels, section by section, in dB against the singer. soundings mix [final]
+"""Levels, section by section, in dB against the singer. paperband mix [final]
 
 The one thing only this mix does: everything held (pads, bows, guitar echoes) hangs from the swing. It leans left on the bar where the swing is
 there, right where it is back, is bright and quick through the bottom and dull at the top, and leans further as she goes higher."""
@@ -7,9 +7,9 @@ import json
 import numpy as np
 import soundfile as sf
 
-from soundings import BUILD
-from soundings.mixer import GONE, Desk  # noqa: F401
-from soundings.sound import band, bell, db, fx, shelf
+from paperband import BUILD
+from paperband.mixer import GONE, Desk  # noqa: F401
+from paperband.sound import band, bell, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, TUNE
 

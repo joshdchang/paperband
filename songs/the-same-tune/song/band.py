@@ -1,7 +1,7 @@
 """A small band that leaves room: a picked guitar, a strummed one when it opens up, a bass and a soft kit. Nobody plays the tune."""
 import numpy as np
 
-from soundings import SR, ensemble as p
+from paperband import SR, ensemble as p
 from .score import SCORE as s, SHEET as page
 
 SHAPE = {"D": "xx0232", "D/F#": "2x0232", "G": "320033", "Bm": "x24432", "Em": "022000", "A": "x02220", "A/C#": "x42220", "Gm": "355333"}  # low string to high

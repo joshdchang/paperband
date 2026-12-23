@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 
 from banks.tools.measure import cents_off
-from soundings import SR
-from soundings.check import alive
-from soundings.instruments import onebow, sings
-from soundings.instruments.sings import Word
+from paperband import SR
+from paperband.check import alive
+from paperband.instruments import onebow, sings
+from paperband.instruments.sings import Word
 
 NAMES = [("cello", 50), ("viola", 57), ("violin", 62)]
 
@@ -65,13 +65,13 @@ def test_a_folk_hand_plays_the_open_string_under_marked_notes_and_brushes_a_cut(
 
 @pytest.mark.parametrize("who", ["fiddle", "viola", "solo_cello"])
 def test_a_quick_part_and_its_marks_play(who):
-    from soundings.instruments import play
+    from paperband.instruments import play
     y = play(who, [(.2 + .14 * i, 62 + (0, 2, 4, 5)[i % 4], .12, .7, "cut drone" if i % 4 == 0 else "") for i in range(12)], 3)
     assert np.isfinite(y).all() and .02 < np.abs(y).max() < 1
 
 
 def test_a_slide_is_heard_on_its_way():
-    from soundings.instruments import play
+    from paperband.instruments import play
     keys = {}
     for how in ("", "slide"):
         y = play("viola", [(.2, 61, .6, .6), (.8, 66, .8, .6, how)], 2.2, 1)[:, 0]

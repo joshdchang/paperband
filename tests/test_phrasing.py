@@ -1,10 +1,10 @@
 """How the singer phrases a page: what must be true whatever the numbers become."""
 import numpy as np
 
-from soundings.person import as_written
-from soundings.person.engine import cells
-from soundings.person.phrasing import Way, perform
-from soundings.person.words import say
+from paperband.person import as_written
+from paperband.person.engine import cells
+from paperband.person.phrasing import Way, perform
+from paperband.person.words import say
 
 HOOK = [(0, 62, .25, "come", 0), (.25, 62, .5, "ON", 2), (1, 62, .25, "the", 0), (1.25, 67, 1, "LIGHTS", 2), (2.5, 62, .25, "come", 0), (2.75, 59, .75, "ON", 2)]
 at = lambda t0, row: [(t + t0, *r) for t, *r in row]

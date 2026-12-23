@@ -4,7 +4,7 @@ import subprocess
 import numpy as np
 import pytest
 
-from soundings import cuts
+from paperband import cuts
 
 
 def test_the_tempo_a_picture_was_cut_to_comes_first():

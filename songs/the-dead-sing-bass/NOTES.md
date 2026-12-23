@@ -111,7 +111,7 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 - That second chorus against the one before it (willow-120, there and back): 9 and 8 to play again. "The biggest surprise in the four listens. It's funny for an instant and then quite creepy."
 - Whole song, pine-487: 8, "haunted". "I put my foot down and somebody put it back" is the line it kept; best 1:56 to 2:06, "an actual event happens in the music". Still said against it: 1:23 to 1:43 is the weakest stretch even now (it heard the men on "the dead sing" as an enlargement, not an event);
   the crowd 5 of 10, "the same jaw"; she 6.5, "thin, slightly pinched" on the high "come in"; "tune" at 1:14 is lost under the low men; the first man's answer is near a comedy bass. The ending has a long tail.
-- Her hum is kept for whoever sings it: `soundings render hummed`, mixed in her place.
+- Her hum is kept for whoever sings it: `paperband render hummed`, mixed in her place.
 
 ## Verdicts
 

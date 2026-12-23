@@ -1,8 +1,8 @@
 """Who the players are and how each of them sits. What they play is on the page, song.txt. Nobody plugs anything in: that is the song."""
 import numpy as np
 
-from soundings import ensemble as p
-from soundings.sound import band, room
+from paperband import ensemble as p
+from paperband.sound import band, room
 from .score import SCORE as s, SHEET as page
 
 CAPO = 0

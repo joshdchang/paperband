@@ -3,11 +3,11 @@
 The one idea, played by everybody: in the verses the kick says one, two, three and nobody plays the four. In the choruses the four is there."""
 import numpy as np
 
-from soundings.instruments import big_kit
-from soundings.instruments.guitar import acoustic, electric
-from soundings import SR, instruments
-from soundings.sound import band, bell, both, comp, fx, room, shelf
-from soundings.instruments import small_kit
+from paperband.instruments import big_kit
+from paperband.instruments.guitar import acoustic, electric
+from paperband import SR, instruments
+from paperband.sound import band, bell, both, comp, fx, room, shelf
+from paperband.instruments import small_kit
 from .score import SCORE, STOPS
 
 s, SECONDS = SCORE, SCORE.N / SR

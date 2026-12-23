@@ -1,4 +1,4 @@
-"""The listening page: a kitchen drawer with a river in it. soundings page builds and hosts it."""
+"""The listening page: a kitchen drawer with a river in it. paperband page builds and hosts it."""
 from .band import GAME, MISSED
 from .score import SCORE as s, SHEET, TUNE
 

@@ -1,10 +1,10 @@
-"""The guests (soundings/instruments): in tune, never the same note twice, and they do what the player's hand does."""
+"""The guests (paperband/instruments): in tune, never the same note twice, and they do what the player's hand does."""
 import numpy as np
 import pytest
 
 from banks.tools.measure import cents_off
-from soundings import SR, instruments
-from soundings.instruments import crowd, small_kit
+from paperband import SR, instruments
+from paperband.instruments import crowd, small_kit
 
 LOW = dict(tape_flutes=62)
 
@@ -60,7 +60,7 @@ def test_people_come_back_on_their_own_and_never_the_same():
 
 
 def test_three_horns_are_three_people():
-    from soundings.instruments.horns import three
+    from paperband.instruments.horns import three
     chord = {k: [(i * .8, m, .6, .8) for i in range(8)] for k, m in dict(one=62, two=65, three=69).items()}
     assert three(chord, 0, np.random.default_rng(1))["one"] == [(i * .8, 62, .6, .8) for i in range(8)]
     got = three(chord, 1.6, np.random.default_rng(1))

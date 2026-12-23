@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from soundings.page import album, serve
+from paperband.page import album, serve
 
 SOUND = bytes(range(256)) * 4
 
@@ -25,7 +25,7 @@ def ask(tmp_path, monkeypatch):
 
     def get(path, **headers):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{server.server_port}/soundings/{path}", headers=headers), timeout=5) as r:
+            with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{server.server_port}/paperband/{path}", headers=headers), timeout=5) as r:
                 return r.status, r.read(), r.headers
         except urllib.error.HTTPError as e:
             return e.code, e.read(), e.headers

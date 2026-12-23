@@ -1,12 +1,12 @@
 """The band. One deep kick, a bass that sits on it, guitars out at the walls, and hands. Strings are only ever a warm floor."""
 import numpy as np
 
-from soundings import SR
-from soundings import instruments
-from soundings.instruments import keys, small_kit
-from soundings.instruments.guitar import acoustic
-from soundings.instruments.guitar.wall import wall as amplifiers
-from soundings.sound import band, bell, comp, fx, put, shelf
+from paperband import SR
+from paperband import instruments
+from paperband.instruments import keys, small_kit
+from paperband.instruments.guitar import acoustic
+from paperband.instruments.guitar.wall import wall as amplifiers
+from paperband.sound import band, bell, comp, fx, put, shelf
 from .score import RIFF, SCORE
 
 at, S, N, U, chord, section, FORM = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.chord, SCORE.section, SCORE.form

@@ -5,11 +5,11 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.person import Line, Note, leaning
-from soundings.person.himself import READER, _late, _octave, above, alone, as_sung, chords, his_tune, let_go, likeness, only, ready, rounder, steady, turns, within
-from soundings.person.takes import loud, pitch
-from soundings.person.takes import Heard, Said, Take
+from paperband import SR
+from paperband.person import Line, Note, leaning
+from paperband.person.himself import READER, _late, _octave, above, alone, as_sung, chords, his_tune, let_go, likeness, only, ready, rounder, steady, turns, within
+from paperband.person.takes import loud, pitch
+from paperband.person.takes import Heard, Said, Take
 
 LINE = [Line("Verse", 0, (Note(11.0, 11.4, 50, "at", False), Note(11.4, 12.2, 53, "six", True), Note(12.6, 13.4, 48, "o", True)))]
 
@@ -154,7 +154,7 @@ def test_a_last_word_lasts_as_long_as_he_holds_it():
 
 
 def test_a_try_is_put_right_in_one_go_and_the_sound_of_it_is_left_alone(monkeypatch):
-    from soundings.person import vocal
+    from paperband.person import vocal
     h, moves, real = _read(), [], vocal.move
     h.said[1] = Said(h.said[1].note, 0, h.said[1].start, h.said[1].end, .9, 0.)
     monkeypatch.setattr(vocal, "move", lambda *a, **k: moves.append(1) or real(*a, **k))

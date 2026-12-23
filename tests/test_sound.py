@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from soundings import SR, sound
-from soundings.voice.throat import STEP, fine, overtones
+from paperband import SR, sound
+from paperband.voice.throat import STEP, fine, overtones
 
 RNG = np.random.default_rng(0)
 

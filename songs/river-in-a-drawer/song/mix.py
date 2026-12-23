@@ -1,7 +1,7 @@
-"""Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
+"""Levels, section by section, in dB against the singer, and what happens once. paperband mix [final], then paperband records to see it beside four records."""
 
-from soundings.sound import bell, fx, shelf
-from soundings.mixer import Desk
+from paperband.sound import bell, fx, shelf
+from paperband.mixer import Desk
 from . import SLUG, TITLE
 
 from .band import MISSED

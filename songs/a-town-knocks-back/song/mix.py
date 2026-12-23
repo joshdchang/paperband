@@ -1,10 +1,10 @@
-"""Levels against the singer, and the only build there is: how far away the town is. soundings mix [final]"""
+"""Levels against the singer, and the only build there is: how far away the town is. paperband mix [final]"""
 import numpy as np
 
-from soundings.mixer import Desk
-from soundings.world import distance
-from soundings import SR
-from soundings.sound import bell, fx, shelf, trim
+from paperband.mixer import Desk
+from paperband.world import distance
+from paperband import SR
+from paperband.sound import bell, fx, shelf, trim
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 

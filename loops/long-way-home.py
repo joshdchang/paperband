@@ -1,4 +1,4 @@
-from soundings import ensemble as p
+from paperband import ensemble as p
 
 PLACE, TITLE, ABOUT, COLOUR = 1, "Long way home", "Quick guitar, slow drums. Windows down.", "#e8a15b"
 FORM = dict(low="low", lift="climbing", high="open", alone="alone")

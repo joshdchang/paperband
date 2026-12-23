@@ -1,16 +1,16 @@
 """One person with their forehead near the glass. The hum from Stay Till the Static carries the tune and a mouth inside it says which vowel (hum.py and
-singer.py in soundings/voice, first made for the recut of that song). Other voices arrive while she is still letting go of a word. In the tunnel there is nobody but her, until
+singer.py in paperband/voice, first made for the recut of that song). Other voices arrive while she is still letting go of a word. In the tunnel there is nobody but her, until
 the asking starts."""
 from dataclasses import replace
 
 import numpy as np
 
-from soundings.sound import db, put, trim
-from soundings import ledger
-from soundings.voice import hum, singer
-from soundings.measure import level
-from soundings.sound import bell, comp, fx, shelf
-from soundings.voice.throat import RATE, blur
+from paperband.sound import db, put, trim
+from paperband import ledger
+from paperband.voice import hum, singer
+from paperband.measure import level
+from paperband.sound import bell, comp, fx, shelf
+from paperband.voice.throat import RATE, blur
 from .score import SCORE as s, TUNE
 
 # section: how bright, how open, how much hum, how much of it an octave down, how late

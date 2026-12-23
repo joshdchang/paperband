@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundings import SR
-from soundings.person import vocal
-from soundings.voice import people
+from paperband import SR
+from paperband.person import vocal
+from paperband.voice import people
 
 
 def throat(note, seconds, lead):

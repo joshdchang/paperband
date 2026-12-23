@@ -4,9 +4,9 @@ One guitar has the figure from the first second. The twelve-string, the mandolin
 under them, which is the only thing that moves."""
 import numpy as np
 
-from soundings import ensemble as p
-from soundings import instruments
-from soundings.sound import bell, fx, room, shelf
+from paperband import ensemble as p
+from paperband import instruments
+from paperband.sound import bell, fx, room, shelf
 from . import hand
 from .score import SCORE as s, SHEET as page
 

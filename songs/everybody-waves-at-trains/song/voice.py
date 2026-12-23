@@ -1,17 +1,17 @@
-"""Who sings: a boat's steam whistle with a mouth (soundings/voice/whistle.py). Close and plain in the verses, two of her in the choruses, a platform full of people
+"""Who sings: a boat's steam whistle with a mouth (paperband/voice/whistle.py). Close and plain in the verses, two of her in the choruses, a platform full of people
 on "so long" once the song is up to speed, and one, very near, in the field."""
 from dataclasses import replace
 
 import numpy as np
 
-from soundings import SR, ledger
-from soundings.sound import passband
-from soundings.voice import choir
-from soundings.measure import level
-from soundings.sound import bell, comp, db, fx, put, room, trim
-from soundings.voice.manner import breathed, mean, quiet_mouth
-from soundings.voice.throat import performance
-from soundings.voice.whistle import sing
+from paperband import SR, ledger
+from paperband.sound import passband
+from paperband.voice import choir
+from paperband.measure import level
+from paperband.sound import bell, comp, db, fx, put, room, trim
+from paperband.voice.manner import breathed, mean, quiet_mouth
+from paperband.voice.throat import performance
+from paperband.voice.whistle import sing
 from .score import REEL, REEL_TUNE, SCORE, TUNE
 
 # section: how bright, how open, how soft at the edges, how much of a lower octave is in it, seconds behind the beat
@@ -19,7 +19,7 @@ HOW = dict(verse=(.42, .9, .3, .30, .008), pre=(.5, .93, .3, .28, .006), chorus=
            field=(.3, .85, .55, .25, .012), chorus3=(.58, .98, .08, .36, -.002), last=(.58, .98, .1, .36, 0))
 
 
-# how each line comes in and how it's let go (soundings/voice/manner.py)
+# how each line comes in and how it's let go (paperband/voice/manner.py)
 WAYS = dict(
     verse=["lean fall", "clean fade", "sigh swell", "push cut", "sigh fade"], pre=["sigh fade", "lean fall", "lean swell"],
     chorus=["clean fall", "push cut", "lean fade", "sigh fade", "push swell", "sigh fade"],

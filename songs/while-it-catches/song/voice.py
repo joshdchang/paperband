@@ -8,10 +8,10 @@ What makes it speech: a word is started, not slid into, and one that begins on a
 a T is over; one that ends open is let go of. A line that comes back is never bent in the same place."""
 import numpy as np
 
-from soundings import SR, instruments
-from soundings.instruments.guitar import pedalsteel
-from soundings.sound import bell, fx, silence
-from soundings.voice.mouth import word
+from paperband import SR, instruments
+from paperband.instruments.guitar import pedalsteel
+from paperband.sound import bell, fx, silence
+from paperband.voice.mouth import word
 from .score import SCORE as s, SHEET as page, TUNE
 
 CAST = dict(v1="felt", pre="felt", c1="wood", v2="felt", c2="wood", dawn="felt", c3="wood", out="felt")

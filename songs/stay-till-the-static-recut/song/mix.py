@@ -1,14 +1,14 @@
 """Levels. The first version's players keep the balance they had with each other; everybody new, and she, are set against them section by section.
-soundings mix [final]"""
+paperband mix [final]"""
 
 import numpy as np
 import pyloudnorm
 import soundfile as sf
 
-from soundings import SR
-from soundings.sound import band, db, limit, room, trim
-from soundings.mixer import Desk
-from soundings.sound import bell, comp, fx, shelf
+from paperband import SR
+from paperband.sound import band, db, limit, room, trim
+from paperband.mixer import Desk
+from paperband.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .cut import TRACKS
 from .score import LOST, SCORE as s, STOPS

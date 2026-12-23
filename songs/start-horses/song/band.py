@@ -1,5 +1,5 @@
 """No snare to speak of: the drummer is on the low drums the whole way, three and three and two. The cello has the tune first."""
-from soundings import ensemble as p
+from paperband import ensemble as p
 from .score import SCORE as s
 S = s.S
 SHAPE = {"E": "022100", "A": "x02200", "C#m": "x46600", "B": "x24400"}

@@ -36,9 +36,9 @@ part's mood. [Oral history](https://www.vice.com/da/article/never-meant-the-comp
 
 ## Sounds
 
-- Bells: one real church clock, eight strikes (JarredGibb, CC0, FSD50K 219048, 219050, 219051), taken apart partial by partial, each partial moved to where an English tuner puts it, and made bigger for each lower bell (`soundings/instruments/bells.py`).
-  The first bells were modelled from nothing. A listener heard "a low, resonant keyboard", "a large motor winding down"; `soundings name` gave them 6 in 100 for church bells where two recordings of bells got 60 and 96. These get 78 among them, 66 from the street.
-- Tapped guitars: our own, `soundings/instruments/guitar/clean.py`, a plank with two pickups into a small amplifier.
+- Bells: one real church clock, eight strikes (JarredGibb, CC0, FSD50K 219048, 219050, 219051), taken apart partial by partial, each partial moved to where an English tuner puts it, and made bigger for each lower bell (`paperband/instruments/bells.py`).
+  The first bells were modelled from nothing. A listener heard "a low, resonant keyboard", "a large motor winding down"; `paperband name` gave them 6 in 100 for church bells where two recordings of bells got 60 and 96. These get 78 among them, 66 from the street.
+- Tapped guitars: our own, `paperband/instruments/guitar/clean.py`, a plank with two pickups into a small amplifier.
 - One knock of oak: USC Red Library "Big Wood Creaks" (CC0), `found/SOURCES.json`.
 - Drums, bass, held guitars: the shared players (`banks/README.md`).
 
@@ -78,7 +78,7 @@ What the coordinator asked for: 1:05 to 1:17 had to move; the side-by-side momen
   one sings with her, the same notes, the only time; the other four people in the row (made-up voices) hold the chord. "Un-" sits in the handstroke gap, the thirteenth beat nobody rings on. The 60 rows are still the plain course, in order; it is no longer uninterrupted. ([The ringers' own journal on firing](https://bb.ringingworld.co.uk/issueno/1797): a traditional way of marking special occasions, never spontaneous; it is done out of rounds, so doing it in the middle of a course is the wish and not the custom. Read in a search summary, not in full.)
 - **The bells' other note.** A bell says a minor third over its own note. The right-hand guitar gets those, E flat and B flat against C, until the first chorus, and then it is home. The drummer waits until she has asked whose coat it is.
 - **The passing** is one line. The two bells cross at rows 27 and 33, and the tower rings those eight rows (27 to 34) at four times the speed, so the two houses rush past each other, outside, with no band. (It had a band and a tune in octaves until the tenth version.)
-- **The guitars listen** (`soundings/instruments/guitar/accompany.py`, the guitar lane's): a breath before a line, the first of the bar under her first words, never on the note she is singing, up between her words. About 24 of the pattern's 36 notes a guitar in the first verse. One blind listen of the guitars alone put it first of three and our own earlier rule last.
+- **The guitars listen** (`paperband/instruments/guitar/accompany.py`, the guitar lane's): a breath before a line, the first of the bar under her first words, never on the note she is singing, up between her words. About 24 of the pattern's 36 notes a guitar in the first verse. One blind listen of the guitars alone put it first of three and our own earlier rule last.
 - **Walls** are knocked on: three, two, one, each nearer.
 - What is new in each section after 0:37: v2 the two guitars alone, then one straight line that climbs and isn't finished; c2 nobody comes in with her but the one next door, through the wall, and the band is a line late, the bells at double speed; cross the bells racing past outside; days her lowest notes, almost nothing under them; dodge three knocks, two, one, and only the two bells;
   unpack to there (the heart) everything on one downbeat, the two voices together, then "it's you" on a note nobody has sung, the shouting from the back, the drummer letting go; c3 her and the tower alone, the bells running away; home the bells in order with nobody singing; last a question, and six notes with one missing.
@@ -148,7 +148,7 @@ Not changed. Taking the last of the added breath out moved the voice above 3 kHz
 
 ## The man with the words, 23 December, before dawn
 
-A made-up man sings the page's words an octave under it (`soundings/voice/worded.py`, asked for by the coordinator after three blind listens put him over the hum on this song: 7 for a person and 8 to play again in the verse and chorus, 8 and 8 in the loudest part; the hum 1 to 2 and 5). The hummed one is version 3 in `versions/` and goes beside this one, to sing over: `hum()` in `song/voice.py` is that singer.
+A made-up man sings the page's words an octave under it (`paperband/voice/worded.py`, asked for by the coordinator after three blind listens put him over the hum on this song: 7 for a person and 8 to play again in the verse and chorus, 8 and 8 in the loudest part; the hum 1 to 2 and 5). The hummed one is version 3 in `versions/` and goes beside this one, to sing over: `hum()` in `song/voice.py` is that singer.
 
 - **He tells the verses and sings the choruses** (`told`, TALK): a little word is let go of early, a long one at the end of a line sooner still and falling.
 - **From next door to the last word is one go** (44 s), so the one left at the end is the one who shouted. After the loudest part he has more chest and less hiss: measured, he had come out thinner there than anywhere.

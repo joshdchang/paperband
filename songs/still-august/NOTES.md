@@ -73,6 +73,6 @@ What no change has moved: attention drifts in the second chorus (1:10 to 1:29), 
 | the pool from the bottom (209459) | the program's `water` bank, `banks/README.md` | CC0 1.0 |
 | every instrument | the program's banks, `banks/README.md` | as listed there, free for commercial use |
 | the body going in (637823) | the program's `water` bank, `banks/README.md` | CC0 1.0 |
-| the tune (saxophone) | made by the program from measurements (`soundings/instruments/blown.py`) | see `banks/README.md`, `tubes` |
+| the tune (saxophone) | made by the program from measurements (`paperband/instruments/blown.py`) | see `banks/README.md`, `tubes` |
 
 `splash` is one real body going into real water, and four real bubbles from the bottom of a pool; its deep note and the tuned bubbles after it are made. No reference recording is in it.

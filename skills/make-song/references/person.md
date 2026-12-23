@@ -52,7 +52,7 @@ and the last line "feels like he's neatly finishing an exercise when it ought to
 
 ## The man
 
-Made by `python -m soundings.person.who`, from nothing but the free recordings; `him()` is the singer. One young man who is not a singer, speaker 363 of VCTK (CC BY 4.0), 22, from Toronto, talking in the four sentences where he sounds awake
+Made by `python -m paperband.person.who`, from nothing but the free recordings; `him()` is the singer. One young man who is not a singer, speaker 363 of VCTK (CC BY 4.0), 22, from Toronto, talking in the four sentences where he sounds awake
 (310, 195, 398, 325), played at .94 of his speed so that his whole throat is that much bigger. He has one manner. His talking is left as dull as the booth: the record's balance goes on afterwards (`vocal.forward`).
 
 **What each stage does to a man, 23 Dec 2026.** How sure one blind listener was of a living man, 0 to 10. A licensed singer (VocalSet) is the untouched one; the listener's hidden pair tied every time. One listener a round, so a point either way is nothing.
@@ -123,7 +123,7 @@ He is still softer in the throat than any of them, which no equaliser changes: t
 
 ## Phrasing
 
-`perform(lines, meant)` in `soundings/person/phrasing.py`. Every word of four records he loves was timed on this machine (the transcript, then the place of each letter, then pitch and loudness), and verses
+`perform(lines, meant)` in `paperband/person/phrasing.py`. Every word of four records he loves was timed on this machine (the transcript, then the place of each letter, then pitch and loudness), and verses
 were kept apart from choruses. Reasons, with what they were read from:
 
 - **Telling and singing are made of silence.** Inside one breath the verses of War are voice for 55 to 70% of the time, with two holes a second. Its first chorus is 98%, with a hole every ten seconds, and
@@ -185,7 +185,7 @@ So: the quiet manner with the words held; strength that comes and goes inside a 
 
 ## A real person's own recording
 
-`soundings sung` (`person/himself.py`) for finding his best tries and laying them over the band; `person/leaning.py` for making him mean it. The song's file, `loops/SONG.sing.json`, says what the words need:
+`paperband sung` (`person/himself.py`) for finding his best tries and laying them over the band; `person/leaning.py` for making him mean it. The song's file, `loops/SONG.sing.json`, says what the words need:
 `"words": {"went": 3, "that": -0.5}` in dB, `"moved": {"at a": -0.07}` and `"held": {"goes": 0.12}` in seconds.
 
 What seven listens said about Josh singing eight lines of Static at a laptop, late at night:
@@ -265,18 +265,18 @@ She found it on The Dead Sing Bass, he was tried the same day. Same tune, same w
 
 | Part | Files | What it has to do |
 | --- | --- | --- |
-| Engine | `soundings/person/engine.py`, `words.py`, the `sing` command, setup, tests | Any song's page in, that singer's stems out: every English word, split over notes as the page splits it. Takes kept and never sung twice. Also ready for a Mac's graphics chip |
-| The man | `soundings/person/who.py`, the example it makes | One made-up folk singer, the same man in a whisper, talking and full voice |
-| Phrasing | `soundings/person/phrasing.py` | How each word is sung: when, how long, how hard, where he breathes |
-| Takes | `soundings/person/takes.py`, `vocal.py` | Many takes of a line, faults thrown out, the best pieces joined, and the way a close pop vocal is finished |
+| Engine | `paperband/person/engine.py`, `words.py`, the `sing` command, setup, tests | Any song's page in, that singer's stems out: every English word, split over notes as the page splits it. Takes kept and never sung twice. Also ready for a Mac's graphics chip |
+| The man | `paperband/person/who.py`, the example it makes | One made-up folk singer, the same man in a whisper, talking and full voice |
+| Phrasing | `paperband/person/phrasing.py` | How each word is sung: when, how long, how hard, where he breathes |
+| Takes | `paperband/person/takes.py`, `vocal.py` | Many takes of a line, faults thrown out, the best pieces joined, and the way a close pop vocal is finished |
 
 ## Working on it
 
 - Four people share this checkout. Edit only the files in your row; a change you need elsewhere goes in your report. Commit small, explicit paths, straight to `main`,
-  and push. Never stash, reset or check out over anything. `songs/stay-till-the-static/film`, `soundings/video` and `skills/make-music-video` belong to somebody else.
+  and push. Never stash, reset or check out over anything. `songs/stay-till-the-static/film`, `paperband/video` and `skills/make-music-video` belong to somebody else.
 - `. .venv/bin/activate`. New packages only if they are free for commercial use and run on a Mac too; add them to `pyproject.toml`. Big files go in W, never in git or `/tmp`.
 - The machine is shared: `nice`, `timeout`, six threads at most outside the queue. Tests: `T3_ALLOW_LOCAL_TESTS=1 timeout 300 /home/t3code/bin/t3-test -- .venv/bin/python -m pytest -q tests/test_x.py`, only the files you wrote or broke.
-- **You can't hear.** To have something listened to: lay takes over the band alike with `W/over.py`, run `soundings audition 0 14 A.wav B.wav ...` from the song's folder (it hides one twice), replace the paragraph
+- **You can't hear.** To have something listened to: lay takes over the band alike with `W/over.py`, run `paperband audition 0 14 A.wav B.wav ...` from the song's folder (it hides one twice), replace the paragraph
   in the printed `brief.txt` that begins "The lead voice is a stand-in" with the question you are really asking, then start one fresh listener with `delegate_task`: provider `codex`, model `gpt-6.3-astra`,
   `reasoningEffort` `medium`, title and task exactly as printed and nothing added. Always hide `h1-f2-score-2026` among them: he called that one sappy, so a listener who likes it best is not hearing what he hears.
   Never send a listener a reference recording or anything of Josh's.

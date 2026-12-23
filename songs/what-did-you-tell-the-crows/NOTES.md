@@ -1,6 +1,6 @@
 # What Did You Tell the Crows?
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** a fast song in F sharp minor at 152, built on a two-note descending whistle that the band and a group of voices answer.
 

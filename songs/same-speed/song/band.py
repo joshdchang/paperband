@@ -2,11 +2,11 @@
 half as fast in the first chorus, at full speed once somebody has answered."""
 import numpy as np
 
-from soundings.instruments import big_kit
-from soundings.instruments.guitar import acoustic, electric
-from soundings import SR, instruments
-from soundings.sound import band, bell, both, comp, fx, room, shelf
-from soundings.instruments import small_kit
+from paperband.instruments import big_kit
+from paperband.instruments.guitar import acoustic, electric
+from paperband import SR, instruments
+from paperband.sound import band, bell, both, comp, fx, room, shelf
+from paperband.instruments import small_kit
 from .score import S, SCORE as s, STOPS
 
 SECONDS = s.N / SR

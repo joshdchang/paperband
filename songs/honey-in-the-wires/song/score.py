@@ -6,8 +6,8 @@ Nothing is explained. Every line is one thing you could point at.
 Every syllable is placed by hand. Capitals are leaned on. About half of the long ones wait for the beat; the others get there early, the
 way people do when they mean it. Concert pitch, middle C is 60.
 """
-from soundings.score import L, Score, moved
-from soundings.voice import mouth
+from paperband.score import L, Score, moved
+from paperband.voice import mouth
 
 # Which vowel every syllable has here, and which words close on a hum or a stop. Decided one by one, before the package learned to guess.
 mouth.own(

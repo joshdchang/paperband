@@ -1,8 +1,8 @@
 """What music sounds like in a warm lake: the edges go, the low notes come up through your ribs, and the light is still on top. Nobody could play it."""
 import numpy as np
 
-from soundings import SR
-from soundings.sound import band, bell, fx, room, shelf
+from paperband import SR
+from paperband.sound import band, bell, fx, room, shelf
 
 
 def octave(y, grain=.16):

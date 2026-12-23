@@ -1,9 +1,9 @@
 """The room: only what a body does. A breath that is nearly a laugh, a drawer that is opened."""
 import numpy as np
 
-from soundings import SR
-from soundings.world.field import found
-from soundings.sound import band, put, silence, trim
+from paperband import SR
+from paperband.world.field import found
+from paperband.sound import band, put, silence, trim
 from .score import SCORE as s
 
 

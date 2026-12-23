@@ -1,4 +1,4 @@
-from soundings import ensemble as p
+from paperband import ensemble as p
 
 PLACE, TITLE, ABOUT, COLOUR = 4, "Held breath", "Barely there, very close. Then it drops.", "#8fb7c9"
 FORM = dict(low="low", lift="climbing", high="open", alone="alone")

@@ -5,8 +5,8 @@ The tune is close to talking, and the band answers it: whenever the singer stops
 One key, but the chords are always on their way somewhere. The verse walks down and climbs back; so does the hook.
 Concert pitch throughout. Middle C is 60.
 """
-from soundings.score import Leaning
-from soundings.voice.wordless import breaths
+from paperband.score import Leaning
+from paperband.voice.wordless import breaths
 
 FORM = [("intro", 4), ("v1", 8), ("p1", 4), ("c1", 8), ("v2", 8), ("p2", 4), ("c2", 8), ("bridge", 8), ("c3", 8), ("c4", 8), ("out", 4)]
 CHORD = {"Cm7": (36, [51, 55, 58, 60]), "Cm/Bb": (34, [51, 55, 58, 60]), "Abmaj7": (32, [51, 56, 60, 67]), "Bb": (34, [50, 53, 58, 62]), "Fm9": (29, [51, 56, 60, 63]),

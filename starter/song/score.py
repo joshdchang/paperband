@@ -1,11 +1,11 @@
 """@TITLE@. <The one idea, in a sentence. Everything else in the song should be able to point back at it.>
 
 The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. This file only says what the chords are and how unusual words are said.
-soundings read verse shows the page as it plays; soundings score checks it before any sound."""
+paperband read verse shows the page as it plays; paperband score checks it before any sound."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({})  # a vowel for any word the dictionary does not know, or that this song says differently: {"heron": "eh"}
 

@@ -1,6 +1,6 @@
 """Every horse in the field starts running at once, for nothing. She finds she is running too. That is how it happened with you."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 mouth.SAID.update({"no": "oh", "bo": "uh", "dy": "ee", "told": "oh", "hor": "aw", "ses": "ih", "ran": "ae", "so": "oh", "did": "ih", "noth": "uh", "hind": "ai", "them": "eh", "head": "eh", "was": "uh", "be": "ee", "i": "ai", "there": "eh", "they": "ei", "just": "uh"})
 FORM = [("open", 4), ("verse", 4), ("hook", 8), ("end", 1)]
 CHORDS = {"E": (28, [56, 59, 64, 68]), "A": (33, [57, 61, 64, 69]), "C#m": (37, [56, 61, 64, 68]), "B": (35, [54, 59, 64, 66])}

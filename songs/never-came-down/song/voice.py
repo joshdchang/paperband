@@ -1,6 +1,6 @@
 """Who sings. Close and low in the verses, open over the band in the hooks; and from the third hook on, the one from the far side of the bar sings with
 her: when she leaps up on "down", the other one falls."""
-from soundings.voice import choir
+from paperband.voice import choir
 from .score import CODA, L, LAST, SCORE, TUNE, moved  # noqa: F401
 
 # section: (how bright 0-1.2, how open 0-1, dB)

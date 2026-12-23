@@ -1,4 +1,4 @@
-"""How loud each part of a kick's and a snare's spectrum is on records, beside our own strokes -> soundings/instruments/drummer.json. Only numbers leave the records.
+"""How loud each part of a kick's and a snare's spectrum is on records, beside our own strokes -> paperband/instruments/drummer.json. Only numbers leave the records.
 
     python -m banks.tools.drummer_fit kick=<drums.wav>,<drums.wav>.. snare=<drums.wav>,..       stems split from the records"""
 import json
@@ -46,7 +46,7 @@ def spectrum(x, sr, times):
 
 
 def main(argv):
-    from soundings.instruments import drummer
+    from paperband.instruments import drummer
     drummer.shape.cache_clear()
     flat = {k: dict(hz=HZ.tolist(), db=[0.] * len(HZ)) for k in ("kick", "snare")}
     drummer.table = lambda: flat
@@ -71,7 +71,7 @@ def main(argv):
         gap = np.clip(gap - np.average(gap, weights=10 ** (want / 10)), -16, 12)
         print(which, "ours", " ".join(f"{v:.0f}" for v in mine), "\n  change", " ".join(f"{v:+.0f}" for v in gap))
         out[which] = dict(hz=[round(float(v)) for v in HZ], db=[round(float(v), 1) for v in gap], records=len(got))
-    (Path(__file__).parents[2] / "soundings/instruments/drummer.json").write_text(json.dumps(out) + "\n")
+    (Path(__file__).parents[2] / "paperband/instruments/drummer.json").write_text(json.dumps(out) + "\n")
 
 
 if __name__ == "__main__":

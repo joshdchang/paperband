@@ -1,5 +1,5 @@
 [project]
-name = "soundings"
+name = "paperband"
 version = "1.0.0"
 description = "Write a song as code, play it with recorded instruments, mix it, check it, film it."
 readme = "README.md"
@@ -22,14 +22,14 @@ video = ["opencv-python-headless==5.1.0.95", "onnxruntime", "pillow"]
 test = ["pytest"]
 
 [project.scripts]
-soundings = "soundings.cli:main"
+paperband = "paperband.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["soundings"]
+packages = ["paperband"]
 
 [tool.uv]
 [[tool.uv.index]]

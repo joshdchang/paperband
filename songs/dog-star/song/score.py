@@ -4,8 +4,8 @@ A band is practising behind a garage door at dusk. The door goes up. Nothing is 
 "Dog Star" is sung on the two notes people use to call somebody in for dinner. Its light really is eight years late.
 Every syllable is placed by hand. Capitals are leaned on, and about half of those come in early, ahead of the beat. Middle C is 60.
 """
-from soundings.score import L, Score
-from soundings.voice import mouth
+from paperband.score import L, Score
+from paperband.voice import mouth
 
 # Which vowel every syllable has here, and which words close on a hum or a stop. Decided one by one, before the package learned to guess.
 # What the mouth does: first resonance, second, third; two of them when the vowel turns, which it does late.

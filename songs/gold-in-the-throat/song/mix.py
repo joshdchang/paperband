@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from soundings.mixer import Hand, finish, load
-from soundings.sound import band, bell, comp, db, fx, shelf
+from paperband.mixer import Hand, finish, load
+from paperband.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE
 

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundings import SR, moves
-from soundings.score import Score
+from paperband import SR, moves
+from paperband.score import Score
 
 BARS = 6
 WHOLE = Score(120, [("a", 2), ("b", 2), ("c", 2)], ["C"] * BARS, {"C": (36, [60, 64, 67])}, lead=0, tail=0)

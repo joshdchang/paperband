@@ -5,8 +5,8 @@ is the part with no words. The key, the speed and the tune are his. The rest is 
 She has two voices: high and slow when she is doing the bird, low and quick when she is herself. Verse lines run in threes across the four.
 Capitals are leaned on. After a syllable: * the bird's own shake, ^ into the head voice, ! cut short, < grows, / slides up into it (everything else is struck clean), = a long note all alone: it starts as almost nothing, opens and lets go, _ let fall, \\ falls in from above.
 """
-from soundings.score import L, Score, moved
-from soundings.voice import mouth
+from paperband.score import L, Score, moved
+from paperband.voice import mouth
 
 # Which vowel every syllable has here, and which words close on a hum or a stop. Decided one by one, before the package learned to guess.
 mouth.own(

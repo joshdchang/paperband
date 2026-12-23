@@ -3,11 +3,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from soundings import SR
-from soundings.measure import power, strongest
-from soundings.mixer import Hand, Room, finish, load, total
-from soundings.measure import level
-from soundings.sound import band, bell, comp, db, fx, open_out, room, shelf, spread, tame
+from paperband import SR
+from paperband.measure import power, strongest
+from paperband.mixer import Hand, Room, finish, load, total
+from paperband.measure import level
+from paperband.sound import band, bell, comp, db, fx, open_out, room, shelf, spread, tame
 from . import SLUG, TITLE
 from .score import SCORE, SLAM
 

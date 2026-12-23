@@ -9,11 +9,11 @@ bed     quiet strings, a floor
 runner  a clean guitar that runs over the top from the second chorus"""
 import numpy as np
 
-from soundings.instruments import big_kit
-from soundings.instruments.guitar import electric
-from soundings import SR, instruments
-from soundings.sound import band, bell, both, comp, fx, room, shelf
-from soundings.instruments import small_kit
+from paperband.instruments import big_kit
+from paperband.instruments.guitar import electric
+from paperband import SR, instruments
+from paperband.sound import band, bell, both, comp, fx, room, shelf
+from paperband.instruments import small_kit
 from .score import SCORE, TUNE
 
 s, SECONDS = SCORE, SCORE.N / SR

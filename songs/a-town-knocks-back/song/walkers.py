@@ -1,7 +1,7 @@
-"""Six of the town who can be told apart: they don't exist, and each sings the last chorus once, with its words, an octave under the page or two, where such a person talks (soundings/voice/worded.py). An octave higher they were a musical.
+"""Six of the town who can be told apart: they don't exist, and each sings the last chorus once, with its words, an octave under the page or two, where such a person talks (paperband/voice/worded.py). An octave higher they were a musical.
 
 The one who whispers was tried like this too, by a man and by two women, and lost to the whisper with two listeners: NOTES.md, round 20."""
-from soundings.voice import worded
+from paperband.voice import worded
 from .score import SCORE as s
 
 PEOPLE = "treble uncle alto deep girl rough".split()

@@ -1,12 +1,12 @@
 """Who is in which room, and how each of them sits. What they play is on the page, song.txt. The number after a name is the midi note that 1 is for that player."""
 import numpy as np
 
-from soundings.instruments.grooves import shaped
-from soundings import ensemble as p
-from soundings.instruments.guitar import arm, driven
-from soundings import SR, instruments
-from soundings.sound import room
-from soundings.voice import people
+from paperband.instruments.grooves import shaped
+from paperband import ensemble as p
+from paperband.instruments.guitar import arm, driven
+from paperband import SR, instruments
+from paperband.sound import room
+from paperband.voice import people
 from .score import SCORE as s, SHEET as page
 
 T = s.N / SR
@@ -91,7 +91,7 @@ def drums():
 def floor():
     """People. They have only feet and hands and they are not going to be asked twice."""
     ev = [(s.at(e.bar, e.beat), name, int(e.what) / 9) for row, name in (("stomps", "stomps"), ("claps", "claps_all")) for e in page.events(row)]
-    from soundings.instruments.small_kit import play
+    from paperband.instruments.small_kit import play
     return sum(play(ev, T, 6).values())
 
 

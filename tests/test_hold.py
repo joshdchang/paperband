@@ -1,10 +1,10 @@
-"""How notes are held (soundings/instruments/hold.py) and the long drum parts (soundings/instruments/grooves.py)."""
+"""How notes are held (paperband/instruments/hold.py) and the long drum parts (paperband/instruments/grooves.py)."""
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.instruments import grooves, hold
-from soundings.score import Score
+from paperband import SR
+from paperband.instruments import grooves, hold
+from paperband.score import Score
 
 rng = lambda k=1: np.random.default_rng(k)
 S = Score(150, [("a", 68)], ["C"] * 68, {"C": (36, [60, 64, 67])})

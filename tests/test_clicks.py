@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.person.clicks import BLOCK, mended, where
+from paperband import SR
+from paperband.person.clicks import BLOCK, mended, where
 
 
 def _sung(seconds=8, seed=4):

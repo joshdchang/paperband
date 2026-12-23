@@ -1,7 +1,7 @@
 # The studio
 
-Everything is one program, Soundings (`/home/t3code/soundings`, public repo
-`joshdchang/soundings`). It runs on this machine, offline, at 48 kHz. Every song
+Everything is one program, Paper Band (`/home/t3code/soundings`, public repo
+`joshdchang/paperband`). It runs on this machine, offline, at 48 kHz. Every song
 is a folder in its `songs/` that can be rendered again from its own code.
 
 ## Contents
@@ -12,16 +12,16 @@ is a folder in its `songs/` that can be rendered again from its own code.
 ## 1. The program
 
 ```bash
-cd /home/t3code/soundings && . .venv/bin/activate     # or call .venv/bin/soundings
-soundings new "Title"          # songs/title, from starter/
-cd songs/title && soundings round
-soundings help                 # every command, one line each
+cd /home/t3code/soundings && . .venv/bin/activate     # or call .venv/bin/paperband
+paperband new "Title"          # songs/title, from starter/
+cd songs/title && paperband round
+paperband help                 # every command, one line each
 ```
 
 A song holds only what is true of that song. Players, singers, the desk and the
 checks are shared, so an improvement reaches every song. **That cuts both ways:**
 changing a shared default changes songs he has already approved. Put a new way of
-playing behind a setting, and let `soundings same ../before SONG` (a second checkout,
+playing behind a setting, and let `paperband same ../before SONG` (a second checkout,
 `git worktree add --detach ../before main`) say what moved.
 
 | You write (`songs/<title>/song/`) | What |
@@ -36,23 +36,23 @@ playing behind a setting, and let `soundings same ../before SONG` (a second chec
 | `page.py`, `scene.js` | what the page says and draws |
 | `listen.txt` | phrases the listening model may choose from |
 
-| The program (`soundings/`) | What |
+| The program (`paperband/`) | What |
 | --- | --- |
 | `score.py` | `at(bar, beat)`, `S(section, bar)`, `section(bar)`, `chord(bar)`, `long(bar, beat, beats)`, `above(midi, t)`, `meter(bar)` |
 | `sound.py`, `measure.py` | `put`, `add`, `band`, `room`, `fx`, `bell`, `shelf`, `comp`, `trim`; and `level`, `held`, `strongest` |
-| `instruments/` | everything that can be played, in one shape: `instruments.play("cello", [(when, midi, long, 0-1)], seconds)`, or `ensemble.on(s, "cello", page.notes("cello", 48))` on the song's clock. `soundings instruments` lists them with their settings and the ways a note can be played, and makes one to listen to. Its README says how to add one in a dozen lines |
+| `instruments/` | everything that can be played, in one shape: `instruments.play("cello", [(when, midi, long, 0-1)], seconds)`, or `ensemble.on(s, "cello", page.notes("cello", 48))` on the song's clock. `paperband instruments` lists them with their settings and the ways a note can be played, and makes one to listen to. Its README says how to add one in a dozen lines |
 | `ensemble.py` | **start here.** The band most songs share: `pick` `strum` `ring` `chime` `mutes` `glide` `bass` `bowed` `vibes` `piano` `strings` `drums` `whistle`. You write a function that says what each plays in a bar. `KIT` and `DESK` are levels, tones and rooms that already suit them |
 | `world/` | places and passing things: `field` (`found`), `foley`, `railway`, `whales`, `ice`, `road`, `milking`, `van`, `distance` (how far away something is), `passing` (a whole song going by), `clicks` |
 | `sheet.py` | the page: `SHEET.bass("bass")`, `.pick`, `.strum`, `.ring`, `.notes("cello", 46)`, `.chords`, `.drums()`, `.sings("crowd")`, `.when("word")`, `.lifts()` |
 | `moves.py` | what happens once: `throw` `back` `suck` `under` `far` `ride` `open_up` `ring_out`, called from `treat` in `mix.py` |
-| `voice/take.py`, `loops.py`, `page/hum.html` | **his humming.** A loop is a small page in `loops/NAME.txt` with its players in `NAME.py`; `soundings loops NAME` plays it round and round and puts it on the page. What he hums lands in `private/takes`. `take.hear` measures pitch, strength and how open the mouth is; held notes are moved into the key with their bends left alone. `librosa.pyin` crashes on this machine: use `take.hear`. A loop needs room for a tune: bowed strings playing a pulse were heard as film music, and an instrument with a melody of its own stops people humming |
+| `voice/take.py`, `loops.py`, `page/hum.html` | **his humming.** A loop is a small page in `loops/NAME.txt` with its players in `NAME.py`; `paperband loops NAME` plays it round and round and puts it on the page. What he hums lands in `private/takes`. `take.hear` measures pitch, strength and how open the mouth is; held notes are moved into the key with their bends left alone. `librosa.pyin` crashes on this machine: use `take.hear`. A loop needs room for a tune: bowed strings playing a pulse were heard as film music, and an instrument with a melody of its own stops people humming |
 | `voice/` | `close` is the singer he likes best, alone or in front of a band: `lead`, `many` (a crowd or a harmony), `joiners` (others who come in as she lets go). `vary` changes how each note starts, `reach` is how far she scoops up to one; keep `reach` near .03 in a low, talked line. `choir` is the older, brighter singer; `whistle`, `talk`, `wordless` and `carrier` are other kinds of voice |
-| `voice/lead.py` | **who has the lead, in one word.** `sung_by(WHO, s, TUNE, HOW, vary=, reach=, touch=, gestures=)` in the song's `voice.py`. `"hum"`: only vowels, the one to sing over. `"said"`: the words near a whisper, on the tune; the name of a speaker (`"am_michael"`) says them too. `"tenor"` `boy` `deep` `uncle` `rough` `him`, or `"treble"` `girl` `alto` `high` `aunt` `gran`: the words sung by a man or a woman who doesn't exist. Everything else about the line stays the same whoever it is, so trying another is one word. Keep `hummed()` (`return lead("hum")`) beside it: `soundings mix hum` puts it where the lead stands |
-| `voice/worded.py` | the words sung, underneath `sung_by`. The hum's own line, a verse and its chorus in one go. `gestures=Person`, the class and not `Person()`, keeps a change in one section from making him sing the others again. `down=` is semitones under the page (left out, a man 12, a woman 0), `seeds={"v2": 2}` another take of the go v2 is in, `begins=("unpack",)` starts a new go there, `sounds={"unpack": "AH1 N P AE1 K"}` says a word your way. `worded.others(s, page.sings("two"), "treble", pan=.2)` is somebody beside them. Takes are kept; the first time is a queue and some fifteen minutes a song, so run it in the background. Needs `soundings banks get people`. Don't lay the hum's breath or grit over it |
-| `voice/told.py` | **several instruments heard as one singer**: a fingertip begins the word, a steel or a saxophone holds it, a cello is under it, one hand on all of them. `told(s, TUNE, how={"v1": "low", "c1": "open"})`, or `sung_by("told", ..)`. Ways: `low` `open` `keys` `blown` `blown_open`. Whatever is changed in it is put beside the first one with `soundings alive`: steady, warm and even is what he likes |
+| `voice/lead.py` | **who has the lead, in one word.** `sung_by(WHO, s, TUNE, HOW, vary=, reach=, touch=, gestures=)` in the song's `voice.py`. `"hum"`: only vowels, the one to sing over. `"said"`: the words near a whisper, on the tune; the name of a speaker (`"am_michael"`) says them too. `"tenor"` `boy` `deep` `uncle` `rough` `him`, or `"treble"` `girl` `alto` `high` `aunt` `gran`: the words sung by a man or a woman who doesn't exist. Everything else about the line stays the same whoever it is, so trying another is one word. Keep `hummed()` (`return lead("hum")`) beside it: `paperband mix hum` puts it where the lead stands |
+| `voice/worded.py` | the words sung, underneath `sung_by`. The hum's own line, a verse and its chorus in one go. `gestures=Person`, the class and not `Person()`, keeps a change in one section from making him sing the others again. `down=` is semitones under the page (left out, a man 12, a woman 0), `seeds={"v2": 2}` another take of the go v2 is in, `begins=("unpack",)` starts a new go there, `sounds={"unpack": "AH1 N P AE1 K"}` says a word your way. `worded.others(s, page.sings("two"), "treble", pan=.2)` is somebody beside them. Takes are kept; the first time is a queue and some fifteen minutes a song, so run it in the background. Needs `paperband banks get people`. Don't lay the hum's breath or grit over it |
+| `voice/told.py` | **several instruments heard as one singer**: a fingertip begins the word, a steel or a saxophone holds it, a cello is under it, one hand on all of them. `told(s, TUNE, how={"v1": "low", "c1": "open"})`, or `sung_by("told", ..)`. Ways: `low` `open` `keys` `blown` `blown_open`. Whatever is changed in it is put beside the first one with `paperband alive`: steady, warm and even is what he likes |
 | `voice/said.py` | the words said, underneath `sung_by`. A line is said whole by a small speech model and bent on to the tune; how each word is said comes from the dictionary, and `says={"every": "ˈɛvɹi"}` puts one right. `said.lines(s, page.sings("other"), "af_nicole")` is somebody answering, `said.told(row, who)` one line to do something of your own with: a crowd in the street, a word that only the vowels are left of |
 | `mixer/` | the mix. `Desk`: tables of levels; `treat=` is a function for anything only this song does (a band behind a door, heard through water), and `d.fader(seconds, values)` in it is a hand on a fader, in the song's own seconds. `Hand`: every level drawn as a line, for a song that never sits still |
-| `voice/people.py` | **a room of made-up people on syllables**: a choir, a quartet, a crowd, somebody answering. `people.sing(s.N, dict(bass=[(second, midi, seconds, "dum", 1.0)], tenor=[..]), people.CORNER, room="corner")`; `people.SQUARE` is twelve on four benches; `people.crowd(12)` sings what is under `all=`; `people.breath(s.N, [second], people.SQUARE)` is the air before; `people.crew(rows)` seats your own. The second is where the vowel lands. Syllables: fa sol la mi, ah oh ooh, dum doh bom, sha wah ba, hm. No queue: seconds to render. `soundings banks get people` first; credit line in `banks/README.md`. Real words: `soundings/person` |
+| `voice/people.py` | **a room of made-up people on syllables**: a choir, a quartet, a crowd, somebody answering. `people.sing(s.N, dict(bass=[(second, midi, seconds, "dum", 1.0)], tenor=[..]), people.CORNER, room="corner")`; `people.SQUARE` is twelve on four benches; `people.crowd(12)` sings what is under `all=`; `people.breath(s.N, [second], people.SQUARE)` is the air before; `people.crew(rows)` seats your own. The second is where the vowel lands. Syllables: fa sol la mi, ah oh ooh, dum doh bom, sha wah ba, hm. No queue: seconds to render. `paperband banks get people` first; credit line in `banks/README.md`. Real words: `paperband/person` |
 
 **Time.** The starter is in 4 at 100. Everything else is an argument of `Score`:
 
@@ -92,10 +92,10 @@ A group **missing from `PLAN`** keeps its recorded level plus its dB in `BUS`.
 That is how found sounds usually work: set them with `found(..., rms=)` or
 `peak=`, where rms .1 is about as loud as the singer.
 
-**How wide.** `soundings journey A.mp3 B.mp3` prints width beside songs he likes.
+**How wide.** `paperband journey A.mp3 B.mp3` prints width beside songs he likes.
 The body of a chorus he likes sits around −9 there; −13 sounded small.
 
-`soundings round` plays whoever changed, mixes and runs every check. If you delete a player, delete its stem in `build/parts` and its
+`paperband round` plays whoever changed, mixes and runs every check. If you delete a player, delete its stem in `build/parts` and its
 notes in `build/notes` too, or the checks keep reading it.
 
 ## 2. Instruments and licences
@@ -107,7 +107,7 @@ used in `NOTES.md`.
 | --- | --- | --- |
 | Pianos (soft, upright), vibraphone, marimba, glockenspiel, string section, pad | `instruments.play("piano_soft", notes, seconds)` | CC0 |
 | **Harmonium** (36–79), **accordion** (45–81): held chords that breathe. Use one where you would have reached for `pad` | `instruments.play("harmonium", notes, seconds, bellows=[(0, .2), (8, 1)])`; without `bellows` the player leans into each chord and eases off. Give the inner voices something to do. The accordion's long notes hold now: two reeds a note, and a bellows that moves as real ones do | CC0 |
-| **How a note is held** (`soundings/instruments/hold.py`): the movement of real held notes, partial by partial, for any new instrument whose recordings are short, looped or bent. Never on top of a long recording of a real player, which has its own | `life(kind, midi, n, rng)`, `contour("blown", long, rng)`, `go_on(y, need, rng, hz)`, `colour(y, hz, parts)` | measured from CC0 |
+| **How a note is held** (`paperband/instruments/hold.py`): the movement of real held notes, partial by partial, for any new instrument whose recordings are short, looped or bent. Never on top of a long recording of a real player, which has its own | `life(kind, midi, n, rng)`, `contour("blown", long, rng)`, `go_on(y, need, rng, hz)`, `colour(y, hz, parts)` | measured from CC0 |
 | **A felt piano**, close enough to hear hammers and pedal (24–100). `piano_soft` is the same piano from its edge, cleaned: not a felt piano | `instruments.play("piano_felt", ..., pedal=[(down, up)], close=1)`; without `pedal` the foot follows the left hand | CC0 |
 | **A harmonica** (48–96): it picks the harp that fits the tune, leaks into the next hole, bends the low drawn notes, and has a hand round the back. Low and in the holes a singer leaves; over 80 it is shrill | `instruments.play("harmonica", ...)`; `key=, fat=.5, hands=1, drive=.5` | CC0 |
 | **Two people clapping hands**: own, right to right, left to left, both, backs, thighs, a miss; real hands, one person each side, tuned a little to the song | `instruments/hands.py`: a `hands` row of letters on the page, `hands.play(events, seconds, tune=dict(R=74, L=69, B=72))` | CC0 |
@@ -119,22 +119,22 @@ used in `NOTES.md`.
 | **A concrete road**: joints that go da-DUM at the speed of the car (which can be the song's `pace=`), the tyres between them, the same road ringing on any chord, an engine cooling | `road.joints`, `road.thumps(s, places)`, `road.rolling(s, fast, t0, t1, sings=(53, 60))`, `road.cooling(n, times)`; worked example `songs/the-shape-of-a-deer/song/world.py` | CC0 recordings in that song's `found/` |
 | **A ring of church bells**, any notes, from one real strike: taken apart partial by partial, tuned as an English founder would, bigger for each lower bell; heard from among them, through two floors, or from the street. Modelled from nothing they were "a keyboard" and "a motor" | `instruments/bells.py`: `ring([(second, midi, hard)], n, STRIKES)`, `above`, `through_the_floor`, `street`; `songs/one-house-to-the-left/song/method.py` writes Plain Bob and plain hunt | ours, over a CC0 church clock (FSD50K 219048, 219050, 219051) |
 | **A stairwell**, and a bass man in it with his mouth nearly shut, cut out of notes really held, never the same stretch twice. A hard d and a bright vowel are heard as a novelty song | `stairwell.stairs(y, wet)`, `stairwell.doom(s, breaths, held)`; `stairwell.part` has the singing engine say syllables; `nonsense.part` makes them from nothing in seconds, for drafts only (heard as a cartoon) | made-up people; VCTK credit as in `banks/README.md` |
-| **A whisper whose words are understood**, with no voice in it | `voice/whisper.py`: `say("nˈɑk twˈIs", .85)`; `python -m soundings.voice.whisper` fetches the model | ours, over Kokoro (Apache 2.0) |
+| **A whisper whose words are understood**, with no voice in it | `voice/whisper.py`: `say("nˈɑk twˈIs", .85)`; `python -m paperband.voice.whisper` fetches the model | ours, over Kokoro (Apache 2.0) |
 | **A pedal steel** that people name as one (metal picks, a bar, pedals that pull one string while the others stay, a foot, a spring). Tune on the top string far harder than the chord under it; one string alone on the way up to a note | `instruments/guitar/pedalsteel.py`: `play(n, strings, seed)`, rows as in `ensemble.steel` | ours |
 | **A Hammond organ and its turning speaker** (36 to 96): 91 wheels on their real gears, contacts that close one after another, a valve, a horn and a drum that take their time getting up to speed | `instruments.play("organ", notes, seconds, stops="808800008", drive=.5, turn=[(0, "slow"), (12.5, "fast")], swell=[(0, .35), (12, 1)])`; `stops` may be a list of (second, drawbars); `sung_by("organ", ..)` | ours |
 | **A Wurlitzer** (33 to 96): reeds that bark when they are leaned on, two small loudspeakers, a tremolo | `instruments.play("wurlitzer", notes, seconds, tremble=.3, drive=.25)`; `sung_by("wurlitzer", ..)` | ours; reeds measured from Greg Sullivan's EP200 (CC BY 3.0, credit in `banks/README.md`) |
 | **A synthesiser that sings the tune**: warm and plain, one line and its octave under it, a hand on the filter that follows the words | `sung_by(dict(lift="synth"), s, TUNE, HOW)`, settings in `instruments/breathing.py` | ours |
-| **A piano that sings the tune** (a felt one near you for a verse, the same hand on an upright with its lid open for a chorus) | `sung_by(dict(verse="piano_felt", lift="piano_open"), s, TUNE, HOW)`; chords and accompaniment `instruments.play("piano_open", notes, seconds)`, 33 to 96, `bright=`, `near=` | CC0 (`soundings banks get piano_open guests`) |
+| **A piano that sings the tune** (a felt one near you for a verse, the same hand on an upright with its lid open for a chorus) | `sung_by(dict(verse="piano_felt", lift="piano_open"), s, TUNE, HOW)`; chords and accompaniment `instruments.play("piano_open", notes, seconds)`, 33 to 96, `bright=`, `near=` | CC0 (`paperband banks get piano_open guests`) |
 | **A tape keyboard**: flutes (55–91), strings (43–88). Eight seconds a key, then nothing. Played twice, one to each side, as such keys stand on Feels Like and Watch | `instruments.play("tape_flutes", ...)`, `instruments.play("tape_strings", ..., wide=.85, pedal=[(0, .5)])` | CC0, tape ours |
-| **A synthesiser** (`soundings/instruments/synth.py`, which lists every setting). Wide and bright, big trance: `glitter` chords, `beam` lead, `pluck`, `offbeat` bass. Cold, 1981: `sequence` bass, `glass` lead, `singing`, a lead with more grain for the tune itself, `machine`, a plain string machine. `warm` poly, `growl` bass, and `sub`, long and sliding | `instruments.play("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])`; any setting turned for once, `res=.6, glide=.2`. A patch that plays one note at a time slides between notes that touch. By the clock, from `soundings.instruments.synth`: `steps(s, "x.xx.x..")` for `gate=` and for `arp(chords, steps, "0213", 2)`, `offbeats`, `echo`, `breathe(sound, kicks)` | ours |
+| **A synthesiser** (`paperband/instruments/synth.py`, which lists every setting). Wide and bright, big trance: `glitter` chords, `beam` lead, `pluck`, `offbeat` bass. Cold, 1981: `sequence` bass, `glass` lead, `singing`, a lead with more grain for the tune itself, `machine`, a plain string machine. `warm` poly, `growl` bass, and `sub`, long and sliding | `instruments.play("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])`; any setting turned for once, `res=.6, glide=.2`. A patch that plays one note at a time slides between notes that touch. By the clock, from `paperband.instruments.synth`: `steps(s, "x.xx.x..")` for `gate=` and for `arp(chords, steps, "0213", 2)`, `offbeats`, `echo`, `breathe(sound, kicks)` | ours |
 | **A break of our own**: two bars played by the live kit at 138, dirtied, sped up and cut on the page (`brk 0---4-0-4---a-c-`: a character is a place in what was played) | `breakbeat.chop(s, page, "brk", breakbeat.source(PATTERN))`; `heard()` says where the big strokes ended up, for a clean kick and snare under them | ours, from the live kit |
 | **A side of a hollow square**: many made-up people singing syllables full out, straight, each a little early or late | `square.side(s, page.sings("tenor", 56), square.seats("tenor", 9, pan=.1))`; every line is kept, so only changed lines are sung again | made-up people (VCTK, CC BY 4.0) |
 | **An ice-cream van going by**: a steel comb, its amplifier and the horn on the roof, driven down a street you stand in: distance, delay, Doppler, walls | `musicbox.comb`, `van.horn`, `van.track(points)`, `van.drive(x, t, place, n)`; `van.emitted` says when to play a note so it is heard on the beat. Anything can be driven: an engine, a radio | ours; one tine CC0 |
 | **A guitar strummed with the tremolo arm in the hand**: chords lean and sag, through a backwards room. Two are a wall | `arm.lean(s, strokes, seed, deep)`, `arm.guitar(s, play, lean, seed, side)`, `arm.swell` for a chord sucked in backwards before a beat | CC0 strings, the rest ours |
 | **A sub that slides, and feet above or below the floorboards** | `floor.sub(s, page.notes("sub", 32))`, `floor.feet`, `floor.below` | ours; feet CC0 |
 | **People**: eight pairs of feet on a wooden floor, ten pairs of hands | `X(0, "stomps", .8)`, `X(1, "claps_all", .7)` in `ensemble.drums`, and `drums=KIT | PEOPLE` in the mix. Keep them under the tune | CC0 |
-| **One drummer at one kit in one room**: timing and accents of a real performance, ghost strokes, fills that rush and lean, no two strokes alike. The kit for every new song | `ensemble.drums(s, page.drums(), kit="live", loose=.6, ghosts=.5, own=.5, push=0)`: `own` is how many liberties he takes (0, nothing that isn't on the page, if you don't say), `push` ms ahead of the band. Parts that last a whole song, `motorik`, `headlong`, `chopped`: `grooves.groove("motorik", s, first, last)` with `**grooves.HANDS["motorik"]`, and `both(page.drums(), groove(...))`, from `soundings.instruments.grooves`. Parts made to move people: `shaped("racing", s, [("verse", 0, 8), ("lift", 8, 12), ("chorus", 12, 28)], hook="x..x..x.x.x.x...")`, fast, a foot and a backbeat that never stop and everything else added above them; `shaped("gathering", s, [("verse", 0, 16), ("release", 16, 20), ("drop", 20, 21), ("release", 21, 28)])`, a slow build on one figure; both with `loose=.4, ghosts=0`. Stop the bass and guitars at `holes(name, sections)` too. **In a full band give the snare `weight=8`** (its body, without which it is heard as "short, papery") **and `flams=.4`** (both sticks on some backbeats), and turn the kit up a dB. `cloth` (.6) damps the snare, 0 lets its note ring; `beater` is dB of knock on the kick. `KIT` is its balance too. Older songs keep `kit="big"`, which is what you get without it | CC0 recordings; its hands are the Groove MIDI Dataset, CC BY 4.0: credit in `banks/README.md` |
-| **Two hands and a foot in place of a kit**: a box somebody sits on (a cajón), or a big frame drum | `drums = skins.carry(s, page.drums(), drum="box", tune=[(second, seconds long), ..])` from `soundings.instruments.skins`: the page a kit would play, the same stems, the same places in the mix. `busy` how many small strokes, `foot` the stomp, `jingle` a tambourine on the foot. Its low note is `note=` in Hz | ours, over CC0 recordings of hands |
+| **One drummer at one kit in one room**: timing and accents of a real performance, ghost strokes, fills that rush and lean, no two strokes alike. The kit for every new song | `ensemble.drums(s, page.drums(), kit="live", loose=.6, ghosts=.5, own=.5, push=0)`: `own` is how many liberties he takes (0, nothing that isn't on the page, if you don't say), `push` ms ahead of the band. Parts that last a whole song, `motorik`, `headlong`, `chopped`: `grooves.groove("motorik", s, first, last)` with `**grooves.HANDS["motorik"]`, and `both(page.drums(), groove(...))`, from `paperband.instruments.grooves`. Parts made to move people: `shaped("racing", s, [("verse", 0, 8), ("lift", 8, 12), ("chorus", 12, 28)], hook="x..x..x.x.x.x...")`, fast, a foot and a backbeat that never stop and everything else added above them; `shaped("gathering", s, [("verse", 0, 16), ("release", 16, 20), ("drop", 20, 21), ("release", 21, 28)])`, a slow build on one figure; both with `loose=.4, ghosts=0`. Stop the bass and guitars at `holes(name, sections)` too. **In a full band give the snare `weight=8`** (its body, without which it is heard as "short, papery") **and `flams=.4`** (both sticks on some backbeats), and turn the kit up a dB. `cloth` (.6) damps the snare, 0 lets its note ring; `beater` is dB of knock on the kick. `KIT` is its balance too. Older songs keep `kit="big"`, which is what you get without it | CC0 recordings; its hands are the Groove MIDI Dataset, CC BY 4.0: credit in `banks/README.md` |
+| **Two hands and a foot in place of a kit**: a box somebody sits on (a cajón), or a big frame drum | `drums = skins.carry(s, page.drums(), drum="box", tune=[(second, seconds long), ..])` from `paperband.instruments.skins`: the page a kit would play, the same stems, the same places in the mix. `busy` how many small strokes, `foot` the stomp, `jingle` a tambourine on the foot. Its low note is `note=` in Hz | ours, over CC0 recordings of hands |
 | **A bass guitar somebody is holding**: slides, muted strokes, one unbroken line, close behind the kick. The bass for every new song | `ensemble.bass(..., player="fingers", kick=ensemble.feet(s, page.drums()))`, or `"pick"`, `"palm"`; `slides=.12, ghosts=.3`. Give `feet` the same `seed`, `loose` and `ghosts` as `drums` | ours, from CC0 recordings |
 | Electric bass (26–72), upright bass (24–55) | `instruments.play("bass_electric", ...)` | CC0 |
 | Electric piano | `instruments.play("rhodes", ...)` | CC BY 4.0: credit "jRhodes3d by Jeffrey Learman" |
@@ -146,7 +146,7 @@ used in `NOTES.md`.
 | **Breath on a voice** that follows its notes, over 3 kHz only: any lower and it was heard as a growl | `voice.airy.breath(y, seed, lift, soft, low=3000)` | ours |
 | The older electric guitar, and a picked bass, with amplifiers | `electric.strings` then `electric.amp` (also inside `ensemble.ring`, `mutes`, `chime`); for songs already made with it | CC0 |
 | **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
-| **Something small and bright that lifts a chorus**: a hammered dulcimer first, then an autoharp or a celesta. Never alone, never in an opening | `shimmer.joins("dulcimer", s, range(first_bar, last_bar + 1))` from `soundings.instruments.shimmer`, in the mix on a bus of its own under the guitars; or `instruments.play("autoharp" / "dulcimer" / "celesta" / "kalimba", ...)` | ours; autoharp and kalimba from CC0 strings and tongues |
+| **Something small and bright that lifts a chorus**: a hammered dulcimer first, then an autoharp or a celesta. Never alone, never in an opening | `shimmer.joins("dulcimer", s, range(first_bar, last_bar + 1))` from `paperband.instruments.shimmer`, in the mix on a bus of its own under the guitars; or `instruments.play("autoharp" / "dulcimer" / "celesta" / "kalimba", ...)` | ours; autoharp and kalimba from CC0 strings and tongues |
 | **The acoustic, strummed** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
 | **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
 | Clean electric gliding between long notes | `acoustic.glide` | CC0 |
@@ -171,16 +171,16 @@ them to `Banks`.
 CC0), `keys` (grand piano, **CC BY 3.0, needs credit**), `rising` (one CC BY 3.0
 bend). See `banks/README.md` and copy the loading code from the songs in
 section 6. Ledger note for new instruments: call `ledger.note(who, t, midi, long)`
-so `soundings rub` can see them.
+so `paperband rub` can see them.
 
 **Never in a song:** `guitarset`, `nsynth`, `vocadito`, `gtsinger`, `csd`. They
 are for private study, and some forbid commercial use. The same goes for any
 reference track and anything split out of one.
 
-**Finding a sound: start with `gather`.** `soundings gather key=ia:Item:regex key=fsd:ID` fetches CC0 recordings from the USC film-sound
+**Finding a sound: start with `gather`.** `paperband gather key=ia:Item:regex key=fsd:ID` fetches CC0 recordings from the USC film-sound
 libraries on archive.org and from FSD50K (Freesound's CC0 clips, republished as a dataset on Hugging Face), and writes title, maker, page and
-licence into `found/SOURCES.json`. VCSL and VSCO 2 CE (GitHub, CC0) have played instruments. `soundings found look FILE` then gives the start of each
-loud moment to the millisecond, and `soundings cast NAME ...` its notes, how sure each is, and how clean it is.
+licence into `found/SOURCES.json`. VCSL and VSCO 2 CE (GitHub, CC0) have played instruments. `paperband found look FILE` then gives the start of each
+loud moment to the millisecond, and `paperband cast NAME ...` its notes, how sure each is, and how clean it is.
 
 **Two sites ask automated tools to stay out** (read in their robots.txt on
 22 Dec 2026): freesound.org and bigsoundbank.com. The program can't fetch from
@@ -193,8 +193,8 @@ it across a keyboard and holds long notes from its own steady part, `hits` rotat
 `ring` hears any noise through strings tuned to the chord (a playground that hums the harmony), `drive_by` passes it with real Doppler.
 `voice/talk.py` puts vowels on a recorded reed, so the voice is a sample too. Look for a recording that already has a tempo and write the song at it.
 
-**Choose by looking.** `soundings sheet out.png A B:3:5` draws recordings side by
-side, and `soundings pitches A:.35:.7` gives the notes inside. A swing that rang D
+**Choose by looking.** `paperband sheet out.png A B:3:5` draws recordings side by
+side, and `paperband pitches A:.35:.7` gives the notes inside. A swing that rang D
 and A gave one song its key, and its there-and-back gave it its tempo.
 
 **A sound that is funny on its own makes the song funny.** Gulls, running feet and
@@ -304,7 +304,7 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   Alone beside a real player the dobro has 3 and he has 9: no fingers, no scrapes, a bend like a wheel.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
-- `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
+- `paperband guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `paperband audition playing 0 29 A B` has them heard as playing, not singing.
 
 ### What joins a chorus over the guitars
 
@@ -371,7 +371,7 @@ The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", 
   note more often drifts 5 to 20 cents up than down. The air is there 100 ms before the tone at nearly its full strength, is most as the tone wakes, and goes last. With these every one of them was liked better alone (the saxophone 8 / 7 / 8 to 7 / 6 / 7), at the same amount of air.
 - **A sample library's brass stands still, and that is what says "keyboard".** Let the whole tone lean 1 or 2 dB an octave brighter and darker a few times a second (`Tube.stirs`): 7.5 / 6.5 / 7.5 to 6.5 / 5.5 / 7. Its alto flute is the other way: the player shook every note, all the
   way through, 16 cents wide, under whatever we wrote. Measure 3.5 to 7 Hz in a recording before you blame the vibrato you added (`Tube.still` takes it out). With six tenths of it out the flute was put first alone and in the band, blind; with nearly all of it out, second: "it settles down a little too completely".
-- **"Robotic and pulsey in the details"** (Josh on the fiddle, 23 Dec 2026) is the breath starting again at every note, and no listener said so until it was asked the right way: *which of these is the machine, and at what second did you know*, bare, beside a real player (`soundings machine`). Real ones in a slow tune
+- **"Robotic and pulsey in the details"** (Josh on the fiddle, 23 Dec 2026) is the breath starting again at every note, and no listener said so until it was asked the right way: *which of these is the machine, and at what second did you know*, bare, beside a real player (`paperband machine`). Real ones in a slow tune
   sink 2 to 5 dB where two notes touch, a quarter of them 5 to 9, for a twentieth of a second; a soft tongue is 10 to 15 dB, a hard one 20 to 30. Ours sank 10 to 13. Three things did it: a swell to every note, a tongue for every consonant, and two recorded notes mixed together as they are, which cancel half way across.
   Now the breath goes from what one note asks for to what the next one asks, only a t or a k that the line leans on is tongued, and strength and phase go over separately. The saxophone went from 3 to 6 out of 10 a person, the real one 9.
 - **What did not make a blown line more like a person**, each asked the same way (23 Dec 2026): a catch between some notes, 5 to 13 dB for a hundredth of a second ("a recurring little push", lost on all four); a darker tone on the flute and the trumpet (3 out of 10 to 5 or 6, three times each, because what tells of a player is above 800 Hz); less difference between big and little words.
@@ -387,8 +387,8 @@ The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", 
 
 The machine is shared and usually busy.
 
-- `soundings render` plays everybody side by side, as many at once as the machine has room for, and leaves out whoever would play exactly what is already in `build/parts`: it knows which
-  functions, rows of the page and files each stem was made from. So just say `soundings render`; name players only to hear one alone, and `fresh` to play them anyway.
+- `paperband render` plays everybody side by side, as many at once as the machine has room for, and leaves out whoever would play exactly what is already in `build/parts`: it knows which
+  functions, rows of the page and files each stem was made from. So just say `paperband render`; name players only to hear one alone, and `fresh` to play them anyway.
 - Work on one passage while deciding a sound; render the whole song after.
 - `split` takes one to two minutes for 40 seconds of audio. Run it in the
   background while you write.
@@ -400,27 +400,27 @@ The machine is shared and usually busy.
 
 | Symptom | Cause |
 | --- | --- |
-| "was rendered for another version of the form" | Form or tempo changed: `soundings render` with no names |
+| "was rendered for another version of the form" | Form or tempo changed: `paperband render` with no names |
 | "NO VOWEL for…" | Add the word to `SAID` in `song/score.py` (`SAY` in older songs) |
 | page says "the page says X, the score sings Y" | `TEXT` in `page.py` and the lines in `score.py` differ, or a word needs a hyphen between syllables |
 | Kick, bass or guitar "late" with a wide spread in `tune` | It found other notes near that beat, common in 3 and in busy parts. Look at the spread and the count before moving anything |
 | "singer 100% on top" in a quiet song | Expected when she is nearly alone. In a full section it means a singer in front of a backing track |
-| A listening check fails to load | Run it from the song's folder; use `soundings`, not python directly |
-| Something is missing | `soundings setup` builds the engine and says what isn't there |
+| A listening check fails to load | Run it from the song's folder; use `paperband`, not python directly |
+| Something is missing | `paperband setup` builds the engine and says what isn't there |
 | Page controls dead after republishing | An open tab reloaded itself. Refresh, or add `?raw=1` |
 | A mix takes minutes or is cut off | The machine is short of memory, not only busy. Give stems that move together one name (`first` in Static's recut turns 15 into 5), and only work on the seconds an effect needs |
-| Page still shows an old version | `soundings page` again; it embeds the audio |
+| Page still shows an old version | `paperband page` again; it embeds the audio |
 
 ## 5. Working next to other threads
 
 Other agents make songs in the same checkout at the same time.
 
 - Stage your own paths by name. Never `git add -A`, never stash or reset.
-- One song, one folder, one page name. `soundings new` refuses a name already used.
+- One song, one folder, one page name. `paperband new` refuses a name already used.
 - Changing a shared module: change everything that calls it in the same commit (no old
-  way kept beside the new one), and run `soundings same` on a song that uses it first.
+  way kept beside the new one), and run `paperband same` on a song that uses it first.
   A half-made edit there breaks everybody's renders.
-- Never overwrite a version he has heard: `soundings keep "what changed"` first.
+- Never overwrite a version he has heard: `paperband keep "what changed"` first.
 - `/home/t3code/Music` holds the originals of the older songs. Read only.
 - Nothing about songs goes into the Sapien repo. No audio goes into git.
 

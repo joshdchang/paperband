@@ -1,13 +1,13 @@
 """Before the Lights Come On. The power goes out on a whole street, everybody comes outside in their socks, and she has until it comes back to say something to one person.
 
 The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. This file only says what the chords are and how unusual words are said.
-soundings read verse shows the page as it plays; soundings score checks it before any sound.
+paperband read verse shows the page as it plays; paperband score checks it before any sound.
 
 One note runs through it, B: the hum of the kitchen before the power goes. It is the second string of a guitar left open, so it rings inside every chord here."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"mm": "oo", "come": "uh", "on": "ah", "ohn": "uh",  # a high one held: with the mouth wide open it was heard as a trombone
                    "be": "ih", "fore": "aw", "lights": "ai", "the": "uh", "kitch": "ih", "en": "uh", "stopped": "ah", "socks": "ah", "bo": "uh", "dy's": "ih", "moth": "uh", "giv": "ih", "moths": "aw",

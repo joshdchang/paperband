@@ -1,4 +1,4 @@
-# The Same Tune. Not a song: one tune that every instrument sings, so that they can be told apart and set beside each other. soundings read verse
+# The Same Tune. Not a song: one tune that every instrument sings, so that they can be told apart and set beside each other. paperband read verse
 # A quick low verse that talks, a chorus that opens up and holds, an ending said quietly. The words are there because an instrument that carries a tune plays the words.
 bpm 104
 key D

@@ -1,10 +1,10 @@
-"""Who sings. She moves the way he does when he hums (soundings/voice/gesture.py: how he gets onto a note, what he does on it, how he lets go, measured from fifty-seven takes; no sound of his is in
+"""Who sings. She moves the way he does when he hums (paperband/voice/gesture.py: how he gets onto a note, what he does on it, how he lets go, measured from fifty-seven takes; no sound of his is in
 it). The street is everybody else who came outside: they have the quick line. All of them are only vowels until somebody real sings it."""
 import numpy as np
 
-from soundings.sound import band, room
-from soundings.voice import close
-from soundings.voice.gesture import Gestures
+from paperband.sound import band, room
+from paperband.voice import close
+from paperband.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)

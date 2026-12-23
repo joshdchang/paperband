@@ -4,9 +4,9 @@ of a person is the shape: the high note is waited for and sung, the notes that l
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from soundings import ledger
-from soundings.instruments.guitar import STANDARD, acoustic, flattop
-from soundings.sound import bell, put, shelf, silence, trim
+from paperband import ledger
+from paperband.instruments.guitar import STANDARD, acoustic, flattop
+from paperband.sound import bell, put, shelf, silence, trim
 from .score import SCORE as s, SHEET as page
 
 SHAPE = (.3, -5.4, -2.2, -5.2, -3.2, 2., -2.8, -5.)  # dB, the eight notes of a bar: three hills, the biggest on the sixth

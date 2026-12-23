@@ -2,11 +2,11 @@
 
 import numpy as np
 
-from soundings.instruments import marching as m
-from soundings.world.foley import cut
-from soundings import instruments
-from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
-from soundings.voice import hum as hums, singer, whisper as w
+from paperband.instruments import marching as m
+from paperband.world.foley import cut
+from paperband import instruments
+from paperband.sound import band, bell, comp, fx, put, room, shelf, silence
+from paperband.voice import hum as hums, singer, whisper as w
 from . import voice
 from .score import SCORE as s, SHEET as page
 

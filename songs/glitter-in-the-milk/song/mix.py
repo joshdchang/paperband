@@ -1,10 +1,10 @@
-"""Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
+"""Levels, section by section, in dB against the singer, and what happens once. paperband mix [final], then paperband records to see it beside four records."""
 import numpy as np
 
-from soundings import moves
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import band, bell, fx, shelf
+from paperband import moves
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

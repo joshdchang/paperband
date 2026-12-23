@@ -1,10 +1,10 @@
 """Bare feet on a dock, a dive, a pool heard from the bottom of it, and coming up. All real (found/SOURCES.json, CC0), and all of it on the beat: the boards are the first drum."""
 import numpy as np
 
-from soundings import SR
-from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
-from soundings.world.field import found
-from soundings.world.foley import mono
+from paperband import SR
+from paperband.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
+from paperband.world.field import found
+from paperband.world.foley import mono
 from . import water
 from .score import SCORE as s, SHEET as page
 

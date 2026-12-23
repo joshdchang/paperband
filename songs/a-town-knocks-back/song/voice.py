@@ -1,12 +1,12 @@
-"""Who sings: a grown person lying in the dark, an inch from an ear, hardly singing. Every line is said whole, once, by one mouth; its timing is bent on to the tune, and breath and a little voice go through it together (soundings/voice/said.py).
+"""Who sings: a grown person lying in the dark, an inch from an ear, hardly singing. Every line is said whole, once, by one mouth; its timing is bent on to the tune, and breath and a little voice go through it together (paperband/voice/said.py).
 
 The first lead slid from note to note, high up, and three listeners heard a ghost, a theremin and "a little creature". So: straight on to the notes, no swells, small words short."""
 import re
 
 import numpy as np
 
-from soundings.sound import band, bell, comp, fx, put, shelf, silence, trim
-from soundings.voice import said, whisper
+from paperband.sound import band, bell, comp, fx, put, shelf, silence, trim
+from paperband.voice import said, whisper
 from . import walkers as they
 from .score import SCORE as s, TUNE
 

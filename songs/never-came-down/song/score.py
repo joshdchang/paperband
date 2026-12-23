@@ -6,9 +6,9 @@ and far down, still playing, while she sings the hook at half its speed. The cho
 at twice the speed, and that is the fall. Last five seconds: an empty swing, "down" finally goes down, and the shoe lands.
 
 One cell runs through everything: da-da-da DAA (three eighths, then the beat). Nothing jazzy: straight eighths, plain triads."""
-from soundings.voice import mouth
-from soundings.score import L as _line
-from soundings.score import Score, moved  # noqa: F401
+from paperband.voice import mouth
+from paperband.score import L as _line
+from paperband.score import Score, moved  # noqa: F401
 
 K = -5  # everything is written in D and sounds in A: low enough to be somebody talking to somebody
 

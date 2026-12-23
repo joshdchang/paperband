@@ -4,10 +4,10 @@ from functools import lru_cache
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from soundings.world import ice
-from soundings.world.field import whole
-from soundings import SR
-from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
+from paperband.world import ice
+from paperband.world.field import whole
+from paperband import SR
+from paperband.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import K, SCORE as s, SHEET as page
 
 S = s.S

@@ -4,9 +4,9 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from soundings.voice import choir
-from soundings import SR
-from soundings.sound import band, db, put, room
+from paperband.voice import choir
+from paperband import SR
+from paperband.sound import band, db, put, room
 from .score import SCORE, TUNE
 
 HOW_SHE_SINGS = dict(verse1=(.46, .9, -23), pre1=(.56, .9, -22.5), chorus1=(.72, .95, -21.8), verse2=(.52, .92, -23), pre2=(.64, .92, -22.5), chorus2=(.76, .97, -21.8),

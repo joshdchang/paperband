@@ -2,10 +2,10 @@
 
 import numpy as np
 
-from soundings import SR
-from soundings.measure import strongest
-from soundings.mixer import Hand, finish, load
-from soundings.sound import band, bell, comp, db, fx, shelf
+from paperband import SR
+from paperband.measure import strongest
+from paperband.mixer import Hand, finish, load
+from paperband.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, ZOOP
 

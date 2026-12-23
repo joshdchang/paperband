@@ -1,6 +1,6 @@
 """The singer. She sings lightly, a little behind, and stands in the same room as the band."""
-from soundings.voice import wordless
-from soundings.voice.wordless import EASY
+from paperband.voice import wordless
+from paperband.voice.wordless import EASY
 from .score import LINES, SCORE
 
 # section: octave below, mouth, edge, level

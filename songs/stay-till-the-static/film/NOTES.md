@@ -2,7 +2,7 @@
 
 **The idea:** static erases a pencil drawing, and what you hum back comes back in crayon, not quite right.
 
-Five films share this folder. `soundings -s stay-till-the-static film ...` works on the newest one; `film -f cut`, `-f first`, `-f wordless` and `-f fall` on the others.
+Five films share this folder. `paperband -s stay-till-the-static film ...` works on the newest one; `film -f cut`, `-f first`, `-f wordless` and `-f fall` on the others.
 
 | File | Film | Timed to |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ places are also in `versions/v1/`, on the machine it was drawn on.
 | He said | The Cut 3 |
 | --- | --- |
 | "some of the animations, like the last shot, are a little jerky", then "you might be compensating for a poor scene layout" | 12 drawings a second everywhere, counted from each cut. In the driving shots the camera stands still and the car crosses |
-| The crayon should be better, and not static | `soundings/video/wax.py`: wax pressed on to the paper's high points, laid anew six times a second |
+| The crayon should be better, and not static | `paperband/video/wax.py`: wax pressed on to the paper's high points, laid anew six times a second |
 | The zoom on the light on the ground | He walks through it (2:17, the place `goldstep`) |
 | The headlight scenes | The car is solid, with glass, grille and bumper, drawn from its own parts |
 | "I want the outro to be more inspired and really elegant" (the video, not the song) | From 3:04: the two of them under the sun, then the place `sundown`, where they drive into it, it sets, and it snows until there is only snow |
@@ -56,11 +56,11 @@ in one picture before bar 45.
 From this folder's song, with the clips traced (below) and `film setup sets` done once:
 
 ```bash
-soundings -s stay-till-the-static film sets 6        # the lit places, about 20 minutes
-soundings -s stay-till-the-static film finish 8 The-Cut-3
+paperband -s stay-till-the-static film sets 6        # the lit places, about 20 minutes
+paperband -s stay-till-the-static film finish 8 The-Cut-3
 ```
 
-`sets/places.py` builds the 31 places on the kit in `soundings/video/lit.py`, and `lit()` in `film.py` turns them into chalk and wax. They are drawn into
+`sets/places.py` builds the 31 places on the kit in `paperband/video/lit.py`, and `lit()` in `film.py` turns them into chalk and wax. They are drawn into
 `sets/out/` (725 MB, not in git), numbered as the film's 24 frames a second and drawn for the even ones. A place with a car is drawn twice: `air` is its
 light, `air_id` says which parts are the car. `film sets bus:24` draws one still, one second in, to look at. Blender needs a few window libraries that a
 server lacks; they are in `models/blender/x11`, taken from Ubuntu's packages libegl1 libgl1 libglvnd0 libglx0 libice6 libsm6 libx11-6 libxext6 libxfixes3
@@ -78,7 +78,7 @@ Read the licence yourself before a release: https://mixkit.co/license/
 Many of the others are marked `videoRestricted`: don't use them, not even traced.
 
 `plates/` holds the tracings, 4.7 GB, not in git: `NAME_g.npy` is the picture in grey, `NAME_a.npy` who is in front. Three are closer crops and have
-their own names. To make them again, fetch a clip and run `soundings -s stay-till-the-static film clip NAME FILE`, with:
+their own names. To make them again, fetch a clip and run `paperband -s stay-till-the-static film clip NAME FILE`, with:
 
 - `--person` for 134 924 939 2390 4521 4624 4636 4661 4829 4855 4893 42508 42975 45110
 - `--crop 0 0 .68` for 45110 (from 4511), `--crop .10 0 .86` for 2390 (from 239), `--crop .18 .10 .50` for 47560 (from 4756)

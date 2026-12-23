@@ -6,8 +6,8 @@ The tune is close to talking: small steps, repeated notes, quick words, then not
 It gets bigger by getting wider and lower. Nobody raises their voice.
 Concert pitch throughout. Middle C is 60.
 """
-from soundings.score import Leaning
-from soundings.voice.wordless import breaths
+from paperband.score import Leaning
+from paperband.voice.wordless import breaths
 
 FORM = [("intro", 4), ("v1", 8), ("p1", 4), ("c1", 8), ("v2", 8), ("p2", 4), ("c2", 8), ("bridge", 8), ("c3", 8), ("c4", 8), ("out", 4)]
 CHORD = {"Cm": (36, [51, 55, 58, 60]), "Ab": (32, [51, 55, 60, 63]), "Fm": (29, [51, 56, 60, 63]), "Gm": (31, [50, 55, 58, 62]), "Eb/G": (31, [51, 55, 58, 63]), "Bbsus": (34, [53, 58, 63, 65])}

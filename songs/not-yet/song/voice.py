@@ -6,12 +6,12 @@ from functools import lru_cache
 
 import numpy as np
 
-from soundings.voice import throat
-from soundings.instruments.sampler import take
-from soundings import SR
-from soundings.measure import level
-from soundings.sound import bell, comp, db, fx, put, room, trim
-from soundings.voice.talk import talk
+from paperband.voice import throat
+from paperband.instruments.sampler import take
+from paperband import SR
+from paperband.measure import level
+from paperband.sound import bell, comp, db, fx, put, room, trim
+from paperband.voice.talk import talk
 from .score import SCORE, TUNE
 
 REEDS = [(1, 60.0), (2, 72.0), (5, 64.0), (6, 76.0), (8, 79.0)]

@@ -3,8 +3,8 @@
 Where it is heard: the opening tune is three notes and a hole. In the verses the band leaves the fourth beat alone. Every verse ends "one, two,
 three" and the chorus lands on the word FOUR. At the very end she counts three and the clock says the last one.
 Alt pop: straight, quick, bright; no swing, no sevenths, nothing brushed. Middle C is 60."""
-from soundings.voice import mouth
-from soundings.score import L, Score, moved  # noqa: F401
+from paperband.voice import mouth
+from paperband.score import L, Score, moved  # noqa: F401
 
 SAY = {"lit": "ih", "bo": "uh", "ket": "eh", "tle": "uh", "ery": "ee", "ev": "eh", "dow": "oh", "shook": "uu", "hummed": "uh", "pear": "eh", "danced": "ae", "stove": "oh", "drawer": "aw", "stood": "uu", "took": "uu"}
 mouth.SAID.update(SAY)

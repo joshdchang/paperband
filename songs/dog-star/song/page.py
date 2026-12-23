@@ -1,4 +1,4 @@
-"""The listening page: what it says and what it looks like. soundings page builds and hosts it."""
+"""The listening page: what it says and what it looks like. paperband page builds and hosts it."""
 from .score import GANG, SCORE as s
 
 IDEA = "Somebody is calling a star the way you'd call a dog. Its light left eight years ago, so it's late. The voice is a stand-in that hums the vowels; the words are here so you can sing over it."

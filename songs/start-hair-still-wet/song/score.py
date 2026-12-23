@@ -1,6 +1,6 @@
 """Straight out of the lake, brave for about as long as it takes to dry off. Ask her now."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 mouth.SAID.update({"ask": "ae", "me": "ee", "now": "au", "while": "ai", "my": "ai", "hair's": "eh", "still": "ih", "wet": "eh", "fore": "aw", "be": "ee", "i'm": "ai", "dry": "ai", "i'd": "ai", "say": "ei", "yes": "eh", "to": "oo", "a": "eh", "ny": "ee", "thing": "ih",
                    "there's": "eh", "leaf": "ee", "on": "ah", "your": "aw", "shoul": "oh", "der": "er", "lake": "ei", "in": "ih", "ear": "ih"})
 FORM = [("open", 4), ("verse", 4), ("hook", 8), ("end", 1)]

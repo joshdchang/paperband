@@ -1,4 +1,4 @@
-"""A stem is played again when, and only when, something it was made from has changed (soundings/made.py). A wrong "as it was" would be an old sound in a new mix."""
+"""A stem is played again when, and only when, something it was made from has changed (paperband/made.py). A wrong "as it was" would be an old sound in a new mix."""
 import os
 import subprocess
 import sys
@@ -19,7 +19,7 @@ words   one two three four
 BAND = '''
 """Two people."""
 import numpy as np
-from soundings.sound import fade
+from paperband.sound import fade
 from .score import PAGE, SCORE as s
 
 LOUD = .5
@@ -58,13 +58,13 @@ def test_only_what_changed_is_played_again(tmp_path):
     song = tmp_path / "song"
     song.mkdir()
     (song / "__init__.py").write_text('TITLE, SLUG = "Test", "test"\n')
-    (song / "score.py").write_text('from pathlib import Path\nfrom soundings.sheet import Sheet\nPAGE = Sheet(Path(__file__).with_name("song.txt"), {"D": (38, [62, 66, 69])}, tail=.2)\nSCORE = PAGE.score\n')
+    (song / "score.py").write_text('from pathlib import Path\nfrom paperband.sheet import Sheet\nPAGE = Sheet(Path(__file__).with_name("song.txt"), {"D": (38, [62, 66, 69])}, tail=.2)\nSCORE = PAGE.score\n')
     (song / "song.txt").write_text(PAGE)
     (song / "band.py").write_text(BAND)
-    env = os.environ | dict(SOUNDINGS_SONG=str(tmp_path), PYTHONPATH=f"{tmp_path}:{ROOT}", PYTHONDONTWRITEBYTECODE="1", SOUNDINGS_CREW="3")
+    env = os.environ | dict(PAPERBAND_SONG=str(tmp_path), PYTHONPATH=f"{tmp_path}:{ROOT}", PYTHONDONTWRITEBYTECODE="1", PAPERBAND_CREW="3")
 
     def played():
-        got = subprocess.run([sys.executable, "-m", "soundings.parts"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+        got = subprocess.run([sys.executable, "-m", "paperband.parts"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
         assert not got.returncode, got.stdout + got.stderr
         return {row.split()[0] for row in got.stdout.splitlines() if " peak " in row}
 

@@ -28,9 +28,9 @@ so it breathes instead of crawling. If the camera moves, texture must move with
 the picture (`Tex`), or it looks like a dirty window. Coverage by threshold, not
 opacity: a stroke is there or it isn't.
 
-What is in the kit: `soundings/video/crayon.py` (wax, chalk, graphite; dark or cream paper),
-`soundings/video/wax.py` (the same box pressed on to the paper's tooth and laid anew, as in The Cut 3)
-and `soundings/video/flow.py` (strokes that run round the forms; lush, bright, easily too
+What is in the kit: `paperband/video/crayon.py` (wax, chalk, graphite; dark or cream paper),
+`paperband/video/wax.py` (the same box pressed on to the paper's tooth and laid anew, as in The Cut 3)
+and `paperband/video/flow.py` (strokes that run round the forms; lush, bright, easily too
 much). A look is one function, `render(world, fm, T)`.
 
 ## Composing
@@ -52,7 +52,7 @@ The difference between the first film and the third was mostly this.
 ## Lit sets: when a place has to be drawn, not traced
 
 A place drawn from lines alone stays an icon. Build it, light it, then draw the light.
-`soundings film sets` does this with Blender as a Python module: `soundings/video/lit.py` is
+`paperband film sets` does this with Blender as a Python module: `paperband/video/lit.py` is
 the kit (car, pines, bare trees, snow, lights, fog), the film's `sets/places.py` the places,
 and `lit()` in the Static film's `film.py` turns them into chalk and wax. `film sets bus:12`
 draws one still in a few seconds; look at stills before drawing everything.
@@ -97,7 +97,7 @@ draws one still in a few seconds; look at stills before drawing everything.
 ## Safe to watch
 
 Keep full-frame flashing under three a second, and don't strobe strong red. Colour
-that changes on every beat needs slowing down. `soundings film check` counts swings in
+that changes on every beat needs slowing down. `paperband film check` counts swings in
 brightness; it is a screen, not a certificate.
 
 ## Figures and crops, learnt the hard way

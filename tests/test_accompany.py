@@ -1,9 +1,9 @@
 """The guitarist who listens: every change has its reason, the same music gives the same part, and the song has the last word."""
 import pytest
 
-from soundings.instruments.guitar import STANDARD, solid
-from soundings.instruments.guitar import accompany
-from soundings.score import Score
+from paperband.instruments.guitar import STANDARD, solid
+from paperband.instruments.guitar import accompany
+from paperband.score import Score
 
 CHORDS = {k: (40, [52, 56, 59]) for k in ("E", "A", "B")}
 NOTES = dict(E=[52, 59, 64], A=[45, 52, 57], B=[47, 54, 59])

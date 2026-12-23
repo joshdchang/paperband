@@ -1,6 +1,6 @@
 # The Water Is Rising
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** an instrumental in D that grows out of a harbour: water, horns and rigging first, then the band.
 
@@ -16,7 +16,7 @@ A song of the first engine. It is kept to read, not to play from here: `song/` h
 | 2 | `tools/longplay.py`, `examples/rising-ii.json`, `docs/Take-II.md` |
 | 3 | `tools/rising_iii.py`, `examples/rising-iii.json`, `docs/Take-III.md` |
 
-All three are played by `soundings/`, the first engine itself.
+All three are played by `paperband/`, the first engine itself.
 
 **Credit needed if shared:** the piano is Salamander Grand Piano v3 (CC BY 3.0) in all three takes. The bend at about 1:02 of take 1 only is by 18hiltc (CC BY 3.0). Both lines are in `archive/CREDITS-v1.md`.
 

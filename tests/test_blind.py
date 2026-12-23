@@ -1,5 +1,5 @@
 """What plays first is liked better. So no version may be heard earlier, on the whole, than another."""
-from soundings.listen.blind import there_and_back
+from paperband.listen.blind import there_and_back
 
 
 def test_every_version_is_heard_twice_and_none_of_them_earlier():

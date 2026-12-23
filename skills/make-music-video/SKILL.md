@@ -10,7 +10,7 @@ by frame, timed to the song. It is about process, not style. The first two films
 made this way share a song and a crayon box and nothing else; the next song
 should share neither.
 
-The tools are the `soundings` program in `~/soundings` (`soundings film help`). Before the
+The tools are the `paperband` program in `~/soundings` (`paperband film help`). Before the
 first command: `. ~/soundings/.venv/bin/activate`. A film lives in its song, `songs/<slug>/film/`.
 
 | File | When |
@@ -47,9 +47,9 @@ If he asks for ideas first, give a few in plain words with one recommended, and
 stop there. Otherwise decide and start; don't ask.
 
 ```bash
-cd ~/soundings/songs/<slug> && soundings film new                 # a song made with make-song
-soundings film new "Title" song.wav [stems folder]                # any other song: makes songs/<title>/
-soundings film listen [bpm beats first-downbeat]                  # again after a new mix
+cd ~/soundings/songs/<slug> && paperband film new                 # a song made with make-song
+paperband film new "Title" song.wav [stems folder]                # any other song: makes songs/<title>/
+paperband film listen [bpm beats first-downbeat]                  # again after a new mix
 ```
 
 Use the newest full song: `~/Downloads/<Title>/` can hold older or shorter cuts
@@ -127,7 +127,7 @@ sheet, then fix the weakest first. Never polish the opening alone.
 
 ## 7. Look, hard
 
-`soundings film peek 4 t t t …` draws a dozen moments in under a minute. Cover every
+`paperband film peek 4 t t t …` draws a dozen moments in under a minute. Cover every
 picture, plus the moments *between* pictures, where most faults hide. For each
 sheet ask: which still would I cut? What is confusing? What is physically wrong
 (doors, hands, feet, wheels, reflections, mirrored edges)? Is there a word on
@@ -144,7 +144,7 @@ electronic song may want clean ink, or a different ruin. Change it to fit.
 ## 9. Render, check, deliver
 
 ```bash
-soundings film finish 8   # render, check, strip, encode: run it in the background
+paperband film finish 8   # render, check, strip, encode: run it in the background
 ```
 
 A three-minute film takes from 15 minutes to an hour, depending on how busy the
@@ -158,9 +158,9 @@ sentence, what you couldn't check. Offer nothing. Never upload or post it.
 
 ## 10. When he reacts
 
-1. Copy his words into `NOTES.md` exactly. `soundings film keep "what changed"` first.
+1. Copy his words into `NOTES.md` exactly. `paperband film keep "what changed"` first.
 2. **A mistake** (the door): fix it in every version that has it, redraw only
-   those seconds (`soundings film redo 70.9 75.5`), re-encode, say plainly it was wrong.
+   those seconds (`paperband film redo 70.9 75.5`), re-encode, say plainly it was wrong.
 3. **The look** ("moodier"): change the medium, keep the idea and camera.
 4. **"Another version"**: a new idea of how to film it, not a variation.
 5. **"Without text"**: a real version. Every picture that leaned on words needs a
@@ -168,11 +168,11 @@ sentence, what you couldn't check. Offer nothing. Never upload or post it.
    too. Prefer making films wordless from the start.
 
 Old versions stay: he compares. A second film in the same folder is `film/NAME.py`, drawn with
-`soundings film -f NAME render`; its frames and its file in Downloads carry the name.
+`paperband film -f NAME render`; its frames and its file in Downloads carry the name.
 
 ## 11. Leave the skill better
 
 Add each reaction to [verdicts.md](references/verdicts.md): the film, his words,
 the cause, and whether it is general. Put a tool that was missing or wrong in
-`~/soundings/soundings/video/`, not only in the film, and commit it. A new look worth keeping
+`~/soundings/paperband/video/`, not only in the film, and commit it. A new look worth keeping
 goes there too, with a line in looks.md. Sharpen what's here before adding to it.

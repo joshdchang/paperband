@@ -1,5 +1,5 @@
 """The listening page: a blackbird on a branch at first light. Whatever is being sung comes out of him."""
-from soundings.page import spelled
+from paperband.page import spelled
 from .score import HOW, SAYS, SCORE, TUNE
 
 # His phrase, as he sang it: (seconds, midi).

@@ -1,6 +1,6 @@
 """She ran the whole way and the kettle is still warm. The line turns over once: I must have just missed you, all my life."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 mouth.SAID.update({"must": "uh", "have": "ae", "just": "uh", "missed": "ih", "you": "oo", "ket": "eh", "tle": "uh", "was": "uh", "still": "ih", "warm": "aw", "all": "aw", "my": "ai", "life": "ai", "i": "ai"})
 FORM = [("open", 2), ("bare", 4), ("hook", 8), ("end", 2)]
 CHORDS = {"Em": (28, [55, 59, 62, 64]), "C": (36, [55, 60, 62, 67]), "G": (31, [55, 59, 62, 67]), "D": (38, [57, 62, 67, 69])}

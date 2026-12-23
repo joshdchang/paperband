@@ -50,7 +50,7 @@
  },
  "kokoro (her words)": {
   "by": "hexgrad, Kokoro-82M; voices bf_emma and af_nicole",
-  "file": "models/kokoro, fetched by soundings/voice/whisper.py",
+  "file": "models/kokoro, fetched by paperband/voice/whisper.py",
   "licence": "Apache 2.0",
   "page": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
   "title": "Kokoro 82M, a speech model"

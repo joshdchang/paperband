@@ -1,9 +1,9 @@
-"""How loud each of them is, and which side of a wall. soundings mix [final]."""
+"""How loud each of them is, and which side of a wall. paperband mix [final]."""
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import band, bell, db, fx, room, shelf
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import band, bell, db, fx, room, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

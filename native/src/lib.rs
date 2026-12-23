@@ -9,7 +9,7 @@ use std::{f32::consts::TAU, slice};
 const RATE: f32 = 48000.0;
 pub const API: i32 = 4;
 #[no_mangle]
-pub extern "C" fn soundings_api() -> i32 {
+pub extern "C" fn paperband_api() -> i32 {
     API
 }
 #[inline(always)]

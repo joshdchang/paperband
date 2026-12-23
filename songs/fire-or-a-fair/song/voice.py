@@ -3,10 +3,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings import ledger
-from soundings.sound import band, bell, fx, put, shelf
-from soundings.voice import close, hum, singer
-from soundings.voice.throat import RATE, blur, ramp
+from paperband import ledger
+from paperband.sound import band, bell, fx, put, shelf
+from paperband.voice import close, hum, singer
+from paperband.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)

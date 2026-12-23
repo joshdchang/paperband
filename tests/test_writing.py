@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from soundings import moves
-from soundings.sheet import Sheet
+from paperband import moves
+from paperband.sheet import Sheet
 
 ROOT = Path(__file__).parent.parent
 CHORDS = {"C": (36, [55, 60, 64, 67]), "F": (29, [57, 60, 65, 69])}
@@ -69,7 +69,7 @@ def test_a_mistake_on_the_page_says_where_it_is(tmp_path, old, new):
 
 def test_she_can_say_one_note_twice():
     """His favourite hooks repeat a note a quarter of the time. On one pitch, only her mouth closing says that it is a new word."""
-    from soundings.voice import mouth, singer
+    from paperband.voice import mouth, singer
     mouth.SAID.update(say="ei", it="ih", gain="ei")
     line = [[(.5, 65, .6, "SAY", 2), (1.1, 65, .4, "it", 0), (1.5, 65, .6, "GAIN", 2)]]
     f = singer.performance(line, 0, 2.5, 1, vary=.55, reach=.032).force
@@ -78,7 +78,7 @@ def test_she_can_say_one_note_twice():
 
 
 def test_a_stop_keeps_something_in_the_air(tmp_path):
-    from soundings import SR
+    from paperband import SR
     s = sheet(tmp_path)
 
     class Desk:
@@ -92,17 +92,17 @@ def test_a_stop_keeps_something_in_the_air(tmp_path):
 
 
 def test_the_records_are_numbers_only():
-    kept = json.loads((ROOT / "soundings/check/records.json").read_text())
+    kept = json.loads((ROOT / "paperband/check/records.json").read_text())
     assert len(kept) >= 8
     for row in kept.values():
         assert len(row["balance"]) == len(row["punch"]) == 9 and all(isinstance(v, (int, float, list)) for v in row.values())
 
 
 def test_the_starter_is_a_song(tmp_path):
-    shutil.copytree(ROOT / "starter/song", tmp_path / "song", ignore=shutil.ignore_patterns("__pycache__"))  # as `soundings new` does
+    shutil.copytree(ROOT / "starter/song", tmp_path / "song", ignore=shutil.ignore_patterns("__pycache__"))  # as `paperband new` does
     for p in (tmp_path / "song").rglob("*"):
         if p.is_file():
             p.write_text(p.read_text().replace("@TITLE@", "Try").replace("@SLUG@", "try"))
-    done = subprocess.run([sys.executable, "-c", "from song import band, voice, world, mix, page; from soundings.page import maker; from soundings import parts; maker.words(); print(mix.DESK.names)"],
-                          cwd=tmp_path, env={"PYTHONPATH": f"{tmp_path}:{ROOT}", "PATH": "/usr/bin:/bin", "SOUNDINGS_SONG": str(tmp_path), "HOME": str(Path.home()), "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, timeout=60)
+    done = subprocess.run([sys.executable, "-c", "from song import band, voice, world, mix, page; from paperband.page import maker; from paperband import parts; maker.words(); print(mix.DESK.names)"],
+                          cwd=tmp_path, env={"PYTHONPATH": f"{tmp_path}:{ROOT}", "PATH": "/usr/bin:/bin", "PAPERBAND_SONG": str(tmp_path), "HOME": str(Path.home()), "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr[-800:]

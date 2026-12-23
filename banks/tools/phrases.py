@@ -14,7 +14,7 @@ from numba import njit
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import butter, sosfilt
 
-from soundings import BANKS, SR
+from paperband import BANKS, SR
 
 from .bowed import partials, solve
 

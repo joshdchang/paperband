@@ -1,4 +1,4 @@
-"""The listening page: what it says and what it looks like. soundings page builds and hosts it."""
+"""The listening page: what it says and what it looks like. paperband page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
 from .score import BOUNCE, CALLS, COMING, SCORE as s
 

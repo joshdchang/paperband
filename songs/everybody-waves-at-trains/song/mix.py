@@ -1,11 +1,11 @@
-"""Levels, section by section, in dB against the singer. soundings mix [final]"""
+"""Levels, section by section, in dB against the singer. paperband mix [final]"""
 
 import numpy as np
 
-from soundings import SR
-from soundings.mixer import GONE, Desk  # noqa: F401
-from soundings.sound import passband
-from soundings.sound import bell, fx, shelf
+from paperband import SR
+from paperband.mixer import GONE, Desk  # noqa: F401
+from paperband.sound import passband
+from paperband.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 

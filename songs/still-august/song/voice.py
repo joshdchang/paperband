@@ -5,9 +5,9 @@ Alone in the choruses too: with a pedal steel behind it, at either of two levels
 All of it is one stem, lead, on the voice bus: without it there is a hole the size of one voice, and nobody in the band has her line."""
 import numpy as np
 
-from soundings import SR, instruments
-from soundings.sound import band, bell, comp, db, fx, put, room, shelf, trim
-from soundings.voice.lead import sung_by
+from paperband import SR, instruments
+from paperband.sound import band, bell, comp, db, fx, put, room, shelf, trim
+from paperband.voice.lead import sung_by
 from . import water
 from .score import SCORE as s, SHEET as page, TUNE
 

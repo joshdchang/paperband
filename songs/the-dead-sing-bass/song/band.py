@@ -1,11 +1,11 @@
 """Who the players are. What they play is on the page, song.txt."""
 import numpy as np
 
-from soundings.instruments import drummer
-from soundings.instruments import breakbeat, floor
-from soundings.instruments.square import seats, side
-from soundings import SR
-from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
+from paperband.instruments import drummer
+from paperband.instruments import breakbeat, floor
+from paperband.instruments.square import seats, side
+from paperband import SR
+from paperband.sound import band, bell, comp, fx, put, room, shelf, silence, trim
 from .score import DOWN, HIGH, ONE, SCORE as s, SHAPE, SHEET as page  # noqa: F401
 
 CAPO = 1

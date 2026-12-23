@@ -4,8 +4,8 @@ It is written as a wheel and not as a note: how fast it is going decides the pit
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from soundings import SR
-from soundings.sound import band, put, room, silence
+from paperband import SR
+from paperband.sound import band, put, room, silence
 from .score import FAN, SCORE as s
 
 B = 61.735

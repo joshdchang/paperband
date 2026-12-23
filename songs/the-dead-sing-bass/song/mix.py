@@ -1,11 +1,11 @@
-"""Levels, section by section, in dB against her, and what happens once. The square is in a room; the break and the sub are in no room at all, so when they arrive the walls go. soundings mix [final]"""
+"""Levels, section by section, in dB against her, and what happens once. The square is in a room; the break and the sub are in no room at all, so when they arrive the walls go. paperband mix [final]"""
 
 import numpy as np
 
-from soundings import moves
-from soundings.mixer import Desk
-from soundings import SR
-from soundings.sound import band, bell, fx, shelf
+from paperband import moves
+from paperband.mixer import Desk
+from paperband import SR
+from paperband.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

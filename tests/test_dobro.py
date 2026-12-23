@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.instruments import play
-from soundings.instruments.guitar import dobro
-from soundings.instruments.guitar.telling import rows_of
-from soundings.instruments.sings import KNOWN, Word
+from paperband import SR
+from paperband.instruments import play
+from paperband.instruments.guitar import dobro
+from paperband.instruments.guitar.telling import rows_of
+from paperband.instruments.sings import KNOWN, Word
 
 
 def pitch(y, a, b):

@@ -2,10 +2,10 @@
 and four friends who only shout the good bits."""
 from dataclasses import replace
 import numpy as np
-from soundings.instruments.guitar import electric as G
-from soundings.measure import level
-from soundings.sound import band, comp, db, fx, put, trim
-from soundings.voice.throat import performance, sing
+from paperband.instruments.guitar import electric as G
+from paperband.measure import level
+from paperband.sound import band, comp, db, fx, put, trim
+from paperband.voice.throat import performance, sing
 from .score import GANG, SCORE, TUNE
 
 N, above = SCORE.N, SCORE.above

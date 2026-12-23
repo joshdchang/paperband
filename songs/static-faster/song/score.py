@@ -4,8 +4,8 @@ Her lines were written in bars of six. A bar of six becomes a bar of four, and h
 0 1.63 2.19 3.03 4.57 of six is 0 2 3 4 6 of eight. The chords still change once a bar and the snare comes once a bar, every 1.67 seconds.
 
 Beats are quarters, four to a bar. Middle C is 60. It sounds in D flat."""
-from soundings.voice import mouth
-from soundings.score import L, Score  # noqa: F401
+from paperband.voice import mouth
+from paperband.score import L, Score  # noqa: F401
 
 SAY = {"quar": "aw", "read": "ee", "names": "ei", "schools": "oo", "closed": "oh", "one": "uh", "sig": "ih", "nal": "uh", "goes": "oh", "sta": "ae", "tic": "ih", "takes": "ei", "part": "ah", "that's": "ae", "gone": "aw", "call": "aw",
        "name": "ei", "beat": "ee", "be": "ee", "hind": "ai", "foot": "uu", "hill": "ih", "you'd": "oo", "out": "au", "dad": "ae", "would": "uu", "n't": "ih", "see": "ee", "car": "ah", "i'd": "ai", "count": "au", "steps": "eh", "round": "au",

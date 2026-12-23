@@ -1,7 +1,7 @@
 """One person on the tenor bench who has stopped facing the leader and is talking to the empty side. Close, plain, amused; she gets louder because she isn't being answered, never because she is sad.
 She doesn't exist, and has the words (lead); hummed() is the same without them, for whoever sings it."""
-from soundings.voice.gesture import Gestures
-from soundings.voice.lead import sung_by
+from paperband.voice.gesture import Gestures
+from paperband.voice.lead import sung_by
 from .score import SCORE as s, SOUNDS, TUNE
 
 WHO = "aunt"
@@ -16,7 +16,7 @@ def lead(who=WHO):
 
 
 def hummed():
-    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    """The same without words, for whoever is going to sing it: paperband mix hum."""
     return lead("hum")
 
 

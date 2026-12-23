@@ -2,9 +2,9 @@ diff --git a/songs/while-it-catches/song/band.py b/songs/while-it-catches/song/b
 index c42a190..46b7c27 100644
 --- a/songs/while-it-catches/song/band.py
 +++ b/songs/while-it-catches/song/band.py
-@@ -8,31 +8,31 @@ from soundings import ensemble as p
- from soundings import instruments
- from soundings.sound import bell, fx, room, shelf
+@@ -8,31 +8,31 @@ from paperband import ensemble as p
+ from paperband import instruments
+ from paperband.sound import bell, fx, room, shelf
  from . import hand
 -from .score import SCORE as s, SHEET as page
 +from .score import CAPO, SCORE as s, SHEET as page
@@ -96,8 +96,8 @@ diff --git a/songs/while-it-catches/song/score.py b/songs/while-it-catches/song/
 index ddb0a53..2fd6975 100644
 --- a/songs/while-it-catches/song/score.py
 +++ b/songs/while-it-catches/song/score.py
-@@ -7,11 +7,15 @@ from soundings.sheet import Sheet
- from soundings.voice import mouth
+@@ -7,11 +7,15 @@ from paperband.sheet import Sheet
+ from paperband.voice import mouth
  
  mouth.SAID.update({"weath": "eh", "er": "er", "night": "ai", "catch": "ae", "es": "eh", "match": "ae", "row": "oh", "run": "uh", "light": "ai", "lit": "ih", "falls": "aw", "one": "uh", "not": "ah", "warm": "aw", "trees": "ee", "a": "uh", "pri": "ih", "cots": "ah", "sun": "uh", "rise": "ai", "un": "uh", "buck": "uh", "i've": "ai", "we're": "ih", "til": "ih", "whole": "oh", "der": "er", "riv": "ih",
 -                   "two": "oo", "be": "ee", "low": "oh", "coat": "oh", "sleeve": "ee", "wrong": "aw", "arm": "ah", "back": "ae", "wind": "ih", "flame": "ei", "hill": "ih", "them": "eh", "face": "ei", "down": "au", "hands": "ae", "cold": "oh", "road": "oh", "white": "ai", "peach": "ee", "dawn": "aw", "birds": "er", "while": "ai", "look": "uu", "me": "ee", "at": "ae", "half": "ae", "past": "ae", "four": "aw", "black": "ae", "out": "au", "tell": "eh", "moon": "oo", "it": "ih", "can": "ae", "wait": "ei", "frost": "aw", "too": "oo", "late": "ei", "smoke": "oh", "ly": "ai", "ing": "ih", "lying": "ai", "rows": "oh", "and": "ae", "bird": "er", "up": "uh", "gold": "oh", "on": "ah", "edge": "eh", "top": "ah", "fell": "eh", "were": "er", "its": "ih", "it's": "ih"})
@@ -323,12 +323,12 @@ index c4b448b..1109dc1 100644
 +
  import numpy as np
  
- from soundings import SR, instruments
-+from soundings.instruments import blown, sings
- from soundings.instruments.guitar import pedalsteel
--from soundings.sound import bell, fx, silence
-+from soundings.sound import bell, comp, fx, silence
- from soundings.voice.mouth import word
+ from paperband import SR, instruments
++from paperband.instruments import blown, sings
+ from paperband.instruments.guitar import pedalsteel
+-from paperband.sound import bell, fx, silence
++from paperband.sound import bell, comp, fx, silence
+ from paperband.voice.mouth import word
  from .score import SCORE as s, SHEET as page, TUNE
  
 -CAST = dict(v1="felt", pre="felt", c1="wood", v2="felt", c2="wood", dawn="felt", c3="wood", out="felt")
@@ -392,9 +392,9 @@ index c3bac69..8aff8ed 100644
 --- a/songs/while-it-catches/song/world.py
 +++ b/songs/while-it-catches/song/world.py
 @@ -9,7 +9,7 @@ from scipy.signal import lfilter
- from soundings import SR
- from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
- from soundings.world.foley import cut, mono
+ from paperband import SR
+ from paperband.sound import band, bell, comp, fx, put, room, shelf, silence, trim
+ from paperband.world.foley import cut, mono
 -from .score import SCORE as s, SHEET as page
 +from .score import CAPO, SCORE as s, SHEET as page
  

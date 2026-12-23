@@ -1,10 +1,10 @@
 """Where it happens, and the two places the street is left alone: the coast after the first chorus and the ball."""
 import numpy as np
 
-from soundings import ledger
-from soundings.find.cast import whole
-from soundings.instruments.sampler import SR, Keys, bend, drive_by, hits, ring, strokes, take
-from soundings.sound import between, comp, db, fx, put, room, silence, trim
+from paperband import ledger
+from paperband.find.cast import whole
+from paperband.instruments.sampler import SR, Keys, bend, drive_by, hits, ring, strokes, take
+from paperband.sound import between, comp, db, fx, put, room, silence, trim
 from .score import BOUNCE, FREE, KEY, SCORE
 
 s, SECONDS = SCORE, SCORE.N / SR

@@ -3,8 +3,8 @@
 The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. This file only says what the chords are and how unusual words are said."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"horse": "aw", "breath": "eh", "job": "ah", "up": "uh","n't": "uh", "bod": "ah", "is": "ih",
     "lie": "ai", "down": "au", "put": "uu", "your": "aw", "ear": "ee", "on": "ah", "it": "ih", "ly": "ee", "sings": "ih", "sing": "ih", "when": "eh", "hold": "oh",

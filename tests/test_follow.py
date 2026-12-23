@@ -4,8 +4,8 @@ import json
 import numpy as np
 import soundfile as sf
 
-from soundings import SR
-from soundings.person.follow import lines_of, tries
+from paperband import SR
+from paperband.person.follow import lines_of, tries
 
 UNIT = lambda at, *rows: {"from": at, "len": 4.0, "lines": [[[at + 1 + i, 60 + i, .5, w] for i, w in enumerate(r.split())] for r in rows]}
 SONG = dict(name="song", parts=[["Verse", [UNIT(10, "At a quar- ter")]], ["Stay", [UNIT(20, "Stay till")]]])

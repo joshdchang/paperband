@@ -1,5 +1,5 @@
 """The listening page: a building across the road, and one window on a timer."""
-from soundings.page import spelled
+from paperband.page import spelled
 from .score import HOW, SCORE
 
 at, S = SCORE.at, SCORE.S

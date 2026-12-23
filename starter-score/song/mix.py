@@ -1,8 +1,8 @@
-"""Levels, section by section, in dB against the lead, and what happens once. soundings mix [final]"""
+"""Levels, section by section, in dB against the lead, and what happens once. paperband mix [final]"""
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
@@ -14,7 +14,7 @@ FADE = dict(open=-2, end=-3)  # one last hand on everything
 
 
 def treat(x, d):
-    """One thing at a time, and each only once: see soundings/moves.py. moves.suck(x, d, (s.S("wide"), 0)) pulls everybody but the lead backwards into the cut."""
+    """One thing at a time, and each only once: see paperband/moves.py. moves.suck(x, d, (s.S("wide"), 0)) pulls everybody but the lead backwards into the cut."""
 
 
 # The band-only file is this without the lead: for a singer, or for under talk

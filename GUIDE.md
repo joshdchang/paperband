@@ -1,6 +1,6 @@
-# How Soundings works
+# How Paper Band works
 
-Soundings makes music from text. You write what everybody plays on one page, in columns. The program plays it with
+Paper Band makes music from text. You write what everybody plays on one page, in columns. The program plays it with
 recorded instruments, mixes it, checks it and hands you a finished file. There is no music generator inside: nothing is
 "prompted". Every note you hear was written down, and every sound can be traced to a line you can change.
 
@@ -50,15 +50,15 @@ minute for a short piece.
 You need Linux or a Mac, about 6 GB of disk, [uv](https://docs.astral.sh/uv/), [Rust](https://rustup.rs) and `ffmpeg`.
 
 ```bash
-git clone https://github.com/joshdchang/soundings && cd soundings
+git clone https://github.com/joshdchang/paperband && cd paperband
 uv sync                                  # Python 3.12 and its libraries
 . .venv/bin/activate
-soundings setup                          # builds the fast part, says what else is missing
-soundings banks get instruments          # the recorded instruments, 2.5 GB, no login
+paperband setup                          # builds the fast part, says what else is missing
+paperband banks get instruments          # the recorded instruments, 2.5 GB, no login
 ```
 
-`soundings setup` also lists things you only need for other work: singers with words, a listening model, page pictures. A
-score with nobody singing needs none of them. `soundings help` lists every command.
+`paperband setup` also lists things you only need for other work: singers with words, a listening model, page pictures. A
+score with nobody singing needs none of them. `paperband help` lists every command.
 
 ## 3. Scoring a music video, step by step
 
@@ -77,7 +77,7 @@ Before any music, write down four things in `NOTES.md`:
 ### Step 2. Ask the video about its tempo
 
 ```bash
-soundings picture video.mp4
+paperband picture video.mp4
 ```
 
 It finds the cuts and tries every tempo from 60 to 160 to see which ones the cuts agree with:
@@ -101,11 +101,11 @@ a cut, so look at the list.
 ### Step 3. Start the piece
 
 ```bash
-soundings new "Night Swim" score         # score = nobody sings
+paperband new "Night Swim" score         # score = nobody sings
 cd songs/night-swim
 ```
 
-It works at once: `soundings round` gives you a 53 second placeholder. Everything in it is there to show how things are
+It works at once: `paperband round` gives you a 53 second placeholder. Everything in it is there to show how things are
 written, so replace all of it. Put your tempo at the top of `song/song.txt` and the `lead=` number in `song/score.py`.
 
 ### Step 4. Lay the form on the picture
@@ -122,7 +122,7 @@ form open 4, walk 8, water 12, under 4, wide 16, end 4
 Then ask again, from inside the piece:
 
 ```bash
-soundings picture ../../video.mp4
+paperband picture ../../video.mp4
 ```
 
 Now every cut is named in the music's own terms: `21.79 s   water bar 1 beat 1   on it`, or `-108 ms` when it isn't. When an
@@ -159,9 +159,9 @@ behind for the big places. If two do the same job, cut one. Sections 5 and 6 bel
 ### Step 7. Play it
 
 ```bash
-soundings score          # reads the page and checks it, before any sound
-soundings round          # everybody plays, it is mixed, every check runs
-soundings round lead     # only the lead again, then the mix and the checks
+paperband score          # reads the page and checks it, before any sound
+paperband round          # everybody plays, it is mixed, every check runs
+paperband round lead     # only the lead again, then the mix and the checks
 ```
 
 The finished files are `build/print/night-swim.wav` and `.mp3`. `night-swim-band-only.mp3` is the same without the lead, for
@@ -170,14 +170,14 @@ putting under speech, or for somebody to sing over one day.
 ### Step 8. Put it to the picture
 
 ```bash
-soundings picture ../../video.mp4 lay
+paperband picture ../../video.mp4 lay
 ```
 
 This makes `build/print/night-swim-picture.mp4`: the picture untouched, with the score in place of its own sound. **Watch it.**
 Then change what is wrong and go round again; the second round is much faster than the first.
 
-If the video doesn't exist yet, do it the other way: make the music first, and `soundings film` draws a video whose every cut
-is timed from the same score. `soundings film help`, and [`skills/make-music-video`](skills/make-music-video/SKILL.md) for how
+If the video doesn't exist yet, do it the other way: make the music first, and `paperband film` draws a video whose every cut
+is timed from the same score. `paperband film help`, and [`skills/make-music-video`](skills/make-music-video/SKILL.md) for how
 to make a good one.
 
 ### What usually makes a score bad
@@ -235,12 +235,12 @@ Some players have their own letters:
 | picked guitar | `1` to `6` the string, `l` the chord's bass string, `p` bass and top together |
 | `piano` with `page.chords` | `C` `c` the whole chord, or single steps of the key |
 
-`soundings read wide` shows a section as it will be played, with everything repeated written out.
+`paperband read wide` shows a section as it will be played, with everything repeated written out.
 
 ## 5. Who can play
 
-About sixty instruments, all from recordings or built from measurements of real ones. `soundings instruments` lists every one
-with its range and settings; `soundings instruments cello` plays you a phrase on it.
+About sixty instruments, all from recordings or built from measurements of real ones. `paperband instruments` lists every one
+with its range and settings; `paperband instruments cello` plays you a phrase on it.
 
 | For | Try |
 | --- | --- |
@@ -255,7 +255,7 @@ with its range and settings; `soundings instruments cello` plays you a phrase on
 Any of them is one line in `band.py`. The page has the notes; the number says which midi note is step 1 for that player:
 
 ```python
-from soundings import ensemble as p
+from paperband import ensemble as p
 
 def marimba():
     return p.on(s, "marimba", page.notes("marimba", 60, .5))      # a row called marimba, 1 = middle C, .5 = how hard unless the ! row says
@@ -265,7 +265,7 @@ PLAYERS = dict(figure=figure, marimba=marimba, ...)
 
 Then give it a place in `mix.py`: add it to `BUS`, and give that bus a level in `PLAN`.
 
-Real sounds go in `world.py`: rain, a street, a train, ice, a door. `soundings found` lists what is here, and `soundings gather
+Real sounds go in `world.py`: rain, a street, a train, ice, a door. `paperband found` lists what is here, and `paperband gather
 find "rain on glass"` searches 22,000 recordings that are free to use. The best ones share the music's pulse or its notes, so
 that the band seems to come out of the place.
 
@@ -317,7 +317,7 @@ FADE = dict(open=-2, end=-3)                        # one last hand on everythin
 | `hall`, `near` | how much of each player goes into the big room and the small one |
 | `STOPS` (in `score.py`) | real silence: nothing rings through |
 
-`soundings mix` mixes again without playing anything again, in seconds. `soundings mix wide..end` does only those sections.
+`paperband mix` mixes again without playing anything again, in seconds. `paperband mix wide..end` does only those sections.
 
 To make something big, take something away just before it, bring in the low end, and get wider. Getting louder comes last.
 
@@ -326,7 +326,7 @@ To make something big, take something away just before it, bring in the low end,
 Things that happen once go in `treat(x, d)` in `mix.py`. Each takes a place as `(bar, beat)`:
 
 ```python
-from soundings import moves
+from paperband import moves
 
 def treat(x, d):
     cut = s.S("wide")                                  # the first bar of the section called wide
@@ -342,14 +342,14 @@ def treat(x, d):
 | leaves somebody behind | `moves.far`: those players go to the other end of the pier |
 | opens slowly | `moves.open_up`: a sound that starts shut |
 | repeats one gesture | `moves.throw`: one note echoes away |
-| starts before we know where we are | a cloud of reversed notes, `soundings/world/swoops.py` |
+| starts before we know where we are | a cloud of reversed notes, `paperband/world/swoops.py` |
 
 A hit that is exactly on the cut feels right to the eye even when nobody notices why. A hit that is a tenth of a second late
 always feels wrong.
 
 ## 9. Checking it, and what checking can't tell you
 
-`soundings round` prints what it measured:
+`paperband round` prints what it measured:
 
 | Check | Finds |
 | --- | --- |
@@ -394,7 +394,7 @@ generator, and that nothing in it can hear.
 
 **Asked to score a video:**
 
-1. Look at the video first: `soundings picture`, then stills from it, one at each cut that matters. Write the one idea, the
+1. Look at the video first: `paperband picture`, then stills from it, one at each cut that matters. Write the one idea, the
    moments and what is held back in `NOTES.md` before any notes.
 2. Read [TASTE.md](TASTE.md) if it is for Josh, and ask nothing you can decide yourself. For anybody else, his taste doesn't
    apply; ask them for two pieces they love.
@@ -413,7 +413,7 @@ gone wrong before.
 
 | Folder | What is in it |
 | --- | --- |
-| [`soundings/`](soundings) | The program. `sheet.py` reads the page, `ensemble.py` is the usual players, `instruments/` is every instrument, `mixer/desk.py` the mix, `moves.py` the moments, `cuts.py` the scoring to picture |
+| [`paperband/`](paperband) | The program. `sheet.py` reads the page, `ensemble.py` is the usual players, `instruments/` is every instrument, `mixer/desk.py` the mix, `moves.py` the moments, `cuts.py` the scoring to picture |
 | [`starter-score/`](starter-score/song) | What a score with nobody singing starts from. `starter/` is the same for a song |
 | [`songs/`](songs) | Every piece made so far, with its notes. `while-it-catches` is the one to read for instruments; `stay-till-the-static-recut` is the one Josh likes most |
 | [`films/`](films) | Animated films made with the same clock |

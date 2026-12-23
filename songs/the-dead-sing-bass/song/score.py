@@ -3,8 +3,8 @@
 Everything is on one page, song.txt. It is in D flat because that is how the shapes are read: 1 fa, 2 sol, 3 la, 4 fa, 5 sol, 6 la, 7 mi, and a minor tune comes home to la (6, B flat)."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"fa": "ah", "sol": "oh", "la": "ah", "mi": "ee", "bass": "ei", "bench": "eh", "dear": "ee", "warm": "aw", "neath": "ee", "win": "ih", "dow": "oh", "dow's": "oh", "stove": "oh", "stove's": "oh", "spoons": "oo", "tre": "eh", "ble": "uh", "al": "ae", "or": "er", "ten": "eh", "brea": "ee", "thing": "ih", "thing's": "ih", "tune": "oo", "chair": "eh", "fore": "aw", "o": "oh", "ta": "ei", "shoes": "oo", "kept": "eh", "nev": "eh", "ding": "ih", "sings": "ih", "till": "ih", "wed": "eh", "who's": "oo", "i've": "ai", "you've": "oo", "got": "ah", "hold": "oh", "holding": "oh", "ing": "ih", "give": "ih", "note": "oh", "by": "ai", "bite": "ai", "breath": "eh", "back": "ae", "ah": "ah", "ooh": "oo", "hm": "oo"})
 SOUNDS = {"nobody": "N OW1 B AH0 D IY0", "somebody": "S AH1 M B AH0 D IY2"}  # the way it is said, not the way it is spelt out

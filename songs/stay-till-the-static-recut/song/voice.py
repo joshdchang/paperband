@@ -4,12 +4,12 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.sound import band, db, put, trim
-from soundings import ledger
-from soundings.measure import level
-from soundings.sound import bell, comp, fx, shelf
-from soundings.voice.throat import RATE, blur
-from soundings.voice import hum, singer
+from paperband.sound import band, db, put, trim
+from paperband import ledger
+from paperband.measure import level
+from paperband.sound import bell, comp, fx, shelf
+from paperband.voice.throat import RATE, blur
+from paperband.voice import hum, singer
 from .score import HANDOVER, HUM, HUMMED, SCORE as s, TUNE
 
 VARY = .4

@@ -10,17 +10,17 @@ from dataclasses import replace
 import numpy as np
 from scipy.signal import istft, stft
 
-from soundings import BUILD, SR, ledger
-from soundings.sound import band, bell, fx, put, room, shelf, silence
-from soundings.voice import close, hum, people, said, singer, whisper as breath
-from soundings.voice.gesture import Gestures
-from soundings.voice.manner import mean
-from soundings.voice.throat import RATE, blur, ramp
+from paperband import BUILD, SR, ledger
+from paperband.sound import band, bell, fx, put, room, shelf, silence
+from paperband.voice import close, hum, people, said, singer, whisper as breath
+from paperband.voice.gesture import Gestures
+from paperband.voice.manner import mean
+from paperband.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.5, .94, 1.4, .04, .006), c1=(.6, .95, 1.3, .04, .003), v2=(.48, .93, 1.6, .04, .005), c2=(.42, .92, 1.7, .04, .016), who=(.42, .9, 1.9, .04, .01), v3=(.6, .95, 1.4, .04, 0), c3=(.65, .97, 1.2, .04, 0), c4=(.85, 1.0, .9, .04, -.004), miss=(.36, .88, 2.1, .04, .015))
-# how each line comes in and is let go (soundings/voice/manner.py). She hardly ever tries: with a breath or a push before every line, two listeners heard a machine imitating the effort of singing
+# how each line comes in and is let go (paperband/voice/manner.py). She hardly ever tries: with a breath or a push before every line, two listeners heard a machine imitating the effort of singing
 WAYS = dict(v1=["clean cut", "clean fade", "clean cut", "clean fall"], c1=["clean cut", "clean fade", "clean cut", "clean fade", "clean cut", "clean fade", "clean cut", "push fall"],
             v2=["clean cut", "clean fade", "clean fade", "clean cut", "clean fade", "clean cut"], c2=["clean cut", "clean cut", "clean fade", "clean cut", "clean swell", "clean fade", "clean cut"],
             who=["clean fade", "clean cut", "clean fade", "clean fade", "clean cut", "clean fade", "clean cut"], v3=["clean cut", "clean fade", "clean cut", "lean fade"],
@@ -201,7 +201,7 @@ def answer():
 
 
 def lead():
-    """She says it, near a whisper, on the tune, with every word (soundings/voice/said.py). Two listeners put this before the hum: "sound like a person", "someone telling a story"."""
+    """She says it, near a whisper, on the tune, with every word (paperband/voice/said.py). Two listeners put this before the hum: "sound like a person", "someone telling a story"."""
     hush = dict(v1=.7, c1=.8, v2=.6, who=.55, v3=.6)  # she teases, then insists
     shaken = dict(v1=.7, c1=.8, v2=1.0, v3=1.6, c3=1.4, c4=1.4)  # she begins as if it were nothing. By the time she gets to her sister she can't hold a note still
     where = lambda r: s.section(s.where(r[0][0] + .05)[0])[0]

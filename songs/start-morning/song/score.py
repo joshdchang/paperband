@@ -1,6 +1,6 @@
 """Driving west with the sun coming up behind. As long as you stay asleep and she stays ahead of it, it isn't tomorrow and you haven't left."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 mouth.SAID.update({"don't": "oh", "wake": "ei", "up": "uh", "still": "ih", "head": "eh", "of": "uh", "mor": "aw", "ning": "ih", "on": "ah", "ly": "ee", "mir": "ih", "ror": "er", "feet": "ee", "are": "er", "dash": "ae", "board": "aw", "breath": "eh", "glass": "ae", "it's": "ih", "in": "ih"})
 FORM = [("open", 4), ("verse", 4), ("hook", 8), ("end", 1)]
 CHORDS = {"Eb": (39, [58, 62, 65, 67]), "Bb/D": (38, [58, 62, 65, 70]), "Cm": (36, [58, 60, 63, 67]), "Ebm": (39, [58, 61, 63, 66]), "F": (41, [57, 60, 65, 69])}

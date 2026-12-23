@@ -1,9 +1,9 @@
 """Who carries the tune: two hums over a bowed guitar, a third below when it opens, an octave under when it refuses to stop, and at the end everybody."""
 import numpy as np
 
-from soundings import SR
-from soundings.sound import db, trim
-from soundings.voice import carrier
+from paperband import SR
+from paperband.sound import db, trim
+from paperband.voice import carrier
 from .score import DOWN, SCORE, TUNE
 
 at, S, N, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.total

@@ -2,11 +2,11 @@
 choruses a soft bed with no top; and in the half nobody has heard, the whole street, which has no words for it."""
 import numpy as np
 
-from soundings import SR
-from soundings.sound import band, bell, fx, shelf
-from soundings.voice import airy, close
-from soundings.voice.lead import sung_by
-from soundings.voice.gesture import Gestures
+from paperband import SR
+from paperband.sound import band, bell, fx, shelf
+from paperband.voice import airy, close
+from paperband.voice.lead import sung_by
+from paperband.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
 
 HOW = dict(v1=(.26, .89, 2.4, .19, .002), c1=(.42, .95, 1.8, .22, 0), v2=(.28, .89, 2.4, .19, .003), c2=(.46, .96, 1.7, .23, 0), wheel=(.46, .96, 1.7, .23, -.002), bridge=(.22, .9, 2.4, .17, .008), again=(.18, .88, 2.8, .18, .008), c3=(.52, .97, 1.6, .25, -.003), bet=(.48, .96, 1.7, .23, 0), stop=(.12, .84, 3.4, .24, .012))

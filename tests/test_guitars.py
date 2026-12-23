@@ -2,11 +2,11 @@
 import numpy as np
 from scipy.signal import welch
 
-from soundings import SR
-from soundings.instruments.guitar import STANDARD, acoustic, arm, driven, electric, flattop, folk, solid
-from soundings.instruments.guitar.family import KINDS, TUNED
-from soundings.score import Score
-from soundings.sound import band
+from paperband import SR
+from paperband.instruments.guitar import STANDARD, acoustic, arm, driven, electric, flattop, folk, solid
+from paperband.instruments.guitar.family import KINDS, TUNED
+from paperband.score import Score
+from paperband.sound import band
 
 GRIP = (None, 48, 52, 55, 60, 64)
 

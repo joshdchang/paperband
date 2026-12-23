@@ -1,10 +1,10 @@
 """Who sings. In the verses she is close, dark and low, with her own octave under her, inside the band and not on top of it. In the choruses somebody joins at the sides; by the last one the whole street has come out."""
 import numpy as np
 
-from soundings.voice import choir
-from soundings.measure import level
-from soundings.sound import db, put, trim
-from soundings.voice.throat import performance, sing
+from paperband.voice import choir
+from paperband.measure import level
+from paperband.sound import db, put, trim
+from paperband.voice.throat import performance, sing
 from .score import SCORE, TUNE
 
 # section: (how bright 0-1.2, how open 0-1, dB)

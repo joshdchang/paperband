@@ -1,4 +1,4 @@
-"""The listening page: a dark bedroom, a window, and sixty lanterns coming over the hill. soundings page builds and hosts it."""
+"""The listening page: a dark bedroom, a window, and sixty lanterns coming over the hill. paperband page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE as s, SHEET
 

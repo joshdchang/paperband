@@ -163,7 +163,7 @@ accepting that nobody will answer… resist making the second question more dram
 
 ## Sounds
 
-All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/instruments/stairwell.py`, `banks/README.md`); the driver is the made-up man in `soundings/voice/worded.py`; the steel plate is `clanks` from `banks/trains`; bass, drums and guitars are ours.
+All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`paperband/instruments/stairwell.py`, `banks/README.md`); the driver is the made-up man in `paperband/voice/worded.py`; the steel plate is `clanks` from `banks/trains`; bass, drums and guitars are ours.
 
 ## Verdicts
 

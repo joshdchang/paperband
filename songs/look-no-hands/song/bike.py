@@ -5,10 +5,10 @@ Everything asks speed(): how many spokes go past the card each second, at any mo
 from functools import lru_cache
 
 import numpy as np
-from soundings import ledger
-from soundings.world.field import found
-from soundings import SR
-from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
+from paperband import ledger
+from paperband.world.field import found
+from paperband import SR
+from paperband.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE as s
 
 SPOKES = 36

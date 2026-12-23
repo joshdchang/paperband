@@ -1,8 +1,8 @@
-"""The finished parts of the first version, cut to the new form. Read only: stems/ holds them (soundings banks get static-stems)."""
+"""The finished parts of the first version, cut to the new form. Read only: stems/ holds them (paperband banks get static-stems)."""
 import numpy as np
 import soundfile as sf
 
-from soundings import SONG, SR
+from paperband import SONG, SR
 from .score import SCORE as s
 
 TRACKS = SONG / "stems"

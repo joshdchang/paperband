@@ -24,7 +24,7 @@ verdicts.md, and here if it changes how far to trust the listener.
 ## 1. A full listen
 
 ```bash
-soundings blind ~/Downloads/Honey-in-the-Wires/honey-in-the-wires.mp3 ~/Downloads/Stay-Till-the-Static/Stay-Till-the-Static.mp3
+paperband blind ~/Downloads/Honey-in-the-Wires/honey-in-the-wires.mp3 ~/Downloads/Stay-Till-the-Static/Stay-Till-the-Static.mp3
 ```
 
 This cuts the whole song and three pieces of each other song into 29-second
@@ -47,11 +47,11 @@ open it after the report.
 ## 2. One word, one passage
 
 He says a word about how something sounds ("scratchy"). Export every player at the level it has in the mix
-into a folder, then `soundings point "scratchy" 54 13 build/solo`. The listener gets his word, the passage, and each
+into a folder, then `paperband point "scratchy" 54 13 build/solo`. The listener gets his word, the passage, and each
 player alone and unnamed. It named two guitars and the bass in v5, then the voice's own breath in the next
 mix, which no measurement had put first. Send it again after the fix, to somebody new.
 
-And for hooks, `soundings hooks ask`: it hears each once and then has to sing back what it remembers.
+And for hooks, `paperband hooks ask`: it hears each once and then has to sing back what it remembers.
 
 ## An audition
 
@@ -59,9 +59,9 @@ For one decision (a voice, a sound, a hook), compare versions of the same 15 to
 29 seconds instead of asking about whole songs.
 
 ```bash
-soundings try softer                  # a copy of the song in tries/softer; the stems are links
-#   change tries/softer/song/..., then: cd tries/softer && soundings round lead
-soundings audition 11 24 build/print/SLUG.wav tries/softer/build/print/SLUG.wav tries/darker/build/print/SLUG.wav
+paperband try softer                  # a copy of the song in tries/softer; the stems are links
+#   change tries/softer/song/..., then: cd tries/softer && paperband round lead
+paperband audition 11 24 build/print/SLUG.wav tries/softer/build/print/SLUG.wav tries/darker/build/print/SLUG.wav
 ```
 
 From second 11, 24 seconds long, two to six versions. Each is in there twice,
@@ -75,7 +75,7 @@ less, from one listener, may have been the order. Make the versions properly
 different: small changes come back as "the same". When it stays a tie, decide on
 what listeners said about that passage inside the whole song.
 
-For an instrument, `soundings players a.wav b.wav ..` sends different short pieces and asks of every
+For an instrument, `paperband players a.wav b.wav ..` sends different short pieces and asks of every
 instrument in them: what is it, is a person playing it, what gives it away? Read a score beside the ones it gives the rest of the
 band in the same clip (our guitar gets 6 or 7, the drums 3 to 5), and send the bare recording too: it tells you whether the fault
 is in the recording or in the player.
@@ -86,7 +86,7 @@ only about overall level.
 ## Several songs side by side
 
 A listener with one song hears whether it works. Only one with all of them hears that two are the same trick. When songs are made
-together, or before a new one joins the old, `soundings ends a.mp3 b.mp3 ...` sends the first and last 24 seconds of each
+together, or before a new one joins the old, `paperband ends a.mp3 b.mp3 ...` sends the first and last 24 seconds of each
 and asks which stops you, which you'd skip, which two do the same thing, and whether the voice is the same person every time.
 
 On the eight of 23 Dec 2026 each had already been through its own listens. Side by side three of them sped up into the music, two ended on a big finish,
@@ -108,13 +108,13 @@ Both listeners put Stay Till the Static last or nearly last at both ends ("very 
 | Which song is better | Weak. Its taste isn't Josh's |
 | Exact levels, chords, "missing bass" | It is guessing. Measure |
 
-That table is about the Codex listener. The small listening model behind `soundings ears`
+That table is about the Codex listener. The small listening model behind `paperband ears`
 only sorts sounds into the phrases you give it, and its word for a *style* means
 little: it calls the opening of Honey in the Wires 63% "a circus or novelty song".
 Use it to check that an object reads as that object. When a style label worries you,
 ask the same question about songs he has already judged.
 
-**How often it agrees with him, measured** (22 Dec 2026, `soundings taste`): given his
+**How often it agrees with him, measured** (22 Dec 2026, `paperband taste`): given his
 past remarks and his old songs in blind pairs, it picked the one he had preferred
 in 44 of 65 pairs, 67%. On short clips of one hook it was right 9 times out of 9;
 on versions of one passage about 7 in 10. On whole songs it was right 8 times and
@@ -136,7 +136,7 @@ Where it differs from Josh, so far:
 - In one listen it ranked Leave It On over Honey. He prefers Honey.
 - For anything that sings, it is no guide to him. It gave 8 for a person to a fiddle he called "robotic and pulsey", and 8 and 8.5 to a blend he called
   "terrible… a whiny voice cracking up"; and it called "lounge" and "a cello" the whispered saxophone he likes most. Use it there for one question: which
-  of these two is the machine, and at what second did you know (`soundings machine`)? Then let him hear it.
+  of these two is the machine, and at what second did you know (`paperband machine`)? Then let him hear it.
 - It leans quieter, safer and more tasteful. He asked for creative risks.
 - It praised the slow, bare opening of the first One, Two, Three, Nobody. He said
   "this starts too dark and slow for too long i got bored". It had also said its
@@ -162,7 +162,7 @@ keep. Anything he has praised stays, whatever it says.
 2. Open the key. Set its complaints beside the mix report and what Josh has said
    before. Pick the **one** problem that costs the most.
 3. **Audition** three to five real answers to that problem.
-4. Copy the winner's change into the song, `soundings round`, read the report.
+4. Copy the winner's change into the song, `paperband round`, read the report.
 5. **Full listen with a new listener**, old version against new, with no hint of
    what changed. If it can't tell them apart or prefers the old one, go back.
 6. Repeat while the same listener's worst moments are still faults and not

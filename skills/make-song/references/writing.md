@@ -64,7 +64,7 @@ would anybody else have written it?
   all answers.
 - Keep it in a range a person can sing, about an octave and a half, because he
   sings over it.
-- Held notes should sit in the chord, or lean on it on purpose. `soundings score`
+- Held notes should sit in the chord, or lean on it on purpose. `paperband score`
   lists held notes a semitone from a chord note.
 
 **A line has to go somewhere.** He tried to sing two verses of Before the Lights Come On and said: "Very hard to sing… It's like monotonous
@@ -152,10 +152,10 @@ crowd    ................|..........5-3-..      anybody else who sings, and what
 == hook 3-4 like hook 1-2                       again, except the rows written here
 ```
 
-`soundings/sheet.py` begins with every rule. Unknown words go in `SAID` in `song/score.py` with a vowel from
-`soundings/voice/mouth.py`; `soundings score` lists them. `SHEET.when("coat")` is the bar and beat she sings a word on,
+`paperband/sheet.py` begins with every rule. Unknown words go in `SAID` in `song/score.py` with a vowel from
+`paperband/voice/mouth.py`; `paperband score` lists them. `SHEET.when("coat")` is the bar and beat she sings a word on,
 for anything in `mix.py` or `world.py` that should happen there. Songs from before 22 Dec 2026 write the tune as
 `L((-.5, 62, "it"), (0, 66, "DRIPPED"), …, 5.5)` in `score.py`: beat in the section, note, syllable, and where she lets go.
 
-**Read it as one person before you render.** `soundings read hook` and go down the columns: who is with her on the
+**Read it as one person before you render.** `paperband read hook` and go down the columns: who is with her on the
 leaned words, who is in the hole, what is new since the last time, and is there a bar where nobody would miss anything?

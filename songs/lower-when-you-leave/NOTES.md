@@ -30,7 +30,7 @@ or going is that the tune falls a semitone.
   the voice (<https://www.soundonsound.com/techniques/classic-tracks-my-bloody-valentine-only-shallow>).
 - Slowdive: other tunings for "drone notes" and "weird chords" (<https://reverb.com/news/slowdive-interview>).
 - What an outsider gets wrong: thirty tracks of fuzz, a chorus pedal, and a voice nobody can hear. More guitars sounded "smaller and smaller".
-- No shoegaze record is on this machine, so none was measured. The wall is held against the four records he sent (`soundings records`).
+- No shoegaze record is on this machine, so none was measured. The wall is held against the four records he sent (`paperband records`).
 
 ## Where they touch
 
@@ -102,7 +102,7 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 
 ## Turn three: it has its words
 
-- A made-up man (the tenor, an octave under the page) sings the real words, moved by the same hand as the hum (`voice.lead`). The hum stays as `hummed`: `soundings mix hum`.
+- A made-up man (the tenor, an octave under the page) sings the real words, moved by the same hand as the hum (`voice.lead`). The hum stays as `hummed`: `paperband mix hum`.
 - **Verse two into the second chorus**, blind, the hum there twice and tied with itself: him 7 of 10 for a person, 8 to play again; the hum 1 and 4. "Slightly wounded, singing to somebody"; "'and here you are' has a lovely, resigned quality". Taken for a young woman there. Wanted: the
   four lefts not all struck alike.
 - A woman (the girl) sang all of it too: 7 / 7 in the first chorus, but "quite nasal, childlike, slightly theatrical" in the second. Not used.

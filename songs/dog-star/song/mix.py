@@ -1,15 +1,15 @@
 """One garage. Drums and bass in the middle, guitars against the walls, the singer in front, and it all stops when it says stop.
-soundings mix [final]   Levels are set section by section against the singer, who hardly moves."""
+paperband mix [final]   Levels are set section by section against the singer, who hardly moves."""
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.signal import butter, sosfilt, sosfiltfilt, welch
 
-from soundings import SR
-from soundings.measure import held, power
-from soundings.mixer import GONE, ROOMS, export, finish, load, total
-from soundings.mixer.console import Console, pair
-from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, stand
+from paperband import SR
+from paperband.measure import held, power
+from paperband.mixer import GONE, ROOMS, export, finish, load, total
+from paperband.mixer.console import Console, pair
+from paperband.sound import band, bell, comp, db, fx, put, room, shelf, silence, stand
 from . import SLUG, TITLE
 from .band import STOP
 from .score import SCORE as s

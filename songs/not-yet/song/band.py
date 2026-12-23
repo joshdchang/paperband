@@ -8,9 +8,9 @@ bells   doorbells, a shop's chimes          truck  the ice cream van, playing th
 air     a playground heard through the chord   glass  wine glasses and a blown bottle"""
 import numpy as np
 
-from soundings.find.cast import whole
-from soundings.instruments.sampler import SR, Keys, drive_by, hits, ring, strokes, take
-from soundings.sound import bell, between, comp, db, fx, put, room, shelf, silence, trim
+from paperband.find.cast import whole
+from paperband.instruments.sampler import SR, Keys, drive_by, hits, ring, strokes, take
+from paperband.sound import bell, between, comp, db, fx, put, room, shelf, silence, trim
 from .score import BOUNCE, KEY, SCORE, STOPS
 
 s, SECONDS = SCORE, SCORE.N / SR

@@ -1,4 +1,4 @@
-from soundings.voice import close as v
+from paperband.voice import close as v
 from .score import SCORE as s, TUNE
 HOW = {"bare": (.42, .94, 2.0, .16, .004), "hook": (.62, .97, 1.4, .2, -.002)}
 hook = [r for k, r in TUNE if k == "hook"]

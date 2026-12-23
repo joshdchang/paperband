@@ -1,8 +1,8 @@
-"""Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
+"""Levels, section by section, in dB against the singer, and what happens once. paperband mix [final], then paperband records to see it beside four records."""
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
@@ -14,7 +14,7 @@ FADE = dict(open=-2, end=-3)  # one last hand on everything
 
 
 def treat(x, d):
-    """One thing at a time, and each only once: see soundings/moves.py. moves.back(x, d, "lead", (s.S("lift"), 0)) plays her first word backwards into itself."""
+    """One thing at a time, and each only once: see paperband/moves.py. moves.back(x, d, "lead", (s.S("lift"), 0)) plays her first word backwards into itself."""
 
 
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=USUAL["tone"], yields=USUAL["yields"] | dict(strum=8), hall=USUAL["hall"], near=USUAL["near"], stops=STOPS, loud="lift", asis=("drums",), crew=("after",), treat=treat, throw=-17,

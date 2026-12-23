@@ -3,12 +3,12 @@
 The van's tune is written on the page in D. What it really plays is a quarter of a tone higher: coming towards you that is E flat, going away it is D."""
 import numpy as np
 
-from soundings.instruments import musicbox
-from soundings import ledger
-from soundings.world import van
-from soundings.world.field import found, whole
-from soundings import SR
-from soundings.sound import band, bell, fx, put, room, silence, trim
+from paperband.instruments import musicbox
+from paperband import ledger
+from paperband.world import van
+from paperband.world.field import found, whole
+from paperband import SR
+from paperband.sound import band, bell, fx, put, room, silence, trim
 from . import road
 from .score import SCORE as s, SHEET as page
 

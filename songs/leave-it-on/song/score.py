@@ -4,8 +4,8 @@ The kick starts under the first verse and does not let go until the bridge. Each
 Every syllable is placed by hand. Capitals are the ones you would lean on if you said the line to somebody: those get the beat, the
 open vowel and the length. The little words get out of the way. One thought, one breath. Concert pitch, middle C is 60.
 """
-from soundings.score import L, Score
-from soundings.voice import mouth
+from paperband.score import L, Score
+from paperband.voice import mouth
 
 # Which vowel every syllable has here, and which words close on a hum or a stop. Decided one by one, before the package learned to guess.
 mouth.own(

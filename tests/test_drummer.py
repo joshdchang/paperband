@@ -1,10 +1,10 @@
-"""The live kit and the bass player (soundings/instruments/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
+"""The live kit and the bass player (paperband/instruments/drummer.py, bassist.py): somebody with habits, and the old kit and bass left as they were."""
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from soundings import SR
-from soundings import ensemble
-from soundings.instruments import bassist, drummer, grooves, show
+from paperband import SR
+from paperband import ensemble
+from paperband.instruments import bassist, drummer, grooves, show
 
 BEAT = [(b * 1.6 + q * .1, n, v) for b in range(6) for n, way in (("kick", "x.....x...x....."), ("snare", "....x.......x..."), ("hat", "x.x.x.x.x.x.x.x.")) for q, c in enumerate(way) if c == "x" for v in (.7,)]
 

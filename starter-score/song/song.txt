@@ -1,8 +1,8 @@
-# @TITLE@. PLACEHOLDER: a score with nobody singing. Every row only shows how to write it down. Replace all of it. soundings read SECTION shows it as it plays.
+# @TITLE@. PLACEHOLDER: a score with nobody singing. Every row only shows how to write it down. Replace all of it. paperband read SECTION shows it as it plays.
 #
 # One character is a sixteenth. Notes are steps of the key, 1 to 7; ' is an octave up and , an octave down; - holds; . is nothing; % is the bar before again.
 # There is no sing row and there are no words: lead is an instrument, written like everybody else. The figure is the one thing people should go home with.
-# soundings picture VIDEO says which bar and beat every cut of the picture falls on; put what matters there.
+# paperband picture VIDEO says which bar and beat every cut of the picture falls on; put what matters there.
 bpm 100
 key C
 form open 4, walk 8, wide 8, end 2

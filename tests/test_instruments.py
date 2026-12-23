@@ -1,10 +1,10 @@
-"""Everything in soundings/instruments can be played the same way: notes in, sound out, the same seed the same sound."""
+"""Everything in paperband/instruments can be played the same way: notes in, sound out, the same seed the same sound."""
 import numpy as np
 import pytest
 
 from banks.tools.measure import cents_off
-from soundings import SR, instruments, ledger, sound
-from soundings.instruments.guitar import STANDARD, fingering
+from paperband import SR, instruments, ledger, sound
+from paperband.instruments.guitar import STANDARD, fingering
 
 PLAYED = [n for n in instruments.names() if not instruments.find(n).struck]
 
@@ -60,7 +60,7 @@ def test_two_notes_at_once_are_two_strings():
 
 def test_a_recording_that_clicks_is_left_out_once(monkeypatch):
     """The electric bass's lowest notes come from two frets up, slowed: once, also when two frets up is one of the low ones."""
-    from soundings.instruments import keys
+    from paperband.instruments import keys
     asked, recorded = [], keys.recorded
     monkeypatch.setattr(keys, "recorded", lambda name, notes, *rest: (asked.extend(n[1] for n in notes), recorded(name, notes, *rest))[1])
     keys.play("bass_electric", [(0, 27, .3, .6), (.4, 33, .3, .6)], 1)

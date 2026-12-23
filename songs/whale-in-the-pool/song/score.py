@@ -8,8 +8,8 @@ The opening is only that, acted out. Four rungs say "I, swear, there's, a", the 
 From there on we are under water with it and the band is already playing. Nothing stops again until the end of the first lift.
 The ending: rungs, board, air, and where the splash should be, the whale, with the whole line to itself.
 """
-from soundings.voice import mouth
-from soundings.score import L, Score, moved
+from paperband.voice import mouth
+from paperband.score import L, Score, moved
 
 SAY = {"af": "ae", "that's": "ae", "bot": "ah", "cans": "ae", "comes": "uh", "da": "uh", "dy's": "ee", "fog": "ah", "gets": "eh", "hums": "uh", "lean": "ee", "moth": "uh", "moths": "aw", "o": "oh",
        "rules": "oo", "tom": "uh", "whale": "ei", "shal": "ae", "low": "oh", "friend": "eh", "talk": "aw", "se": "eh", "cond": "uh", "towels": "au"}

@@ -3,7 +3,7 @@
     python -m banks.tools.bowed viola FOLDER     Iowa's Viola.arco.*.aiff ("may be downloaded and used for any projects, without restrictions"): single long bows, a scale to a file
 
 A string under a bow gives overtones that fall 6 dB an octave, whatever note it plays; what every note has in common at one frequency is the wood and the air in it. All notes are solved together
-(each with a level and a slope of its own), 24 points an octave. It goes to soundings/instruments/boxes.npz. The cello's and the violin's own are worked out from the phrases they play (phrases.py)."""
+(each with a level and a slope of its own), 24 points an octave. It goes to paperband/instruments/boxes.npz. The cello's and the violin's own are worked out from the phrases they play (phrases.py)."""
 import re
 import sys
 from pathlib import Path
@@ -13,10 +13,10 @@ import soundfile as sf
 from scipy.sparse import coo_matrix, vstack
 from scipy.sparse.linalg import lsqr
 
-from soundings import ROOT
+from paperband import ROOT
 
 STEPS = {"C": 0, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "Gb": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11}
-BOXES = ROOT / "soundings/instruments/boxes.npz"
+BOXES = ROOT / "paperband/instruments/boxes.npz"
 
 
 def pitch(x, sr, near, wide=1.27):

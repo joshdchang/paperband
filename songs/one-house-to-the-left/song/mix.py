@@ -1,8 +1,8 @@
 """Levels, section by section, in dB against the singer, and what happens once."""
 
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import bell, comp, fx, shelf
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

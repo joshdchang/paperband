@@ -1,8 +1,8 @@
 """The first film again with no lettering or numerals: every picture that leaned on words has one that says it without them."""
-from soundings.video import song; song.use("first")
+from paperband.video import song; song.use("first")
 from film import first, scenes as SC
 from film.scenes import *
-from soundings.video.engine import _gx,_gy
+from paperband.video.engine import _gx,_gy
 SC.quiet()
 def step(o,x,y,s,rot,col,r,prog=1.,k=0):
     c,n=np.cos(rot),np.sin(rot); P=SOLE*s@np.array([[c,n],[-n,c]])+[x,y]; m=poly(np.zeros((H,W),f32),P,1,1,1); q=(SOLE*s)[:,1]

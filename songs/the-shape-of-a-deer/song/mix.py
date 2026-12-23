@@ -1,10 +1,10 @@
 """Levels, section by section, in dB against the singer, and what happens once."""
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.instruments import stairwell
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings.sound import band, bell, fx, shelf
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.instruments import stairwell
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import FOOT, SCORE as s, SHEET as page, STOPS
 

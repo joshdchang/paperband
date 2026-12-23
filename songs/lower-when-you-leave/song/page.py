@@ -1,4 +1,4 @@
-"""The listening page: a street in the snow at night, and one lit window going round the block. soundings page builds and hosts it."""
+"""The listening page: a street in the snow at night, and one lit window going round the block. paperband page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
 from . import road
 from .score import SCORE as s

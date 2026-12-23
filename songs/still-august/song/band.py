@@ -4,10 +4,10 @@ The guitar's strings are let down four frets, shapes in E, the two top strings o
 its chord, all of it through song/water.py. Nobody doubles anybody loosely: a line has one player, or a section that was recorded as one."""
 import numpy as np
 
-from soundings import SR, instruments
-from soundings import ensemble as p
-from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
-from soundings.instruments.guitar import pedalsteel
+from paperband import SR, instruments
+from paperband import ensemble as p
+from paperband.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
+from paperband.instruments.guitar import pedalsteel
 from . import water
 from .score import SCORE as s, SHEET as page
 

@@ -45,14 +45,14 @@
   "by": "SoulX-Singer, made for this song (P-deep)",
   "file": "deepdum.wav",
   "licence": "ours; if his example is a VCTK talker, CC BY 4.0 credit: CSTR VCTK Corpus 0.92 (Yamagishi, Veaux, MacDonald; University of Edinburgh), https://doi.org/10.7488/ds/2645",
-  "page": "soundings/players/stairwell.py",
+  "page": "paperband/players/stairwell.py",
   "title": "Another made-up bass man saying dum once"
  },
  "deepman": {
-  "by": "SoulX-Singer, made for soundings (the voices lane's bank, person 'deep')",
+  "by": "SoulX-Singer, made for paperband (the voices lane's bank, person 'deep')",
   "file": "deepman.wav",
   "licence": "ours; if his example is a VCTK talker, CC BY 4.0 credit: CSTR VCTK Corpus 0.92 (Yamagishi, Veaux, MacDonald; University of Edinburgh), https://doi.org/10.7488/ds/2645",
-  "page": "soundings/voice/people.py",
+  "page": "paperband/voice/people.py",
   "title": "A made-up bass man holding ooh, fa, sol, la"
  },
  "deepthumps": {

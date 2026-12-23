@@ -1,7 +1,7 @@
 """What Josh hears and a score doesn't: a line that pulses, a pitch that stands still, sides with nothing in them."""
 import numpy as np
 
-from soundings.check import alive, space
+from paperband.check import alive, space
 
 T = np.arange(6 * alive.SR) / alive.SR
 STEPS = np.array([57, 60, 62, 60, 64, 62, 60, 57])[np.minimum((T / .75).astype(int), 7)]

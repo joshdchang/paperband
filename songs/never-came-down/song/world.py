@@ -7,8 +7,8 @@ moments  things that happen once, on the word that names them
 other    the far side of the bar: the same things, inside one another"""
 import numpy as np
 
-from soundings.world.field import found
-from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
+from paperband.world.field import found
+from paperband.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import K, SCORE
 
 s = SCORE

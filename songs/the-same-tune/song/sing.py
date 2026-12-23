@@ -1,16 +1,16 @@
 """Leaves each of these singing the tune alone, and in the band: python -m song.sing FOLDER cello pedal_steel verse:piano_felt+lift:trumpet+end:cello
 
-The band has to have been played once: soundings render pick strum bass drums. The files take no notice of build/parts/lead, so several can be tried at once."""
+The band has to have been played once: paperband render pick strum bass drums. The files take no notice of build/parts/lead, so several can be tried at once."""
 import sys
 from pathlib import Path
 
 import soundfile as sf
 
-from soundings import SR
-from soundings.measure import level
-from soundings.mixer.desk import load
-from soundings.sound import db, fx, limit, room
-from soundings.voice.lead import sung_by
+from paperband import SR
+from paperband.measure import level
+from paperband.mixer.desk import load
+from paperband.sound import db, fx, limit, room
+from paperband.voice.lead import sung_by
 from .mix import DESK
 from .score import SCORE as s, TUNE
 

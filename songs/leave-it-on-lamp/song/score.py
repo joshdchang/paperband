@@ -9,7 +9,7 @@ The bridge climbs a step with every line, like pencil marks on a wall, and the
 last choruses stay up there: three semitones higher than where the song began.
 Concert pitch throughout. Middle C is 60.
 """
-from soundings.score import Leaning
+from paperband.score import Leaning
 
 FORM = [("intro", 4), ("land", 2), ("v1", 8), ("p1", 4), ("c1", 8), ("post", 4), ("v2", 4), ("p2", 4), ("c2", 8),
         ("bridge", 8), ("c3", 8), ("c4", 8), ("out", 5)]

@@ -1,6 +1,6 @@
 # Come On, Thunder
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** two pool guards buy half an hour together when they hear thunder. It is the summer before one of them leaves.
 

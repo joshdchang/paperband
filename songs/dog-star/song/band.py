@@ -1,10 +1,10 @@
 """Five people in a garage. Two crunchy guitars out at the walls, one that plays the call, one clean, a bass with a pick, and a drummer who is having the best night of the week."""
 import numpy as np
-from soundings.instruments import big_kit as K
-from soundings.instruments.guitar import electric as G
-from soundings import SR
-from soundings.sound import band, bell, comp, fx, put, room, shelf
-from soundings.instruments import small_kit
+from paperband.instruments import big_kit as K
+from paperband.instruments.guitar import electric as G
+from paperband import SR
+from paperband.sound import band, bell, comp, fx, put, room, shelf
+from paperband.instruments import small_kit
 from .score import BARS, RIFF, SCORE as s
 
 N, S, TOTAL, U, FORM, at, chord, section = s.N, s.S, s.total, s.U, s.form, s.at, s.chord, s.section

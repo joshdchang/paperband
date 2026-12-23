@@ -1,9 +1,9 @@
-"""banks/people: made-up people singing one syllable at a time, for soundings/voice/people.py.
+"""banks/people: made-up people singing one syllable at a time, for paperband/voice/people.py.
 
 Each is somebody who read a few sentences aloud for the VCTK corpus, played slower or faster so that the whole throat is another size, then sung by SoulX-Singer from a page of single notes. Nobody in the bank ever sang a note of it.
-    python -m banks.tools.people sing NAME/PART ..   on the machine with the singer (soundings sing setup): goes of half a minute, about eight seconds of waiting for one of singing. Kept, so stopping costs nothing
+    python -m banks.tools.people sing NAME/PART ..   on the machine with the singer (paperband sing setup): goes of half a minute, about eight seconds of waiting for one of singing. Kept, so stopping costs nothing
     python -m banks.tools.people cut [NAME ..]       cut what has been sung into banks/people/NAME/ and measure it into index.json
-    python -m banks.tools.people far [NAME ..]       how like each of them is to the talker behind them, and to each other (soundings/person/who.py)"""
+    python -m banks.tools.people far [NAME ..]       how like each of them is to the talker behind them, and to each other (paperband/person/who.py)"""
 import json
 import sys
 import time
@@ -12,15 +12,15 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile as sf
 
-from soundings import BANKS, SR, VOICES
-from soundings.person import Example, Line, Note, Singer, engine, vocal
-from soundings.voice import people
+from paperband import BANKS, SR, VOICES
+from paperband.person import Example, Line, Note, Singer, engine, vocal
+from paperband.voice import people
 
 HOME, RAW, STEPS = BANKS / "people", VOICES / "people/raw", 8
 SOUNDS = dict(fa="F-AA1", sol="S-OW1-L", la="L-AA1", mi="M-IY1", ah="AA1", oh="OW1", ooh="UW1", ba="B-AA1", dum="D-AH1-M", doh="D-OW1", bom="B-AA1-M", sha="SH-AA1", wah="W-AA1", hm="HH-AH1-M")
 SHORT = dict(dum=.42, doh=.5, bom=.42, sha=.45, wah=.5, ba=.4)
 HELD = dict(ah=1.8, ooh=1.8, oh=1.5, hm=1.6)  # everything else is a beat long
-GAP = .38  # dum doh bom ba wah hm are not asked for: he sings them as half a breath with no m. soundings/voice/people.py makes them from his long vowels
+GAP = .38  # dum doh bom ba wah hm are not asked for: he sings them as half a breath with no m. paperband/voice/people.py makes them from his long vowels
 HISS = dict(fa=-25, sol=-23, sha=-21)  # dB under the vowel: the singer leaves an f so faint that it is lost, and an s that everybody hears first
 
 
@@ -148,7 +148,7 @@ def cut(names):
 
 
 def far(names):
-    from soundings.person import who
+    from paperband.person import who
     names, prints = names or [n for n in CAST if (HOME / n).is_dir()], {}
     for n in names:
         prints[n] = who.voiceprint(*sorted(p for p in (HOME / n).glob("*.flac") if p.name.split("_")[0] not in SHORT))

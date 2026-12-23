@@ -1,10 +1,10 @@
 """The car. Everything here asks the page how fast it is going. The road's own tone, bent three and a half semitones, is an F, an F and an A."""
 import numpy as np
 
-from soundings.world import road
-from soundings.world.field import found, whole
-from soundings import SR
-from soundings.sound import band, db, put, silence, trim
+from paperband.world import road
+from paperband.world.field import found, whole
+from paperband import SR
+from paperband.sound import band, db, put, silence, trim
 from .score import FOOT, GAP, KEY, PLATE, SCORE as s, SLAB, STILL, fast, joints
 
 

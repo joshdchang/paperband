@@ -1,7 +1,7 @@
 """Who sings. She is close and low while she talks to herself on the land, and stands up in front of the band to shout. The others are the people at the rail of the boat: they
 have the end of her sentence, "again", and later the words she drops. All of them are only vowels until somebody real sings it."""
-from soundings.sound import band, room
-from soundings.voice import close
+from paperband.sound import band, room
+from paperband.voice import close
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat). The hum from v5: a new singer with more edge and clearer consonants was made for

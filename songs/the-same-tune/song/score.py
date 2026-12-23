@@ -1,9 +1,9 @@
-"""The Same Tune. Not a song. One tune with words, a small folk band under it, and a different instrument singing it each time: soundings render NAME puts one in build/parts, and
+"""The Same Tune. Not a song. One tune with words, a small folk band under it, and a different instrument singing it each time: paperband render NAME puts one in build/parts, and
 python -m song.sing FOLDER NAME .. leaves each of them alone and in the band."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({})  # a vowel for any word the dictionary does not know, or that this song says differently: {"heron": "eh"}
 

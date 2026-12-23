@@ -9,7 +9,7 @@ How to read it:
 - Words in "quotes" are his, exactly. Everything else is a reading of them, and says so where it is a guess.
 - He has said himself: "Take basically anything I say with a grain of salt... Have an opinion if there needs to be one."
 - His ratings rank things inside one batch. They are not grades: "Okay i ranked it a 5 but it was only relative".
-- Every remark is in [`taste/heard.jsonl`](taste/heard.jsonl), and `soundings taste` searches it. [`taste/profile.md`](taste/profile.md)
+- Every remark is in [`taste/heard.jsonl`](taste/heard.jsonl), and `paperband taste` searches it. [`taste/profile.md`](taste/profile.md)
   is the evidence behind the first version of this. [`taste/card.md`](taste/card.md) is the one-page version to give a listener.
 
 1. [In ten lines](#1-in-ten-lines)

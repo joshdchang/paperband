@@ -5,8 +5,8 @@ The opening, the guitars, the strings, the tune and the ending are the ones he l
 verse, the ten steps, the interruption before the last chorus, and everything after it.
 
 Beats are eighths, six to a bar. Middle C is 60. It sounds in D flat."""
-from soundings.voice import mouth
-from soundings.score import L, Score  # noqa: F401
+from paperband.voice import mouth
+from paperband.score import L, Score  # noqa: F401
 
 SAY = {"quar": "aw", "read": "ee", "names": "ei", "schools": "oo", "closed": "oh", "one": "uh", "sig": "ih", "nal": "uh", "goes": "oh", "sta": "ae", "tic": "ih", "takes": "ei", "part": "ah", "that's": "ae", "gone": "aw", "call": "aw",
        "name": "ei", "beat": "ee", "be": "ee", "hind": "ai", "foot": "uu", "hill": "ih", "you'd": "oo", "out": "au", "dad": "ae", "would": "uu", "n't": "ih", "see": "ee", "car": "ah", "i'd": "ai", "count": "au", "steps": "eh", "round": "au",

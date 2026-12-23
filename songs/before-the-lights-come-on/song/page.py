@@ -1,4 +1,4 @@
-"""The listening page: a street with the power gone, everybody outside, and two people getting nearer. soundings page builds and hosts it."""
+"""The listening page: a street with the power gone, everybody outside, and two people getting nearer. paperband page builds and hosts it."""
 from .score import SCORE as s, SHEET as page, TUNE
 
 IDEA = "The power goes out on a whole street and everybody comes outside in their socks. She has until it comes back to say something to one person. The voice is a stand-in that only sings the vowels; sing it over the top."

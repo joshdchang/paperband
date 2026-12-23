@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "soundings"
+name = "paperband"
 version = "0.2.0"

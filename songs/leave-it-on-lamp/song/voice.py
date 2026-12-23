@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.sound import band, comp, fx, put
-from soundings.voice import wordless
-from soundings.voice.wordless import longer, performance, sing
+from paperband.sound import band, comp, fx, put
+from paperband.voice import wordless
+from paperband.voice.wordless import longer, performance, sing
 from .score import BARS, LINES, RIFF, RIFF4, SCORE, SLAM, STACK, below
 
 at, S, N, U = SCORE.at, SCORE.S, SCORE.N, SCORE.U

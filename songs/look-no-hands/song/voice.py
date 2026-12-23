@@ -1,5 +1,5 @@
 """Who sings. She is a stand-in: she hums the vowels so that somebody real can sing over her."""
-from soundings.voice import choir
+from paperband.voice import choir
 from .score import OHS, SCORE, TUNE, UNDER
 
 HOW_SHE_SINGS = dict(  # brightness, openness, dB

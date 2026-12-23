@@ -1,4 +1,4 @@
-# @TITLE@. PLACEHOLDER: every row below only shows how to write it down. Replace all of it. soundings read SECTION shows it with her words over the notes.
+# @TITLE@. PLACEHOLDER: every row below only shows how to write it down. Replace all of it. paperband read SECTION shows it with her words over the notes.
 #
 # One character is a sixteenth. Notes are steps of the key, 1 to 7; ' is an octave up and , an octave down; - holds; . is nothing; % is the bar before again.
 # Write a phrase for everybody at once: what she sings, who says it with her, who gets out of the way of the hole she leaves, who fills it the second time.

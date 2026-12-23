@@ -2,10 +2,10 @@
 The steel has one thing to say, the leap, and is there when she lets go of it."""
 import numpy as np
 
-from soundings import SR, instruments
-from soundings import ensemble as p
-from soundings.instruments.guitar import pedalsteel
-from soundings.sound import bell, comp, fx, room, shelf
+from paperband import SR, instruments
+from paperband import ensemble as p
+from paperband.instruments.guitar import pedalsteel
+from paperband.sound import bell, comp, fx, room, shelf
 from .score import SCORE as s, SHEET as page
 
 # Two guitars, two ways to have F sharp ring. HIGH: shapes in D with the capo on the fourth fret, the figure on the two thinnest strings. DOWN: shapes in G on strings let down a half step, the figure an octave under that.

@@ -4,11 +4,11 @@ World A is a steel, two picked acoustics and a strummed one. World B is a kick, 
 shut that you only hear the machines ring a little longer. It takes the whole song to open."""
 import numpy as np
 
-from soundings.instruments import synth
-from soundings import ensemble as p
-from soundings.instruments.guitar import pedalsteel
-from soundings import SR, instruments
-from soundings.sound import both, put, silence
+from paperband.instruments import synth
+from paperband import ensemble as p
+from paperband.instruments.guitar import pedalsteel
+from paperband import SR, instruments
+from paperband.sound import both, put, silence
 from .score import ROW, SCORE as s, SHEET as page
 
 CAPO = 5  # shapes in G, the way a country player would reach for C

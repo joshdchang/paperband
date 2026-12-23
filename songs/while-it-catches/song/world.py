@@ -6,9 +6,9 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
-from soundings import SR
-from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
-from soundings.world.foley import cut, mono
+from paperband import SR
+from paperband.sound import band, bell, comp, fx, put, room, shelf, silence, trim
+from paperband.world.foley import cut, mono
 from .score import SCORE as s, SHEET as page
 
 

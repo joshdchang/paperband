@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.voice import worded
-from soundings.voice.gesture import Gestures
+from paperband import SR
+from paperband.voice import worded
+from paperband.voice.gesture import KEPT, Gestures
 
 TUNE = [("v1", [(1.0, 64, .5, "TAKE", 2), (1.5, 66, .5, "your", 0), (2.0, 69, 1.0, "HAT", 2)]), ("c1", [(3.1, 71, 1.0, "*LIE", 2), (4.1, 66, 1.0, "DOWN", 2)]), ("v2", [(30.0, 64, 1.0, "SAY", 2), (31.0, 62, .5, "some", 0)])]
 HOW = {k: (.4, .95, 1.4, .2, .004) for k in ("v1", "c1", "v2")}
@@ -37,6 +37,7 @@ def test_a_song_can_say_where_a_new_go_starts(asked):
     assert sorted([q.section for q in lines] for lines, _ in asked) == [["c1"], ["v1"], ["v2"]]
 
 
+@pytest.mark.skipif(not KEPT.is_file(), reason="his humming is measured only on his own machine")
 @pytest.mark.parametrize("who, down", [("tenor", 12), ("treble", 0)])
 def test_he_is_asked_for_the_hums_own_pitch_in_his_octave(asked, who, down):
     worded.lead(S, TUNE, HOW, who=who, gestures=Gestures())

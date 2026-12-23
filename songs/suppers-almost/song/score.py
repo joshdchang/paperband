@@ -9,9 +9,9 @@ people really call a name, G, F#. The last five: the record gets through to the 
 The rule that keeps it honest: nobody plays a B flat chord with B flat in the bass until "ready". The bass climbs E flat, F, G, A and falls back.
 
 160 is the record's own number: at its true speed (80 turns a minute, where it is in tune in B flat) one turn is .75 s, two beats.
-Every syllable is placed by hand. Middle C is 60. soundings score checks it."""
-from soundings.voice import mouth
-from soundings.score import L, Score, moved  # noqa: F401
+Every syllable is placed by hand. Middle C is 60. paperband score checks it."""
+from paperband.voice import mouth
+from paperband.score import L, Score, moved  # noqa: F401
 
 SAY = {"leave": "ee", "stairs": "eh", "snake": "ei", "ate": "ei", "bell": "eh", "says": "eh", "loaf": "oh", "bath": "ae", "low's": "oh", "washed": "ah", "sup": "uh", "per's": "er", "some": "uh", "body's": "ah", "y's": "ee", "sew": "oh", "found": "au", "sun's": "uh",
        "jam": "ae", "its": "ih", "hun": "uh", "dred": "eh", "asleep": "ee", "bee": "ee", "gone": "ah", "they're": "eh", "ball": "aw", "fath": "ah", "light": "ai", "sleeve": "ee",

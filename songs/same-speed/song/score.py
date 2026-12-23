@@ -4,8 +4,8 @@ What it is for: she wants the other window to still be there. Ours and theirs ar
 step, lock when the chorus comes, and come apart at the end. The two knocks of a wheel over a rail joint are the heartbeat of the song and, in the
 tunnel, the only words left: be THERE, be THERE.
 Fast (150) and pretty at once: the hands and wheels are quick, the tune over them is long. Plain triads and added seconds. Middle C is 60."""
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 
 SAY = {"al": "aw", "ange": "ih", "nel": "uh", "o": "oh", "peeled": "ee", "pened": "uh", "tun": "uh"}
 mouth.SAID.update(SAY)

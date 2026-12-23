@@ -3,8 +3,8 @@
 The song itself is on one page, song.txt. The page is in F#, which is G# dorian: 2 is home (G#), 6 the fifth, 7 the bright old-church sixth, 7b the dark one."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"drowned": "au", "ry": "ee", "mo": "uh", "riv": "ih", "drawer": "aw", "fed": "eh", "spoon": "oo", "tea": "ee", "wan": "ah", "ted": "ih", "drown": "au", "swim": "ih", "miss": "ih", "me": "ee", "tween": "ee", "noth": "uh", "be": "ee",
                    "sis": "ih", "but": "uh", "ton": "ih", "off": "aw", "man's": "ae", "cheek": "ee", "throat": "oh", "ferry": "eh", "fer": "eh", "laughs": "ae", "some": "uh", "float": "oh", "boat": "oh", "none": "uh", "nev": "eh",

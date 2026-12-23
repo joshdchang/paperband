@@ -1,9 +1,9 @@
 """Every world in the fall, drawn in crayon. Each returns World(...) in its own 1920x1080 plus the door to the next one."""
-from soundings.video.stage import *
-from soundings.video.stage import Door as _Door
-from soundings.video.crayon import *
-from soundings.video.props import *
-from soundings.video.engine import _gx,_gy
+from paperband.video.stage import *
+from paperband.video.stage import Door as _Door
+from paperband.video.crayon import *
+from paperband.video.props import *
+from paperband.video.engine import _gx,_gy
 from film import scenes as SC
 from film.scenes import hill,school,small,tunnel
 SC.quiet()

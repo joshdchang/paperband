@@ -1,9 +1,9 @@
-"""Levels, section by section, in dB against the singer, and what happens once. soundings mix [final]"""
+"""Levels, section by section, in dB against the singer, and what happens once. paperband mix [final]"""
 
-from soundings import moves  # noqa: F401
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL
-from soundings.sound import bell, fx, shelf
+from paperband import moves  # noqa: F401
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL
+from paperband.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

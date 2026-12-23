@@ -5,13 +5,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundings import cli
-from soundings.voice import close, lead, said, worded
-from soundings.voice.gesture import Gestures
+from paperband import cli
+from paperband.voice import close, lead, said, worded
+from paperband.voice.gesture import KEPT, Gestures
 
 ROW = [(1.0, 62, .3, "SOME", 2), (1.3, 62, .2, "bo", 0), (1.5, 64, .2, "dy", 0), (1.7, 65, 1.2, "CAME", 2), (2.9, 64, .4, "~", 0), (3.3, 62, .3, "a", 0), (3.6, 60, .6, "wake.", 2)]
 
 
+@pytest.mark.skipif(not KEPT.is_file(), reason="his humming is measured only on his own machine")
 def test_one_word_chooses_who_and_the_rest_of_the_line_stays(monkeypatch):
     asked = {}
     for name, module in (("hum", close), ("said", said), ("sung", worded)):

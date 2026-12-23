@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from soundings.find import gather
-from soundings.voice import mouth, singer
+from paperband.find import gather
+from paperband.voice import mouth, singer
 
 ROOT = Path(__file__).parent.parent
 
@@ -46,13 +46,13 @@ def test_every_pack_is_in_the_book():
 def test_whatever_is_asked_of_a_module_is_there():
     """An instrument that moved leaves callers behind which only fail when their song is rendered, a minute in: a name that is gone, or a module called as if it were the function in it."""
     wrong = []
-    for f in [*(p for p in ROOT.glob("soundings/**/*.py") if "video" not in p.parts), *ROOT.glob("songs/*/song/*.py"), *ROOT.glob("starter/song/*.py"), *ROOT.glob("starter-score/song/*.py"), *ROOT.glob("banks/tools/*.py"), *ROOT.glob("songs/*/tools/*.py")]:
+    for f in [*(p for p in ROOT.glob("paperband/**/*.py") if "video" not in p.parts), *ROOT.glob("songs/*/song/*.py"), *ROOT.glob("starter/song/*.py"), *ROOT.glob("starter-score/song/*.py"), *ROOT.glob("banks/tools/*.py"), *ROOT.glob("songs/*/tools/*.py")]:
         tree, home, seen = ast.parse(f.read_text()), ".".join(f.relative_to(ROOT).parent.parts), {}
         for n in ast.walk(tree):
-            if not isinstance(n, ast.ImportFrom) or (n.level and home.split(".")[0] != "soundings"):
+            if not isinstance(n, ast.ImportFrom) or (n.level and home.split(".")[0] != "paperband"):
                 continue
             name = resolve_name("." * n.level + (n.module or ""), home) if n.level else n.module
-            if name.split(".")[0] == "soundings" and n.names[0].name != "*":
+            if name.split(".")[0] == "paperband" and n.names[0].name != "*":
                 try:
                     module = import_module(name)
                 except ModuleNotFoundError as e:

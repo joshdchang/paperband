@@ -1,10 +1,10 @@
-"""Levels, section by section, in dB against her, and what happens once. Every hit has room to land in: the band steps back a tenth of a second for it. soundings mix [final]"""
+"""Levels, section by section, in dB against her, and what happens once. Every hit has room to land in: the band steps back a tenth of a second for it. paperband mix [final]"""
 
-from soundings import moves
-from soundings.mixer import Desk
-from soundings.ensemble import DESK as USUAL, KIT
-from soundings import SR
-from soundings.sound import band, bell, fx, room, shelf
+from paperband import moves
+from paperband.mixer import Desk
+from paperband.ensemble import DESK as USUAL, KIT
+from paperband import SR
+from paperband.sound import band, bell, fx, room, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

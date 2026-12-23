@@ -1,6 +1,6 @@
 # Daymoon
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** a 37-second opening in E. One picked line, first in a round electric guitar and then in a bright acoustic, with a wordless voice turning on "noon" and "dissolve".
 

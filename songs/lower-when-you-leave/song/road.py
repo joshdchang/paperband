@@ -3,7 +3,7 @@
 You are on the kerb at (0, 0), facing the street. Metres and seconds."""
 import numpy as np
 
-from soundings.world import van
+from paperband.world import van
 from .score import SCORE as s
 
 S, V, LANE = s.S, van.SEMITONE, 2.3

@@ -1,12 +1,12 @@
 """The band. Everything here is a recording of somebody playing something, except the picked guitars, which are a model of a string."""
 import numpy as np
 
-from soundings import instruments
-from soundings.instruments import keys, small_kit
-from soundings.instruments import bowed
-from soundings.instruments.guitar import acoustic
-from soundings import SR
-from soundings.sound import band, bell, comp, fx, put, shelf, trim
+from paperband import instruments
+from paperband.instruments import keys, small_kit
+from paperband.instruments import bowed
+from paperband.instruments.guitar import acoustic
+from paperband import SR
+from paperband.sound import band, bell, comp, fx, put, shelf, trim
 from .score import SCORE
 
 at, S, N, U, section, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.section, SCORE.total

@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundings.voice import gesture, mouth
-from soundings.voice.throat import RATE
+from paperband.voice import gesture, mouth
+from paperband.voice.throat import RATE
 from test_take import hummed
 
 TUNE = [[(.5, 62, .25, "come", 0), (.75, 67, .9, "ON", 2)], [(2.2, 62, .25, "be", 0), (2.45, 64, .25, "FORE", 2), (2.7, 59, .6, "the", 0)]]

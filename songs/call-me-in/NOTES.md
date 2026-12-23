@@ -1,6 +1,6 @@
 # Call Me In
 
-A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `soundings songs` can list it.
+A song of the first engine. It is kept to read, not to play from here: `song/` holds only its name, so `paperband songs` can list it.
 
 **The idea:** The Water Is Rising, arranged for a voice. There are six minutes of water on a tape, and the person holding the camera is missing from the picture. In the blue after the recording, you hear them call you home.
 

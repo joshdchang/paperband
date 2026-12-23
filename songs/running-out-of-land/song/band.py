@@ -1,7 +1,7 @@
 """Who the players are and how each of them sits. What they play is on the page, song.txt.
 
 A step of the key is written 1 to 7; the number after each name here is the note that 1 is for that player."""
-from soundings import ensemble as p
+from paperband import ensemble as p
 from .score import SCORE as s, SHEET as page
 
 CAPO = 3

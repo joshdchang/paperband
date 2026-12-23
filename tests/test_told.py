@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundings import SR
-from soundings.voice.told import told
+from paperband import SR
+from paperband.voice.told import told
 
 LINE = [(1.0, 50, .3, "i", 0), (1.3, 54, .6, "LEFT", 2), (1.9, 50, .3, "the", 0), (2.2, 57, 1.2, "LIGHT", 2)]
 TUNE = [("v1", LINE), ("v1", [(t + 5, *rest) for t, *rest in LINE])]

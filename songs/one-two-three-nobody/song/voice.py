@@ -1,5 +1,5 @@
 """One bright singer over a band. Doubled when Four arrives, joined from above the second time, and by the whole house at the end."""
-from soundings.voice import choir
+from paperband.voice import choir
 from .score import GANG, REPLY, SCORE, TUNE
 
 CHORUS = ("c1", "c2", "c3")

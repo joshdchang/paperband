@@ -1,8 +1,8 @@
 """Who sings. The one who milks, close and dry and rather low: she talks to somebody a yard away, over machines, without stopping work. She only opens up when she asks.
 
 The other one never says a word. They hum: only in the breakdown, because she asks for it, and again under the last chorus."""
-from soundings.voice import close
-from soundings.voice.lead import sung_by
+from paperband.voice import close
+from paperband.voice.lead import sung_by
 
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -36,7 +36,7 @@ def lead():
 
 
 def hummed():
-    """The same line without its words: the version to sing over (soundings mix hum)."""
+    """The same line without its words: the version to sing over (paperband mix hum)."""
     return sung_by("hum", s, TUNE, HOW, vary=.3, reach=.012, touch=TOUCH)
 
 

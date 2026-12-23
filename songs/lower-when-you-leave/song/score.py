@@ -3,11 +3,11 @@
 At 34 km/h in cold air a sound drops by exactly a semitone as it goes by. Coming, the van is in E flat; leaving, it is in D, and that is the band's key. What it really plays is
 halfway between, and nobody hears that until it stops.
 
-The song is on one page, song.txt. soundings read verse shows it as it plays; soundings score checks it."""
+The song is on one page, song.txt. paperband read verse shows it as it plays; paperband score checks it."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"low": "oh", "er": "er", "sound": "au", "leave": "ee", "bare": "eh", "foot": "uu", "owe": "oh", "left": "eh", "driv": "ai", "bod": "ah", "y's": "ee", "knows": "oh", "here": "ih", "pound": "au", "stop": "ah", "two": "oo", "since": "ih", "tues": "oo", "day": "ei", "coat": "oh", "driving": "ai", "ah": "ah", "dug": "uh", "space": "ei", "spoon": "oo", "want": "ah", "have": "ae", "glove": "uh", "door": "aw", "key": "ee", "plug": "uh", "bath": "ae", "snow": "oh", "stairs": "eh", "whose": "oo", "tune": "oo", "half": "ae", "kerb": "er", "move": "oo", "won": "oh", "says": "eh", "i've": "ai", "i'll": "ai", "had": "ae", "heard": "er", "won't": "oh", "round": "au", "gain": "eh", "an": "ah", "sat": "ae", "came": "ei"})
 

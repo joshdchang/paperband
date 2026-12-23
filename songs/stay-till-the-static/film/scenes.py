@@ -1,8 +1,8 @@
 """Stay Till the Static: every shot, cut to the song. Narrator is red crayon, driver is yellow."""
-from soundings.video.engine import *
-from soundings.video.engine import _gx,_gy
-from soundings.video.props import *
-from soundings.video.song import BAR,END,b,ease,env,lerp
+from paperband.video.engine import *
+from paperband.video.engine import _gx,_gy
+from paperband.video.props import *
+from paperband.video.song import BAR,END,b,ease,env,lerp
 PLATE[2390]=dict(gamma=.55,hi=80)      # she sits in shade beside a white shirt
 CHALK=(.86,.89,.92)
 def specks(img,rng,n,col,t=0,sz=(1,4),wind=20):

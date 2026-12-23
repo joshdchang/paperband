@@ -1,17 +1,17 @@
 """Who sings. The driver is a man who doesn't exist, low and half spoken, with the words (hummed() is the same without them); the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
 
-The road is cut out of notes a made-up bass man really held (stairwell.doom); the three above him are the voices lane's people (soundings/voice/people.py). Who they are is WHERE."""
+The road is cut out of notes a made-up bass man really held (stairwell.doom); the three above him are the voices lane's people (paperband/voice/people.py). Who they are is WHERE."""
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from soundings.instruments import stairwell
-from soundings.world.field import found, whole
-from soundings import SR
-from soundings.sound import band, put, silence, trim
-from soundings import ledger
-from soundings.voice import airy, people
-from soundings.voice.lead import sung_by
+from paperband.instruments import stairwell
+from paperband.world.field import found, whole
+from paperband import SR
+from paperband.sound import band, put, silence, trim
+from paperband import ledger
+from paperband.voice import airy, people
+from paperband.voice.lead import sung_by
 from .band import WIDE
 from .score import FOOT, KEY, LAST, SCORE as s, SHEET as page, STILL, TUNE, joints
 
@@ -37,7 +37,7 @@ def lead(who="tenor"):
 
 
 def hummed():
-    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    """The same without words, for whoever is going to sing it: paperband mix hum."""
     y = lead("hum")
     at = [(s.at(s.S(k)) + o, v) for k, v in sorted(AIR.items(), key=lambda q: s.S(q[0])) for o, v in ((-.4, v), (s.at(s.S(k) + s.form[k][1]) - s.at(s.S(k)) - .5, v))]
     much = np.interp(np.arange(len(y)) / 48000, *zip(*at)).astype("f")[:, None]

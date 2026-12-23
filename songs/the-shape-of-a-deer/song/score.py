@@ -4,8 +4,8 @@ The song is on one page, song.txt. 1 is F: F4 when he sings it. The road is one 
 from math import sqrt
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"doo": "oo", "loo": "oo", "shoo": "oo", "goo": "oo", "ooh": "oo", "ahh": "ah", "da": "ah", "dum": "uh", "moon's": "oo", "ma": "ei", "con": "ih", "peach": "ee", "hun": "uh", "gry": "ee", "pie": "ee", "ces": "ih", "ruth": "oo", "toll": "oh", "booth": "oo", "charged": "ah", "belt": "eh", "deer": "ih", "road": "oh", "shape": "ei", "lights": "ai",
                    "coat": "oh", "piece": "ee", "face": "ei", "wheels": "ee", "yours": "aw", "who": "oo", "left": "eh", "look": "uu", "know": "oh", "says": "eh", "name": "ei", "two": "oo", "hole": "oh", "still": "ih", "where": "eh", "did": "ih", "that": "ae", "ger": "er", "pas": "ae", "sen": "ih", "ry": "ee", "sits": "ih", "bo": "uh", "dy": "ee", "ev": "eh",

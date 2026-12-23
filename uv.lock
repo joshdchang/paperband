@@ -673,6 +673,60 @@ wheels = [
 ]
 
 [[package]]
+name = "paperband"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "numba" },
+    { name = "numpy" },
+    { name = "pedalboard" },
+    { name = "pyloudnorm" },
+    { name = "scipy" },
+    { name = "soundfile" },
+    { name = "soxr" },
+]
+
+[package.optional-dependencies]
+listen = [
+    { name = "demucs" },
+    { name = "librosa" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+    { name = "transformers" },
+]
+test = [
+    { name = "pytest" },
+]
+video = [
+    { name = "onnxruntime" },
+    { name = "opencv-python-headless" },
+    { name = "pillow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "demucs", marker = "extra == 'listen'", specifier = "==4.0.1" },
+    { name = "librosa", marker = "extra == 'listen'", specifier = "==1.0.1" },
+    { name = "numba", specifier = "==0.68.1" },
+    { name = "numpy", specifier = "==2.5.5" },
+    { name = "onnxruntime", marker = "extra == 'video'" },
+    { name = "opencv-python-headless", marker = "extra == 'video'", specifier = "==5.1.0.95" },
+    { name = "pedalboard", specifier = "==0.9.26" },
+    { name = "pillow", marker = "extra == 'video'" },
+    { name = "pyloudnorm", specifier = "==0.2.0" },
+    { name = "pytest", marker = "extra == 'test'" },
+    { name = "scipy", specifier = "==1.18.1" },
+    { name = "soundfile", specifier = "==0.14.0" },
+    { name = "soxr", specifier = "==1.2.0" },
+    { name = "torch", marker = "extra == 'listen'", specifier = "==2.16.0", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "torchaudio", marker = "extra == 'listen'", specifier = "==2.11.1", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "transformers", marker = "extra == 'listen'", specifier = "==5.27.1" },
+]
+provides-extras = ["listen", "video", "test"]
+
+[[package]]
 name = "pedalboard"
 version = "0.9.26"
 source = { registry = "https://pypi.org/simple" }
@@ -1034,60 +1088,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ed/97/b39c18ac1df45e755ca22b8b00e872929da5d107998a207a5e4ac831bfda/soundfile-0.14.0-py2.py3-none-win_amd64.whl", hash = "sha256:299491d3499460fb1b74bb4bd78b57ffc2d243a5fafa7b6ec1b264875c78453e", size = 1021480, upload-time = "2026-06-06T08:58:45.016Z" },
     { url = "https://files.pythonhosted.org/packages/f4/83/55c65e61cf457805ce2ec157c1c6ae17715d0851aa2374422de0538838ca/soundfile-0.14.0-py2.py3-none-win_arm64.whl", hash = "sha256:e090704718e124e7c844695236f1fce8d18a5e761eaf7c82dfcd124620805f98", size = 888858, upload-time = "2026-06-06T08:58:46.593Z" },
 ]
-
-[[package]]
-name = "soundings"
-version = "1.0.0"
-source = { editable = "." }
-dependencies = [
-    { name = "numba" },
-    { name = "numpy" },
-    { name = "pedalboard" },
-    { name = "pyloudnorm" },
-    { name = "scipy" },
-    { name = "soundfile" },
-    { name = "soxr" },
-]
-
-[package.optional-dependencies]
-listen = [
-    { name = "demucs" },
-    { name = "librosa" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
-    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
-    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
-    { name = "transformers" },
-]
-test = [
-    { name = "pytest" },
-]
-video = [
-    { name = "onnxruntime" },
-    { name = "opencv-python-headless" },
-    { name = "pillow" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "demucs", marker = "extra == 'listen'", specifier = "==4.0.1" },
-    { name = "librosa", marker = "extra == 'listen'", specifier = "==1.0.1" },
-    { name = "numba", specifier = "==0.68.1" },
-    { name = "numpy", specifier = "==2.5.5" },
-    { name = "onnxruntime", marker = "extra == 'video'" },
-    { name = "opencv-python-headless", marker = "extra == 'video'", specifier = "==5.1.0.95" },
-    { name = "pedalboard", specifier = "==0.9.26" },
-    { name = "pillow", marker = "extra == 'video'" },
-    { name = "pyloudnorm", specifier = "==0.2.0" },
-    { name = "pytest", marker = "extra == 'test'" },
-    { name = "scipy", specifier = "==1.18.1" },
-    { name = "soundfile", specifier = "==0.14.0" },
-    { name = "soxr", specifier = "==1.2.0" },
-    { name = "torch", marker = "extra == 'listen'", specifier = "==2.16.0", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "torchaudio", marker = "extra == 'listen'", specifier = "==2.11.1", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "transformers", marker = "extra == 'listen'", specifier = "==5.27.1" },
-]
-provides-extras = ["listen", "video", "test"]
 
 [[package]]
 name = "soxr"

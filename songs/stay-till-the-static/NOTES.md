@@ -1,6 +1,6 @@
 # Stay Till the Static
 
-His favourite. A song of the first engine, kept to read: `song/` holds only its name, so `soundings songs` can list it. Its films are in `film/`, with their own notes.
+His favourite. A song of the first engine, kept to read: `song/` holds only its name, so `paperband songs` can list it. Its films are in `film/`, with their own notes.
 
 **The idea:** two people in a car, and a song on the radio that they stay with until the signal goes. "Stay till the static takes the song, I'll hum the part that's gone."
 
@@ -107,7 +107,7 @@ Band of recorded instruments, all CC0 (`banks/README.md`, `band`), outdoor recor
 
 ## His own voice on it, 22 and 23 Dec 2026
 
-He sings it a line at a time on the singing page; `soundings sung stay-till-the-static [KEY]` makes the vocal (`private/sung`, never in git).
+He sings it a line at a time on the singing page; `paperband sung stay-till-the-static [KEY]` makes the vocal (`private/sung`, never in git).
 
 - "This is better however I can't really sing this low." (an octave under the hum) So the page has four keys and begins five semitones up.
 - "Record this. See if you can salvage it. I guess I'm curious how well you can produce and modify/tune my voice to make it really work and sound beautiful and layer it properly into music and maybe fix the timing and whatever."
@@ -177,5 +177,5 @@ Restrained can be measured. When a man on the records leans on a word, 6 to 21 d
 his pitch within .05 of a semitone and his loudness following at .95. That is somebody singing out; it is also somebody whose voice is a little less nice. At the sides it gives him the size and leaves him his voice.
 
 And the less of his timing is moved the better: words 60 ms out, moved, lost to words left alone, three listens running. A tenth of a second is where it begins to be worth it.
-All of this is `person/leaning.py`, used by `soundings sung`. Made again by that program from the raw recording, against the file he was given (which was put together by hand), a listener who wasn't told put the program's first by a hair ("55%") and the file he was given, hidden twice, 60 to 40 against itself: the same thing. The voices at his sides were not sung again for that; they were the ones already made.
+All of this is `person/leaning.py`, used by `paperband sung`. Made again by that program from the raw recording, against the file he was given (which was put together by hand), a listener who wasn't told put the program's first by a hair ("55%") and the file he was given, hidden twice, 60 to 40 against itself: the same thing. The voices at his sides were not sung again for that; they were the ones already made.
  What it can't do: he sang it quietly. A loud take can be made softer.

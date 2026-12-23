@@ -6,12 +6,12 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings import SR, ledger
-from soundings.sound import band, bell, comp, fx, put, room, silence
-from soundings.voice import close, people, singer, worded
-from soundings.voice.lead import sung_by
-from soundings.voice import hum as humming
-from soundings.voice.throat import RATE, blur
+from paperband import SR, ledger
+from paperband.sound import band, bell, comp, fx, put, room, silence
+from paperband.voice import close, people, singer, worded
+from paperband.voice.lead import sung_by
+from paperband.voice import hum as humming
+from paperband.voice.throat import RATE, blur
 from .method import HEART
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -110,7 +110,7 @@ def lead(only=None):
 
 
 def hummed():
-    """Without the words, to sing over: soundings mix hum."""
+    """Without the words, to sing over: paperband mix hum."""
     out, by = silence(s.N), {}
     for k, r in TUNE:
         by.setdefault(k, []).append(r)

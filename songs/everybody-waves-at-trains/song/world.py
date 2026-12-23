@@ -1,16 +1,16 @@
 """Where it happens: a crossing at night, with one person in the long grass.
 
-Out here the train is something that comes and goes, so the band is one recording (build/reel.wav) driven past by soundings/world/passing.py. The crossing bell keeps
+Out here the train is something that comes and goes, so the band is one recording (build/reel.wav) driven past by paperband/world/passing.py. The crossing bell keeps
 the time while nothing else does: one stroke every beat and a half, which is about how fast the real one rings."""
 import numpy as np
 
-from soundings import SR
-from soundings.world import railway as shed
-from soundings.world.passing import far, ride
-from soundings.world.railway import Horn, place, tapes
-from soundings.sound import passband
-from soundings.instruments.tape import bend, chords, edge, mono
-from soundings.sound import room
+from paperband import SR
+from paperband.world import railway as shed
+from paperband.world.passing import far, ride
+from paperband.world.railway import Horn, place, tapes
+from paperband.sound import passband
+from paperband.instruments.tape import bend, chords, edge, mono
+from paperband.sound import room
 from .band import SIGNAL
 from . import reel
 from .score import REEL, SCORE as s

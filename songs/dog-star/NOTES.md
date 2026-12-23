@@ -13,7 +13,7 @@ what "Dog Star" is sung on. The whistle is a real one, bent to the right notes. 
 **What is withheld, and when it arrives:** the band is behind the door until 0:08. The clean guitar, halfway through verse one. Half the speed, and the street again, in the
 bridge. A kick on every beat, claps and the whistle all at once, last chorus. An answer to the whistle: the last thing you hear.
 
-This was the first song with this rock kit and electric guitar. They became `soundings/instruments/big_kit.py` and `soundings/instruments/guitar/electric.py`, and what made their banks is `banks/tools/rock.py`.
+This was the first song with this rock kit and electric guitar. They became `paperband/instruments/big_kit.py` and `paperband/instruments/guitar/electric.py`, and what made their banks is `banks/tools/rock.py`.
 The mix is its own (`song/mix.py`): each part is set against the singer section by section, and the whole band goes behind a door and comes out again.
 
 **Found while moving it here, 22 Dec 2026:** the high harmony (`over` in `song/voice.py`) was never in the finished song. Its file had the same name as the overhead cymbals and was overwritten.

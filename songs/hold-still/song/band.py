@@ -1,14 +1,14 @@
 """Everyone who plays on Hold Still, and the garden."""
 import numpy as np
 
-from soundings import SR
-from soundings import instruments
-from soundings.instruments import keys, small_kit
-from soundings.instruments import oscillator
-from soundings.instruments.guitar import acoustic
-from soundings.world import clicks
-from soundings.sound import band, bell, comp, fx, put
-from soundings.voice import carrier
+from paperband import SR
+from paperband import instruments
+from paperband.instruments import keys, small_kit
+from paperband.instruments import oscillator
+from paperband.instruments.guitar import acoustic
+from paperband.world import clicks
+from paperband.sound import band, bell, comp, fx, put
+from paperband.voice import carrier
 from .score import BARS, DOWN, FIG, FIG2, ROOT, SCORE, SHAPES
 
 at, S, N, U, section, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.section, SCORE.total

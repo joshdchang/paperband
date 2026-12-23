@@ -1,4 +1,4 @@
-"""What people's breath does to a tube -> banks/tubes/<name>.npz, which soundings/instruments/tube.py plays: single notes of a trumpet, flutes, clarinets and saxophones, each taken apart into its overtones and
+"""What people's breath does to a tube -> banks/tubes/<name>.npz, which paperband/instruments/tube.py plays: single notes of a trumpet, flutes, clarinets and saxophones, each taken apart into its overtones and
 its air. An overtone is kept as it moved, loudness and phase, two hundred and fifty times a second against the first one, so everything a held note does within half a tone of each overtone (the grain of the lips, the
 flutter of a reed) is still there when it is played on another pitch. What is left over is air, kept as how loud it was in each of twenty-four bands.
 

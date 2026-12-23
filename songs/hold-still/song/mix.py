@@ -5,12 +5,12 @@ import numpy as np
 import pyloudnorm
 from scipy.signal import resample_poly
 
-from soundings import SR, screen
-from soundings.measure import strongest
-from soundings.sound import auto, tame, warp
-from soundings.world import clicks
-from soundings.mixer import Hand, export, load, total
-from soundings.sound import band, bell, comp, db, fx, limit, put, room, shelf, spread, trim
+from paperband import SR, screen
+from paperband.measure import strongest
+from paperband.sound import auto, tame, warp
+from paperband.world import clicks
+from paperband.mixer import Hand, export, load, total
+from paperband.sound import band, bell, comp, db, fx, limit, put, room, shelf, spread, trim
 from . import SLUG, TITLE
 from .score import SCORE
 

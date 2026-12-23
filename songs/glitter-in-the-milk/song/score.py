@@ -1,11 +1,11 @@
 """Glitter in the Milk. Half past four in a milking barn. Somebody walks in with last night still on them, and the one who milks, who never gets to go, asks: was it loud?
 
 The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. This file only says what the chords are and how unusual words are said.
-soundings read verse shows the page as it plays; soundings score checks it before any sound."""
+paperband read verse shows the page as it plays; paperband score checks it before any sound."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"boots": "oo", "lay": "ei", "glit": "ih", "hm": "uh", "strang": "ei", "stran": "ei", "gers": "er", "stamp's": "ae", "fin": "ih", "ish": "ih", "ers": "er", "noon": "oo", "stamp": "ae", "hum": "uh", "bed": "eh", "here": "ee", "mor": "aw", "ry": "ee", "ery": "ee", "wipe": "ai", "comes": "uh", "oth": "uh", "peo": "ee", "ple's": "uh", "she's": "ee", "truck": "uh", "side": "ai", "drink": "ih", "loud": "au", "ask": "ae", "lis": "ih", "ten": "ih"})  # a vowel for any word the dictionary does not know, or that this song says differently: {"heron": "eh"}
 

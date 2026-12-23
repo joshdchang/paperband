@@ -3,8 +3,8 @@
 The song itself is on one page, song.txt. This file only says what the chords are and how unusual words are said."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({"weath": "eh", "er": "er", "night": "ai", "catch": "ae", "es": "eh", "match": "ae", "row": "oh", "run": "uh", "light": "ai", "lit": "ih", "falls": "aw", "one": "uh", "not": "ah", "warm": "aw", "trees": "ee", "a": "uh", "pri": "ih", "cots": "ah", "sun": "uh", "rise": "ai", "un": "uh", "buck": "uh", "i've": "ai", "we're": "ih", "til": "ih", "whole": "oh", "der": "er", "riv": "ih",
                    "two": "oo", "be": "ee", "low": "oh", "coat": "oh", "sleeve": "ee", "wrong": "aw", "arm": "ah", "back": "ae", "wind": "ih", "flame": "ei", "hill": "ih", "them": "eh", "face": "ei", "down": "au", "hands": "ae", "cold": "oh", "road": "oh", "white": "ai", "peach": "ee", "dawn": "aw", "birds": "er", "while": "ai", "look": "uu", "me": "ee", "at": "ae", "half": "ae", "past": "ae", "four": "aw", "black": "ae", "out": "au", "tell": "eh", "moon": "oo", "it": "ih", "can": "ae", "wait": "ei", "frost": "aw", "too": "oo", "late": "ei", "smoke": "oh", "ly": "ai", "ing": "ih", "lying": "ai", "rows": "oh", "and": "ae", "bird": "er", "up": "uh", "gold": "oh", "on": "ah", "edge": "eh", "top": "ah", "fell": "eh", "were": "er", "its": "ih", "it's": "ih"})

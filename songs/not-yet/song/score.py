@@ -9,8 +9,8 @@ The bridge: a rubber ball gets away. Every bounce lights a lamp and moves the so
 next one's high note, so after four houses it is home again, and the ball keeps bouncing faster."""
 import numpy as np
 
-from soundings.voice import mouth
-from soundings.score import L, Score
+from paperband.voice import mouth
+from paperband.score import L, Score
 
 SAY = {"sprink": "ih", "ler": "er", "los": "oo", "es": "ih", "bike's": "ai", "wheel": "ee", "some": "uh", "where": "eh", "pock": "ah", "moth": "aw", "gives": "ih", "back": "ae",
        "has": "ae", "n't": "ih", "ticed": "ih", "gone": "aw", "ice": "ai", "cream's": "ee", "streets": "ee", "ver": "er", "al": "aw", "ways": "ei", "dark's": "ah", "ly": "ee",

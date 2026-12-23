@@ -1,13 +1,13 @@
 """The train as other people hear it: the same players at the same speed, mixed once, to be driven past the field by song/world.py.
 
-`soundings render` makes it when it is not there. After a change to the band, delete that file and: soundings render train."""
+`paperband render` makes it when it is not there. After a change to the band, delete that file and: paperband render train."""
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import soundfile as sf
 
-from soundings import BUILD
-from soundings.mixer import Desk
+from paperband import BUILD
+from paperband.mixer import Desk
 from . import band, voice
 from .score import REEL
 

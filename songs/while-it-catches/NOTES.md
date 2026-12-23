@@ -44,7 +44,7 @@ Still open: from A4 up every version turns to a flute. The original never sang a
 
 **What the amateur moment taught.** A stiff mended hand lost to the old loose one ("almost too coordinated"). One hand that breathes, with everybody breathing the same way, beat it on both hidden copies: "one good player, then several playing as one". Two loose players are a rehearsal; one loose player doubled is a band.
 
-**Six ways to strike a match, heard blind with no hint.** Real clips made louder or levelled were heard as a latch, a sliding door, a lighter. Scratch and flare made from noise were called a match but hard. The smallest real one, untouched, won: "someone alone lighting a candle… the guitar seems to emerge from the stillness around it". `soundings name` was no use here: the same sound scored 5 or 87 with the length of the clip.
+**Six ways to strike a match, heard blind with no hint.** Real clips made louder or levelled were heard as a latch, a sliding door, a lighter. Scratch and flare made from noise were called a match but hard. The smallest real one, untouched, won: "someone alone lighting a candle… the guitar seems to emerge from the stillness around it". `paperband name` was no use here: the same sound scored 5 or 87 with the length of the clip.
 
 **Checked:** measured, and heard by Codex listeners. No person has heard it.
 

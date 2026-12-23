@@ -1,11 +1,11 @@
 """Who sings. The hum of Stay Till the Static, close, telling one person something. In the chorus everybody on the hill has the same word at the same time, and only that word."""
 import numpy as np
 
-from soundings import SR
-from soundings.sound import db
-from soundings.voice import close
-from soundings.voice.gesture import Gestures
-from soundings.voice.lead import sung_by
+from paperband import SR
+from paperband.sound import db
+from paperband.voice import close
+from paperband.voice.gesture import Gestures
+from paperband.voice.lead import sung_by
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)

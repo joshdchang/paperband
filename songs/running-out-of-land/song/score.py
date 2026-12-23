@@ -1,11 +1,11 @@
 """Running Out of Land. Someone on a boat that is already leaving shouts something, and all she catches is her own name, so she runs along the pier after it.
 
-The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. Look at it as it plays with: soundings read v2
+The song itself is on one page, song.txt: her words, her tune and every player, in the same columns. Look at it as it plays with: paperband read v2
 This file only says what the chords are and how each word is said. The five hooks it started from, and the twenty-two that were tried after, are in hooks/."""
 from pathlib import Path
 
-from soundings.sheet import Sheet
-from soundings.voice import mouth
+from paperband.sheet import Sheet
+from paperband.voice import mouth
 
 mouth.SAID.update({
     "you're": "aw", "al": "aw", "rea": "eh", "dy": "ee", "size": "ai", "of": "uh", "thumb": "uh", "mouth": "au", "mov": "oo", "ing": "ih", "gulls": "uh", "are": "ah", "loud": "au",

@@ -3,8 +3,8 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from soundings import SR
-from soundings.sound import band, put, room, silence, trim
+from paperband import SR
+from paperband.sound import band, put, room, silence, trim
 from .score import FOUND, ONE, SCORE as s, SHEET as page
 
 

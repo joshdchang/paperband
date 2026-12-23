@@ -1,4 +1,4 @@
-"""The listening page: a pier at night, a boat with its lights on, and somebody running after it. soundings page builds and hosts it."""
+"""The listening page: a pier at night, a boat with its lights on, and somebody running after it. paperband page builds and hosts it."""
 from .score import SCORE as s, STOPS, TUNE
 
 IDEA = "Someone on a boat that is already leaving shouts something, and all she catches is her own name. So she runs after it until the pier stops. The voice is a stand-in that only sings the vowels; sing it over the top."

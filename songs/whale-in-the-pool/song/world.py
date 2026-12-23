@@ -2,11 +2,11 @@
 rungs are the bells, the board is the last fill, the splash is the crash cymbal, the sprinkler is the hi-hat, hands on water are the snare's shadow."""
 import numpy as np
 
-from soundings import ledger
-from soundings.world import whales as W
-from soundings.world.field import found
-from soundings import SR
-from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
+from paperband import ledger
+from paperband.world import whales as W
+from paperband.world.field import found
+from paperband import SR
+from paperband.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE
 
 s = SCORE

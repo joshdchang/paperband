@@ -3,10 +3,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings import SR
-from soundings.sound import band, put, trim
-from soundings.voice import wordless
-from soundings.voice.wordless import TALKING, performance, sing
+from paperband import SR
+from paperband.sound import band, put, trim
+from paperband.voice import wordless
+from paperband.voice.wordless import TALKING, performance, sing
 from .score import CHOP, LINES, SCORE
 
 # section: octave below, mouth, edge, level

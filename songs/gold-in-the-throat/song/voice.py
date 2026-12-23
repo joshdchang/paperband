@@ -1,10 +1,10 @@
 """Who sings. Somebody high who can do the bird, and somebody lower who says the short things. Then a few more of them."""
 import numpy as np
 
-from soundings import SR
-from soundings.measure import level
-from soundings.sound import band, comp, db, fx, put, trim
-from soundings.voice.singer import performance, sing, word
+from paperband import SR
+from paperband.measure import level
+from paperband.sound import band, comp, db, fx, put, trim
+from paperband.voice.singer import performance, sing, word
 from .score import HOOKS, SAYS, SCORE, TUNE, hook, ohs
 
 at, S, N = SCORE.at, SCORE.S, SCORE.N

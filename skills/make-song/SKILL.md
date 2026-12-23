@@ -7,7 +7,7 @@ description: Make an original song end to end for Josh - the idea, words, melody
 
 How Josh's songs get made, from a sentence to a finished track. It is about
 process, not style. Everything lives in `/home/t3code/soundings` (public repo
-`joshdchang/soundings`): one program, `soundings`, and every song as code.
+`joshdchang/paperband`): one program, `paperband`, and every song as code.
 
 **The goal, in his words:** "my goal is to get to a world where I don't have to do
 the hard work of picking, that you intuitively understand my taste and are
@@ -19,8 +19,8 @@ Read these when you reach them:
 
 | File | When |
 | --- | --- |
-| [TASTE.md](../../TASTE.md) | **First, every time.** What he loves and hates, music and pictures; `taste/profile.md` is the evidence. `soundings taste` for his words song by song |
-| [GUIDE.md](../../GUIDE.md) | When nobody sings, or the music goes under a video that exists: `soundings new "Title" score`, `soundings picture VIDEO` |
+| [TASTE.md](../../TASTE.md) | **First, every time.** What he loves and hates, music and pictures; `taste/profile.md` is the evidence. `paperband taste` for his words song by song |
+| [GUIDE.md](../../GUIDE.md) | When nobody sings, or the music goes under a video that exists: `paperband new "Title" score`, `paperband picture VIDEO` |
 | [references/verdicts.md](references/verdicts.md) | **Second, every time.** What each verdict turned out to be about |
 | [references/writing.md](references/writing.md) | Before writing words or a tune |
 | [references/fusion.md](references/fusion.md) | When the song is two things at once, and for how an intro and an ending should be made |
@@ -43,7 +43,7 @@ Two facts shape everything below:
   voice, clashing notes, late drums). A Codex listener can take the sound in and
   say what it is like: the clock reads as a clock, the voice as a saxophone.
   Whether either can tell what Josh will like is measured, not assumed:
-  `soundings taste` ends with how often the listener has been right about songs he
+  `paperband taste` ends with how often the listener has been right about songs he
   had already judged. Say plainly how a song was checked.
 - **A weak idea can't be produced into a good song.** Every time a flat tune or
   a missing beat was polished with more layers, strings, choir or a key change,
@@ -75,7 +75,7 @@ Write the request, word for word, in the song's `NOTES.md`. Work out:
   findable cause. The table in verdicts.md lists them.
 
 If he gave a reference, measure how it behaves (tempo, where the drums land, who
-is loud, how it grows, how the singer places notes) with `soundings split`,
+is loud, how it grows, how the singer places notes) with `paperband split`,
 `reference`, `singer` and `journey`. Copy behaviour, never notes. Reference
 audio stays in `private/` and never enters a song, a page or this skill.
 
@@ -84,7 +84,7 @@ has also said to take his notes "with a grain of salt… Have an opinion".
 
 ```bash
 . /home/t3code/soundings/.venv/bin/activate
-soundings new "Title" && cd /home/t3code/soundings/songs/title && soundings help
+paperband new "Title" && cd /home/t3code/soundings/songs/title && paperband help
 ```
 
 The starter is plumbing. Its words, tune, players, levels and page are placeholders
@@ -128,41 +128,41 @@ Read [writing.md](references/writing.md). In short:
   the beat; little words are quick and light. This is what most often makes the
   voice feel stiff or "a beat behind".
 
-**If he has hummed something, start there.** `soundings take` lists what he hummed at
-<https://kraken.tail922cf9.ts.net/soundings/hum>; `soundings take NAME` sings it back in the
+**If he has hummed something, start there.** `paperband take` lists what he hummed at
+<https://kraken.tail922cf9.ts.net/soundings/hum>; `paperband take NAME` sings it back in the
 stand-in's voice and writes its notes the way a page does. Find the few seconds that
 lift, build the hook on those, and keep how he placed and bent them: that is the part our
 rules have never got right. Choosing among his takes is your job, not his. The recording is
 only measured. It never goes into a song, to a listener or into git.
 
 **Hummed or not, let her move the way he does:** `sung_by(..., gestures=Gestures)`, from
-`soundings/voice/gesture.py`. For every note of any tune it finds a moment in his takes most like
+`paperband/voice/gesture.py`. For every note of any tune it finds a moment in his takes most like
 it and does what he did there. Two listeners told it from the rules without being asked and both
 preferred it, which nothing done to the voice before had managed. His slides are the exception: over a
 band a slow climb was heard as "mwah-WAAH", so steps wider than a tone and a bit land fast and only his timing
-and strength are kept. `soundings gestures` measures
+and strength are kept. `paperband gestures` measures
 again when he has hummed more.
 
-**To have him sing a song, teach it a line at a time.** `soundings -s SONG loops over BAND.wav GUIDE.wav` puts it at
+**To have him sing a song, teach it a line at a time.** `paperband -s SONG loops over BAND.wav GUIDE.wav` puts it at
 <https://kraken.tail922cf9.ts.net/soundings/sing>: he hears a line, sings it back, and it takes turns until he taps Next line.
 His turn begins with the line before it, sung to him: a count on the screen was no use ("I find it very hard to match the start of the line"),
 because it ran ahead of what he heard. Cue a singer with sound. The picture waits by what the browser says his headphones add (`outputLatency`, .17 s, asked while
 sound is playing: at the start it says 0), and never by how late he sings, or he and the picture chase each other (to 1.1 s in ten minutes: "i feel like the dot does not match the adio").
-`soundings sung SONG` makes the vocal: the best try of every line, lined up, tuned lightly, over the band. It is his, and stays in `private/`. How far to touch it: references/person.md, "A real person's own recording".
+`paperband sung SONG` makes the vocal: the best try of every line, lined up, tuned lightly, over the band. It is his, and stays in `private/`. How far to touch it: references/person.md, "A real person's own recording".
 The whole passage at once was "really hard to sing when I'm hearing the song for the first time". `person/follow.py` reads
 what he sang (`tries`). Trying to sing a song is also the hardest test of its tune: that is when he called one "monotonous nothingness".
 
 **With no hum, hold a contest for the hook before anything else.** Write ten or more in
-`song/hooks.txt`, different in kind and not ten versions of one. `soundings hooks`
+`song/hooks.txt`, different in kind and not ten versions of one. `paperband hooks`
 sings them all over the same small band (`his` for his gestures; the file starts with a `scene` line, who is
-singing to whom, and the listener is told that and nothing else), `soundings hooks ask` has a listener say which
+singing to whom, and the listener is told that and nothing else), `paperband hooks ask` has a listener say which
 it can still sing with nothing playing, and the best two or three go round again with
 their answers applied. Choosing between short hooks is where the listener has agreed
 with Josh most often. The hook the song first had came last of twelve this way.
 
 Then the whole song goes on **one page**, `song/song.txt`: her words, her tune and every
 player under them in the same columns ([writing.md](references/writing.md)).
-`soundings score` checks it and `soundings read SECTION` prints it. Its numbers are
+`paperband score` checks it and `paperband read SECTION` prints it. Its numbers are
 symptoms to look at, not targets to hit.
 
 ## 4. Plan how it travels
@@ -205,7 +205,7 @@ love it and expect it." So:
    fill a hole: it is the weakest sound here, and alone it is all he hears.
 5. **Audit it.** List every event in the first 15 seconds with its time, its beat
    and what it answers. Then look at those 15 seconds beside the same stretch of
-   Honey in the Wires and Stay Till the Static (`soundings look FILE.wav OUT.png 0 15`).
+   Honey in the Wires and Stay Till the Static (`paperband look FILE.wav OUT.png 0 15`).
 
 The first five seconds of "Honey in the Wires" are the thing he has praised
 most ("like incredible"). What its place gives it:
@@ -220,7 +220,7 @@ most ("like incredible"). What its place gives it:
   pumps". Something has to change or arrive within those five seconds.
 
 Each found sound has to be recognisable without being told. Check with
-`soundings name FILE "what it is" "what it might be mistaken for"`. Steady crickets,
+`paperband name FILE "what it is" "what it might be mistaken for"`. Steady crickets,
 hiss and tape noise read as static or beeps; keep them distant, short, or out.
 
 ## 6. Give it a band
@@ -245,7 +245,7 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 really refined great way such that it does not sound too orchestral and i can sub out later for my own voice recording."
 (23 Dec 2026.) So the words are still written first, and the instrument plays the words: leaned on, thrown away, breathed.
 
-- `sung_by("told", s, TUNE, HOW)` in `voice.py` is several instruments heard as one singer (`soundings/voice/told.py`). A new one is being made round the
+- `sung_by("told", s, TUNE, HOW)` in `voice.py` is several instruments heard as one singer (`paperband/voice/told.py`). A new one is being made round the
   whispered saxophone; until he likes it, a song is led by `"saxophone"`, `"piano_felt"` or a guitar. An instrument says words by when it comes, how
   heavily, how it is touched and where it breathes. Never bend it like a voice: that was "a whiny voice cracking up", though listeners gave it 8.5;
   any instrument's name works too, and `{"v1": "piano_felt", "c1": "told"}` hands the tune over. Cast them as you would a singer.
@@ -257,7 +257,7 @@ really refined great way such that it does not sound too orchestral and i can su
   that is whole and has room for one man. Choose key and breath for him.
 - **The made-up singers are tools:** "to test out timings and phrasing with the listener and to help teach me how to sing it."
   Let one say the words over the band, ask a listener which stress is wrong and which line trips, fix the page; later the same
-  render is his teacher on the singing page (`soundings loops`). Never in the song he is given: "Most of the voices are super creepy."
+  render is his teacher on the singing page (`paperband loops`). Never in the song he is given: "Most of the voices are super creepy."
 - Older songs have the soft hum, `sung_by("hum", ...)`, in that place. Letting an instrument join as she lets go of a line was
   rated highest of anything tried then; it still works when one instrument lets go and another answers.
 
@@ -265,7 +265,7 @@ really refined great way such that it does not sound too orchestral and i can su
 depends on the last: borrow whole phrases of movement from real players, never single notes, and let one arm or one breath run through the line.
 
 **Fullness is space, not layers.** What fills a record is at the sides and between the notes: doubles, a long wide echo, tails that run into each other.
-Look there (`soundings space`) before adding a player.
+Look there (`paperband space`) before adding a player.
 
 **The song comes before the simulation.** "The goal is maximal song quality at the end of the day, and that can often
 be through high quality human simulations but we can also do our own thing." A person's unevenness is only worth having when it
@@ -309,18 +309,18 @@ that mattered:
 - Leave the quiet parts quiet. The last fader (`FADE`) is there for that.
 - **Hits need room.** `clear` makes the band step back a tenth of a second for each kick
   and snare. Without it everything smears, which he called "cluttered", then "poor production".
-- **`soundings records`** puts a section beside four records he sent, octave by octave, and
+- **`paperband records`** puts a section beside four records he sent, octave by octave, and
   names the player each gap comes from. Run it before you believe your own mix.
-- **One thing happens once.** `soundings.moves` has what a producer does at one moment: a
+- **One thing happens once.** `paperband.moves` has what a producer does at one moment: a
   word thrown down the pier, a sound running backwards into a downbeat, the band under water,
   what hangs in the air in a stop.
 
-Change one thing at a time and re-run `soundings round`. A round of a full song
+Change one thing at a time and re-run `paperband round`. A round of a full song
 takes about a minute, so many small rounds beat one large rewrite.
 
 ## 9. Check what can be checked
 
-`soundings round` runs these together. What each is good for:
+`paperband round` runs these together. What each is good for:
 
 | Check | Catches | Doesn't tell you |
 | --- | --- | --- |
@@ -331,16 +331,16 @@ takes about a minute, so many small rounds beat one large rewrite.
 | `last` | overs, holes, clicks in the exact files he plays | |
 | `ears` | what a stranger might call it: "beeps", "heavy metal" | quality. It rated a song he disliked as high as one he loved |
 
-Then `soundings blind` with one or two songs he has judged, and work the loop in
+Then `paperband blind` with one or two songs he has judged, and work the loop in
 [listening.md](references/listening.md): a stranger's full listen, the one worst
 problem, an audition of several answers to it, and a new listener on old against
 new. Trust it on what is wrong and be careful with it on what is good. It leans
 safer than Josh does, so never let it talk you out of the song's strangest idea.
 
-When a section comes across wrong, don't guess: `soundings blame SECTION` removes one
+When a section comes across wrong, don't guess: `paperband blame SECTION` removes one
 sound at a time and shows which one is responsible. That is how a harsh cricket
 and an accidental heavy-metal ending were found. When he has a **word** for it ("scratchy"),
-`soundings point "scratchy" FROM LONG FOLDER` gives a listener his word, the passage and
+`paperband point "scratchy" FROM LONG FOLDER` gives a listener his word, the passage and
 every player in it alone, unnamed, and asks which one he meant.
 
 Then ask yourself, honestly: is the hook memorable? Is there a moment someone
@@ -349,13 +349,13 @@ would replay? Would he call it pleasant? If the answer is weak, go back to step
 
 ## 10. Deliver
 
-- **Page:** `soundings page` publishes one self-contained file at
+- **Page:** `paperband page` publishes one self-contained file at
   `https://kraken.tail922cf9.ts.net/soundings/`: words that light
   up as they are sung, click a line to jump, Moments, "Love this / Not this" marks
   with times, and band-only. Draw a scene for this song in `song/scene.js` and
-  give it its own colours. Look at it with `soundings shots` at several moments, at
-  desktop and phone width, and test it with `soundings press`.
-- **Files:** `soundings deliver` puts the MP3, WAV, band-only MP3 and lyrics in
+  give it its own colours. Look at it with `paperband shots` at several moments, at
+  desktop and phone width, and test it with `paperband press`.
+- **Files:** `paperband deliver` puts the MP3, WAV, band-only MP3 and lyrics in
   `~/Downloads/Title/`. It moves nothing he already has: older files are kept
   under `earlier/`, and the version is saved in `versions/`.
 - **A video**, if he wants one, has its own skill: `/make-music-video`.
@@ -368,7 +368,7 @@ would replay? Would he call it pleasant? If the answer is weak, go back to step
 
 1. Copy his words into the song's `NOTES.md`, exactly.
 2. Find the cause in the audio or the score before changing anything. Compare
-   with a song he loves using `soundings journey`.
+   with a song he loves using `paperband journey`.
 3. Decide **fix or restart.** Sound, balance, one part or one section: fix it.
    The melody, the beat or the idea ("boring", "not catchy", "sappy"): restart
    those, keeping only what he praised.
@@ -380,7 +380,7 @@ would replay? Would he call it pleasant? If the answer is weak, go back to step
    wishes turned up together to where they could be measured made a caricature. One at a time, and stop when what he liked begins to go.
 6. A few words from him about one short sound teach more than a round of listeners. When a new kind of sound is ready, let him hear 30 to 50
    seconds of it before a song is built on it. One thing, never a choice.
-7. `soundings keep "what changed"` before every version he will hear.
+7. `paperband keep "what changed"` before every version he will hear.
 
 ## 12. Practise on a record he loves
 
@@ -392,7 +392,7 @@ private, and take home what holds on other songs too.
 
 After each reaction, add it to [references/verdicts.md](references/verdicts.md):
 the song, his words, the cause, and whether the lesson is general or only about
-that style. His words also go in the ledger the same day: `soundings taste add SLUG "his words"`.
-If a tool was missing or wrong, fix it in `soundings/`, not only in the song. Add new
+that style. His words also go in the ledger the same day: `paperband taste add SLUG "his words"`.
+If a tool was missing or wrong, fix it in `paperband/`, not only in the song. Add new
 recorded sounds, with their licences, to `banks/`. Prefer sharpening a lesson that is already there over adding
 another; this file should stay short enough to read every time.

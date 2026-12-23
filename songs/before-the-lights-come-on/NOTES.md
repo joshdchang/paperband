@@ -18,7 +18,7 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 
 **What is withheld, and when it arrives:** the bass until the first chorus. Anybody in the hole after "come on" until the second. The last "on" goes up each time: E, G, and B, the note she was humming with the fridge. The home chord until the last bar.
 
-**The singing.** 57 takes he hummed on another day were measured, 469 notes: how he gets onto a note, what he does on it, how he lets go, how late he is. For every note here the nearest of those moments is found and she does what he did (`soundings/voice/gesture.py`). No sound of his is in the song.
+**The singing.** 57 takes he hummed on another day were measured, 469 notes: how he gets onto a note, what he does on it, how he lets go, how late he is. For every note here the nearest of those moments is found and she does what he did (`paperband/voice/gesture.py`). No sound of his is in the song.
 
 **How the hook was chosen.** Twelve, then nine more made from the best two, blind (`song/hooks/`). Two listeners put "long" first in round one; in round two "hold", which was there twice, came first and level with itself. "skip" was "the most distinctive", so it became the street's tune.
 "long" is what she sings over the street at 1:28.

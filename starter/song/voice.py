@@ -1,6 +1,6 @@
 """Who sings. PLACEHOLDER: say here why she is close, or doubled, or joined, in each section."""
-from soundings.voice import close
-from soundings.voice.lead import sung_by
+from paperband.voice import close
+from paperband.voice.lead import sung_by
 from .score import SCORE as s, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
@@ -16,7 +16,7 @@ def lead(who=WHO):
 
 
 def hummed():
-    """The one without words, for somebody to sing over: soundings mix hum."""
+    """The one without words, for somebody to sing over: paperband mix hum."""
     return lead("hum")
 
 

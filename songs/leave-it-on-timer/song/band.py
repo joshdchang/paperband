@@ -1,13 +1,13 @@
 """Everyone who is not singing. There are not many of them."""
 import numpy as np
 
-from soundings import SR
-from soundings.instruments import small_kit
-from soundings.instruments import oscillator
-from soundings.instruments.guitar import acoustic
-from soundings.world import clicks
-from soundings.instruments.guitar.wall import tired
-from soundings.sound import band, bell, db, fx, put, shelf, trim
+from paperband import SR
+from paperband.instruments import small_kit
+from paperband.instruments import oscillator
+from paperband.instruments.guitar import acoustic
+from paperband.world import clicks
+from paperband.instruments.guitar.wall import tired
+from paperband.sound import band, bell, db, fx, put, shelf, trim
 from .score import BARS, CHORD, SCORE
 
 at, S, N, U, section, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.section, SCORE.total

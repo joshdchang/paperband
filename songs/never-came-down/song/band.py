@@ -8,15 +8,15 @@ piano    says D when the swing says D                   air     held strings tha
 under    the bridge: the whole band heard from the top of the swing, and a guitar that swells in as she lets go"""
 import numpy as np
 
-from soundings import ledger
-from soundings.instruments import big_kit
-from soundings.instruments.guitar import acoustic, electric
-from soundings.world.field import found
-from soundings import instruments  # noqa: F401
-from soundings.measure import level  # noqa: F401
-from soundings.sound import band, bell, both, comp, db, fx, put, room, shelf, silence, trim  # noqa: F401
-from soundings.instruments import small_kit  # noqa: F401
-from soundings.instruments.feel import humanize  # noqa: F401
+from paperband import ledger
+from paperband.instruments import big_kit
+from paperband.instruments.guitar import acoustic, electric
+from paperband.world.field import found
+from paperband import instruments  # noqa: F401
+from paperband.measure import level  # noqa: F401
+from paperband.sound import band, bell, both, comp, db, fx, put, room, shelf, silence, trim  # noqa: F401
+from paperband.instruments import small_kit  # noqa: F401
+from paperband.instruments.feel import humanize  # noqa: F401
 from .score import K, CODA, SCORE, STOPS, TUNE  # noqa: F401
 
 s, SR = SCORE, 48000

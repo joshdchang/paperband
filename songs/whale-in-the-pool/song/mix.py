@@ -1,11 +1,11 @@
-"""Levels, section by section, in dB against the singer. soundings mix [final]"""
+"""Levels, section by section, in dB against the singer. paperband mix [final]"""
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from soundings.mixer import Desk
-from soundings import SR
-from soundings.sound import band, bell, comp, fx, shelf
+from paperband.mixer import Desk
+from paperband import SR
+from paperband.sound import band, bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 

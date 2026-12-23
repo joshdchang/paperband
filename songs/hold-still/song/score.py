@@ -13,8 +13,8 @@ Rules the whole record keeps, so that breaking one means something:
 
 Written in G, played with every string tuned down a half step.
 """
-from soundings.instruments.guitar import STANDARD
-from soundings.score import L, Score
+from paperband.instruments.guitar import STANDARD
+from paperband.score import L, Score
 
 DOWN = -1  # everything below is written in G and sounds a half step lower
 SHAPES = {
