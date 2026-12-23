@@ -9,8 +9,8 @@ air     a playground heard through the chord   glass  wine glasses and a blown b
 import numpy as np
 
 from soundings.find.cast import whole
-from soundings.instruments.sampler import SR, Keys, drive_by, hits, pass_, place, ring, strokes, take
-from soundings.sound import bell, comp, db, fx, room, shelf, silence, trim
+from soundings.instruments.sampler import SR, Keys, drive_by, hits, pass_, ring, strokes, take
+from soundings.sound import bell, comp, db, fx, put, room, shelf, silence, trim
 from .score import BOUNCE, KEY, SCORE, STOPS
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -299,7 +299,7 @@ def truck():
         y = pass_(pass_(np.tanh(3 * y / .1) * .1, lo=600, order=3), hi=4200, order=2)
         y = drive_by(y, path, near=7, dull=60)
         y = y + .6 * room(y, 1.9, 1.3, 3500)
-        place(out, trim(y, .4, .5), t0)
+        put(out, trim(y, .4, .5), t0)
     return out
 
 

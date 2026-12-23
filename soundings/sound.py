@@ -43,19 +43,26 @@ def stand(y, pan):
 
 
 def put(dst, src, when=0.0, gain=0.0, pan=0.0):
-    i = round(when * SR)
-    a, b = max(-i, 0), min(len(dst) - i, len(src))
-    if b > a:
-        part = src[a:b]
-        dst[i + a: i + b] += (part[:, None] if part.ndim == 1 else part) * (sides(pan) * db(gain)).astype("f")
+    _lay(dst, src, when, (sides(pan) * db(gain)).astype("f"))
 
 
 def add(dst, src, when, gain=1.0):
     """put() without the desk: any number of channels, a plain factor, nowhere in particular."""
+    _lay(dst, src, when, float(gain))
+
+
+def _lay(dst, src, when, gain):
     i = round(when * SR)
     a, b = max(-i, 0), min(len(dst) - i, len(src))
-    if b > a:
-        dst[i + a: i + b] += float(gain) * src[a:b]
+    if b <= a:
+        return
+    to, part = dst[i + a: i + b], src[a:b]
+    pair = np.ndim(gain) > 0
+    if dst.ndim == 2 and dst.shape[1] == 2 and (part.shape == to.shape or pair and part.shape in ((b - a,), (b - a, 1))) and dst.dtype == np.float32 and part.dtype in (np.float32, np.float64) \
+            and to.flags.c_contiguous and part.flags.c_contiguous:
+        engine.call("snd_lay", to, part, b - a, part.size // (b - a), part.dtype == np.float64, *(gain if pair else (gain, gain)))
+    else:
+        to += (part[:, None] if pair and part.ndim == 1 else part) * gain
 
 
 def spread(x, factor):

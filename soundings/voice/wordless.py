@@ -7,12 +7,12 @@ lead        one person close to you. people: the same person again, beside or ab
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
 from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import SR
 from ..measure import level
 from ..sound import band, bell, comp, db, fx, put, room, shelf, trim
+from .throat import blur, ramp, wander
 
 RATE = 400
 HZ = 16000
@@ -24,10 +24,6 @@ class Airflow:
     pitch: np.ndarray
     weight: np.ndarray
     mouth: np.ndarray
-
-
-def blur(x, sec):
-    return gaussian_filter1d(x, sec * RATE)
 
 
 def lobe(x, c, w):
@@ -42,9 +38,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
     rng = np.random.default_rng(seed)
     n = len(line.pitch)
 
-    def motion(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1.0e-8, z.std())
+    motion = lambda w: wander(rng, n, w)
 
     def expand(x):
         return np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
@@ -102,10 +96,6 @@ def space(y, send=0.68):
     put(side, direct[:, ::-1], 0.276, -19.5, 0.48)
     x = direct + band(side, 210, 3300)
     return x + send * room(band(x, 170, 4800), 1.97, 0.97, 4620)
-
-
-def ramp(t):
-    return .5 - .5 * np.cos(np.pi * np.clip(t, 0, 1))
 
 
 @dataclass(frozen=True)

@@ -13,14 +13,10 @@ from functools import lru_cache
 import numpy as np
 
 from .. import SR, ledger
-from ..sound import band, trim
+from ..sound import band, hz, trim
 
 SLOPE = 958.0  # sqrt(E / 12 rho (1 - nu^2)) of lake ice, m/s: phase speed = sqrt(SLOPE * thickness * omega)
 TOP = 1700.0   # nothing on the surface goes faster than this, m/s
-
-
-def hz(n):
-    return 440 * 2 ** ((n - 69) / 12)
 
 
 def late(f, metres, thick):

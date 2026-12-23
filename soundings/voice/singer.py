@@ -9,7 +9,7 @@ from scipy.signal import resample_poly
 from .. import SR
 from ..sound import trim
 from .mouth import SAID, VOWEL, hums, shuts, start as begins, word as bare
-from .throat import HZ, NEUTRAL, RATE, STEP, blur, hill, ramp
+from .throat import HZ, NEUTRAL, RATE, STEP, blur, hill, ramp, wander
 
 MARKS = "*^!<_\\/="
 NEUTRAL = NEUTRAL[None]
@@ -179,9 +179,7 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, dark=1.0, air=1.
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
-    def drift(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1e-8, z.std())
+    drift = lambda w: wander(rng, n, w)
     pitch = b.pitch + 12 * octave + .045 * drift(.09) + .018 * drift(.012)
     f = 440 * np.exp2((pitch - 69) / 12)
     push, h = np.clip(blur(b.force, .06), 0, 1.1), np.maximum(b.head, head)

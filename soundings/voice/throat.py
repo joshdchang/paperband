@@ -25,6 +25,12 @@ def blur(x, sec):
     return gaussian_filter1d(x, sec * RATE)
 
 
+def wander(rng, n, sec):
+    """Nobody holds quite still: a line that strays around 0 by about 1, changing its mind every `sec` seconds."""
+    z = blur(rng.normal(size=n), sec)
+    return z / max(1e-8, z.std())
+
+
 @dataclass
 class Breath:
     pitch: np.ndarray
@@ -182,9 +188,7 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
-    def drift(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1e-8, z.std())
+    drift = lambda w: wander(rng, n, w)
     pitch = b.pitch + 12 * octave + .05 * drift(.09) + .02 * drift(.012)
     f = 440 * np.exp2((pitch - 69) / 12)
     push = np.clip(blur(b.force, .06), 0, 1.1)

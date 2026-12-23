@@ -7,7 +7,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import SR
 from ..sound import trim
-from .throat import HZ, RATE, STEP, blur, hill
+from .throat import HZ, RATE, STEP, blur, hill, wander
 
 
 def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, clear=.5):
@@ -15,9 +15,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
-    def drift(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1e-8, z.std())
+    drift = lambda w: wander(rng, n, w)
     out = lambda x: np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
     pushed = np.clip(blur(b.force, .11), 0, 1.1)
     a = np.clip(wide * (1 - b.lips) * (1 - shut) * (.45 + .55 * pushed) + .02 * drift(.07), .04, 1)

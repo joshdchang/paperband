@@ -5,7 +5,7 @@
 
 A note is (when in seconds, which key as a midi number, how many seconds, how hard 0-1), and may say in a fifth place how it is played: "palm", "up". What you hit has no length: (when, "snare", how hard).
 Every instrument also takes a seed, and its own settings by name: `soundings instruments` lists them all with what they reach, what they take and how their notes can be played.
-ensemble.py is how people play them; this is only what they are.
+No notes is silence, and an instrument that makes one channel comes back as two. ensemble.py is how people play them; this is only what they are.
 
 A new one is a function and a line over it, in a file here or in a song:
 
@@ -23,7 +23,8 @@ from dataclasses import dataclass
 from importlib import import_module
 from typing import Callable, NamedTuple
 
-from .. import ledger
+from .. import SR, ledger
+from ..sound import both, silence
 
 HOMES = "keys small_kit big_kit reeds felt strips horns harp bassist synth drummer bowed marching bells trapdoor guitar.electric guitar.clean guitar.folk".split()  # looked through in this order the first time a name is asked for
 KNOWN = {}
@@ -70,7 +71,10 @@ class Instrument:
                 raise ValueError(f"nobody can play {self.name} {' '.join(odd)!r}" + (f"; there is {' '.join(self.ways)}" if self.ways else ""))
         if self.struck:
             return self.call([(n.at, n.key, n.hard) for n in notes], seconds, seed, **settings)
-        return self.call(notes if self.ways else [n[:4] for n in notes], seconds, seed, **settings)
+        if not notes:
+            return silence(round(seconds * SR))
+        y = self.call(notes if self.ways else [n[:4] for n in notes], seconds, seed, **settings)
+        return y if y.ndim == 2 else both(y)
 
 
 def instrument(name, low=0, high=127, struck=(), ways=()):

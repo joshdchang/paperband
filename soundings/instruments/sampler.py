@@ -15,7 +15,7 @@ from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 from .. import SR, ledger
 from ..find.cast import pitch
-from ..sound import db, render_voice, trim
+from ..sound import db, put, render_voice, trim
 from ..world.field import whole
 
 HZ = lambda m: 440 * 2 ** ((np.asarray(m, "d") - 69) / 12)
@@ -125,15 +125,8 @@ class Keys:
             if self.fall:
                 y = y * np.exp(-6.9 * np.arange(n) / SR / self.fall).astype("f")[:, None]
             y = trim(y, self.attack, min(self.release, n / SR * .9) if not self.rings else .05)
-            place(out, y * np.float32(db(26 * np.log10(max(hard, .03)))), t, pan)
+            put(out, y * np.float32(db(26 * np.log10(max(hard, .03)))), t, pan=pan)
         return out
-
-
-def place(out, y, t, pan=0.0):
-    i = round(t * SR)
-    a, b = max(-i, 0), min(len(out) - i, len(y))
-    if b > a:
-        out[i + a: i + b] += y[a:b] * np.sqrt([1 - pan, 1 + pan]).astype("f")
 
 
 def hits(events, kit, seconds, seed=0, tilt=8.):
@@ -149,7 +142,7 @@ def hits(events, kit, seconds, seed=0, tilt=8.):
         if hard < .95:
             k = np.clip((1 - hard) * tilt / 14, 0, .85)
             y = y * (1 - k) + pass_(y[: SR], hi=700 + 5000 * hard, order=1)[: len(y)] * k if len(y) <= SR else y
-        place(out[what], y * np.float32(db(24 * np.log10(max(hard, .03)))), t, pan)
+        put(out[what], y * np.float32(db(24 * np.log10(max(hard, .03)))), t, pan=pan)
     return out
 
 
@@ -199,7 +192,7 @@ def ring(x, spans, seconds, decay=1.4, partials=7, slope=5.0, spread=6., seed=0,
             continue
         s = trim(x[i:j], .01, .03)
         y = np.stack([fftconvolve(s[:, c] * (1 + wide) / 2 + s[:, 1 - c] * (1 - wide) / 2, made[key][:, c]) for c in (0, 1)], 1).astype("f")
-        place(out, y, i / SR)
+        put(out, y, i / SR)
     return out
 
 

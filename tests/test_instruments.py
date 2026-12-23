@@ -12,19 +12,20 @@ PLAYED = [n for n in instruments.names() if not instruments.find(n).struck]
 @pytest.mark.parametrize("name", PLAYED)
 def test_a_note_is_that_note_and_nothing_is_silence(name):
     one = instruments.find(name)
-    key = int(np.clip(60 if one.low < 50 else 72, one.low + 5, one.high - 5))
+    key = 33 if name == "sub_synth" else int(np.clip(60 if one.low < 50 else 72, one.low + 5, one.high - 5))  # a sub folds everything into its own octave
     y = instruments.play(name, [(.1, key, 1.4, .6), (1.8, key - 2, .5, .4)], 2.6, 3)
     assert y.shape == (round(2.6 * SR), 2) and np.isfinite(y).all() and .01 < np.abs(y).max() < 2
     assert abs(cents_off(y[round(.1 * SR): round(1.5 * SR)], SR, key, start=.4, length=.9)) < 25
     assert np.array_equal(y, instruments.play(name, [(.1, key, 1.4, .6), (1.8, key - 2, .5, .4)], 2.6, 3))
-    assert np.abs(instruments.play(name, [], 1.0)).max() < 1e-3
+    assert not instruments.play(name, [], 1.0).any()
 
 
 @pytest.mark.parametrize("name", [n for n in PLAYED if instruments.find(n).ways])
 def test_each_way_of_playing_is_another_sound(name):
     one = instruments.find(name)
     key = (one.low + one.high) // 2
-    plain, *others = (instruments.play(name, [(.1, key, .8, .6), (1., key + 2, .8, .6, how)], 2.2, 3) for how in ("", *one.ways))
+    chord = (0, 5, 9) if name == "electric_guitar" else (0,)  # which way a pick goes is only heard on a chord
+    plain, *others = (instruments.play(name, [(.1, key, .8, .6), *((1., key + 2 + up, .8, .6, how) for up in chord)], 2.2, 3) for how in ("", *one.ways))
     assert all(np.abs(y - plain).max() > .01 * np.abs(plain).max() for y in others)
 
 
