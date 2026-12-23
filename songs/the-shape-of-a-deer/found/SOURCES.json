@@ -1,4 +1,11 @@
 {
+ "breathin": {
+  "by": "carroll27",
+  "file": "breathin.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 151919",
+  "title": "Inhale.aif"
+ },
  "carstart": {
   "by": "alexftw123",
   "file": "carstart.wav",
@@ -34,6 +41,20 @@
   "page": "FSD50K, clip 134953",
   "title": "outdoorurbannight.WAV"
  },
+ "deepdum": {
+  "by": "SoulX-Singer, made for this song (P-deep)",
+  "file": "deepdum.wav",
+  "licence": "ours; if his example is a VCTK talker, CC BY 4.0 credit: CSTR VCTK Corpus 0.92 (Yamagishi, Veaux, MacDonald; University of Edinburgh), https://doi.org/10.7488/ds/2645",
+  "page": "soundings/players/stairwell.py",
+  "title": "Another made-up bass man saying dum once"
+ },
+ "deepman": {
+  "by": "SoulX-Singer, made for soundings (the voices lane's bank, person 'deep')",
+  "file": "deepman.wav",
+  "licence": "ours; if his example is a VCTK talker, CC BY 4.0 credit: CSTR VCTK Corpus 0.92 (Yamagishi, Veaux, MacDonald; University of Edinburgh), https://doi.org/10.7488/ds/2645",
+  "page": "soundings/voice/people.py",
+  "title": "A made-up bass man holding ooh, fa, sol, la"
+ },
  "deepthumps": {
   "by": "eardeer",
   "file": "deepthumps.wav",
@@ -62,6 +83,13 @@
   "page": "FSD50K, clip 204484",
   "title": "NIGHT_AMB-03.wav"
  },
+ "nosein": {
+  "by": "Simsym23",
+  "file": "nosein.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 251225",
+  "title": "nose-breathing.aif"
+ },
  "ping": {
   "by": "UlfHubert",
   "file": "ping.wav",
@@ -89,6 +117,13 @@
   "licence": "CC0 1.0",
   "page": "https://archive.org/details/Red_Library_Cars_2",
   "title": "R04-02-Car on Road"
+ },
+ "sigh": {
+  "by": "Drkvixn91",
+  "file": "sigh.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 318090",
+  "title": "Sigh_5_Male_Deep"
  },
  "skids": {
   "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",

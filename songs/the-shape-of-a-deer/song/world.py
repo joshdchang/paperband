@@ -4,7 +4,7 @@ import numpy as np
 from soundings.players import road
 from soundings.players.field import found, whole
 from soundings.sound import SR, band, bell, both, db, fx, put, room, silence, trim
-from .score import FOOT, SCORE as s, STILL, fast, joints
+from .score import FOOT, KEY, SCORE as s, STILL, fast, joints
 
 
 def wheels():
@@ -12,7 +12,7 @@ def wheels():
     lock = s.at(s.S("lock"))
 
     def hard(t, i):
-        return 1.0 if t < lock - .2 else 1.0 if t > FOOT - .3 else .5
+        return 1.0 if t < lock - .2 else .55 if t > FOOT - .3 else .5
     return road.thumps(s, joints(), hard=hard)
 
 
@@ -31,19 +31,29 @@ def sings():
     return y * np.interp(t, [0, .6, lock, lock + .5, lock + 2.5, FOOT - .05, FOOT + .1, STILL - .25, STILL], [0, .5, 1, .5, 0, 0, .9, .8, 0]).astype("f")[:, None]
 
 
-# seconds after the car has stopped, how loud. It cools fast and then slowly: every wait is longer than the last
-TICKS = [(1.9, .7), (2.32, .5), (2.8, .8), (3.38, .55), (4.1, .7), (4.98, .5), (6.05, .6), (7.4, .45), (9.15, .5)]
+# seconds after the key, how loud. It cools fast and then slowly: every wait is longer than the last
+TICKS = [(2.35, .7), (2.8, .5), (3.32, .8), (3.93, .55), (4.7, .7), (5.62, .5), (6.75, .6), (8.15, .45), (9.95, .5)]
 
 
 def cooling():
-    return road.cooling(s.N, [(STILL + t, v) for t, v in TICKS])
+    return road.cooling(s.N, [(STILL + KEY + t, v) for t, v in TICKS])
 
 
 def car():
-    """The body of it: the nose comes up, and the key."""
+    """The car that has been there all along and was only ever the road: it holds back, stops short, idles, and is turned off. No bump, because nothing is hit."""
     out = silence(s.N)
-    rock = band(found("deepthumps", 11.0, .5, semis=-3, peak=.5), 30, 260)
-    put(out, trim(rock, .02, .2), STILL - .02, -8)
+    squeal = found("skids", 13.35, .85, rms=.05)
+    put(out, trim(band(squeal, 500, 7000), .12, .35), STILL - 1.5, -7)
+    idle = band(whole("lacetti")[: round(5.4 * SR)], 35, 5000)  # the engine, and at 4.35 s the key
+    long = 4.35 - KEY + .0
+    idle = idle / (idle[: 4 * SR].std() + 1e-9) * .035
+    y = idle[round(long * SR):]
+    before = idle[round(.1 * SR): round(long * SR)][-round(2.4 * SR):]
+    y = np.concatenate([before, y])
+    t = np.arange(len(y)) / SR - len(before) / SR
+    put(out, y * np.interp(t, [-len(before) / SR, -.4, .1, KEY + .3, KEY + 1.05], [0, .8, 1, 1, 0]).astype("f")[:, None], STILL - len(before) / SR)
+    rock = band(found("deepthumps", 11.0, .5, semis=-3, peak=.5), 30, 160)
+    put(out, trim(rock, .05, .25), STILL - .02, -17)
     return out
 
 

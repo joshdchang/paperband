@@ -12,10 +12,10 @@ from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import FOOT, SCORE as s, SHEET as page, STILL, STOPS
 
-BUS = dict(drums=KIT | dict(kick=7, snare=6.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, lamps=0), four=dict(low=0, mid=0, top=-2), man=dict(man=5), seat=dict(seat=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
-PLAN = dict(drums=dict(lock=(-7, -3), v1=0, pre1=1, c1=4, on1=2, v2=1, c2=4.5, clouds=6, dark=-2, c3=6), bass=dict(lock=-3, v1=-1, pre1=0, c1=2, on1=1, v2=0, c2=2, clouds=4, dark=0, c3=4),
-            guitars=dict(v1=-9, pre1=-6, c1=-2, on1=-5, v2=-7, c2=-1, clouds=1, c3=1), four=dict(lock=(5, 0), v1=-6, pre1=-4, c1=1, v2=-5, c2=1.5, clouds=6, dark=-5, c3=3, brake=-2))
-SING = dict(on1=2.6, v1=2.2, pre1=3, c1=4.5, v2=2.6, c2=4.7, dark=0, c3=5.4)
+BUS = dict(drums=KIT | dict(kick=7, snare=6.5, hats=-6, over=-2), bass=dict(bass=0), guitars=dict(left=0, right=-1, lamps=0), four=dict(low=0, mid=0, top=-2), man=dict(man=1), seat=dict(seat=-3, driver=-3), road=dict(wheels=5, tyres=-2, sings=-3, cooling=0, car=0, cabin=0), voice=dict(lead=0))
+PLAN = dict(drums=dict(lock=(-7, -1), v1=3, pre1=4, c1=6, on1=4, v2=4, c2=6.5, clouds=7, dark=0, c3=7.5), bass=dict(lock=-3, v1=1, pre1=2, c1=4, on1=3, v2=2, c2=4, clouds=4, dark=0, c3=4),
+            guitars=dict(v1=-5, pre1=-3, c1=1, on1=-1, v2=-3, c2=2, clouds=3, c3=3.5), four=dict(lock=(5, 0), v1=-6, pre1=-4, c1=1, v2=-5, c2=1.5, clouds=6, dark=-5, c3=3, brake=-2))
+SING = dict(on1=2.2, v1=1.8, pre1=3, c1=4.5, v2=2.2, c2=4.7, dark=0, c3=5.4)
 FADE = dict(away=(-6, -4))
 TONE = dict(hats=lambda y: fx(y, shelf(6000, 5)), over=lambda y: fx(y, shelf(5000, 7)), air=lambda y: fx(y, shelf(5000, 4)), snare=lambda y: fx(y, shelf(4000, 5)), lamps=lambda y: fx(y, bell(330, -3), shelf(4000, 5)), left=lambda y: fx(y, bell(350, -4), shelf(3500, 6)), right=lambda y: fx(y, bell(350, -4), shelf(3500, 6)),
             bass=lambda y: fx(y, bell(260, -2), bell(1500, 3), shelf(3000, 3)), lead=lambda y: fx(y, bell(330, -2, .7), bell(2500, 2.5, .8), shelf(5500, 5)))
