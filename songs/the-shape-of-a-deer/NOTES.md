@@ -68,6 +68,11 @@ addressing somebody else… the return means something different because of what
 - The stop was heard as a crash, "a car accident". It must not be. The car now holds back, stops short, idles, is switched off, and the driver breathes out.
 - "Give the lead a genuinely surprising second phrase at 21 seconds… a much longer, more exposed note… while that immense sound comes back underneath." Done: "your LAMP" goes up and stays, and the stairwell opens under it.
 
+**Two (`cedar-233`, the opening; `umber-949`, the ending; the new version against the hummed one, and one of them twice).** Both hidden pairs were called identical.
+- The ending: the new one first, "fairly confident". "Around 23s someone draws breath very close to me… suddenly there's somebody there, and I'm wondering what they've seen or done… That's where I stopped listening to a song and started listening for somebody." Nobody heard a crash. Against it: the last syllable is still said too clearly, "a deadpan joke, especially if heard as dumb". It should be "involuntary, almost too difficult to get out". Done: no d, a hum that catches, starts again and runs out.
+- The opening: the hummed one was preferred, because of a "tss, dss" on every beat of the new one. That was a fault, not a choice: rubbish above 10 kHz on the bass man, now filtered out. "I wanted the sound to continue expanding for another few seconds": the four now climb and grow through the whole lock.
+- The lead again: "rather cute, almost like a little creature calling", from the swoops. "By twenty-two seconds I felt I could predict the next sound." Now "LAMP" hangs on the seventh, which nothing under it explains, and a plainer way of singing is on trial.
+
 ## Sounds
 
 All CC0, listed one by one in `found/SOURCES.json` (FSD50K and the USC Hefner archive). The four singers are SoulX-Singer with made-up people's voices behind it (`soundings/players/stairwell.py`, `banks/README.md`); the driver is the hummed stand-in; bass, drums and guitars are ours.

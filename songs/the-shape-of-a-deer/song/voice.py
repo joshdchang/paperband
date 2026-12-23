@@ -22,7 +22,7 @@ HARD = dict(v1=(.8, .85, .8, .9), pre1=(.9, .85), c1=(1, .92, 1.08), v2=(.86, .9
 
 def lead():
     from soundings.voice.gesture import Gestures
-    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Gestures())
+    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=None if os.environ.get("PLAIN") else Gestures())
 
 
 def road_says():
@@ -74,11 +74,11 @@ def stand(who, pan):
 
 
 def low():
-    return stand("low", -.55)
+    return stand("low", -.8)
 
 
 def mid():
-    return stand("mid", .55)
+    return stand("mid", .8)
 
 
 def top():
@@ -90,11 +90,18 @@ def seat():
     out, t = silence(s.N), STILL + LAST
     air = trim(band(found("breathin", .05, .95, peak=.05), 450, 7000), .12, .1)
     put(out, air, t - .98, 0, .5)
-    y = whole("deepdum")
-    y = fx(band(y, 55, 3000), bell(900, -4, .7), shelf(1800, -6))
-    u = np.arange(len(y)) / SR
-    y = y * np.interp(u, [0, .34, .42, .55, .8, 1.02], [0, .2, .55, 1, .5, 0]).astype("f")[:, None]
-    put(out, y * .16 / (np.abs(y).max() + 1e-9), t - .345, 0, .5)
+    y = _held()[0][0]
+    u = np.arange(round(.95 * SR)) / SR
+    go = np.cumsum(2 ** ((41 - 44 - 1.1 * np.exp(-u / .07) - .9 * np.clip((u - .5) / .4, 0, 1) ** 2 + .12 * np.sin(2 * np.pi * 6.3 * u)) / 12)) + .3 * SR
+    y = np.interp(go, np.arange(len(y)), y).astype("f")
+    y = np.repeat(y[:, None], 2, 1)
+    lips = np.interp(u, [0, .12, .3, .5, .95], [0, .1, .55, .15, 0]).astype("f")[:, None]  # they hardly part, and shut again
+    y = band(y, 60, 420) * (1 - lips) + band(y, 60, 2200) * lips
+    # it catches, starts again, and there isn't the breath for it
+    y = y * np.interp(u, [0, .05, .1, .15, .3, .45, .62, .8, .95], [0, .3, .34, .12, .9, 1, .5, .14, 0]).astype("f")[:, None]
+    put(out, y * .15 / (np.abs(y).max() + 1e-9), t - .1, 0, .5)
+    rest = trim(band(found("breathin", .3, .6, peak=.02), 500, 6000)[::-1].copy(), .2, .3)  # what is left of the air goes with it
+    put(out, rest, t + .3, 0, .5)
     return out
 
 

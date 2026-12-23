@@ -36,7 +36,7 @@ def left():
 def right():
     """The other hand of it: only between the left one's notes, three and three and two."""
     def play(bar):
-        if not _in(bar, "pre1", "c1", "c2", "clouds", "c3"):
+        if not _in(bar, "pre1", "c1", "c2", "clouds", "c3", "v2") and not (_in(bar, "v1") and bar >= s.S("v1", 4)):
             return ()
         return [(q, OVER[s.bars[bar]], v, .4) for q, v in ((0, .7), (3, .6), (6, .72), (9, .5), (11, .6), (14, .66))]
     return p.mutes(s, play, 9, .8, 6)
