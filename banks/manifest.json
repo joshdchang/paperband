@@ -74,6 +74,11 @@
   "sha256": "601f41150e928e83ad5de6b5c2bc0c1e254bd5ea5d7a9bc172674c62bf3b804b",
   "size": 54991909
  },
+ "shimmer": {
+  "files": 160,
+  "sha256": "8bcfd62f11f4ad0d29e0aaaf37cb34bd9160c61678365cf7d83692a8eaafc846",
+  "size": 12992638
+ },
  "skins": {
   "files": 60,
   "sha256": "fe27279720b4c340748379d40720ec5515c25399d310165f1be7d8834c27dcea",

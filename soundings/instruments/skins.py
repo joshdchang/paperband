@@ -25,7 +25,7 @@ DRUMS = dict(  # the skin's notes: (times its lowest, how loud struck in the mid
     box=dict(note=78., bend=.05, parts=((1, 1., .35, .085), (1.47, .30, .40, .06), (1.68, .22, .34, .055), (2.6, .04, .10, .04))),
 )
 HOW = dict(  # how it is struck: (which recordings, how much of them in dB, where on the skin 0-1, how much of the skin rings in dB, how much shorter, how much higher)
-    low=("open", 0, .05, 0, 1., 1.), tone=("open", 6, .55, -3, .75, 1.), press=("press", 4, .4, -3, .45, 1.13), slap=("slap", 6, .8, -5, .5, 1.04), tap=("tap", 3, .9, -13, .5, 1.), ghost=("tap", 0, .7, -11, .5, 1.),
+    low=("open", 0, .05, 0, 1., 1.), tone=("open", 4, .55, -3, .75, 1.), press=("press", 1.5, .4, -3, .45, 1.13), slap=("slap", 3, .7, -4, .5, 1.04), tap=("tap", 3, .9, -13, .5, 1.), ghost=("tap", 0, .7, -11, .5, 1.),
 )
 STEM = dict(low="kick", tone="toms", press="toms", slap="snare", tap="toms", ghost="toms", stomp="foot", tamb="shakes")
 STEMS = ("kick", "snare", "toms", "foot", "shakes")
@@ -66,7 +66,7 @@ def hand(drum, kind, v, rng, last, note):
         x = np.pad(x, (0, SR - len(x)))
         y = y + g * x
     y = tilt(y, rng.normal(0, 1.2) + 5 * (v - .7), 900)
-    return lowpass(y, 4200, 1) if drum == "frame" else y
+    return lowpass(y, 4200 if drum == "frame" else 3200 + 4500 * v ** 2, 1)  # a palm on wood is bright only when it means it: always bright was "hard and papery"
 
 
 @instrument("hand_drum", struck=(*HOW, "stomp", "tamb"))
@@ -114,7 +114,8 @@ def one_foot(events, n, rng):
         last = row
         y, lead = _one(row["file"], 2 ** (rng.normal(-3, .6) / 12))
         board = np.sin(2 * np.pi * np.cumsum(58 * (1 + .5 * np.exp(-t / .012))) / SR) * np.exp(-t / .07) * (1 - np.exp(-t / .004))
-        add(out, np.repeat(lowpass(y, 1500 + 2500 * v, 1)[:, None], 2, 1), when - lead, .035 * db(20 * np.log10(max(.05, v))))
+        y = lowpass(y, 500 + 500 * v, 2) * np.exp(-np.maximum(0, np.arange(len(y)) / SR - lead - .06) / .05).astype("f")  # the sole's scrape afterwards was "somebody bumped something"
+        add(out, np.repeat(y[:, None], 2, 1), when - lead, .035 * db(20 * np.log10(max(.05, v))))
         add(out, np.repeat(board.astype("f")[:, None], 2, 1), when, .10 * db(20 * np.log10(max(.05, v))))
     return out
 
@@ -135,13 +136,20 @@ def carry(s, play_, seed=5, drum="frame", busy=.35, foot=.6, jingle=0., tune=Non
         b = max(i for i in range(s.total) if s.at(i) <= t + .06)
         bars.setdefault(b, []).append((round((t - s.at(b)) / (s.at(b, 1) - s.at(b)) * 4), k, v))
     firsts = [s.at(b) for b in range(s.total)]
-    ev = [(t, "low", v, 0., 1.5 if min(abs(t - a) for a in firsts) < .05 else 1.) if k == "kick" else (t, "slap", v) for t, k, v in said if k in ("kick", "snare", "crack")]
+    waver = rng.lognormal(0, .13, s.total + 1)
+
+    def leans(t):  # the weaker hand has the first of a bar's two slaps, and every fourth bar holds back
+        b = max(i for i in range(s.total) if s.at(i) <= t + .06)
+        return waver[b] * (.66 if t < s.at(b, s.meter(b) / 2) else .95) * (.8 if b % 4 == 2 else 1)
+
+    ev = [(t, "low", v, 0., 1.5 if min(abs(t - a) for a in firsts) < .05 else 1.) if k == "kick" else (t, "slap", v * leans(t)) for t, k, v in said if k in ("kick", "snare", "crack")]
     figure, drift, hards = {}, 0., {b: max(v for *_, v in has) for b, has in bars.items()}
     for b in bars:  # into something bigger: two fingers, the second firmer, and then a first beat with everything in it
         if b and hards[b] > 1.15 * hards.get(b - 1, 0):
             e = (s.at(b) - s.at(b - 1, s.meter(b - 1) - 1)) / 4
             ev = [x if abs(x[0] - s.at(b)) > .05 or x[1] != "low" else (x[0], "low", 1., 0., 1.9) for x in ev if not s.at(b) - 2.4 * e < x[0] < s.at(b) - .5 * e]
             ev += [(s.at(b) - 2 * e, "tone", .4 * hards[b]), (s.at(b) - e + .008, "tone", .62 * hards[b])]
+    top = max(hards.values(), default=1)
     for b, has in sorted(bars.items()):
         hard = max(v for *_, v in has)
         if len(has) < 2:
@@ -154,7 +162,7 @@ def carry(s, play_, seed=5, drum="frame", busy=.35, foot=.6, jingle=0., tune=Non
                 continue
             drift = .8 * drift + rng.normal(0, .0025)
             late = (.006 + .012 * loose) * (q % 2) + drift + rng.normal(0, .003)
-            kind = "ghost" if q % 2 else "tone" if q in (2, 6, 10, 14) and hard > .6 else "tap"
+            kind = "ghost" if q % 2 else "low" if q == 10 and hard > .75 * top and b % 2 else "tone" if q in (2, 6, 10, 14) and hard > .6 else "tap"
             ev.append((s.at(b, q / 4) + late, kind, float(np.clip(v * hard * rng.lognormal(0, .16), .05, .8))))
         if foot:
             ev += [(s.at(b, q) + rng.normal(0, .004), "stomp", foot * hard * (1 if q == 0 else .8)) for q in (0, 2)]

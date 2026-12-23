@@ -145,6 +145,7 @@ used in `NOTES.md`.
 | **Breath on a voice** that follows its notes, over 3 kHz only: any lower and it was heard as a growl | `voice.airy.breath(y, seed, lift, soft, low=3000)` | ours |
 | The older electric guitar, and a picked bass, with amplifiers | `electric.strings` then `electric.amp` (also inside `ensemble.ring`, `mutes`, `chime`); for songs already made with it | CC0 |
 | **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
+| **Something small and bright that lifts a chorus**: a hammered dulcimer first, then an autoharp or a celesta. Never alone, never in an opening | `shimmer.joins("dulcimer", s, range(first_bar, last_bar + 1))` from `soundings.instruments.shimmer`, in the mix on a bus of its own under the guitars; or `instruments.play("autoharp" / "dulcimer" / "celesta" / "kalimba", ...)` | ours; autoharp and kalimba from CC0 strings and tongues |
 | **The acoustic, strummed** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
 | **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
 | Clean electric gliding between long notes | `acoustic.glide` | CC0 |
@@ -295,6 +296,14 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
 
+### What joins a chorus over the guitars
+
+Blind listens on 23 Dec 2026, chorus with it against without, at equal loudness.
+
+- **The one nobody names is the one that works.** A hammered dulcimer going up through the chord in eighths, everything ringing into everything else, 5 to 7 dB below where it is plainly heard: bigger 8 to 6.5 and rather stay 8.5 and 8 to 7, twice, and both listeners took it for the guitars opening out. A celesta did the same, less. Both together did no more than the dulcimer.
+- **An autoharp is one broad stroke, then brushing.** Strummed hard in every bar it made the biggest chorus (8.5) and lost some of the wish to stay. A full stroke where each half begins, and light ones between, was bigger (8 to 8.5, to 6.5) and more wanted (8 to 8.2, to 7 to 7.8) for three listeners. It is heard as a second guitar; its edge is the thing to watch, so keep it under them.
+- **A kalimba with a rhythm of its own is another tune.** Twice last: "a bit cute", "a little pop ornament", "almost music-box-like". On the beat and low under the dulcimer it does no harm, and nothing shows it does any good.
+
 ### Keys that carry the tune
 
 One tune with words, over the same band (`songs/the-same-tune`), some ten blind listens on 23 Dec 2026. Measured and heard by a listening model, not by us.
@@ -324,6 +333,17 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
 - **A soft low piano is dark, and that is right.** Between 1 and 2 kHz real soft notes at that pitch lie 26 to 43 dB under the whole, ours 28. Don't chase the brightness of a voice with it.
 - **Brightness doesn't rescue a piano.** 3 dB more over 1.5 kHz changed nothing a listener could hear; struck harder as well, it was "played out", "a demonstration of the tune".
 
+### Hands in place of a kit
+
+Blind listens on 23 Dec 2026, in `songs/the-same-tune` with nothing else changed.
+
+- **The box moved all four listeners more than the kit** (8 to 6.5), and three of the four would rather stay in it (8 to 8.5, to 6.5 to 7; the other had the kit first, 8.5 to 8). It carries a chorus. The frame drum sounds most like somebody's hands (8.5) and pulls the ear towards itself: a verse, a bare song.
+- **Fewer small strokes, not more**, and no tambourine as a habit: with both, "scattered", "a metal kang". The hands lead on the off-beat eighths; one or two sixteenths belong to a song's figure and stay in the same place for eight bars.
+- **A recording for the hand, arithmetic for the skin.** What is under 150 Hz is made, so it can bend, be leaned on and have the weight of a kick (60 to 200 Hz stood 1.2 dB higher than with the kit); the knock, the flesh and the wood are real.
+- **A slap is dark unless it is meant.** Equally strong and bright on every backbeat it was "hard and papery". The first of a bar's two is a third weaker, every fourth bar holds back, and the palm's brightness goes with how hard it lands.
+- **A boot's scrape is somebody bumping something.** Of a stomp keep what is under 800 Hz and the first tenth of a second.
+- **Into something bigger**, two fingers, the second firmer, then a first beat that rings half as long again.
+
 ### Blown instruments that carry the tune
 
 The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", s, TUNE)`; `instruments.play("flute", notes, seconds)` for notes without words. The sound is `instruments/tube.py`, the player `instruments/blown.py`.
@@ -332,15 +352,6 @@ The same tune, some twenty-five blind listens on 23 Dec 2026. `sung_by("flute", 
   one breath is then built along the whole line. A slur has no beginning in it at all: the pitch goes over in 8 to 28 ms and the breath dips 1 to 7 dB. A soft tongue dips 8 to 20 dB, a hard one 15 to 33 (measured on real players' phrases).
 - **Loud is brighter, not only louder**, overtone by overtone, from the same note played soft, plain and loud. What is left over once the overtones are taken out is 29 to 40 dB down: breath is a little, close to the note, never a hiss over the top.
 - **A low flute is the best singer of them**: alto flute mostly, some of the bass one's body, 9 / 7 / 9 in the band. Rounder won over airier: with more air and less body it was "hollow and windy".
-### Hands in place of a kit
-
-Three blind listens on 23 Dec 2026, in `songs/the-same-tune` with nothing else changed.
-
-- **The box beat the kit twice** on what moves you, what sounds like people, and what they would stay in (8 / 8 / 8.5 to 6.5 / 7 / 7). It carries a chorus. The frame drum sounds most like somebody's hands (8.5) and pulls the ear towards itself: a verse, a bare song.
-- **Fewer small strokes, not more**, and no tambourine as a habit: with both, "scattered", "a metal kang". The hands lead on the off-beat eighths; one or two sixteenths belong to a song's figure and stay in the same place for eight bars.
-- **A recording for the hand, arithmetic for the skin.** What is under 150 Hz is made, so it can bend, be leaned on and have the weight of a kick (60 to 200 Hz stood 1.2 dB higher than with the kit); the knock, the flesh and the wood are real.
-- **Into something bigger**, two fingers, the second firmer, then a first beat that rings half as long again.
-
 - **Easing off above, leaning in below.** Played evenly, high notes are whistles and low ones vanish. He blows softer above the middle of the tune's range and harder under it.
 - **A trumpet wants a felt over it and must never be blown to where it rings.** Take 4 dB off at 1200 Hz and 9 at 3000 and let loud be only a little brighter: 8.5 / 7 / 8.5, where the open one had 7 / 6 / 6.5 ("a hotel lounge", "announcing").
   An octave lower it is "a slightly comic trombone"; all horn, "a keyboard". Air before and round the note helped a little more.

@@ -26,7 +26,7 @@ from typing import Callable, NamedTuple
 from .. import SR, ledger
 from ..sound import both, silence
 
-HOMES = "keys small_kit big_kit reeds felt piano tonewheel wurlitzer strips blown horns harp bassist synth drummer skins bowed marching bells trapdoor guitar.electric guitar.clean guitar.driven guitar.folk guitar.pedalsteel musicbox".split()  # looked through in this order the first time a name is asked for
+HOMES = "keys small_kit big_kit reeds felt piano tonewheel wurlitzer strips blown horns harp bassist synth drummer skins shimmer bowed marching bells trapdoor guitar.electric guitar.clean guitar.driven guitar.folk guitar.pedalsteel musicbox".split()  # looked through in this order the first time a name is asked for
 KNOWN = {}
 
 
