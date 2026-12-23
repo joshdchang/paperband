@@ -16,6 +16,8 @@ Josh's songs, written as code. Read `skills/make-song/SKILL.md` before touching 
 
 - The voice is a stand-in that hums the vowels. Never a recording of a real singer.
 - Reference recordings are measured, never sampled. They live in `private/`, which git ignores. Never commit audio.
+- Recreating the sound of an instrument from songs is the work, not a risk to be careful about: listen to several, measure how it is struck, blown and mixed, and build our own. Josh, 23 Dec 2026: "It's not copyright
+  infringement to listen to the sounds of an instrument in a song and try to recreate it on your own. That is what we are doing here. We are taking multiple songs as reference here." When free recordings sound fake, build it this way before leaving it out.
 - Only sounds free for commercial use go in a song; each has a line in the song's `found/SOURCES.*` or `banks/README.md`.
 - One copy of every tool. If a song needs a better one, improve it in `soundings/` and re-render the songs that use it
   (`songs/stay-till-the-static-recut` at least) to show nothing else moved.
