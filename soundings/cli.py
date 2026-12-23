@@ -59,7 +59,7 @@ measure
 ask a listener: each of these makes unnamed clips and a brief for somebody who can hear (listen/blind.py)
   blind [OTHER.mp3 ...]          the whole song, in pieces, among pieces of others
   ends A.mp3 B.mp3 ..            only how each song begins and how it ends: which stops you, which would you skip, which two are the same trick
-  audition FROM LONG A B ..      the same passage of several versions, evened, one of them twice, for ranking; "audition playing FROM .." when nobody sings, "singing" for a man alone, "finished" for how his voice is finished
+  audition FROM LONG A B ..      the same passage of several versions, evened, each of them twice, for ranking; "audition playing FROM .." when nobody sings, "singing" for a man alone, "finished" for how his voice is finished
   players A B ..                 one passage each: what is every instrument, is a person playing it, what gives it away
   flaws FROM TO FILE             one voice alone: every place it drops out, crackles or sounds processed
   point "WORD" FROM LONG FOLDER  he said a word about the sound: which player is it? the passage whole, and every stem in FOLDER alone

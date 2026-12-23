@@ -64,10 +64,16 @@ soundings try softer                  # a copy of the song in tries/softer; the 
 soundings audition 11 24 build/print/SLUG.wav tries/softer/build/print/SLUG.wav tries/darker/build/print/SLUG.wav
 ```
 
-From second 11, 24 seconds long, two to six versions. One is always in there
-twice. If the listener puts those two far apart, or describes them differently,
-its ranking is a guess and you learned nothing. Make the versions properly
-different: small changes come back as "the same".
+From second 11, 24 seconds long, two to six versions. Each is in there twice,
+the second time round in the opposite order, because **what plays first has an
+advantage**: on the ending of Put Your Ear On It (23 Dec 2026) six listeners
+split three and three, and all six preferred whichever came first, by a point or
+so. A version's place is the middle of its two. If its two copies land as far
+apart as the versions do, you learned nothing. Until that day only one version
+was doubled and the order was simply shuffled, so an older win of a point or
+less, from one listener, may have been the order. Make the versions properly
+different: small changes come back as "the same". When it stays a tie, decide on
+what listeners said about that passage inside the whole song.
 
 For an instrument, `soundings players a.wav b.wav ..` sends different short pieces and asks of every
 instrument in them: what is it, is a person playing it, what gives it away? Read a score beside the ones it gives the rest of the

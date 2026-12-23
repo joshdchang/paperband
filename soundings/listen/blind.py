@@ -2,7 +2,7 @@
 
 soundings blind [other.mp3 ...]                    all of this song in 29-second pieces, three pieces of each other song, neutral names
 soundings ends a.mp3 b.mp3 ...                     only how each song begins and how it ends: which stops you, which would you skip, and which two are the same trick?
-soundings audition FROM LONG a.wav b.wav ...       the same passage of several versions, evened in loudness, one of them hidden twice
+soundings audition FROM LONG a.wav b.wav ...       the same passage of several versions, evened in loudness, each one hidden twice
 soundings audition playing FROM LONG a.wav ...     the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
 soundings audition singing FROM LONG a.wav ...     the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
 soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
@@ -241,16 +241,23 @@ def blind(others):
     finish(d, key, FULL.format(files=listed(d)))
 
 
+def there_and_back(n):
+    """The order n versions are played in: each one twice, the second time round backwards. Whatever plays first has an advantage, and so everybody's two places come to the same."""
+    out = random.sample(range(n), n)
+    return out + out[::-1]
+
+
+TWICE = "each version is there twice, as late the second time as it was early the first. Its place is the middle of its two. If a version's two are as far apart as two versions are, the listener heard the order and not the music: call it a tie"
+
+
 def audition(a, long, paths, brief=None):
     assert len(paths) > 1, "give at least two versions"
     a, long, d = float(a), min(float(long), LONG), place()
-    takes = [*paths, random.choice(paths)]
-    order = random.sample(range(len(takes)), len(takes))
     key = []
-    for letter, i in zip("abcdefghijklmnop", order):
-        write(d / f"{letter}.wav", even(hear(takes[i])[int(a * SR): int((a + long) * SR)]))
-        key.append(f"{letter} = {takes[i]}")
-    key.append("one version is there twice: if the listener ranks those two far apart, its ranking is noise")
+    for letter, i in zip("abcdefghijklmnopqrstuvwxyz", there_and_back(len(paths))):
+        write(d / f"{letter}.wav", even(hear(paths[i])[int(a * SR): int((a + long) * SR)]))
+        key.append(f"{letter} = {paths[i]}")
+    key.append(TWICE)
     finish(d, key, (brief or PICK).format(files=listed(d)))
 
 
@@ -283,12 +290,11 @@ def ends(paths, long=24):
 
 
 def hooks(paths):
-    """Which one is still in your head. One of them is there twice. The hooks file says who is singing to whom, in one line: scene She is on a pier, shouting to ..."""
+    """Which one is still in your head. Each of them is there twice. The hooks file says who is singing to whom, in one line: scene She is on a pier, shouting to ..."""
     from song.score import CHORDS
 
     from ..hooks import page
-    d, takes = place(), [*paths, random.choice(paths)]
-    order = random.sample(range(len(takes)), len(takes))
+    d = place()
     said, key = {}, []
     text = next((a for a in sys.argv[1:] if a.endswith(".txt")), "song/hooks.txt")
     scene = next((r[6:].strip() for r in Path(text).read_text().splitlines() if r.startswith("scene ")), "")
@@ -297,11 +303,11 @@ def hooks(paths):
     for k, r in page(text, CHORDS).tune:
         said.setdefault(k, []).append(" ".join(w.strip("*^!<_\\/=") for *_, w, _ in r if w != "~").lower())
     lines = []
-    for letter, i in zip("abcdefghijklmnopqrstuvwxyz", order):
-        write(d / f"{letter}.wav", even(hear(takes[i])))
-        key.append(f"{letter} = {Path(takes[i]).stem}")
-        lines.append(f"{letter}: {' / '.join(said[Path(takes[i]).stem])}")
-    key.append("one is there twice: if the listener ranks those two far apart, its ranking is noise")
+    for letter, i in zip("abcdefghijklmnopqrstuvwxyz", there_and_back(len(paths))):
+        write(d / f"{letter}.wav", even(hear(paths[i])))
+        key.append(f"{letter} = {Path(paths[i]).stem}")
+        lines.append(f"{letter}: {' / '.join(said[Path(paths[i]).stem])}")
+    key.append(TWICE)
     finish(d, key, HOOK.format(files=listed(d), scene=scene, words="\n".join(lines)))
 
 

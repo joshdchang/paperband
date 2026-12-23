@@ -9,12 +9,12 @@ HOOK = ["Lie down.", "Put your ear on it.", "Lie down.", "Put your ear on it.", 
 TEXT = dict(
     v1=["Stay ten feet off me.", "It is-n't that.", "Two of us stand-ing is one too man-y.", "Walk like you've al-read-y left.", "There's a horse on the bot-tom", "still stand-ing up.", "No-bod-y's on it.", "I'd say."],
     pre1=["That's the good noise.", "Take your hat off."], h1=HOOK,
-    v2=["Say some-thing hea-vy.", "See if it minds.", "I-da drove a pi-an-o o-ver.", "It hard-ly cleared its throat.", "You're hold-ing your breath.", "That's its job.", "Don't thank it.", "It'll ask what for."], h2=HOOK,
+    v2=["Say some-thing hea-vy.", "See if it minds.", "I-da drove a pi-an-o o-ver.", "It hard-ly raised its voice.", "You're hold-ing your breath.", "That's its job.", "Don't thank it.", "It'll ask what for."], h2=HOOK,
     bridge=["Near-er.", "You're al-lowed now.", "Ly-ing down we hard-ly weigh.", "It can't tell which is which of us.", "Don't you tell it."],
     h3=HOOK[:4] + HOOK[:3] + ["I on-ly sing", "when I'm hold-ing."], end=["When did you last hear it?", "Say some-thing"])
 MOMENTS = [("ice", 0, 3, "A crack runs the whole width of the lake, from one ear to the other, and the far shore gives it back."), ("cabin", 0, 0, "The cracks turn out to be in time. The guitar was waiting for them."),
            ("pre1", 0, 0, "It cracks right under them, and he says what it was as if it were the weather."), ("h1", 6, 2, "He says it only sings when it's holding. Everything stops, and the lake answers."), ("h2", 6, 2, "He says it again, low, and it doesn't."),
-           ("bridge", 0, 0, "Lying flat is the only way two people can be near each other out there."), ("h3", 9, 0, "It isn't about the ice any more."), ("h3", 12, 0, "He has stopped. The other one tells him what he told them."), ("end", 5, 2, "The guitar leaves the same hole it left at the start. Nothing falls into it.")]
+           ("bridge", 0, 0, "Lying flat is the only way two people can be near each other out there."), ("h3", 9, 0, "It isn't about the ice any more."), ("h3", 12, 0, "He has said it. The lake answers, for the last time."), ("end", 5, 2, "The guitar leaves the same hole it left at the start. Nothing falls into it.")]
 LOOK = dict(ground="#070b10", line="#22303b", dim="#8497a3", text="#d7e3ea", bright="#ffffff", light="#cfeaff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
 
 

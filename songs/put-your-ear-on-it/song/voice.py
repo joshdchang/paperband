@@ -24,8 +24,9 @@ class Person(Gestures):
     WAYS = dict(straight=.54, scoop=.06, lean=.26, breath=.14)
 
     def perform(self, lines, begin, seconds, seed, late=0.0, **rules):
-        b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3, much=.55))  # the vowels have to be told apart
-        rng = np.random.default_rng(seed + 77 + int(begin))
+        seed += int(begin) + (6 if begin > s.at(s.S("end")) else 0)  # the last chorus lost six seconds, and he says the end as he said it before
+        b = super().perform(lines, begin, seconds, seed, late, **rules | dict(mouth=1.3, much=.55))  # the vowels have to be told apart
+        rng = np.random.default_rng(seed + 77)
         t = np.arange(len(b.pitch)) / RATE + begin - late
         f, e, lips, shape, airy = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.shape.copy(), b.airy.copy()
         up = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
@@ -73,17 +74,33 @@ class Person(Gestures):
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 
 
-WHO = "tenor"
+SAME = dict(vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
 
 
-def lead(who=WHO):
+# the breath before a line, by its place in the section: some smaller, some not there. All of them, evenly, were "separate little inhalations inserted between phrases"
+HUSH = dict(v2={1: -5, 2: -10, 3: -40, 4: -40, 5: -8, 6: -12, 7: -40}, h2={4: -4, 5: -6, 6: -12}, bridge={3: -12, 4: -40})
+
+
+def lead():
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    return sung_by(who, s, TUNE, HOW, gestures=Person, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, seeds=dict(end=2))
+    y = sung_by("tenor", s, TUNE, HOW, gestures=Person, seeds=dict(end=2), **SAME)
+    t, db = np.arange(s.N) / SR, np.zeros(s.N)
+    for name, rows in HUSH.items():
+        lines = [r for k, r in TUNE if k == name]
+        for j, less in rows.items():
+            over = lines[j - 1][-1][0] + lines[j - 1][-1][2]
+            a, z = max(over + min(.18, .2 * (lines[j][0][0] - over)), lines[j][0][0] - .8), lines[j][0][0] - .1  # not the end of the last word, nor the first consonant of the next
+            db += less * np.clip((t - a) / .05, 0, 1) * np.clip((z - t) / .04, 0, 1)
+    for name, early, long in (("h2", -.05, .12), ("h3", .7, .95)):  # "holding": the go is cut a third of a second after its last note, and what hung on till then was a thin whistle, and then hiss. The last one he lets go of slowly
+        end = [r for k, r in TUNE if k == name][-1][-1]
+        x = np.clip((t - end[0] - end[2] + early) / long, 0, 1)
+        db += -60 * x ** 2 * (t < end[0] + end[2] + 1)
+    return y * (10 ** (db / 20)).astype("f")[:, None]
 
 
 def hummed():
     """The same without words, for whoever is going to sing it: soundings mix hum."""
-    return lead("hum")
+    return sung_by("hum", s, TUNE, HOW, gestures=Person, **SAME)
 
 
 def two(size=1.09):
