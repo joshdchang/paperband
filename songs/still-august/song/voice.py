@@ -34,7 +34,7 @@ def steel(rows, up=0, seed=12):
     for r in rows:
         for j, (t, p, d, w, lean) in enumerate(r):
             pulled = w == "au" and t > s.at(s.S("c3")) or w.startswith("~") and j and abs(p - r[j - 1][1]) <= 3
-            notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (rng.uniform(.78, .92) if lean and d > .5 else rng.uniform(.55, .7) if lean else rng.uniform(.28, .42)), *(("pull",) if pulled else ())))
+            notes.append((t, p + up, d + (.03 if j + 1 < len(r) else .25), (rng.uniform(.78, .92) if lean and d > .5 else rng.uniform(.55, .7) if lean else rng.uniform(.4, .5)), *(("pull",) if pulled else ())))
     return instruments.play("pedal_steel", notes, T, seed, rock=.1, slow=.2, hide=.45, bright=.65, wet=.3, far=.12)
 
 
@@ -52,13 +52,13 @@ def only(y, rows):
     return y * np.interp(np.arange(s.N) / 480, np.arange(len(g)), g).astype("f")[:, None]
 
 
-def means(rows):
+def means(rows, small=-4.5):
     """What the line is about stands out and the words round it nearly disappear: a listener heard every note as important as the last."""
     t, g = np.arange(s.N // 240 + 2) / 200, np.zeros(s.N // 240 + 2)
     for r in rows:
         big = max((j for j, q in enumerate(r) if q[4]), key=lambda j: r[j][2] + .05 * r[j][1], default=0)
         for j, (at, p, d, w, lean) in enumerate(r):
-            g[(t >= at - .02) & (t < (r[j + 1][0] - .02 if j + 1 < len(r) else at + d + .8))] = 2.5 if j == big else 0 if lean else -4.5
+            g[(t >= at - .02) & (t < (r[j + 1][0] - .02 if j + 1 < len(r) else at + d + .8))] = 2.5 if j == big else 0 if lean else small
     k = np.hanning(9)
     return db(np.interp(np.arange(s.N) / SR, t, np.convolve(g, k / k.sum(), "same"))).astype("f")[:, None]
 
@@ -95,7 +95,7 @@ def lead():
     y += loud(near(only(keys(talk, 0, 6, hard=.45), talk)), -32)
     c = loud(near(steel(call)), -20) + loud(near(only(keys(call, 0, 6, hard=.5), call)), -29)
     y += only(c, call)
-    y = fx(y * means(talk + call), comp(-14, 2, 12, 140))
+    y = fx(y * means(talk) * means(call, -1.5), comp(-14, 2, 12, 140))
     return y + .08 * room(band(y, 200, 5000), .5, .5, 4500)
 
 
