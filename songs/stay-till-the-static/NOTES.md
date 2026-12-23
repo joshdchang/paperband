@@ -154,3 +154,6 @@ So his own voice is the lead, off the microphone, with no hiss reduction and eve
 went over from the model to him and back. A word now lasts as long as there is a voice (`himself.let_go`), and one line goes out while the next comes in (`himself.within`).
 Another fault of the first pass: he sings straight through from the line before, and the reader took those words for the line's own ("stay" two seconds long). Every try is cut to its own line now (`himself.only`).
 
+**He heard the mended one, 23 Dec 2026:** "In the recording, I kind of sing the 1st note, brushed and don't have the right emphasis on things. And I don't really have like, I think we can just, Somehow through some
+creative technique. It's okay if something a little processed. Make it sound super duper pretty. Um. And also, I think there's probably some computational stuff we can do to make it sound more natural. Well, also maybe
+reducing some of like the breathing and hissing noises." ("brushed" is rushed, by speech to text.) So: his timing and his weight can be changed, prettiness comes before being untouched, and less breath and hiss.
