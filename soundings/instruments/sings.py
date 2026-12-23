@@ -37,7 +37,7 @@ class Word(NamedTuple):
     lean: bool  # the page has it in capitals: this is what the line is about
     more: bool  # not a new word: the same vowel going on to another note
     early: float  # seconds the consonant comes before the vowel, which is what is on the beat
-    shut: float  # how far the breath closes before it, 0-1: hardly for a vowel (.18) or an l (.38), nearly all of it for a t (.94)
+    shut: float  # how OPEN the breath stays before it, whatever its name says: .82 for a vowel, .62 for an l, .06 for a t; 0 when it is `more`. 1 - shut is how far it closes
     lips: float  # how much it hums on its way in: an m, an n
     hums: bool  # it ends through the nose, and may ring on
     stops: bool  # it ends on a p, a t, an s: cut, not faded
@@ -73,9 +73,9 @@ def words(rows, hard=.6, late=0.0, up=0, touch=lambda line: 1.0):
         line = []
         for i, (at, key, long, w, lean) in enumerate(row):
             more = mouth.word(w) in ("~", "")
-            early, open_, lips = (0, 1.0, 0) if more else mouth.start(w)
+            early, shut, lips = (0, 0.0, 0) if more else mouth.start(w)
             after = row[i + 1][0] if i + 1 < len(row) else rows[j + 1][0][0] if j + 1 < len(rows) else at + long + 9
-            line.append(Word(at + late, key + up, long, float(np.clip(hard * (1.25 if lean else .8) * touch(j), .05, 1)), mouth.word(w), bool(lean), more, abs(early) / 1000, 1 - float(open_), float(lips),
+            line.append(Word(at + late, key + up, long, float(np.clip(hard * (1.25 if lean else .8) * touch(j), .05, 1)), mouth.word(w), bool(lean), more, abs(early) / 1000, float(shut), float(lips),
                              mouth.hums(w), mouth.shuts(w), max(0.0, after - at - long)))
         out.append(line)
     return out
