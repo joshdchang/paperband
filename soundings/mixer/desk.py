@@ -52,7 +52,7 @@ class Desk(Console):
         faint: buses that are not gone where they are left out, but 40 dB under the singer: the air of the room they stand in.
         A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
         asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
-        parts: {stem: sound}, for a mix whose stems are not files. tone: {stem: a function that shapes it}. pan: {stem: -1 to 1, or [(bar, where)] for one that walks}.
+        parts: {stem: sound}, for a mix whose stems are not files. tone: {stem: a function that shapes it}; one for hummed is used instead of the lead's in soundings mix hum. pan: {stem: -1 to 1, or [(bar, where)] for one that walks}.
         yields: {stem: dB it gives up while somebody sings}. sides: how much of that it gives up at the edges, where the singer is not standing; 1 is as much as in the middle,
         .3 leaves guitars wide and loud around the voice. wide: {stem: dB} lifts what a stem has at the edges, which makes a song bigger without burying anybody. stops: [(bar, beat, beats of nothing)]. loud: the section the stems are evened out in.
         wide_from: the lowest Hz that is lifted at the edges. Records are wide from 125 Hz up.
@@ -69,6 +69,7 @@ class Desk(Console):
             plan = {b: {k: v for k, v in row.items() if k in score.form} for b, row in plan.items()}
             stops = [r for r in stops if any(a <= r[0] < a + n for a, n in score.form.values())]
         super().__init__(score, STEP)
+        self.hum = "hum" in sys.argv[1:]  # soundings mix hum: the player called hummed, where the lead stands
         self.part, self.memory, self.parts = part, BUILD / "held.json", parts
         self.bus, self.plan, self.lead = bus, plan, lead
         self.sing, self.fade, self.tone, self.pan = sing or {}, fade or {}, tone or {}, pan or {}
@@ -90,8 +91,10 @@ class Desk(Console):
 
     # a stem on its way in
     def load(self, name):
-        y = self.parts[name] if self.parts else load(name, getattr(self.score, "whole", self.score), self.skip, self.N)
-        y = self.tone[name](y) if name in self.tone else y.copy() if self.parts else y
+        who = "hummed" if self.hum and name == self.lead else name
+        y = self.parts[who] if self.parts else load(who, getattr(self.score, "whole", self.score), self.skip, self.N)
+        tone = self.tone.get(who, self.tone.get(name))
+        y = tone(y) if tone else y.copy() if self.parts else y
         if name in self.lifts:
             y = y * self.curve(db(self.by_bar(self.lifts[name])))
         where = self.pan.get(name, 0)
@@ -225,10 +228,11 @@ class Desk(Console):
 
     def out(self, slug, title, whole=None, bare=None):
         """The whole of a mix: levels, the finished file, what the checks need, and a report. With final (or bare=True), also the band without the singers.
-        whole: a function that adds everybody up but those it is given, and finishes it, for a song with a last step of its own. soundings mix pre..chorus makes those sections only."""
+        whole: a function that adds everybody up but those it is given, and finishes it, for a song with a last step of its own. soundings mix pre..chorus makes those sections only, hum the one to sing over, and quick leaves out the figures."""
         whole = whole or (lambda leave: self.master(self.total(leave)))
         self.build()
-        part = "-part-" + self.part.split("..")[0] if self.part else ""
+        part = "-hummed" * self.hum + ("-part-" + self.part.split("..")[0] if self.part else "")
+        figures = "quick" not in sys.argv[1:]
 
         def write(name, leave, called):
             y = whole(leave)
@@ -238,9 +242,10 @@ class Desk(Console):
             full = crew.submit(write, slug + part, (), title)
             rest = crew.submit(write, slug + "-band-only" + part, self.voices, title + " (band only)") if (self.final() if bare is None else bare) else None
             y = full.result()
-            if not part:
+            if figures and not self.part:
                 self.note_form()
-            self.report(y)
+            if figures:
+                self.report(y)
             if rest:
                 rest.result()
         return y

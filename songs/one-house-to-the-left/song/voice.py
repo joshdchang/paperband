@@ -1,4 +1,4 @@
-"""Who sings: one person, close, who starts by telling you and ends by shouting it down the street. He is made up, and has the words (lead); hum() is the same without them, for whoever sings it.
+"""Who sings: one person, close, who starts by telling you and ends by shouting it down the street. He is made up, and has the words (lead); hummed() is the same without them, for whoever sings it.
 
 The hum is mostly a hum, low and dark, with a mouth in front of it that says which vowel: the way it is in Stay Till the Static, which every listener here believed sooner than ours. High, ours was an owl; an octave
 under that and pushed, a muted trombone. No swoops: a note starts where it is."""
@@ -9,6 +9,7 @@ import numpy as np
 from soundings import SR, ledger
 from soundings.sound import band, bell, comp, fx, put, room, silence
 from soundings.voice import close, people, singer, worded
+from soundings.voice.lead import sung_by
 from soundings.voice import hum as humming
 from soundings.voice.throat import RATE, blur
 from .method import HEART
@@ -105,11 +106,11 @@ def lead(only=None):
     for k, r in TUNE:
         by.setdefault(k, []).append(r)
     rows = [(k, r) for k, rr in by.items() for r in told(k, rr) if not only or k in only]
-    return worded.lead(s, rows, HOW, vary=.6, reach=.03, touch={(k, j): HARD[k][j % len(HARD[k])] for k, rr in by.items() for j in range(len(rr))}, who="tenor", sounds=SAID, begins=("unpack",), longest=44.)
+    return sung_by("tenor", s, rows, HOW, vary=.6, reach=.03, touch={(k, j): HARD[k][j % len(HARD[k])] for k, rr in by.items() for j in range(len(rr))}, sounds=SAID, begins=("unpack",), longest=44.)
 
 
-def hum():
-    """Without the words, to sing over: soundings render hum, and mix it in his place."""
+def hummed():
+    """Without the words, to sing over: soundings mix hum."""
     out, by = silence(s.N), {}
     for k, r in TUNE:
         by.setdefault(k, []).append(r)
@@ -156,4 +157,4 @@ def street():
     return people.sing(s.N, notes, people.crew([("a", "deep", 1., -.7, .4, 0), ("b", "uncle", 1., .7, .4, 0), ("c", "tenor", 1., -.45, .5, 0), ("d", "treble", 1., .5, .55, -1)]), "square", wet=-8, seed=5)
 
 
-PLAYERS = dict(lead=lead, hum=hum, other=other, shout=shout, four=street)
+PLAYERS = dict(lead=lead, hummed=hummed, other=other, shout=shout, four=street)

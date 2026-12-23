@@ -1,7 +1,4 @@
 """Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
-import sys
-from concurrent.futures import ThreadPoolExecutor
-
 import numpy as np
 
 from soundings import moves
@@ -11,9 +8,8 @@ from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-HUM = "hum" in sys.argv  # soundings mix hum: the one without words, to sing over
 BUS = dict(drums=KIT | dict(shakes=5, kick=5, clap=-2, thump=11, over=-14, hats=-90, air=-6, snare=-90), low=dict(between=0), sequence=dict(row=0, beam=0), wash=dict(pad=0), sky=dict(saws=0), glitter=dict(sparks=0), runner=dict(fingers=0), across=dict(twelve=0), strums=dict(strum=0), crying=dict(steel=0),
-           after=dict(joiners=0), other=dict(hummer=0), yard=dict(morning=0), voice={"hummed" if HUM else "lead": 0}, barn=dict(door=0, stalls=0, pump=0), roll=dict(hurry=0))
+           after=dict(joiners=0), other=dict(hummer=0), yard=dict(morning=0), voice=dict(lead=0), barn=dict(door=0, stalls=0, pump=0), roll=dict(hurry=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(floor=6, v1=3, pre1=4, c1=7, go=7, v2=3, pre2=4, c2=7.5, rise=(-5, 4), c3=8.5, sky=8, c4=8),
@@ -58,24 +54,11 @@ def treat(x, d):
             if k in x:
                 x[k] = x[k] - give * band(x[k], 900, 5000)
     if "v2" in d.score.form:
-        moves.under(x, d, (d.score.S("v2") + 5, 3.0), 7.0, top=300, open_=.4, keep=("lead", "hummed", "hummer"))
+        moves.under(x, d, (d.score.S("v2") + 5, 3.0), 7.0, top=300, open_=.4, keep=("lead", "hummer"))
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL["yields"] | dict(strum=5, row=3, steel=4, pad=3, saws=4), hall=USUAL["hall"] | dict(hummed=USUAL["hall"]["lead"], steel=.05, row=.22, stalls=.08, beam=.18, saws=.1, sparks=.2, hurry=.1), near=USUAL["near"] | dict(hummed=USUAL["near"]["lead"], stalls=.05), stops=STOPS, lead="hummed" if HUM else "lead", loud="c1", asis=("drums",), crew=("after", "other"),
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL["yields"] | dict(strum=5, row=3, steel=4, pad=3, saws=4), hall=USUAL["hall"] | dict(steel=.05, row=.22, stalls=.08, beam=.18, saws=.1, sparks=.2, hurry=.1), near=USUAL["near"] | dict(stalls=.05), stops=STOPS, loud="c1", asis=("drums",), crew=("after", "other"),
             treat=treat, throw=-17, duck=dict(low=4, sequence=3, strums=2, wash=6, sky=2), clear=dict(low=5, sky=3, wash=4, sequence=5, strums=4, runner=2, barn=2), sides=.25, wide_from=125, lifts=page.lifts() | dict(lead=[(s.S(k), -1.5) for k in ("c1", "c2")]), wide=dict(strum=6, row=5, pad=5, saws=5, sparks=4, twelve=4, joiners=4, fingers=2, stalls=3))
 
 if __name__ == "__main__":
-    SLUG += "-hummed" * HUM
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""  # soundings mix pre..chorus
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if "quick" not in sys.argv:  # soundings mix quick: only the song, not the figures
-        if not part:
-            DESK.note_form()
-        DESK.report(y)
+    DESK.out(SLUG, TITLE)

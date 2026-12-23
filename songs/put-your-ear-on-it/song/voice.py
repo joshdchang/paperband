@@ -3,8 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.voice import close, worded
+from soundings.voice import worded
 from soundings.voice.gesture import Gestures
+from soundings.voice.lead import sung_by
 from soundings.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -69,17 +70,17 @@ class Person(Gestures):
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 
 
-SAME = dict(vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
+WHO = "tenor"
 
 
-def lead():
+def lead(who=WHO):
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", seeds=dict(v2=2), **SAME)
+    return sung_by(who, s, TUNE, HOW, gestures=Person, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, seeds=dict(v2=2))
 
 
-def hum():
-    """The same without words, for whoever is going to sing it: soundings render hum, and mix it in his place."""
-    return close.lead(s, TUNE, HOW, gestures=Person(), **SAME)
+def hummed():
+    """The same without words, for whoever is going to sing it: soundings mix hum."""
+    return lead("hum")
 
 
 def two():
@@ -87,4 +88,4 @@ def two():
     return worded.others(s, page.sings("two"), "aunt", pan=.12)
 
 
-PLAYERS = dict(lead=lead, two=two)
+PLAYERS = dict(lead=lead, hummed=hummed, two=two)

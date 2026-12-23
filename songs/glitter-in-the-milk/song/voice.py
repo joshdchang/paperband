@@ -1,7 +1,8 @@
 """Who sings. The one who milks, close and dry and rather low: she talks to somebody a yard away, over machines, without stopping work. She only opens up when she asks.
 
 The other one never says a word. They hum: only in the breakdown, because she asks for it, and again under the last chorus."""
-from soundings.voice import close, worded
+from soundings.voice import close
+from soundings.voice.lead import sung_by
 
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -29,19 +30,14 @@ def said():
     return out
 
 
-def words(who, **k):
-    """Somebody made up, with the words, on the same line."""
-    return worded.lead(s, said(), HOW, vary=.5, reach=.03, touch=TOUCH | {("c2", 0): .72}, who=who, **k)
-
-
 def lead():
     """The one who milks: a man who doesn't exist, an octave under the page. The second time round, the first "was it loud" is only asked."""
-    return words("tenor")
+    return sung_by("tenor", s, said(), HOW, vary=.5, reach=.03, touch=TOUCH | {("c2", 0): .72})
 
 
 def hummed():
-    """The same line without its words: the version to sing over."""
-    return close.lead(s, TUNE, HOW, vary=.3, reach=.012, touch=TOUCH)
+    """The same line without its words: the version to sing over (soundings mix hum)."""
+    return sung_by("hum", s, TUNE, HOW, vary=.3, reach=.012, touch=TOUCH)
 
 
 def hummer():
