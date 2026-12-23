@@ -1,5 +1,7 @@
 """A small band that leaves room: a picked guitar, a strummed one when it opens up, a bass and a soft kit. Nobody plays the tune."""
-from soundings import ensemble as p
+import numpy as np
+
+from soundings import SR, ensemble as p
 from .score import SCORE as s, SHEET as page
 
 SHAPE = {"D": "xx0232", "D/F#": "2x0232", "G": "320033", "Bm": "x24432", "Em": "022000", "A": "x02220", "A/C#": "x42220", "Gm": "355333"}  # low string to high
@@ -16,12 +18,20 @@ def strum():
     return p.strum(s, SHAPE, page.strum("strum"), 0, body="wood")
 
 
+def land(y, much):
+    """The chorus's first beat, leaned on: much dB more of it, gone again by the third."""
+    t = np.arange(len(y)) / SR - s.at(s.S("lift"))
+    up = np.interp(t, [-.04, -.01, .25, 1.1], [0, much, much, 0])
+    return (y * 10 ** (up / 20)[:, None]).astype("f")
+
+
 def bass():
-    return p.bass(s, page.bass("bass"), player="fingers", kick=p.feet(s, page.drums()), sub=.3)
+    return land(p.bass(s, page.bass("bass"), player="fingers", kick=p.feet(s, page.drums()), sub=.3), 3.5)
 
 
 def drums():
-    return p.drums(s, page.drums(), kit="live", weight=6)
+    got = p.drums(s, page.drums(), kit="live", weight=6)
+    return got | dict(kick=land(got["kick"], 4))
 
 
 PLAYERS = dict(pick=pick, strum=strum, bass=bass, drums=drums)

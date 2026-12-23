@@ -7,6 +7,7 @@ soundings audition playing FROM LONG a.wav ...     the same, with nobody singing
 soundings audition singing FROM LONG a.wav ...     the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
 soundings audition telling FROM LONG a.wav ...    the same, for an instrument that has the tune in place of a singer: is somebody telling you something, is it a person, is it a film score?
 soundings audition bigger FROM LONG a.wav ...     the same, for where a chorus arrives: which is bigger, and which would you rather stay in?
+soundings audition moves FROM LONG a.wav ...      the same, for what keeps the time: which makes you move, and which sounds like people playing in a room?
 soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
 soundings players a.wav b.wav ...                  different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
 soundings flaws FROM TO a.wav                      one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
@@ -142,6 +143,20 @@ Listen once through each before you compare. Then for each one, in plain words a
 4. Is it a band in a room, or a film score, a church, a lounge, a demo? Can you still follow the tune easily? Anything harsh, glassy, muddy, wobbling or odd, with times.
 
 Then rank them twice, once by which chorus is bigger and once by which you would rather stay in, saying how sure you are of each step, and name any that sound the same to you. Last: what would you change about the one you would stay in, largest first, and exactly where?
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+MOVES = "{card}\n\n" + LISTEN + """They are the same passage of one song. Only what keeps the time may differ. An instrument has the tune; one day a man will sing it. Some versions may be identical.
+
+Listen once through each before you compare. Then for each one, in plain words and with times:
+1. What keeps the time? Name everything that is struck, shaken or stamped, and what it is struck with. If you can't tell what something is, say what it is most like.
+2. Does it make you move, 0 (not at all) to 10 (you can't sit still)? What part of you, and what does it? Where does it carry the song and where does it get in the way?
+3. Does it sound like people playing in a room, 0 (a machine, or samples) to 10 (certainly people)? What gives it away?
+4. Is there enough weight underneath, and is it warm? Anything boomy, papery, ticking, scattered, too busy or odd, with times.
+5. How much would you rather stay in it than leave, 0 to 10?
+
+Then rank them three times: which makes you move most, which sounds most like people in a room, and which you would rather stay in for a whole song. Say how sure you are of each step, and name any that sound the same to you.
+Last: what would you change about the drums of the one you would stay in, largest first, and exactly where?
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
 """
@@ -361,6 +376,6 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    asks = dict(playing=PLAYING, singing=SINGING, telling=TELLING.replace("{card}", (ROOT / "taste/card.md").read_text()), bigger=BIGGER.replace("{card}", (ROOT / "taste/card.md").read_text()), finished=FINISHED, let_out=LET_OUT)
+    asks = dict(playing=PLAYING, singing=SINGING, telling=TELLING.replace("{card}", (ROOT / "taste/card.md").read_text()), bigger=BIGGER.replace("{card}", (ROOT / "taste/card.md").read_text()), moves=MOVES.replace("{card}", (ROOT / "taste/card.md").read_text()), finished=FINISHED, let_out=LET_OUT)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), ends=lambda: ends(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
          flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()

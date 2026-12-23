@@ -47,7 +47,7 @@ What is already here to build one from: `recordings.py` finds, tunes and holds r
 | Keys and bars | `keys` (pianos, basses, rhodes, vibraphone, marimba, glockenspiel, strings, pad), `felt`, `strips` (a tape keyboard), `reeds` (harmonium, accordion), `musicbox`, `bells` |
 | Blown and bowed | `blown` (a trumpet, a flute, a clarinet and a saxophone that carry a tune with words; `tube` is what they are made of), `horns` (three players sharing chords), `marching` (single brass, and a whole drumline), `harp` (a harmonica), `bowed` (cello, violin) |
 | Strings | `guitar/`: `flattop` is the acoustic, `family` and `folk` its relatives, `electric` the pickups and amplifiers, `clean`, `pedalsteel`, `arm`, `wall`. `acoustic` is the hands. `bassist` holds the bass |
-| Drums | `small_kit`, `big_kit`, `drummer` (one person, one room), `grooves` (parts that last), `breakbeat`, `feel` |
+| Drums | `small_kit`, `big_kit`, `drummer` (one person, one room), `skins` (a frame drum or a box under two hands, and a foot, in place of a kit), `grooves` (parts that last), `breakbeat`, `feel` |
 | Machines | `synth`, `trapdoor`, `floor`, `oscillator` |
 | People | `crowd`, `hands`, `square`, `stairwell` |
 | Found sounds as instruments | `sampler`, `tape` |
