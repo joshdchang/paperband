@@ -38,7 +38,7 @@ def thumb(bar, low):
     """What the same hand does under it: the bass string, and one in the middle, quietly."""
     l = low.get(s.bars[bar], "5")
     k, i = s.section(bar)
-    if (k, i) in (("pre", 3), ("home", 7)) or (k, i) in (("v1", 1), ("v1", 5)):  # she has just said the word: the hand opens
+    if (k, i) in (("pre", 3), ("home", 3)) or (k, i) in (("v1", 1), ("v1", 5)):  # she has just said the word: the hand opens
         return [(0, 32, l, 0)]
     if k == "end" and i > 3:
         return [(0, 26, l, 0)] if i == 4 else None
@@ -71,7 +71,7 @@ def mandolin():
 def banjo():
     """Rolled softly with the flesh of the fingers, the figure and the open strings round it."""
     rows = []
-    for b in sorted(of(*BIG, "v2") - {S("go", 3), S("home", 7)}):
+    for b in sorted(of(*BIG, "v2") - {S("go", 3), S("home", 3)}):
         mine = {round(q * 4): m for bb, q, m, d, v in F if bb == b}
         ch = [m + 12 for m in sorted(s.chord(b)[1])]
         for k in range(0, 16, 1):
@@ -129,7 +129,7 @@ def held(up=0, only=None):
 
 
 def harmonium():
-    way = [(0, .35), (s.at(1), .4), (s.at(2), .85), (s.at(4), .5), (s.at(S("v1")), .4), (s.at(S("pre")), .4), (s.at(S("c1")), .85), (s.at(S("go", 2)), .8), (s.at(S("v2")), .45), (s.at(S("c2")), .85), (s.at(S("bridge")), .4), (s.at(S("bridge", 8)), .5), (s.at(S("c3")), .95), (s.at(S("home", 6)), .9), (s.at(S("end")), .35), (s.at(S("end", 2)), .7), (s.at(S("end", 4)), .5), (T, .1)]
+    way = [(0, .35), (s.at(1), .4), (s.at(2), .85), (s.at(4), .5), (s.at(S("v1")), .4), (s.at(S("pre")), .4), (s.at(S("c1")), .85), (s.at(S("go", 2)), .8), (s.at(S("v2")), .45), (s.at(S("c2")), .85), (s.at(S("bridge")), .4), (s.at(S("bridge", 8)), .5), (s.at(S("c3")), .95), (s.at(S("home", 3)), .9), (s.at(S("end")), .35), (s.at(S("end", 2)), .7), (s.at(S("end", 4)), .5), (T, .1)]
     return instruments.play("harmonium", [(s.at(b, q), m, s.long(b, q, d), v) for b, q, m, d, v in held()], T, 2, bellows=way)
 
 
@@ -184,7 +184,6 @@ def steel():
     leap(br + 7, 73, 4.0, .7, 66, 1)
     leap(br + 8, 66, 3.6, .5, 64, 1)
     leap(h, 71, 7.6, .85, 66)  # home
-    leap(h + 4, 66, 7.6, .7, 63)
     leap(end + 2, 73, 6.0, .55, 67, then=((3.4, 66),))
     leap(end + 4, 71, 9.0, .5, 66)
     return p.side(pedalsteel.play(s.N, [one, two], 5, bright=.75, rock=.12), .15)

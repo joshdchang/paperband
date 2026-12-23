@@ -1,16 +1,27 @@
 # Fire or a Fair
 
-**The idea:** the first warm night of the year in flat country, every window down, and a glow at the far end of a dead straight road. "Is that a fire or a fair?" The question is three notes going down. "Either way, drive" is the same three notes, and then a leap.
+**The idea:** the first warm night of the year in flat country, every window down, and a glow at the far end of a dead straight road. "Is that a fire or a fair?" The question is three notes and stops. "Either way, drive" is the same three notes, and then a leap.
 
 **He asked for** (23 Dec 2026, by way of the morning's brief): "They should still sound full and beautiful." Of Glitter in the Milk: "directionally better but still not inspired". Then "also i want you to make them way more folksy", and "It's also just sort of feel scattered and noisy."
 
 **References and what was measured in them:** no recording was used for this one. The mix was put beside four records he sent with `soundings records`.
 
-**What is withheld, and when it arrives:** the widest leap. "Drive" goes up to 5, then 6, then 1', and the last time to 2', over a chord that has gone dark (E minor over G). The note stays where it is and the ground moves until it belongs.
+**What is withheld, and when it arrives:** the widest leap, and home. "Drive" goes up to 5, then 6, then 1', and then 2', over a chord that has gone dark (B minor over D). It never lands on 1' over the home chord until the last chorus is over.
+
+## The whole song (23 Dec 2026, 3:08)
+
+- **The opening** is the guitar asking and people a long way off answering, with the note that hurts, four seconds in. **The ending** is the same, close to: she says "either way" and they say "drive", and it is home. So there were people. That is all the answer there is.
+- **Chorus one:** "there's NOTHING from here to there", and the band is gone for that bar. **The last chorus:** "there's SINGING", same bar, everybody in.
+- **Second verse,** half as long: "I can smell sugar. I can smell smoke." It runs straight into the chorus. **Second chorus:** the others sing her question back; new chords under each "drive".
+- **The bridge** goes to live in the chord that was dark (D major), and it is warm: "a ring of people, dark on their backs, light on their faces". The figure goes in threes that never come out even.
+- **The last chorus:** the bass walks down under a tune that stays, and somebody sings a part above hers for the first time.
+- **The key is F sharp,** a fourth under where it was written. From A4 up the hum is a flute. Her highest note is A flat 4 now, her lowest F sharp 3, so the question no longer drops under 1.
+- **Two guitars:** shapes in D with a capo on the fourth fret, the figure on the thin strings; and the twelve-string in G shapes let down a half step, an octave under it.
+- **The voice** is the one chosen blind on While It Catches (its `song/voice.py`), with no EQ at the desk.
 
 ## What decides everything
 
-- **One figure.** 3 2 1 3 2 1 and a leap, on a guitar in G shapes with a capo on the fourth fret, so that 1 and 3 are open strings. It is the opening, it runs under the verse, and in the chorus the twelve-string, mandolin, banjo and piano all play it in their own octave. It is in threes over a kick in fours: that is the banjo roll and the dance floor being the same thing.
+- **One figure.** 3 2 1 3 2 1 and a leap, on a guitar. It is the opening, it runs under the verse, and in the chorus the twelve-string, mandolin, banjo and piano all play it in their own octave. It is in threes over a kick in fours: that is the banjo roll and the dance floor being the same thing.
 - **The steel has one thing to say:** the leap. It leaves her last small note and arrives where she does.
 - Nobody plays anything that is not the figure, the leap, the chord or the kick. No found sounds, no effects, no fills but four soft notes on the floor tom.
 - The synthesiser is a held chord 11 dB down under the harmonium, from the pre-chorus on.
@@ -37,6 +48,9 @@ Every listener is a model that had `taste/card.md` in front of the brief. Nobody
 | v5 against v4, and v5 alone | umber-773, umber-702 | v5 first in both its copies. Alone 7.5, lift 7, "stays well clear of a hoedown", "it never feels scattered". The opening goes round once too often; more weight under the beat; the answering voices not noticed | Six bars before she comes in, not eight; the beat from the third bar; more low end; the answer 7 dB louder |
 | v6 alone | nettle-908 | 7.5 of 10, lift 7: "I would play this again". 0:46 to 0:51 "is genuinely beautiful". Weakest 0:20 to 0:30, the low hum: "more played than sung", "slightly hollow, synthetic". Wants the high tune sooner and more weight under the chorus | The low end is already at the top of what his records have, so it stayed. Tried the hum below |
 | v6 against a hum with the small words 4 dB down, the ends falling off and one word a line 55 ms late | cedar-992 | v6 first in both its copies, a slight preference, low confidence. Only the verse was played | **Went back to v6**, though the other measured closer to his records (8.3 dB of movement in a line, theirs 7.8 to 14.2). The trouble is the colour of the hum, not its loudness |
+| Key and guitars: B as he has it, F sharp with the guitar high, F sharp with it low; a verse into a chorus | umber-249 | High guitar first, both copies: "the delicate high notes against that low hum give the opening a lovely wistfulness". Low guitar second, B last: "the two start competing", "fluting" | F sharp, guitar high |
+| v9 (opened up) against v8 (dark), bridge into the last chorus | yarrow-291 | v9 first in both copies, moderately sure: "more emotional lift without asking the voice to push". A touch crowded | v8 had 1 to 4 kHz 16.4 dB under the whole; v9 has 12.9. Shelves on the strings and piano, soft hats and one cymbal, bass and kick down |
+| v9, the whole song | maple-664 | 7.5 of 10, lift 7, "I would play this again"; best 0:34 to 0:46, the opening and the last fifteen seconds. Worst 1:53 to 2:03, the bare low hum in the bridge ("rubbery"), and 2:46 to 2:56, "finished before it actually finishes". Second chorus "rather similar to the first" | v10: "home" halved; the others hum under the bridge and the pulse is back sooner; a part above hers in the last chorus; steel down; second verse higher; the guitars' four bars begin with nobody else in |
 
 ## Verdicts
 

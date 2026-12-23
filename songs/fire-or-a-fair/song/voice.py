@@ -78,6 +78,11 @@ def everybody():
     return close.many(s, page.sings("all"), close.CROWD, .3, 1.3)
 
 
+def high():
+    """In the last chorus somebody finds the part above hers. Nobody has had it before."""
+    return close.many(s, page.sings("high"), close.CROWD[:4:2] + close.CROWD[3:6:2], .3, 1.5)
+
+
 def people():
     """The ones at the light, a long way off: the first voices on the record, and what is there when the car gets close."""
     return close.many(s, page.sings("people"), close.CROWD, .24, 1.6)
@@ -104,4 +109,4 @@ def joiners():
     return close.joiners(s, TUNE, lambda k, j: j in lets_go.get(k, ()), 2.0)
 
 
-PLAYERS = dict(lead=lead, hummed=hummed, everybody=everybody, people=people, ask=ask, doubles=doubles, joiners=joiners)
+PLAYERS = dict(lead=lead, hummed=hummed, everybody=everybody, high=high, people=people, ask=ask, doubles=doubles, joiners=joiners)
