@@ -77,6 +77,7 @@ section short bars (`meter` 2). A list, `hill=[.45, .45, .5, .6]`, says it bar b
 | `hall=dict(lead=.2)`, `near=...` | how much of each stem goes into those two rooms |
 | `sends=dict(church=dict(lead=.3))` | any other room by name (`kitchen` `barn` `church` `stairwell`), or your own: `rooms=dict(tin=Room(seconds=.2, size=.3))` |
 | `rides=dict(strum=[(16, 0), (24, 3)])` | dB for a stem or a whole group, in straight lines between bars |
+| `faint=("low",)` | groups that stay 40 dB down where the plan leaves them out. Without it, who is left out is gone a third of a second later |
 | `loud="lift"` | the section used to even the players out, and shown in the colour line |
 | `stops=[(bar, beat, beats)]` | real silence: nothing rings through |
 | `sides=1.0` | how much guitars give way at the edges, where she isn't standing. `.25` leaves them wide and loud while the middle clears for her |

@@ -47,8 +47,9 @@ class Part:
 
 class Desk(Console):
     def __init__(self, score, bus, plan, *, sing=None, fade=None, tone=None, pan=None, yields=None, hall=None, near=None, sends=None, rooms=None, stops=(), asis=("drums", "world"),
-                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0, wide=None, wide_from=220, clear=None, lifts=None, rides=None, parts=None):
+                 lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0, wide=None, wide_from=220, clear=None, lifts=None, rides=None, parts=None, faint=()):
         """bus: {bus: {stem: dB against its neighbours}}. plan: {bus: {section: dB against the singer, or (start, end)}}; a section left out is GONE.
+        faint: buses that are not gone where they are left out, but 40 dB under the singer: the air of the room they stand in.
         A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
         asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
         parts: {stem: sound}, for a mix whose stems are not files. tone: {stem: a function that shapes it}. pan: {stem: -1 to 1, or [(bar, where)] for one that walks}.
@@ -83,6 +84,7 @@ class Desk(Console):
         assert not (odd := set(self.sends) - set(self.rooms)), f"no room called {' '.join(odd)}: there are {', '.join(self.rooms)}"
         self.sides, self.wide, self.wide_from, self.clear, self.lifts, self.rides = sides, wide or {}, wide_from, clear or {}, lifts or {}, rides or {}
         self.voices = [k for k in (lead, *(s for b in crew for s in bus.get(b, {})), "throw") if k]
+        self.faint = faint
         self.beats = {k: max(pair(v)) for k, v in plan.get("drums", {}).items()}  # where the drums are loudest is where a chorus is
         self.x = {}
 
@@ -128,6 +130,18 @@ class Desk(Console):
         """A hand on a fader, for treat(): values at seconds of the whole song, whichever part of it is being mixed, straight lines between. x["choir"] *= d.fader([a, a + .1], [1, 0])"""
         return self.curve(self.line(np.asarray(t, float) - self.skip / SR, v))
 
+    def there(self, row):
+        """1, and 0 wherever a bus has no line in the plan: what it last played gets a third of a second to ring out, and it is back before its first hit, which is never quite on the beat."""
+        out, since = np.ones(len(self.clock)), None
+        for name in (*self.order, None):
+            a = self.score.edges(name)[0] if name else self.score.N / SR + 1
+            if since is not None and (name is None or name in row):
+                out *= 1 - self.line([since, since + .35, a - .12, a - .06], [0, 1, 1, 0])
+                since = None
+            elif since is None and name and name not in row:
+                since = a
+        return out
+
     # the steps of a mix
     def even_out(self, voice):
         """Every stem in a bus as loud as its neighbours, give or take what the bus says."""
@@ -171,7 +185,7 @@ class Desk(Console):
                 have = held(self.cut(both, name))
                 want = pair(self.plan[b].get(name, GONE))
                 table[name] = tuple(float(np.clip(self.ref + max(w, -40) - have, -45, 40)) if have > -80 else 0 for w in want)
-            g = db(self.by_section(table)) * db(-self.duck.get(b, 0) * kick) * db(-self.clear.get(b, 0) * hit) * (stop if b != "drums" and not set(inside) & set(self.voices) else 1)
+            g = db(self.by_section(table)) * (1 if b in self.faint else self.there(self.plan[b])) * db(-self.duck.get(b, 0) * kick) * db(-self.clear.get(b, 0) * hit) * (stop if b != "drums" and not set(inside) & set(self.voices) else 1)
             for k in inside:
                 self.lay(x[k], g)
 

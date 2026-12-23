@@ -39,15 +39,6 @@ PAN = dict(fingers=-.25, twelve=.45)
 
 def treat(x, d):
     """Her ear, or yours, is on the flank of a cow: everything outside goes away and what is left is what she hears."""
-    for bus, row in d.plan.items():  # the desk only turns a player who isn't there down to -40, and lifts two guitars' idle room noise up to it: a hiss under the last silence. Here gone is gone
-        for k in d.score.form:
-            if k not in row:
-                a, z = d.score.edges(k)
-                z = d.score.N / 48000 + 1 if k == list(d.score.form)[-1] else z
-                hush = d.curve(1 - np.interp(d.clock, [a, a + .35, z - .03, z], [0, 1, 1, 0]))
-                for stem in BUS[bus]:
-                    if stem in x:
-                        x[stem] = x[stem] * hush
     for k in ("pre1", "pre2", "c4"):  # the title, and nothing behind it but the machines: it has to be heard, and the chorus needs somewhere to come from
         if k in d.score.form:
             a, z = s.at(s.S(k, 2)), s.at(s.S(k, 4))

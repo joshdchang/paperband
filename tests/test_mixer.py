@@ -37,6 +37,21 @@ def test_everybody_is_where_the_plan_says(mix):
         assert abs(loud(d, stem, name) - (-24 + want)) < .5, (stem, name)
 
 
+def test_who_is_not_in_the_plan_is_gone(mix):
+    d = mix()
+    a = round((SONG.edges("v2")[0] + .4) * SR)
+    assert not d.x["bass"][a:].any()  # and stays gone from one section to the next
+    comes = SONG.edges("c1")[0]
+    assert not d.x["bells"][round(.8 * SR): round((comes - .15) * SR)].any()
+    assert d.x["bells"][round((comes - .06) * SR): round(comes * SR)].any()  # back in time for a hit that is a little early
+    just_after = d.x["bass"][round(SONG.edges("v2")[0] * SR): a - round(.1 * SR)]
+    assert just_after.any()
+
+
+def test_a_faint_one_stays_in_the_room(mix):
+    assert abs(loud(mix(faint=("low",)), "bass", "end") - (-24 - 40)) < 2
+
+
 def test_rooms_by_name_and_one_of_your_own(mix):
     d = mix(hall=dict(lead=.3), sends=dict(church=dict(bells=.5), tin=dict(lead=.2)), rooms=dict(tin=Room(.2, .3, 9000)))
     assert {"hall", "church", "tin"} <= set(d.x) and all(np.abs(d.x[k]).max() > 1e-4 for k in ("hall", "church", "tin"))
