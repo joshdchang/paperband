@@ -90,155 +90,123 @@ def loop(events, grips, tuning, n, s, rng):
     return wire(drive, ctl, s), ctl
 
 
-def render(score, grips, lifts, tuning, n, seed, *, round_pick=False, finger_pad=False):
-    # The shoulder of the pick slides off a string without the point
-    # raking the next winding. Keep the impulse through the bridge.
-    friction = 0.05 if round_pick else 1.0
-    click = 0.24 if round_pick else 1.0
-    rng, pick, hand = [np.random.default_rng(k + seed) for k in (10963, 30429, 2900)]
+HIT = ((99, 35, .77), (184, 59, .68), (216, 46, .4), (378, 80, .36), (611, 122, .21))  # what a hand on the bridge does to the wood: Hz, how fast it dies, how much
+WOOD = ((112, 6.0, 1.4), (295, -5.3, 1.35), (616, -1.9), (1110, 2.5, 1.65), (1940, 1.9), (6100, -3.7))  # the body's own colour: Hz, dB, how narrow
+WALLS = ((.00383, -19, .57), (.0069, -20, -.81), (.0113, -22, .90), (.0197, -23, -.48), (.0289, -25, .72))  # seconds late, dB, side
+
+
+def knock(air, e, hand, friction):
+    """The pick hand torques the bridge before the string lets go: short modes of air and wood, and the nail coming up the winding. They answer the whole sweep, not one string."""
+    t = np.arange(6000) / SR
+    body = np.zeros(len(t))
+    for freq, rate, weight in HIT:
+        body += weight * np.cos(2 * np.pi * t * freq + hand.uniform(-2, 2)) * np.exp(-t * rate)
+    add(air, body * np.minimum(t / .003, 1), e.start - .004, .055 * e.force ** .8 * (1 if e.down else .55))
+    hiss = steel.brush(e, hand)
+    add(air, hiss, e.start - len(hiss) / SR * .51, friction * .0028 * min(1.0, e.force / .53) ** .45)
+
+
+def edge(e, seconds, angle, rake, tuning):
+    """Freshly struck steel gives a little after-ring at the pick comb's upper partials. A narrow contact misses fewer modes."""
+    k = np.arange(2, min(54, int(11900 / hz(e.note)) + 1))
+    if not len(k):
+        return 0
+    f = hz(e.note) * k * np.sqrt(1 + steel.STIFF[e.string] * (k * k - 1))
+    point = (.183 + .02 * angle) * 2 ** ((e.note - tuning[e.string]) / 12)
+    amp = .019 * e.force * np.sin(np.pi * point * k) / k ** .94
+    amp *= np.interp(f, [150, 500, 1400, 3200, 7900, 11800], [.05, .39, .67, 1, .74, .15])
+    dies = 1.85 + .00071 * f + 16 * e.mute
+    return fade(modes(seconds, np.c_[f * .9992, amp, dies, -np.pi * k * point + rake.uniform(-.5, .5, len(k))]), .012, e.release)
+
+
+def struck(e, angle, rng, rake, tuning, round_pick):
+    """One string as the near microphone hears it."""
+    # The pick turns through a sweep. Its angle, shared by all the strings, changes the high modes much more than the low ones.
+    tilt = angle + .29 * (e.string - 2.5) * (1 if e.down else -1) + rake.normal(0, .28)
+    tone = steel.voice(e, 0, rng, tuning)
+    # The movement across the top heads into the bridge fastest: the fundamental falls away before the slower, edge-on vibration, and repeated downstrokes have no fixed vowel.
+    tone *= .89 + .22 * np.exp(-(np.arange(len(tone), dtype="f") / SR) / .085)
+    tone += edge(e, len(tone), angle, rake, tuning) * (.57 if round_pick else 1.0)
+    tone += band(tone, 1150, 12300, 1) * (db(np.clip(3.3 * tilt, -6, 4)) - 1)
+    return tone
+
+
+def moved(n, lifts, starts, pick, rake):
+    """What is heard of the left hand going from one shape to the next."""
+    out = np.zeros(n, "f")
+    for change in lifts:
+        t, press, old, new = change
+        if starts.searchsorted(t - 1.0) == starts.searchsorted(t + .4):
+            continue  # a resting hand makes no new contact at every silent bar
+        steel.shift(out, change, pick)
+        far = max([abs(a - b) for a, b in zip(old[:4], new[:4]) if a and b] or [0])
+        if not far:
+            continue
+        # a finger let go catches the windings, slower and slower, on its way to the next place
+        span = min(.095, .036 + .019 * far)
+        z = np.arange(round(SR * span)) / SR / span
+        sweep = np.cumsum(2 * np.pi / SR * (590 + 1180 * np.sin(z * np.pi) ** .8) * (1 + rake.normal(0, .091, len(z))))
+        rub = np.sin(sweep) + .37 * np.sin(2 * sweep) + .7 * filtered_noise(rake, len(z), 700, 3950)
+        add(out, rub * np.sin(np.pi * z) ** 2, t - .016, .0019 * min(1.6, far) * press)
+        add(out, filtered_noise(rake, len(z), 83, 319) * np.sin(np.pi * z) ** 1.6, t - .021, .008 * press)
+    return out
+
+
+def answered(top, controls, air, tuning):
+    """The bridge gives a little, and every string is moved by the other five. By the round trips a second, so that a high string doesn't collect much more than a low one."""
+    direct = top.sum(0)
+    out = np.zeros(len(direct), "f")
+    for s, ctl in enumerate(controls):
+        feed = band(direct - top[s] + .23 * air, 95, 6100)
+        feed *= .0061 * (190 / hz(tuning[s]))
+        out += wire(feed, ctl, s) - feed
+    return direct, band(out, 113, 6870)
+
+
+def cavity(y, rake):
+    """A floor of low pressure, and the instrument being handled. It closes on rests, so that long pauses and the end are clean."""
+    n, width = len(y), SR // 20
+    meter = np.max(abs(np.pad(y.mean(1), (0, (-n) % width)).reshape(-1, width)), axis=1)
+    amp = np.minimum(1, np.sqrt(meter / .05))
+    amp = np.interp(np.arange(n) / width, np.arange(len(amp)) + .5, amp)
+    return ((filtered_noise(rake, n, 78, 122) * db(-46) + filtered_noise(rake, n, 160, 292) * db(-51) + filtered_noise(rake, n, 400, 1900) * db(-68)) * amp)[:, None]
+
+
+def render(score, grips, lifts, tuning, n, seed, *, round_pick=False):
+    """score: Plucks in order. grips: [(seconds, the midi note each string is held at, or None)]. lifts: [(seconds, how hard, old grip, new grip)], the changes of hand that are heard.
+    round_pick: the shoulder of a pick, which slides off a string without its point raking the next winding."""
+    friction, click = (.05, .24) if round_pick else (1.0, 1.0)
+    rng, pick, hand, rake = [np.random.default_rng(k + seed) for k in (10963, 30429, 2900, 4500)]
     events = list(balance(score))
     if not events:
         return np.zeros((n, 2), "f")
-    if finger_pad:
-        # A fingertip damps the start of the orbit. Keep the bridge impulse
-        # and the string motion, but omit the rake and pick-release layers.
-        events = [replace(e, force=min(0.425, e.force)) for e in events]
-    air = np.zeros(n, "f")
-    top = np.zeros((6, n), "f")
-    controls = []
-    last = -1
-    angle = 0.0
-    rake = np.random.default_rng(4500 + seed)
+    air, top, last, angle = np.zeros(n, "f"), np.zeros((6, n), "f"), -1, 0.0
     for e in events:
-        if e.start - last > 0.08:
-            # The pick hand torques the bridge before the string lets go.
-            # Short air and soundboard modes respond to the whole sweep.
-            angle = rake.uniform(-0.9, 1.0)
-            t = np.arange(6000) / SR
-            body_hit = np.zeros(len(t))
-            for freq, rate, weight in [
-                (99, 35, 0.77),
-                (184, 59, 0.68),
-                (216, 46, 0.4),
-                (378, 80, 0.36),
-                (611, 122, 0.21),
-            ]:
-                body_hit += weight * np.cos(2 * np.pi * t * freq + hand.uniform(-2, 2)) * np.exp(-t * rate)
-            amp = 0.055 * e.force**0.8 * (1 if e.down else 0.55)
-            add(air, body_hit * np.minimum(t / 0.003, 1), e.start - 0.004, amp)
-            if not finger_pad:
-                hiss = steel.brush(e, hand)
-                add(air, hiss, e.start - len(hiss) / SR * 0.51, friction * 0.0028 * min(1.0, e.force / 0.53) ** 0.45)
+        if e.start - last > .08:
+            angle = rake.uniform(-.9, 1.0)
+            knock(air, e, hand, friction)
         last = e.start
-        # The pick rotates through a sweep. Its angle, shared across
-        # courses, changes the high modes much more than the low ones.
-        tilt = angle + 0.29 * (e.string - 2.5) * (1 if e.down else -1) + rake.normal(0, 0.28)
-        tone = steel.voice(e, 0, rng, tuning)
-        # The transverse component heads into the bridge fastest. Its
-        # fundamental falls away before the slower, edge-on vibration.
-        # Avoid a static vowel on repeated downstrokes.
-        t = np.arange(len(tone), dtype="f") / SR
-        tone *= 0.89 + 0.22 * np.exp(-t / 0.085)
-        # Freshly struck steel gives a little after-ring at the pick
-        # comb's upper partials. A narrow contact misses fewer modes.
-        k = np.arange(2, min(54, int(11900 / hz(e.note)) + 1))
-        if len(k) and not finger_pad:
-            f = hz(e.note) * k * np.sqrt(1 + steel.STIFF[e.string] * (k * k - 1))
-            point = (0.183 + 0.02 * angle) * 2 ** ((e.note - tuning[e.string]) / 12)
-            pick_comb = np.sin(np.pi * point * k)
-            amp = 0.019 * e.force * pick_comb / k**0.94
-            amp *= np.interp(f, [150, 500, 1400, 3200, 7900, 11800], [0.05, 0.39, 0.67, 1, 0.74, 0.15])
-            dies = 1.85 + 0.00071 * f + 16 * e.mute
-            played = np.c_[f * 0.9992, amp, dies, -np.pi * k * point + rake.uniform(-0.5, 0.5, len(k))]
-            edge = modes(len(tone), played)
-            tone += fade(edge, 0.012, e.release) * (0.57 if round_pick else 1.0)
-        bright = band(tone, 1150, 12300, 1)
-        if finger_pad:
-            tone += bright * (db(np.clip(1.9 * tilt - 1.8, -5, 1)) - 1)
-            tone *= 1.0 - 0.71 * np.exp(-t / 0.006)
-        else:
-            tone += bright * (db(np.clip(3.3 * tilt, -6, 4)) - 1)
-        add(top[e.string], tone, e.start)
-        if not finger_pad:
-            add(air, steel.contact(e, pick), e.start - 0.007, click * 0.9 * min(1.0, e.force / 0.42) ** 0.26)
-    shifts = np.zeros(n, "f")
-    starts = np.sort([e.start for e in events])
-    for change in lifts:
-        # Resting hands don't make a new contact at every silent bar.
-        if starts.searchsorted(change[0] - 1.0) == starts.searchsorted(change[0] + 0.4):
-            continue
-        steel.shift(shifts, change, pick)
-        # A released finger catches windings at a decreasing rate while
-        # the hand goes to its next location. Only on a genuine shift.
-        t, press, old, new = change
-        movement = max([abs(a - b) for a, b in zip(old[:4], new[:4]) if a and b] or [0])
-        if movement:
-            span = min(0.095, 0.036 + 0.019 * movement)
-            u = np.arange(round(SR * span)) / SR
-            z = u / span
-            sweep = np.cumsum(
-                2 * np.pi / SR * (590 + 1180 * np.sin(z * np.pi) ** 0.8) * (1 + rake.normal(0, 0.091, len(z)))
-            )
-            wire_rub = np.sin(sweep) + 0.37 * np.sin(2 * sweep) + 0.7 * filtered_noise(rake, len(z), 700, 3950)
-            add(shifts, wire_rub * np.sin(np.pi * z) ** 2, t - 0.016, 0.0019 * min(1.6, movement) * press)
-            knock = filtered_noise(rake, len(z), 83, 319) * np.sin(np.pi * z) ** 1.6
-            add(shifts, knock, t - 0.021, 0.008 * press)
-    air += 0.44 * shifts
+        add(top[e.string], struck(e, angle, rng, rake, tuning, round_pick), e.start)
+        add(air, steel.contact(e, pick), e.start - .007, click * .9 * min(1.0, e.force / .42) ** .26)
+    air += .44 * moved(n, lifts, np.sort([e.start for e in events]), pick, rake)
+    controls = []
     for s in range(6):
         travelling, ctl = loop([e for e in events if e.string == s], grips, tuning, n, s, hand)
         controls.append(ctl)
-        top[s] += band(travelling, 122, 6100 if finger_pad else 13000) * (0.67 + 0.1 * s)
-    # The bridge has a finite mobility. Feed its velocity to the other
-    # strings and scale by the round trips per second, so a high string
-    # doesn't collect much more energy than a low one on a unison.
-    direct = top.sum(0)
-    sympathetic = np.zeros(n, "f")
-    for s, ctl in enumerate(controls):
-        feed = band(direct - top[s] + 0.23 * air, 95, 6100)
-        feed *= 0.0061 * (190 / hz(tuning[s]))
-        sympathetic += wire(feed, ctl, s) - feed
-    coupling = band(sympathetic, 113, 6870)
-    # A second listening position hears a different mixture of the
-    # bridge and the sound hole. Both mic signals derive from one take.
-    body = signal.oaconvolve(direct + 0.46 * air + coupling, steel.plate(0))[:n]
-    body = band(body + 0.54 * air, 67, 16400)
+        top[s] += band(travelling, 122, 13000) * (.67 + .1 * s)
+    direct, coupling = answered(top, controls, air, tuning)
+    body = signal.oaconvolve(direct + .46 * air + coupling, steel.plate(0))[:n]
+    body = band(body + .54 * air, 67, 16400)
+    # A second place to listen from hears the bridge and the sound hole in other shares. Both microphones have the one take.
     y = np.zeros((n, 2), "f")
-    put(y, body, 0, 0, -0.04)
-    put(y, band(coupling, 190, 5200), 0.00019, -5, 0.84)
-    y = fx(
-        y,
-        bell(112, 6.0, 1.4),
-        bell(295, -5.3, 1.35),
-        bell(616, -1.9),
-        bell(1110, 2.5, 1.65),
-        bell(1940, 1.9),
-        bell(6100, -3.7),
-        shelf(10800, -1.0),
-    )
+    put(y, body, 0, 0, -.04)
+    put(y, band(coupling, 190, 5200), .00019, -5, .84)
+    y = fx(y, *(bell(*w) for w in WOOD), shelf(10800, -1.0))
     early = np.zeros_like(y)
-    for dt, vol, pan in [
-        (0.00383, -19, 0.57),
-        (0.0069, -20, -0.81),
-        (0.0113, -22, 0.90),
-        (0.0197, -23, -0.48),
-        (0.0289, -25, 0.72),
-    ]:
-        put(early, y[:, ::-1], dt, vol, pan)
-    y += band(early, 130, 9000) + 0.68 * room(y, 0.68, 0.56, 6450)
+    for late, loud, side in WALLS:
+        put(early, y[:, ::-1], late, loud, side)
+    y += band(early, 130, 9000) + .68 * room(y, .68, .56, 6450)
     y *= db(-19.5 - level(y))
     y = fx(y, comp(-19, 1.8, 23, 112))
-    if finger_pad:
-        return trim(y, 0.01, 0.1)
-    # A low pressure floor and handling movement in the cavity. The
-    # envelope closes on rests to keep long pauses and the outro clean.
-    width = SR // 20
-    meter = np.max(abs(np.pad(y.mean(1), (0, (-n) % width)).reshape(-1, width)), axis=1)
-    amp = np.minimum(1, np.sqrt(meter / 0.05))
-    amp = np.interp(np.arange(n) / width, np.arange(len(amp)) + 0.5, amp)
-    pressure = (
-        filtered_noise(rake, n, 78, 122) * db(-46)
-        + filtered_noise(rake, n, 160, 292) * db(-51)
-        + filtered_noise(rake, n, 400, 1900) * db(-68)
-    )
-    y += (pressure * amp)[:, None]
-    return trim(y, 0.01, 0.1)
+    y += cavity(y, rake)
+    return trim(y, .01, .1)

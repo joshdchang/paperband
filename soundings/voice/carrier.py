@@ -127,6 +127,117 @@ def across(x, seconds, rng, last, swell):
     return np.where(x < top, start + (1 - start) * ramp(x, top), fall)
 
 
+@dataclass
+class Phrase:
+    """When everything in one phrase really happens. notes: [(time, midi, seconds, syllable)]."""
+    notes: list
+    ons: list  # each vowel
+    offs: list  # where each note stops sounding
+    gaps: list  # how long the consonant before it holds the sound down
+    kinds: list  # which kind of consonant, a key of ONSETS
+
+    def long(self, j):
+        return self.offs[j] - self.ons[j]
+
+
+def timed(notes, rng, steady):
+    """A singer sits a few ms behind the written time and drifts."""
+    lay, ons = rng.normal(.004, .006), []
+    for when, *_ in notes:
+        lay = .5 * lay + rng.normal(.003, .007)
+        ons.append(when if steady else when + lay)
+    kinds = ["first"] + [onset(e[3]) for e in notes[1:]]
+    # A repeated pitch cannot be slurred: it has to be said again.
+    kinds = [("soft" if k == "slur" and j and notes[j][1] == notes[j - 1][1] else k) for j, k in enumerate(kinds)]
+    gaps = [0.0] * len(notes)
+    for j in range(1, len(notes)):
+        hold = ONSETS[kinds[j]][0] * rng.uniform(.85, 1.2) + (.035 if clipped(notes[j - 1][3]) else 0)
+        gaps[j] = min(hold, .45 * (ons[j] - ons[j - 1]))
+    offs = []
+    for j, (_, _, d, text) in enumerate(notes):  # at the next one's consonant, or where the score ends it
+        stop = ons[j] + d - (.03 if clipped(text) else 0.0)
+        if j + 1 < len(notes):
+            stop = min(stop, ons[j + 1] - gaps[j + 1])
+        offs.append(max(stop, ons[j] + .05))
+    return Phrase(notes, ons, offs, gaps, kinds)
+
+
+def weight(ph, j, low, high):
+    """How loud a note is among the others: high ones, leaps and long ones more, short ones and the end of a phrase less. low, high: the lowest and highest note of the song."""
+    p, long, last = ph.notes[j][1], ph.long(j), j + 1 == len(ph.notes)
+    step = 0 if j == 0 else p - ph.notes[j - 1][1]
+    out = 1 + .16 * ((p - low) / max(1, high - low) - .5)
+    out += .06 if j == 0 else .12 if step >= 3 else .07 if step > 0 else -.07 if step < 0 else 0.0
+    out += -.18 if long < .15 else -.05 if long < .3 else .05 if long > .6 else 0.0
+    out *= 1.02 * (1 - .1 * (ph.ons[j] - ph.ons[0]) / max(.4, ph.ons[-1] - ph.ons[0]))
+    if last and len(ph.notes) >= 3:
+        out *= .8
+    # A short first note leaning into a long one is a pickup, half said.
+    if j == 0 and len(ph.notes) > 1 and ph.notes[1][1] >= p and (ph.ons[1] - ph.ons[0]) < .5 * ph.long(1):
+        out *= .55
+    return out
+
+
+def pushed(ph, t, rng, low, high):
+    """How hard, through one phrase: a level for each note, a shape across it, and the words cutting in."""
+    notes, ons, offs = ph.notes, ph.ons, ph.offs
+    level, cut = np.zeros(len(t)), np.ones(len(t))
+    for j in range(len(notes)):
+        long = ph.long(j)
+        # The long note a pickup leans into is grown into.
+        swell = j == 1 and notes[1][1] >= notes[0][1] and (ons[1] - ons[0]) < .5 * long and long > .6
+        top = float(np.clip(weight(ph, j, low, high) + rng.normal(0, .035), .2, 1.25))
+        u = t - ons[j]
+        shape = top * across(np.clip(u / long, 0, 1), long, rng, j + 1 == len(notes), swell)
+        # Notes hand over to each other across 30 ms so a slur has no seam.
+        mine = ramp(u + .015, .03) if j else np.ones(len(t))
+        level = level * (1 - mine) + shape * mine
+        if j:
+            hold, floor, back = ONSETS[ph.kinds[j]]
+            if hold:
+                down = ramp(t - (ons[j] - ph.gaps[j] - .03), .03)
+                up = ramp(t - (ons[j] - .006), back)
+                cut *= 1 - (1 - floor) * down * (1 - up)
+    cut *= ramp(t - ons[0] + .02, rng.uniform(.06, .11))
+    tail = min(.45 * ph.long(-1), rng.uniform(.14, .28))
+    cut *= np.clip((offs[-1] + .06 - t) / (tail + .06), 0, 1) ** 1.1
+    return level * cut
+
+
+def tuned(ph, t, rng):
+    """How high, through one phrase: quick moves between notes, almost nothing else."""
+    notes, ons, offs = ph.notes, ph.ons, ph.offs
+    sit = np.clip(rng.normal(-2, 6, len(notes)), -15, 13) / 100
+    line = np.full(len(t), notes[0][1] + sit[0])
+    for j in range(1, len(notes)):
+        step, u = notes[j][1] - notes[j - 1][1], t - ons[j]
+        size = abs(step)
+        took = rng.uniform(.05, .07) if size <= 2 else rng.uniform(.07, .09) if size <= 4 else rng.uniform(.085, .115)
+        if ph.gaps[j] > .055:  # Through a consonant the move is made unheard; the note starts a little short of itself.
+            centre = -max(.5 * ph.gaps[j], .6 * took)
+            short = -rng.uniform(.2, .6) if step > 0 else rng.uniform(.1, .4) if step < 0 else -rng.uniform(0.0, .35)
+            line += short * np.exp(-np.maximum(u, 0) / .022) * (u > -.01)
+        else:  # She is on the new note as it starts: most of the move is made just ahead of it.
+            centre = -.018 if step >= 3 else -.008
+        line += (step + sit[j] - sit[j - 1]) / (1 + np.exp(-(u - centre) / (took / 4.4)))
+    # The first note: usually just under and up in a blink; now and then a real reach.
+    deep, quick = (rng.uniform(.6, 1.1), .05) if notes[0][2] >= .35 and rng.random() < .3 else (rng.uniform(0.0, .45), .03)
+    line -= deep * np.exp(-np.maximum(t - ons[0], 0) / quick)
+    # The last note holds, and lifts or settles a few cents as it goes.
+    line += rng.uniform(-.15, .35) * ramp(t - (offs[-1] - .1), .12)
+    for j in range(len(notes)):  # Held notes: the faintest vibrato, late.
+        long, u = ph.long(j), t - ons[j]
+        if long < .45:
+            continue
+        depth = rng.uniform(.05, .12) if long > .8 else rng.uniform(.03, .08)
+        grow = ramp(u - rng.uniform(.22, .35), .3) * (1 - ramp(u - long, .05))
+        line += depth * grow * np.sin(2 * np.pi * rng.uniform(5.0, 5.7) * u + rng.uniform(0, 6.28))
+    # A slow drift of a few cents under everything.
+    coarse = rng.normal(size=len(t) // 480 + 2)
+    drift = gaussian_filter1d(coarse, 9)
+    return line + .05 * np.interp(np.arange(len(t)) / 480, np.arange(len(coarse)), drift / (drift.std() + 1e-9))
+
+
 def written(phrases, n, seed=1, steady=False, push=None):
     """phrases: lists of (time, midi, seconds, syllable).
 
@@ -134,129 +245,21 @@ def written(phrases, n, seed=1, steady=False, push=None):
     and ends), True for a syllable whose words are unknown, or '' to carry the
     last syllable on. push, one number per phrase, scales how hard each is sung.
     """
-    rng = np.random.default_rng(seed)
-    t = np.arange(n) / SR
-    every = [e for ph in phrases for e in ph]
-    low, high = min(e[1] for e in every), max(e[1] for e in every)
-    pitch = np.full(n, np.nan)
-    effort = np.zeros(n)
-    for index, ph in enumerate(phrases):
-        a = max(0, round((ph[0][0] - 0.25) * SR))
-        b = min(n, round((ph[-1][0] + ph[-1][2] + 0.3) * SR))
-        seg = t[a:b]
-        m = b - a
-        count = len(ph)
-        # When each vowel starts. A singer sits a few ms behind the written time and drifts.
-        lay = rng.normal(0.004, 0.006)
-        ons = []
-        for when, *_ in ph:
-            lay = 0.5 * lay + rng.normal(0.003, 0.007)
-            ons.append(when if steady else when + lay)
-        kinds = ["first"] + [onset(e[3]) for e in ph[1:]]
-        # A repeated pitch cannot be slurred: it has to be said again.
-        kinds = [("soft" if k == "slur" and j and ph[j][1] == ph[j - 1][1] else k) for j, k in enumerate(kinds)]
-        gaps = [0.0] * count
-        for j in range(1, count):
-            hold, _, _ = ONSETS[kinds[j]]
-            hold *= rng.uniform(0.85, 1.2)
-            if clipped(ph[j - 1][3]):
-                hold += 0.035
-            gaps[j] = min(hold, 0.45 * (ons[j] - ons[j - 1]))
-        # Where each note stops sounding: at the next one's consonant, or where the score ends it.
-        offs = []
-        for j, (when, p, d, text) in enumerate(ph):
-            stop = ons[j] + d - (0.03 if clipped(text) else 0.0)
-            if j + 1 < count:
-                stop = min(stop, ons[j + 1] - gaps[j + 1])
-            offs.append(max(stop, ons[j] + 0.05))
-
-        # --- loudness: one level per note, a shape across it, and the words cutting in
-        level = np.zeros(m)
-        cut = np.ones(m)
-        span = max(0.4, ons[-1] - ons[0])
-        for j, (when, p, d, text) in enumerate(ph):
-            step = 0 if j == 0 else p - ph[j - 1][1]
-            sounding = offs[j] - ons[j]
-            last = j + 1 == count
-            peak = 1 + 0.16 * ((p - low) / max(1, high - low) - 0.5)
-            peak += 0.06 if j == 0 else 0.12 if step >= 3 else 0.07 if step > 0 else -0.07 if step < 0 else 0.0
-            peak += -0.18 if sounding < 0.15 else -0.05 if sounding < 0.3 else 0.05 if sounding > 0.6 else 0.0
-            peak *= 1.02 * (1 - 0.1 * (ons[j] - ons[0]) / span)
-            if last and count >= 3:
-                peak *= 0.8
-            # A short first note leaning into a long one is a pickup, half said.
-            pickup = j == 0 and count > 1 and ph[1][1] >= p and (ons[1] - ons[0]) < 0.5 * (offs[1] - ons[1])
-            if pickup:
-                peak *= 0.55
-            # The long note a pickup leans into is grown into.
-            swell = j == 1 and count > 1 and ph[1][1] >= ph[0][1] and (ons[1] - ons[0]) < 0.5 * sounding and sounding > 0.6
-            peak = float(np.clip(peak + rng.normal(0, 0.035), 0.2, 1.25))
-            u = seg - ons[j]
-            x = np.clip(u / sounding, 0, 1)
-            shape = peak * across(x, sounding, rng, last, swell)
-            # Notes hand over to each other across 30 ms so a slur has no seam.
-            start = -1.0 if j == 0 else 0.0
-            mine = ramp(u - start + 0.015, 0.03) if j else np.ones(m)
-            level = level * (1 - mine) + shape * mine
-            if j:
-                hold, floor, back = ONSETS[kinds[j]]
-                if hold:
-                    down = ramp(seg - (ons[j] - gaps[j] - 0.03), 0.03)
-                    up = ramp(seg - (ons[j] - 0.006), back)
-                    cut *= 1 - (1 - floor) * down * (1 - up)
-        first = seg - ons[0]
-        cut *= ramp(first + 0.02, rng.uniform(0.06, 0.11))
-        tail = min(0.45 * (offs[-1] - ons[-1]), rng.uniform(0.14, 0.28))
-        cut *= np.clip((offs[-1] + 0.06 - seg) / (tail + 0.06), 0, 1) ** 1.1
-        eff = level * cut * (1.0 if push is None else push[index])
-
-        # --- pitch: quick moves between notes, almost nothing else
-        sit = np.clip(rng.normal(-2, 6, count), -15, 13) / 100
-        line = np.full(m, ph[0][1] + sit[0])
-        for j in range(1, count):
-            step = ph[j][1] - ph[j - 1][1]
-            u = seg - ons[j]
-            move = step + sit[j] - sit[j - 1]
-            size = abs(step)
-            took = rng.uniform(0.05, 0.07) if size <= 2 else rng.uniform(0.07, 0.09) if size <= 4 else rng.uniform(0.085, 0.115)
-            if gaps[j] > 0.055:
-                # Through a consonant the move is made unheard; the note starts a little short of itself.
-                centre = -max(0.5 * gaps[j], 0.6 * took)
-                short = -rng.uniform(0.2, 0.6) if step > 0 else rng.uniform(0.1, 0.4) if step < 0 else -rng.uniform(0.0, 0.35)
-                line += short * np.exp(-np.maximum(u, 0) / 0.022) * (u > -0.01)
-            else:
-                # She is on the new note as it starts: most of the move is made just ahead of it.
-                centre = -0.018 if step >= 3 else -0.008
-            line += move / (1 + np.exp(-(u - centre) / (took / 4.4)))
-        # The first note: usually just under and up in a blink; now and then a real reach.
-        if ph[0][2] >= 0.35 and rng.random() < 0.3:
-            line -= rng.uniform(0.6, 1.1) * np.exp(-np.maximum(first, 0) / 0.05)
-        else:
-            line -= rng.uniform(0.0, 0.45) * np.exp(-np.maximum(first, 0) / 0.03)
-        # The last note holds, and lifts or settles a few cents as it goes.
-        line += rng.uniform(-0.15, 0.35) * ramp(seg - (offs[-1] - 0.1), 0.12)
-        # Held notes: the faintest vibrato, late.
-        for j, (when, p, d, text) in enumerate(ph):
-            sounding = offs[j] - ons[j]
-            if sounding < 0.45:
-                continue
-            u = seg - ons[j]
-            depth = (rng.uniform(0.05, 0.12) if sounding > 0.8 else rng.uniform(0.03, 0.08))
-            grow = ramp(u - rng.uniform(0.22, 0.35), 0.3) * (1 - ramp(u - sounding, 0.05))
-            line += depth * grow * np.sin(2 * np.pi * rng.uniform(5.0, 5.7) * u + rng.uniform(0, 6.28))
-        # A slow drift of a few cents under everything.
-        coarse = rng.normal(size=m // 480 + 2)
-        drift = gaussian_filter1d(coarse, 9)
-        line += 0.05 * np.interp(np.arange(m) / 480, np.arange(len(coarse)), drift / (drift.std() + 1e-9))
-
-        sound = (seg > ons[0] - 0.05) & (seg < offs[-1] + 0.08)
-        pitch[a:b] = np.where(sound, line, pitch[a:b])
-        effort[a:b] = np.maximum(effort[a:b], eff)
-    idx = np.flatnonzero(~np.isnan(pitch))
-    pitch = np.interp(np.arange(n), idx, pitch[idx])
-    effort = smooth(effort, 0.004)
-    wide = np.clip(smooth(effort, 0.05) * 1.25 - 0.3, 0, 1)
-    return Line(pitch, effort, np.zeros(n), wide, [ph[0][0] for ph in phrases])
+    rng, t = np.random.default_rng(seed), np.arange(n) / SR
+    every = [e[1] for notes in phrases for e in notes]
+    pitch, effort = np.full(n, np.nan), np.zeros(n)
+    for k, notes in enumerate(phrases):
+        here = slice(max(0, round((notes[0][0] - .25) * SR)), min(n, round((notes[-1][0] + notes[-1][2] + .3) * SR)))
+        ph, seg = timed(notes, rng, steady), t[here]
+        hard = pushed(ph, seg, rng, min(every), max(every)) * (1.0 if push is None else push[k])
+        line = tuned(ph, seg, rng)
+        pitch[here] = np.where((seg > ph.ons[0] - .05) & (seg < ph.offs[-1] + .08), line, pitch[here])
+        effort[here] = np.maximum(effort[here], hard)
+    known = np.flatnonzero(~np.isnan(pitch))
+    pitch = np.interp(np.arange(n), known, pitch[known])
+    effort = smooth(effort, .004)
+    wide = np.clip(smooth(effort, .05) * 1.25 - .3, 0, 1)
+    return Line(pitch, effort, np.zeros(n), wide, [notes[0][0] for notes in phrases])
 
 
 def peak(f, centre, width, gain):
