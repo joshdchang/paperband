@@ -23,21 +23,21 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d, median_filter, minimum_filter1d
-from scipy.signal import butter, istft, sosfiltfilt, stft
+from scipy.signal import istft, stft
 
 from .. import PAGES, ROOT, SR
-from ..sound import comp, db, fx
-from . import Line, change, desk, engine, leaning
+from ..sound import comp, db, fx, passband
+from . import Line, change, engine, leaning, vocal
 from .follow import tries
 from .takes import KEPT, Take, dB, hear, loud, pitch
 
 TAKES, OUT, VOICE = ROOT / "private" / "takes", ROOT / "private" / "sung", ROOT / "private" / "voice" / "himself.wav"
 GRID = 200
 LOUD = -14.5  # the finished thing while he sings, dB
-# How he is finished, where that differs from desk.KINDS["folk"]. That kind is for a man the model sings, whose every note is already round; this one is for somebody at home with a laptop: notes steadied and put right (ready), a full chest,
+# How he is finished, where that differs from vocal.KINDS["folk"]. That kind is for a man the model sings, whose every note is already round; this one is for somebody at home with a laptop: notes steadied and put right (ready), a full chest,
 # the doubles close and wide from the first verse, a plate behind him and an echo you notice only when it stops. He asked for "much prettier, much fuller", with "some of the rasp". Of five finishes a listener who wasn't told put the two first that
 # brighten him least ("lovely low-level rasp... the most inviting") and wanted more chest still; the brightest was last, "slightly metallic", so he goes half the way to the records' balance and no further.
-FINISH = dict(places=desk.FOLK | dict(left=(-.62, -2.5, 0), right=(.62, -2.5, 0), up=(-.8, -4.5, .5), up2=(.8, -4.5, .5)), thin=(60, 75), chest=(2, 1), box=(-1, -1.5), ring=1, edge=(-.5, 0), top=(0, 0), warm=(.5, .7), under=(-14, -12), squeeze=1.5,
+FINISH = dict(places=vocal.FOLK | dict(left=(-.62, -2.5, 0), right=(.62, -2.5, 0), up=(-.8, -4.5, .5), up2=(.8, -4.5, .5)), thin=(60, 75), chest=(2, 1), box=(-1, -1.5), ring=1, edge=(-.5, 0), top=(0, 0), warm=(.5, .7), under=(-14, -12), squeeze=1.5,
               near=(-19, -17), plate=(-25, -18), slap=(-34, -27), breath=-29., lips=-13, gap=.08, air=-6., lift=3., loose=.35, tune=.85, ride=.12, front=.55)
 ARRIVE = (-2.5, -.5, 0.)  # how the others come in over the lines of a part that opens up: behind his first line, nearly there by the second, all there after. dB
 READER = .03  # a word is read from its first letter, and the letters before a vowel belong before its note
@@ -184,7 +184,7 @@ def rounder(y, p=None, much=.7, above=700., beside=(.75, .4), wander=.05):
     and goes down. On soft held notes ("song", "gone", "now") his throat catches a little, and brightened by the 15 dB a laptop's microphone needs, that was "this weird crinkly quality": from one opening to the next, 1.2 to 4 kHz agreed .68,
     where Hix with no production agrees .95. With this it is .93, and nothing is in it but him. much: how far. Where there is no note nothing is touched, and since what is mixed in is his own sound in step with itself there is no seam."""
     p, y, n = pitch(y) if p is None else p, y.astype("f"), len(y)
-    low = sosfiltfilt(butter(2, above, fs=SR, btype="lowpass", output="sos"), y).astype("f")
+    low = passband(y, None, above)
     high, pad, on = y - low, 6000, np.isfinite(p)
     if not on.any():
         return y
@@ -233,8 +233,8 @@ def ready(h, scale):
     q = p[i]
     h = let_go(h, q, e[i])
     by = steady(h, q)
-    by = by + desk.tune(None, h.take.start, as_sung(h), FINISH["tune"], q + by)
-    y = rounder(desk.move(y, p, by, when))
+    by = by + vocal.tune(None, h.take.start, as_sung(h), FINISH["tune"], q + by)
+    y = rounder(vocal.move(y, p, by, when))
     there = gaussian_filter1d(((when > .01) & (when < (n - 3) / GRID)).astype(float), 1)  # moved past the end of what was recorded, the last piece of it would be said over and over, and that hums
     return alone(replace(h, take=Take(h.take.name, y * np.interp(np.arange(len(y)) / SR * GRID, np.arange(n), there).astype("f"), h.take.start)))
 
@@ -254,7 +254,7 @@ def alone(h, before=.55, after=.4, down=-40., breath=-18., first=.2):
     So where he doesn't sing it sinks away behind him, `down` dB, as slowly as a note dies; a breath he takes stays, well under him (he asked for less of it; with none left, listeners said he was less of a person); and what is before the line and after it (a chair, a finger on the button, the next line) goes altogether.
     first: the letters before a first note are his from this many seconds before it."""
     y = h.take.y
-    e = dB(desk.power(y, 1500, 9000, .02) + 1e-9)
+    e = dB(vocal.power(y, 1500, 9000, .02) + 1e-9)
     c = h.take.start + (np.arange(len(e)) + .5) / GRID
     air = e > np.percentile(e[e > -120], 10) + 9 if (e > -120).any() else e > 0
     g = np.where(air & (c < h.said[-1].end), breath, down)  # a breath after the last word is for the next line, and that one has its own
@@ -265,7 +265,7 @@ def alone(h, before=.55, after=.4, down=-40., breath=-18., first=.2):
         g[i] = max(g[i], g[i - 1] - 60 / GRID)  # 60 dB a second
     a, z = h.said[0].start - before, h.said[-1].end + after
     g = db(gaussian_filter1d(g, 9)) * np.interp(c, [a, a + .12, z - .25, z], [0, 1, 1, 0])
-    return replace(h, take=Take(h.take.name, (y * desk.grow(g, len(y))).astype("f"), h.take.start))
+    return replace(h, take=Take(h.take.name, (y * vocal.grow(g, len(y))).astype("f"), h.take.start))
 
 
 def his_tune(h, scale, far=1.4, most=5, long=.25):
@@ -287,7 +287,7 @@ KINDS = {"maj7": (0, 4, 7), "add9": (0, 4, 7), "m7": (0, 3, 7), "sus4": (0, 5, 7
 
 
 def chords(how, up=0):
-    """song seconds -> the three notes that make the chord there, for desk.harmony. Sevenths and ninths are the guitar's business."""
+    """song seconds -> the three notes that make the chord there, for vocal.harmony. Sevenths and ninths are the guitar's business."""
     at, sets = [], []
     for t, name in how["at"]:
         root, kind = re.match(r"([A-G][b#]?)([^/]*)", name).groups()
@@ -345,7 +345,7 @@ def whole(some):
     """The best of a turn's tries as one take."""
     if len(some) < 2:
         return some[0]
-    take, cuts = desk.join(some, [h.take.name for h in some])
+    take, cuts = vocal.join(some, [h.take.name for h in some])
     by = {h.take.name: h for h in some}
     return replace(some[0], take=take, said=[q for (a, name, _), z in zip(cuts, [*[c[0] for c in cuts[1:]], len(some[0].said)]) for q in by[name].said[a:z]])
 
@@ -360,7 +360,7 @@ def above(at, some, chord):
         h = whole([some[i] if i < len(some) else some[0]])
         lines = as_sung(h)
         page = [change(l, [replace(n, start=n.start - READER) for n in l.notes]) for l in lines]
-        h = desk.lend(h, page, desk.harmony(lines, chord, 1, 66, 45))
+        h = vocal.lend(h, page, vocal.harmony(lines, chord, 1, 66, 45))
         out.append((place, seed, h))
     return out
 
@@ -384,7 +384,7 @@ def in_time(have, pool, say=print):
     noise = {k: room_of(v) for k, v in noise.items()}
     for lines, ts in have:
         for t in ts:
-            y = sosfiltfilt(butter(2, 65, fs=SR, btype="highpass", output="sos"), t.y).astype("f")
+            y = passband(t.y, 65)
             jobs.append((Take(t.name, quieter(y, noise[sitting(t)]), t.start), lines))
             mic.append(y)
     octaves = list(pool.map(_octave, jobs))
@@ -410,7 +410,7 @@ def in_time(have, pool, say=print):
 
 def over_band(y, band, hum, parts, how):
     """Him over the song's band, each part at its own height where words are heard, the bar lines in between glided over. parts: [(name, start, end), ..]"""
-    mid = lambda z: desk.power(z.mean(1), 500, 4000, .03)
+    mid = lambda z: vocal.power(z.mean(1), 500, 4000, .03)
     e, f = mid(y), mid(band)
     c, g = np.arange(len(e)) / GRID, np.full(len(e), np.nan)
     there, under = np.zeros(len(c)), np.full(len(c), -60.)
@@ -422,11 +422,11 @@ def over_band(y, band, hum, parts, how):
     ok = np.isfinite(g)
     g = np.interp(c, c[ok], g[ok])
     g = .5 * g + .5 * np.median(g[ok])
-    y = y * desk.grow(db(gaussian_filter1d(g, 40)), len(y))[:, None]
+    y = y * vocal.grow(db(gaussian_filter1d(g, 40)), len(y))[:, None]
     size = lambda z: np.sqrt((z[np.abs(z).max(1) > .05 * np.abs(z).max()] ** 2).mean() + 1e-12)
-    hum = hum * size(y) / size(hum) * desk.grow(db(gaussian_filter1d(under, 20)) * gaussian_filter1d(there, 12), len(hum))[:, None]
+    hum = hum * size(y) / size(hum) * vocal.grow(db(gaussian_filter1d(under, 20)) * gaussian_filter1d(there, 12), len(hum))[:, None]
     lean = gaussian_filter1d((e > np.percentile(e, 95) * .12).astype(float), 14)  # the band leans back a little where words are heard, only while he sings
-    b = band - desk.band(band, 700, 3500) * (1 - desk.grow(db(-2.5 * lean), len(band)))[:, None]
+    b = band - vocal.band(band, 700, 3500) * (1 - vocal.grow(db(-2.5 * lean), len(band)))[:, None]
     mix = fx((b + y + hum) * .8, comp(-14, 1.4, 30, 200))
     i = slice(int(parts[0][1] * SR), int(parts[-1][2] * SR))
     mix = mix * db(LOUD - 10 * np.log10((mix[i] ** 2).mean()))  # as loud as his other songs, the highest hits held for a moment instead of clipped

@@ -1,7 +1,7 @@
 # River in a Drawer. Everything that plays is on this page except the first six seconds, which are a game with no bars in it (band.py, "opening").
 #
 # Two sisters, face to face. The rule is "don't you miss me". The hands meet on MISS, every time. The third time her voice is late for them.
-# hands: T thighs, O own, R right to right, L left to left, B both, K backs, A only her own, M the miss. soundings/players/hands.py
+# hands: T thighs, O own, R right to right, L left to left, B both, K backs, A only her own, M the miss. soundings/instruments/hands.py
 # bass: a note where it is struck; "bend" is where it slides to without being struck again. 2 is home, G#: she sings low. Chords are named as they would be in C, and sound six semitones lower.
 bpm 88
 key F#

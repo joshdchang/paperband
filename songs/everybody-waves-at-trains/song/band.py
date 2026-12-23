@@ -1,4 +1,4 @@
-"""Who plays. Everybody here is part of a train (soundings/players/railway.py), and everybody can be asked to play either the song on board or the reel that goes past
+"""Who plays. Everybody here is part of a train (soundings/world/railway.py), and everybody can be asked to play either the song on board or the reel that goes past
 the field: each player takes the score it should read.
 
 What each does: the freight is the kick, a boxcar door the back beat, the rail joints the hat, couplings and chains the lift in the choruses.
@@ -7,11 +7,12 @@ steam whistles sing high, and the roar of the wheels is let through only on the 
 import numpy as np
 
 from soundings import SR, ledger
-from soundings.players import railway as shed
-from soundings.players.railway import Horn, Takes, place, tapes
-from soundings.players.tape import chords, mono, passband
+from soundings.world import railway as shed
+from soundings.world.railway import Horn, Takes, place, tapes
+from soundings.sound import passband
+from soundings.instruments.tape import chords, mono
 from soundings.sound import bell, comp, fx, shelf
-from .score import REEL, SCORE
+from .score import SCORE
 
 BIG = ("chorus", "chorus2", "chorus3", "last", "post", "turn", "going", "back", "gone")
 DRUMS = ("verse", "verse2", "pre", "pre2", *BIG, "coming")

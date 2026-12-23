@@ -25,7 +25,7 @@
 - 136 played at 165 is about three semitones up: that, 12 bits and a squeeze are the colour ([Reverb, by a search summary; the page refused us](https://reverb.com/news/the-samplers-behind-90s-jungle-and-drum-and-bass)). Bars that delay a snare or leave the first beat empty are what people remember ([Amen break](https://en.wikipedia.org/wiki/Amen_break)).
 - Bass from reggae: a tune of its own, at half the speed of the drums.
 - Not read anywhere, my own reading: things are taken away more than added, and the sub has nothing else near it.
-- Ours is played by `band/drummer.py` at 138, two bars, and cut up on the page. No famous break is anywhere in it.
+- Ours is played by `instruments/drummer.py` at 138, two bars, and cut up on the page. No famous break is anywhere in it.
 
 ## What is withheld, and when it arrives
 
@@ -33,7 +33,7 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 
 ## Decisions
 
-- Made-up people only, from the voices lane's syllables (`VOICES/people`), through `players/square.py`. No real singer.
+- Made-up people only, from the voices lane's syllables (`VOICES/people`), through `instruments/square.py`. No real singer.
 - The hook, three rounds, listeners told only the scene. Round 1, twelve: "come in, come in" first, "don't get up" second. "The person in the empty chair actually has somewhere to come in." So the second call is sometimes left empty. Round 2, six: "come in, come in, the dead sing bass, don't get up, don't get up" first, both times it was in the pile; "send the second *up* to the high note and cut it dead". Round 3, four, one of them the second half of the chorus: "come in / (hole) / the dead come in from underneath" first, both times it was in the pile ("I can summon the whole call-and-answer shape immediately"); then the clipped "up"; the old version last. "Put *in* an octave below its first appearance and cut it off… for just an instant, she's singing their part." Done: cut off in the first two choruses, and in the last one she stays down there. The chorus is the clipped "up" half and then this.
 - One word changes in the last chorus: "I kept the low one warm" is "you kept the low one warm".
 - The title first got a big falling tune of its own (`plunge`). It came tenth of twelve. It is now the line the call lands on.
@@ -58,7 +58,7 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 
 - The choir (heath-273, maple-791, blind, eight and seven squares of the same fourteen seconds, with duplicates). What the song had been singing with came last or next to last, 2.5 to 3 of 10, "a bright, comic instrumental quality": every syllable stretched
   slowly, pushed by a big lift at 2.9 kHz and a filter for each mouth. The people lane's own throats beat it, and then what each singer does inside a note mattered more than which throat: his own swell, his own 15 to 40 cents away from the note and back, his own mouth
-  opening while the next one's shuts. 2 went to 6, "stirring", "haunting". That is `players/square.py` now. Still short of real: "the sound settles into one very stable, polished mass".
+  opening while the next one's shuts. 2 went to 6, "stirring", "haunting". That is `instruments/square.py` now. Still short of real: "the sound settles into one very stable, polished mass".
 - The break's snare (larch-191, five drops with a duplicate): damped with its body 8 dB forward first, "weighty, cracking, rounded, carries well"; the rest a near tie.
 - Verse two (umber-422 and grove-987 both put the weakest twenty seconds there; the low answers were too far behind her): she can't finish anything now. He says her last word for her and the band stops to let him; by the last line they get to the end of the tune an eighth
   before she does, on "you're in before the tune". The door lines lost two bars.
@@ -127,4 +127,4 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 | Chair, breath, a step | FSD50K, see `found/SOURCES.json` | CC0 |
 | The square | people who don't exist, `banks/people`, nine of them, made from VCTK talkers | CC BY 4.0, credit as below |
 | Her | a made-up woman, `voice/worded.py`, from the talkers in `banks/people` | CC BY 4.0. Print: Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, "CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)", University of Edinburgh, The Centre for Speech Technology Research, https://doi.org/10.7488/ds/2645, CC BY 4.0; changed (played slower or faster, and sung anew by a model as other people) |
-| Sub | ours, `players/floor.py` | ours |
+| Sub | ours, `instruments/floor.py` | ours |

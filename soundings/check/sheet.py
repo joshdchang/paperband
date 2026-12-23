@@ -6,7 +6,7 @@ import numpy as np
 from scipy.signal import stft
 from .. import SR
 from ..picture import png
-from ..players.field import whole
+from ..world.field import whole
 
 out, *rows = sys.argv[1:]
 W, H, pics = 760, 220, []

@@ -1,7 +1,6 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
 
-from soundings.desk import Desk
+from soundings.mixer import Desk
 from soundings.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
@@ -29,10 +28,4 @@ PAN = dict(tight=-.85, bright=.85, hook=.15, picked=.4, piano=-.3, strum=.45, be
 DESK = Desk(SCORE, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, loud="c3", asis=("drums", "world"), throw=-14, goal=-9.8)
 
 if __name__ == "__main__":
-    DESK.build()
-    y = DESK.master(DESK.total())
-    DESK.export(SLUG, y, TITLE)
-    DESK.note_form()
-    DESK.report(y)
-    if "final" in sys.argv:
-        DESK.export(SLUG + "-band-only", DESK.master(DESK.total(DESK.voices)), TITLE + " (band only)")
+    DESK.out(SLUG, TITLE)

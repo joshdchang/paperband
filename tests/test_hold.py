@@ -1,9 +1,9 @@
-"""How notes are held (soundings/band/hold.py) and the long drum parts (soundings/band/grooves.py)."""
+"""How notes are held (soundings/instruments/hold.py) and the long drum parts (soundings/instruments/grooves.py)."""
 import numpy as np
 import pytest
 
 from soundings import SR
-from soundings.band import grooves, hold
+from soundings.instruments import grooves, hold
 from soundings.score import Score
 
 rng = lambda k=1: np.random.default_rng(k)

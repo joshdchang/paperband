@@ -23,7 +23,7 @@ whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 
 | Folder | What is in it |
 | --- | --- |
-| `soundings/` | The program. A song is one page (`sheet`) that says what everybody does under each word; `desk` mixes it and `moves` does what happens once. Between them are `players/`, `voice/`, `band/` and `guitar/`. `check/` measures, `listen/` prepares blind tests, `taste/` knows what he likes, `video/` draws, `page/` publishes |
+| `soundings/` | The program; the table below |
 | `songs/` | One folder a song: `song/` is its words, tune, players and levels, `NOTES.md` is what was asked for and what he said |
 | `albums/` | Which songs play one after the other on one page |
 | `starter/` | What `soundings new` copies |
@@ -32,6 +32,20 @@ whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 | `native/` | The engine's inner loops, in Rust |
 | `tests/` | Every song still loads and scores, and the promises the program makes. `pytest tests`, under half a minute |
 | `archive/` | The first engine and the sessions before this one. Kept to look at, not to build on |
+
+Inside `soundings/`, from the ground up:
+
+| | |
+| --- | --- |
+| `sound`, `measure`, `engine` | One place for making and changing sound, one for measuring it, one that talks to the Rust |
+| `recordings`, `instruments/` | Everything that can be played, all in the same shape: notes and seconds in, sound out. `soundings instruments` lists them; its README says how to add one in a dozen lines. `instruments/guitar/` is every guitar |
+| `world/`, `voice/`, `person/` | Places and passing things; the stand-in singers that hum; the man who doesn't exist and sings words |
+| `score`, `sheet`, `ensemble` | Bars to seconds; a song as one page; the players most songs start from |
+| `mixer/`, `moves` | Rooms with names, levels as tables (`Desk`) or as lines drawn by hand (`Hand`), and what happens once |
+| `parts`, `made` | Renders the players side by side, and leaves out whoever would play exactly what is already there |
+| `check/`, `listen/`, `taste/`, `page/`, `video/` | Measures, prepares blind tests, knows what he likes, publishes, draws |
+
+After a change in here, `soundings same OTHER` renders songs in two checkouts and says how far apart they are, sample by sample.
 
 Listening pages are built into `site/` and served by `soundings serve`; on Kraken they are at
 <https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only. `soundings album albums/NAME.json` puts several finished songs on one page.

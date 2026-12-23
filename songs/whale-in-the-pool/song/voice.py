@@ -2,7 +2,8 @@
 import numpy as np
 
 from soundings.voice import choir
-from soundings.sound import db, level, put, trim
+from soundings.measure import level
+from soundings.sound import db, put, trim
 from soundings.voice.throat import performance, sing
 from .score import SCORE, TUNE
 

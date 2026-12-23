@@ -2,9 +2,10 @@
 under them with a rope, out in the street, or up where nobody goes."""
 import numpy as np
 
-from soundings.players import bells
-from soundings.players.field import whole
-from soundings.sound import SR, band, put, room, silence, trim
+from soundings.instruments import bells
+from soundings.world.field import whole
+from soundings import SR
+from soundings.sound import band, put, room, silence, trim
 from .band import BELLS, rung, where
 from .method import ME, ROUNDS, SQUARE, YOU
 from .score import SCORE as s

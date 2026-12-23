@@ -4,9 +4,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.dsp import band, db, put, trim
+from soundings.sound import band, db, put, trim
 from soundings import ledger
-from soundings.sound import bell, comp, fx, level, shelf
+from soundings.measure import level
+from soundings.sound import bell, comp, fx, shelf
 from soundings.voice.throat import RATE, blur
 from soundings.voice import hum, singer
 from .score import HANDOVER, HUM, HUMMED, SCORE as s, TUNE

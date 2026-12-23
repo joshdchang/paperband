@@ -7,10 +7,12 @@ from functools import lru_cache
 import numpy as np
 
 from soundings.voice import throat
-from soundings.players.sampler import take
-from soundings.sound import SR, bell, comp, db, fx, level, put, room, trim
+from soundings.instruments.sampler import take
+from soundings import SR
+from soundings.measure import level
+from soundings.sound import bell, comp, db, fx, put, room, trim
 from soundings.voice.talk import talk
-from .score import BOUNCE, SCORE, TUNE
+from .score import SCORE, TUNE
 
 REEDS = [(1, 60.0), (2, 72.0), (5, 64.0), (6, 76.0), (8, 79.0)]
 SOFT = [(10, 60.0), (11, 72.0), (14, 64.0), (15, 76.0), (17, 67.0), (18, 79.0)]

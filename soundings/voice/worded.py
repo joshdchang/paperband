@@ -13,8 +13,9 @@ from dataclasses import replace
 import numpy as np
 
 from .. import BANKS, SR, ledger
-from ..person import Example, Line, Note, Singer, desk, engine
-from ..sound import bell, comp, db, fx, level
+from ..person import Example, Line, Note, Singer, engine, vocal
+from ..measure import level
+from ..sound import bell, comp, db, fx
 from . import close, singer
 from .throat import RATE
 
@@ -83,7 +84,7 @@ def follow(y, begin, loud, much=.6):
 
 def finished(y, note, vol=VOL):
     """The balance of a record, words left as uneven as they are, one gentle squeeze."""
-    y = desk.forward(y, note, .7)
+    y = vocal.forward(y, note, .7)
     y = fx(np.stack([y, y], 1), bell(7200, -2.5, 1.2), comp(-24, 2.2, 6, 100))
     y = (y * db(vol - level(y))).astype("f")
     k = min(len(y) // 3, round(FADE * SR))

@@ -13,8 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
+from scipy.signal import firwin2, oaconvolve
 
+from ..sound import passband
 from .. import SR
 
 FS = 16000
@@ -147,7 +148,7 @@ def loud(y, ms=10):
 
 
 def high(y, at=4000):
-    return sosfiltfilt(butter(3, at, fs=SR, btype="highpass", output="sos"), y).astype("f")
+    return passband(y, at, order=3)
 
 
 def pitch(y):
@@ -342,6 +343,39 @@ def alike(y, like):
     return (oaconvolve(y, fir, "same") * 10 ** (g / 20)).astype("f")
 
 
+def joins(said, e, a0):
+    """For every syllable and every pair of takes: what it costs to go from one to the other just before it, and at which second. e: how loud each take is, 200 times a second, dB under the singing."""
+    n, m = len(said[0]), len(said)
+    cost, where = np.zeros((n, m, m)), np.zeros((n, m, m))
+    for i in range(1, n):
+        for p in range(m):
+            for q in range(m):
+                if p == q:
+                    continue
+                a = min(said[p][i - 1].end, said[q][i - 1].end) - .02
+                z = max(said[p][i].start, said[q][i].start) + .02
+                a, z = sorted((a, z))
+                k = np.arange(int((a - a0) * 200), max(int((z - a0) * 200), int((a - a0) * 200) + 2))
+                both = np.maximum(e[p, k], e[q, k])
+                b = int(np.argmin(both))
+                where[i, p, q] = k[b] / 200
+                cost[i, p, q] = .6 + np.clip((both[b] + 30) / 4, 0, 9)  # nothing at -30 dB under the singing, unbearable in the middle of a vowel
+    return cost, where
+
+
+def cheapest(cost, join):
+    """Which take each syllable is sung by, so that all of it together costs least."""
+    best, back = cost[0].copy(), np.zeros(cost.shape, int)
+    for i in range(1, len(cost)):
+        t = best[:, None] + join[i]
+        back[i] = t.argmin(0)
+        best = t.min(0) + cost[i]
+    path = [int(best.argmin())]
+    for i in range(len(cost) - 1, 0, -1):
+        path.append(int(back[i][path[-1]]))
+    return path[::-1]
+
+
 def comp(heard, order=(), want=None, used=None):
     """One take made of the best of several. Returns (Take, [(syllable, take's name, seconds)] where it changes hands).
 
@@ -380,29 +414,8 @@ def comp(heard, order=(), want=None, used=None):
         for (a, z), who in (want or {}).items():
             if who != names[j]:
                 cost[a: z + 1, j] += 9
-    join, where = np.zeros((n, m, m)), np.zeros((n, m, m))
-    for i in range(1, n):
-        for p in range(m):
-            for q in range(m):
-                if p == q:
-                    continue
-                a = min(said[p][i - 1].end, said[q][i - 1].end) - .02
-                z = max(said[p][i].start, said[q][i].start) + .02
-                a, z = sorted((a, z))
-                k = np.arange(int((a - a0) * 200), max(int((z - a0) * 200), int((a - a0) * 200) + 2))
-                both = np.maximum(e[p, k], e[q, k])
-                b = int(np.argmin(both))
-                where[i, p, q] = k[b] / 200
-                join[i, p, q] = .6 + np.clip((both[b] + 30) / 4, 0, 9)  # nothing at -30 dB under the singing, unbearable in the middle of a vowel
-    best, back = cost[0].copy(), np.zeros((n, m), int)
-    for i in range(1, n):
-        t = best[:, None] + join[i]
-        back[i] = t.argmin(0)
-        best = t.min(0) + cost[i]
-    path = [int(best.argmin())]
-    for i in range(n - 1, 0, -1):
-        path.append(int(back[i][path[-1]]))
-    path = path[::-1]
+    join, where = joins(said, e, a0)
+    path = cheapest(cost, join)
     gain = np.zeros_like(y)
     f, at, cuts = int(.014 * SR), 0, [(0, names[path[0]], a0)]
     for i in [*[i for i in range(1, n) if path[i] != path[i - 1]], None]:

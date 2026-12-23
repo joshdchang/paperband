@@ -31,7 +31,7 @@ On words: "I think you're making your lyrics too, like, sappy in narrative. Inst
 
 ## Decisions
 
-- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/players/ice.py`).
+- Every electronic sound is a crack, the real lake, or a synth sent through a few metres of ice (`soundings/world/ice.py`).
 - LIE DOWN is the fall. HOLDing is sung on the same two notes.
 - The band stops for "when it's holding" and the lake answers in the hole. In the last chorus SING! is cut short and the bar after it is empty of band, voice and lake. It is the ending, in small.
 - The machine arrives at 0:40.3: the synthesiser has learned what the guitar was picking and plays it in sixteenths; it comes in shut under "take your hat off" and is opened.

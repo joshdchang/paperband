@@ -1,10 +1,10 @@
-"""The synthesiser (soundings/band/synth.py): nothing folds back, every patch is in tune, and the hands that drive it do what they say."""
+"""The synthesiser (soundings/instruments/synth.py): nothing folds back, every patch is in tune, and the hands that drive it do what they say."""
 import numpy as np
 import pytest
 
 from banks.tools.measure import cents_off
 from soundings import SR
-from soundings.band import synth
+from soundings.instruments import synth
 from soundings.score import Score
 
 BARE = synth.Patch((("saw", 0, 0, 1),), drift=0, loose=0, cutoff=19000, track=0, env=0, touch=0, res=0, drive=0, poles=2, amp=(.002, .1, 1, .05))

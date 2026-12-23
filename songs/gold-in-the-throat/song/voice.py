@@ -2,7 +2,8 @@
 import numpy as np
 
 from soundings import SR
-from soundings.sound import band, comp, db, fx, level, put, trim
+from soundings.measure import level
+from soundings.sound import band, comp, db, fx, put, trim
 from soundings.voice.singer import performance, sing, word
 from .score import HOOKS, SAYS, SCORE, TUNE, hook, ohs
 

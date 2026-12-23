@@ -1,6 +1,6 @@
 """Measure how drummers place and weight straight-sixteenth beats -> feel.json.
 
-    PYTHONPATH=lab/band-deps:$PYTHONPATH python -m tools.band.feel_fit <unzipped groove folder>
+    PYTHONPATH=lab/band-deps:$PYTHONPATH python -m banks.tools.feel_fit <unzipped groove folder>
 
 Groove MIDI Dataset, 4/4 beats, 70-125 bpm, rock / pop / soul / hiphop / country / funk.
 For each drum and each sixteenth of the bar: how often it is struck, mean and spread of

@@ -1,4 +1,4 @@
-from soundings.desk import simply as mix
+from soundings.mixer import simply as mix
 from . import SLUG, TITLE
 from .score import SCORE
 mix(SCORE, SLUG, TITLE,

@@ -2,7 +2,8 @@
 choruses a soft bed with no top; and in the half nobody has heard, the whole street, which has no words for it."""
 import numpy as np
 
-from soundings.sound import SR, band, bell, fx, shelf
+from soundings import SR
+from soundings.sound import band, bell, fx, shelf
 from soundings.voice import airy, close, worded
 from soundings.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE

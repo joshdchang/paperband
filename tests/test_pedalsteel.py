@@ -1,7 +1,7 @@
 """What tells a pedal steel from a horn or a fiddle: where the sound stops, that a note falls, a hush before it is picked again, and no two grips alike."""
 import numpy as np
 
-from soundings.players import pedalsteel as steel
+from soundings.instruments.guitar import pedalsteel as steel
 
 SR = 48000
 

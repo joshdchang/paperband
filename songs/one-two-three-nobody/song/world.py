@@ -1,5 +1,5 @@
 """The clock, close, and somebody's feet on the kitchen floor. Dry and short: this is a kick drum's little brother, not weather."""
-from soundings.players.field import found
+from soundings.world.field import found
 from soundings.sound import band, put, silence, trim
 from .score import SCORE
 

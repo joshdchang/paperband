@@ -1,4 +1,4 @@
-"""Fit a relative of the guitar to single notes of a real one: prints the `colour` for soundings/guitar/family.py, and how long its overtones last beside the real ones.
+"""Fit a relative of the guitar to single notes of a real one: prints the `colour` for soundings/instruments/guitar/family.py, and how long its overtones last beside the real ones.
 
     python banks/tools/family.py banjo FOLDER        FOLDER holds banjo_A3_very-long_forte_normal.wav and so on, 48 kHz
 
@@ -13,8 +13,8 @@ import numpy as np
 import soundfile as sf
 from scipy import signal
 
-from soundings.guitar import flattop
-from soundings.guitar.family import KINDS, TUNED
+from soundings.instruments.guitar import flattop
+from soundings.instruments.guitar.family import KINDS, TUNED
 from soundings.sound import SR
 
 NAMES = {n: k for k, n in enumerate("C Cs D Ds E F Fs G Gs A As B".split())}

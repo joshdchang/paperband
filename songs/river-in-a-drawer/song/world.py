@@ -2,7 +2,7 @@
 import numpy as np
 
 from soundings import SR
-from soundings.players.field import found
+from soundings.world.field import found
 from soundings.sound import band, put, silence, trim
 from .score import SCORE as s
 

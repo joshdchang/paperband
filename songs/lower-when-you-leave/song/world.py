@@ -3,10 +3,12 @@
 The van's tune is written on the page in D. What it really plays is a quarter of a tone higher: coming towards you that is E flat, going away it is D."""
 import numpy as np
 
+from soundings.instruments import musicbox
 from soundings import ledger
-from soundings.players import van
-from soundings.players.field import found, whole
-from soundings.sound import SR, band, bell, fx, put, room, silence, trim
+from soundings.world import van
+from soundings.world.field import found, whole
+from soundings import SR
+from soundings.sound import band, bell, fx, put, room, silence, trim
 from . import road
 from .score import SCORE as s, SHEET as page
 
@@ -47,8 +49,8 @@ def street(x, t, p, hidden=None, **how):
 
 def play(rows, start, long, motor=.2):
     """What leaves the horn: rows are (seconds on the van's clock, midi, hard, bar)."""
-    x = van.comb([(t - start, m + .5, v) for t, m, v, _ in rows] + [(t - start, m + .5, v) for t, m, v in low(rows)], long)
-    return van.horn(x + van.motor(long) * motor, 2.4)
+    x = musicbox.comb([(t - start, m + .5, v) for t, m, v, _ in rows] + [(t - start, m + .5, v) for t, m, v in low(rows)], long)
+    return van.horn(x + musicbox.motor(long) * motor, 2.4)
 
 
 def chime():
@@ -75,7 +77,7 @@ def chime():
     t, p = van.track([(a - 4, 30, 34), (a + 26, 30 - 26 * V, 34)])
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("v2", "v2")]
     if rows:
-        x = van.horn(van.comb([(q - t[0], m, v) for q, m, v, _ in rows], t[-1] - t[0]), 2.4)
+        x = van.horn(musicbox.comb([(q - t[0], m, v) for q, m, v, _ in rows], t[-1] - t[0]), 2.4)
         out += .8 * street(x, t, p, near=3.2, power=.72, hidden=1e6, wet=1.2)
     # coming back, and stopping
     t, p = road.coming_back()
@@ -97,7 +99,7 @@ OFF = (S("stop", 4), 2.0)  # somebody, or nobody, turns the key
 def above():
     """For the length of the half there is no street: the comb is as big as the band and in tune with it."""
     rows = [(s.at(b, q), m, v) for b, q, m, v in tune("half", "half")]
-    x = van.horn(van.comb(rows, s.N / SR, seed=5, wear=3), 1.6)
+    x = van.horn(musicbox.comb(rows, s.N / SR, seed=5, wear=3), 1.6)
     y = np.stack([x, x], 1).astype("f") * .5 + .5 * room(band(np.stack([x, x], 1).astype("f"), 300, 8000), 2.4, 1.2, 6000)
     z = np.zeros_like(y)
     a, b = round((rows[0][0] - .05) * SR), round((rows[-1][0] + 1.5) * SR)
@@ -114,7 +116,7 @@ def c3_tune():
 def comb():
     """The box by itself when the horn has died: no amplifier, a foot away, and as small as it always was."""
     rows = [(s.at(b, q), m + .5, v) for b, q, m, v in tune("stop", "stop") if b >= S("stop", 5)]
-    x = van.comb(rows + [(t, m - 12, v * .4) for i, (t, m, v) in enumerate(rows) if i in (1, 8, 14)], s.N / SR, ring=1.5)
+    x = musicbox.comb(rows + [(t, m - 12, v * .4) for i, (t, m, v) in enumerate(rows) if i in (1, 8, 14)], s.N / SR, ring=1.5)
     for t, m, v in rows:
         ledger.note("comb", t, m, .4)
     # what makes it an object: the teeth being lifted, the wheel that holds the speed, the tin it is screwed to

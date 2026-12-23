@@ -1,9 +1,12 @@
 """The band. Everything here is a recording of somebody playing something, except the picked guitars, which are a model of a string."""
 import numpy as np
 
-from soundings.band import keys, kit
-from soundings.players import acoustic, bowed
-from soundings.sound import SR, band, bell, comp, fx, put, shelf, trim
+from soundings import instruments
+from soundings.instruments import keys, small_kit
+from soundings.instruments import bowed
+from soundings.instruments.guitar import acoustic
+from soundings import SR
+from soundings.sound import band, bell, comp, fx, put, shelf, trim
 from .score import SCORE
 
 at, S, N, U, section, TOTAL = SCORE.at, SCORE.S, SCORE.N, SCORE.U, SCORE.section, SCORE.total
@@ -129,7 +132,7 @@ def players():
                 for n, f in [(low_ + 12 if low_ < 36 else low_, .5), (mid[0], .42), (mid[1], .42), (mid[2], .42), (top, .46)] + ([(top + 12, .3)] if name in ("c3", "c4") else []):
                     s.append((at(bar, beat) - .12, n, span * U + .16, f + big))
     sec = N / SR
-    return dict(piano=keys.play("piano_soft", p, sec, seed=3), vibes=band(keys.play("vibraphone", v, sec, seed=8), 240, 6000), pad=keys.play("pad", w, sec, seed=6), strings=fx(keys.play("strings", s, sec, seed=4), shelf(3600, -2)))
+    return dict(piano=instruments.play("piano_soft", p, sec, seed=3), vibes=band(instruments.play("vibraphone", v, sec, seed=8), 240, 6000), pad=instruments.play("pad", w, sec, seed=6), strings=fx(instruments.play("strings", s, sec, seed=4), shelf(3600, -2)))
 
 
 def cello_lines():
@@ -189,7 +192,7 @@ def bass():
             full = name in ("c3", "c4")
             for q, n, d, v in [(0, r, 1.4, .76), (1.5, r, .45, .6), (2, r, .46, .62), (2.5, r, .9, .7), (3.5, near, .45, .62)] if not full else [(j / 2, near if j == 7 else r, .46, .76 if j in (0, 5) else .62) for j in range(8)]:
                 note(bar, q, n, d, v)
-    y = keys.play("bass_electric", rows, N / SR, seed=2)
+    y = keys.recorded("bass_electric", rows, N / SR, seed=2)
     return fx(y, bell(85, 1.5), bell(230, -1.5), bell(800, 1.5), comp(-24, 3, 18, 120))
 
 
@@ -262,12 +265,12 @@ def drums():
             if k == 7 and name != "c4" or k == 3:
                 for q, w in [(3.25, .4), (3.5, .52), (3.75, .62)] if k == 7 else [(3.5, .36), (3.75, .46)]:
                     hit(bar, q, "tom", w, .003)
-    stems = kit.play(hits, N / SR, seed=31)
+    stems = small_kit.play(hits, N / SR, seed=31)
     zero = np.zeros((N, 2), "f")
     # The timer: two real clicks of a recorded stick, once before the first chorus and once at the very end.
     light = zero.copy()
     for bar, beat, up, vol in [(S("p1", 3), 3, 1.5, -13), (S("p2", 3), 3, 1.5, -13), (S("out", 3), 3, 1.25, -12)]:
-        a = kit.hit("rim", .5, np.random.default_rng(3))
+        a = small_kit.hit("rim", .5, np.random.default_rng(3))
         a = a[np.round(np.arange(0, len(a) - 2, up)).astype(int)][: round(.12 * SR)].mean(1)
         for t, g in ((0, -7), (.024, 0)):
             put(light, trim(a / abs(a).max(), .0005, .05), at(bar, beat) - .024 + t, vol + g, .1)

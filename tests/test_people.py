@@ -6,7 +6,7 @@ import pytest
 import soundfile as sf
 
 from soundings import SR
-from soundings.person import desk
+from soundings.person import vocal
 from soundings.voice import people
 
 
@@ -42,7 +42,7 @@ def bank(monkeypatch, tmp_path):
 @pytest.mark.parametrize("says, note, long", [("la", 50, .3), ("la", 53, .9), ("ah", 49, 4.), ("dum", 47, .3), ("sha", 51, .5), ("bom", 48, 1.2), ("hm", 50, .8)])
 def test_a_syllable_is_on_its_note_and_as_long_as_it_was_asked_to_be(says, note, long):
     x, vowel = people.one("man", note, says, long)
-    p = people.nearest(desk.pitch(x), note)[int((vowel + .1) * 200): int((vowel + long - .05) * 200)]
+    p = people.nearest(vocal.pitch(x), note)[int((vowel + .1) * 200): int((vowel + long - .05) * 200)]
     assert np.nanmedian(p) == pytest.approx(note, abs=.12)
     e = np.sqrt((x[: len(x) // 240 * 240].reshape(-1, 240) ** 2).mean(1))
     assert (np.flatnonzero(e > e.max() * .1)[-1] / 200 - vowel) == pytest.approx(long, abs=.15)

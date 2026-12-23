@@ -8,7 +8,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import istft, stft
 
-from ..sound import SR, band, bell, fx
+from .. import SR
+from ..sound import band
 
 
 def breath(y, seed=0, lift=9.0, soft=.35, low=700):

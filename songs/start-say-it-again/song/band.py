@@ -1,5 +1,5 @@
 """A guitar that was already running when the song started, a boat's whistle that has the last note of the hook, and a cello that asks for it."""
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 from .score import SCORE as s
 S = s.S
 SHAPE = {"G": "1x3213", "D": "x32030", "Bm": "x02010", "A": "320033"}

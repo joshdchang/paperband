@@ -9,9 +9,14 @@ under    the bridge: the whole band heard from the top of the swing, and a guita
 import numpy as np
 
 from soundings import ledger
-from soundings.players import acoustic, drums as big_kit, electric
-from soundings.players.field import found
-from soundings.sound import band, bell, both, comp, db, fx, humanize, keys, level, put, room, shelf, silence, soft_kit, trim  # noqa: F401
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import acoustic, electric
+from soundings.world.field import found
+from soundings import instruments  # noqa: F401
+from soundings.measure import level  # noqa: F401
+from soundings.sound import band, bell, both, comp, db, fx, put, room, shelf, silence, trim  # noqa: F401
+from soundings.instruments import small_kit  # noqa: F401
+from soundings.instruments.feel import humanize  # noqa: F401
 from .score import K, CODA, SCORE, STOPS, TUNE  # noqa: F401
 
 s, SR = SCORE, 48000
@@ -87,7 +92,7 @@ def drums():
     for bar, name, i, n in bars(*s.form):
         for q, what, hard in groove(name, i, n):
             hits.append((s.at(bar, q) + rng.normal(0, .0025), what, min(1, hard * rng.uniform(.94, 1.05))))
-    got = soft_kit.play(hits, SECONDS, seed=5)
+    got = small_kit.play(hits, SECONDS, seed=5)
     return {k: got.get(k, silence(s.N)) for k in ("kick", "snare", "hat", "clap", "rim", "tambourine", "tom")}
 
 
@@ -248,7 +253,7 @@ def bass():
                 hit(bar, k / 2, low, .48, .55 + .06 * i)
         elif name == "end" and i == 0:
             hit(bar, 0, low, 3.5, .7)
-    y = keys("bass_electric", notes, SECONDS, seed=2, who="bass")
+    y = instruments.play("bass_electric", notes, SECONDS, seed=2, who="bass")
     grit = both(electric.amp(y.mean(1), 14, "fridge", tight=60, push=2, seed=3))
     return fx(y * db(-20 - level(y)) + .4 * grit * db(-20 - level(grit)), bell(220, -2), comp(-22, 4, 9, 80))
 
@@ -279,7 +284,7 @@ def piano():
             chord(bar, 0, [low + 12, *mid], 5, .7)
         elif name == "end" and i == 2:
             chord(bar, 0, (45, 52, 57, 64), 8, .42, .02)
-    return fx(keys("piano_upright", notes, SECONDS, seed=1, who="piano"), bell(320, -2.5), shelf(4500, 2))
+    return fx(instruments.play("piano_upright", notes, SECONDS, seed=1, who="piano"), bell(320, -2.5), shelf(4500, 2))
 
 
 
@@ -321,7 +326,7 @@ def air():
         two = 1 if name in ("ohs", "spiral") else 2
         ps = [mid[0], mid[2], mid[3]] + ([mid[1] + 12] if name in HOOKS or name in ("push", "pre") else [])
         notes += [(s.at(bar) - .08, p, s.long(bar, 0, 4 * two) + .1, .55) for p in ps]
-    return fx(keys("pad", notes, SECONDS, seed=7, who="air"), bell(400, -2), shelf(2500, 3))
+    return fx(instruments.play("pad", notes, SECONDS, seed=7, who="air"), bell(400, -2), shelf(2500, 3))
 
 
 def bows():
@@ -337,7 +342,7 @@ def bows():
     for i in range(6):
         low = s.chord(s.S("spiral", i))[0]
         notes.append((s.at(s.S("spiral", i)) - .04, low + 12, s.long(0, 0, 4 if i < 5 else 2.4), .5 + .07 * i))
-    return fx(keys("strings", notes, SECONDS, seed=8, who="bows"), bell(300, -1.5))
+    return fx(instruments.play("strings", notes, SECONDS, seed=8, who="bows"), bell(300, -1.5))
 
 
 # ---------------------------------------------------------------- the far side of the bar
@@ -360,10 +365,10 @@ def under():
         root = low + 12 if low < 40 else low
         chug += [(s.at(bar, q), [root, root + 7, *mid[1:]], v, d * U, 0, True) for q, d, v in ((0, 1.4, .85), (1.5, .45, .62), (2, 1.4, .75), (3.5, .45, .6))]
         low_ += [(s.at(bar, k / 2), low, U * .48, .85 if k % 2 == 0 else .7) for k in range(8)]
-    kit = soft_kit.play(hits, SECONDS, seed=15)
+    kit = small_kit.play(hits, SECONDS, seed=15)
     parts = [(sum(db(v) * kit[k] for k, v in dict(kick=0, snare=-1, hat=1, hat_open=1, clap=-8, tambourine=-7).items() if k in kit), 0),
              (both(electric.amp(electric.strings(pick, s.N, 61, tag="hard", who="below"), 7, "chime", tight=160, push=3, seed=6)), -4),
-             (both(electric.amp(electric.strings(chug, s.N, 62, who="below"), 13, "brit", tight=120, push=5, seed=7)), -7), (keys("bass_electric", low_, SECONDS, seed=8, who="below"), -4)]
+             (both(electric.amp(electric.strings(chug, s.N, 62, who="below"), 13, "brit", tight=120, push=5, seed=7)), -7), (instruments.play("bass_electric", low_, SECONDS, seed=8, who="below"), -4)]
     a, z = round(s.at(b) * SR), round(s.at(b + n) * SR)
     y = sum(p * db(v - 20 - level(p[a:z])) for p, v in parts).astype("f")
     one = both(y.mean(1))  # from up there it is one small thing in one place

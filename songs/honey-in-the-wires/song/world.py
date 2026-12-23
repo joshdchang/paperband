@@ -4,9 +4,9 @@ almost exactly E flat and G."""
 import numpy as np
 
 from soundings import SR
-from soundings.band import keys
-from soundings.players.foley import bend, cut, events, mono
-from soundings.rides import warp
+from soundings import instruments
+from soundings.world.foley import bend, cut, events, mono
+from soundings.sound import warp
 from soundings.sound import band, bell, fx, put, room, shelf, trim
 from soundings.voice.throat import performance, sing
 from .band import pair
@@ -125,7 +125,7 @@ def wire():
                 if k == 3 and q:
                     continue
                 notes += [(at(bar + k, q) + .012 * j, n, (3.5 if k == 3 else 1.4) * U, f) for j, n in enumerate(([root + 12] if q == 0 else []) + mid[1:])]
-        y = keys.play("piano_upright", notes, N / SR, seed=8)
+        y = instruments.play("piano_upright", notes, N / SR, seed=8)
         b0, b1 = round(a * SR), round(z * SR)
         y *= .055 / (y[b0:b1].std() + 1e-9)
         small += y
@@ -155,7 +155,7 @@ def old():
     tune_ = lambda bar, f: [(at(bar, q) + .006, n, d * U, f * v) for q, n, d, v in ((.5, 75, .9, .8), (1, 79, 1.4, .85), (2, 84, 2.6, 1), (4.5, 82, .9, .75), (5, 79, 3, .85))]
     rows = low(a, (44, 51, 60, 63), .42) + tune_(a, .62) + low(a + 1, (48, 55, 58, 63), .42) + [(at(a + 1, 3), 75, 1.6 * U, .4), (at(a + 1, 3.5), 79, 1.6 * U, .4)]
     rows += tune_(z, .5) + [(at(z + 2) + .02 * j, n, 4 * U, .36) for j, n in enumerate((44, 51, 60, 63))]
-    y = keys.play("piano_upright", rows, N / SR, seed=5)
+    y = instruments.play("piano_upright", rows, N / SR, seed=5)
     y = warp(np.asarray(y, "f"), .8, 9)
     y = fx(band(y, 90, 5200), bell(320, -2), bell(1400, 2.5, .8))
     return y + .55 * room(band(y, 200, 4200), 2.8, 1.3, 3800)

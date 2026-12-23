@@ -1,4 +1,4 @@
-"""How real held notes move -> soundings/band/holds.npz: not a rule for wobble, but the movement itself of notes that people held, partial by partial, for soundings/band/hold.py to lend to ours.
+"""How real held notes move -> soundings/instruments/holds.npz: not a rule for wobble, but the movement itself of notes that people held, partial by partial, for soundings/instruments/hold.py to lend to ours.
 
     python -m banks.tools.holds_fit                      the movement inside a note, from the banks
     python -m banks.tools.holds_fit phrases FOLDER       the course of whole notes in played music, from FOLDER/harp, FOLDER/sax and FOLDER/mix
@@ -19,7 +19,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 from soundings import SR
-from soundings.band.bank import index, read
+from soundings.recordings import index, read
 
 RATE, PARTS = 50, 16
 FAMILY = dict(horns=lambda r: r["part"], strings=lambda r: r["part"], harmonica=lambda r: f"harmonica_{r['part']}", harmonium=lambda r: "harmonium", flute=lambda r: "flute")
@@ -134,7 +134,7 @@ def notes_in(path, rate=24000, hop=240, w=1024):
 
 
 def phrases(folder):
-    path = Path(__file__).resolve().parents[2] / "soundings/band/holds.npz"
+    path = Path(__file__).resolve().parents[2] / "soundings/instruments/holds.npz"
     out = dict(np.load(path)) if path.exists() else {}
     for kind, some in dict(reed=["harp"], blown=["sax", "harp"], bowed=["mix"]).items():
         files = [f for d in some for f in sorted((Path(folder) / d).iterdir()) if f.suffix in (".wav", ".flac")]
@@ -167,7 +167,7 @@ def main():
                           cents=round(float(np.mean([g["cents"].std() for g in some])), 1), parts=[round(float(v), 1) for v in np.nanstd(P, 0)], neighbours=round(float(np.nanmean(near)), 2),
                           start=[None if np.isnan(v) else round(float(v)) for v in np.nanmedian([g["start"] for g in some], 0)])
         print(fam, json.dumps(about[fam]), flush=True)
-    path = Path(__file__).resolve().parents[2] / "soundings/band/holds.npz"
+    path = Path(__file__).resolve().parents[2] / "soundings/instruments/holds.npz"
     old = {k: v for k, v in np.load(path).items() if k.endswith((".seconds", ".curve"))} if path.exists() else {}
     np.savez_compressed(path, **old, **out)
     print(path, path.stat().st_size // 1000, "kB")

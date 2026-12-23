@@ -1,14 +1,14 @@
 """Who sings. The driver is a man who doesn't exist, low and half spoken, with the words (hum() is the same without them); the road is a bass man; three more stand above him in the stairwell, and the high calls are theirs.
 
 The road is cut out of notes a made-up bass man really held (stairwell.doom); the three above him are the voices lane's people (soundings/voice/people.py). Who they are is WHERE."""
-import os
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from soundings.players import stairwell
-from soundings.players.field import found, whole
-from soundings.sound import SR, shelf, band, bell, comp, fx, put, room, silence, trim
+from soundings.instruments import stairwell
+from soundings.world.field import found, whole
+from soundings import SR
+from soundings.sound import band, put, silence, trim
 from soundings import ledger
 from soundings.voice import airy, close, people, worded
 from .band import WIDE

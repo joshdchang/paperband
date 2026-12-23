@@ -1,17 +1,16 @@
 """Everybody in the same room, with the microphones left where they were."""
-import sys
 
 import numpy as np
 
 from soundings import SR
-from soundings.dsp import strongest
-from soundings.rides import Rides, apply, finish, load
+from soundings.measure import strongest
+from soundings.mixer import Hand, finish, load
 from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, ZOOP
 
 at, S, U, TOTAL = SCORE.at, SCORE.S, SCORE.U, SCORE.total
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 WORN = ("slide",)
 TONE = dict(
     lead=lambda: fx(load("lead"), bell(240, -2.5, .7), bell(1000, 1.5, .8), bell(3000, 2), shelf(6500, 1)), sides=lambda: fx(load("sides"), bell(300, -2.5), bell(3200, 1)), over=lambda: band(load("over"), 350, 8000),
@@ -33,7 +32,7 @@ HALL = dict(lead=.17, sides=.25, over=.5, low=.16, high=.3, other=.25, piano=.24
 NEAR = dict(lead=.28, sides=.25, low=.35, high=.35, other=.35, piano=.35, cello=.3, strings=.25, bass=.08, kick=.12, snare=.45, brush=.5, hat=.5, shaker=.5, tambourine=.45, tom=.3, light=.4)
 
 
-s, step, OFF = S, DESK.step, -60
+s, step, OFF = S, DESK.held, -60
 RIDES = dict(
     lead=step((0, 0), (s("v1") - .1, 3.6), (s("p1") - .1, 4.4), (s("c1") - .2, 4.4), (s("v2") - .1, 4), (s("p2") - .1, 4.5), (s("c2") - .2, 5), (s("bridge") - .1, 5.6), (s("c3") - .2, 6), (s("c4") - .2, 6.2), (s("out"), 3)),
     sides=step((0, 0), (s("c1"), -1), (s("c2"), 0), (s("bridge"), 0), (s("c3"), 1), (s("c4"), 1.5)),
@@ -62,11 +61,11 @@ def build():
     g = {}
     for k in x:
         base = vr * db(UNDER[k]) / max(1e-6, strongest(piece(k, S(WHERE[k]), 14 if WHERE[k] == "intro" else 28), .4)) if k in WHERE else 1.0
-        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.ones()) * np.float32(base)
+        g[k] = (db(DESK.ride(*RIDES[k])) if k in RIDES else DESK.flat()) * np.float32(base)
 
     # Backwards chords, always short, always on the same beats.
     chord = {b: DESK.mixture(x, dict(low=1, piano=.7, strings=.8, high=.6), S("c2", b), vr, 3.2, .05) for b in range(4)}
-    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.ones()
+    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.flat()
     pull = lambda src, bar, beats, gain, pan=0.0, **k: DESK.backwards(x["back"], src, bar, beats, vr * db(gain), pan, **k)
     pull(chord[2], S("v1"), 2.6, -10, seconds=4)
     for sec, v in (("c1", -6), ("c2", -5), ("c3", -4)):
@@ -88,10 +87,10 @@ def build():
 
 
 def master(x, goal=-12.4):
-    apply(x, db(DESK.ride(*DESK.step(*SIZE))))
+    DESK.lay(x, db(DESK.ride(*DESK.held(*SIZE))))
     return finish(x, goal, bell(290, -1.6, .7), bell(2600, 1.2, .6), shelf(8000, 2.8), comp(-17, 1.6, 30, 170))
 
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)

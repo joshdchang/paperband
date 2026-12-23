@@ -3,11 +3,11 @@ word and shut again on an m or an n. shut=1 is the old hum."""
 from dataclasses import replace
 
 import numpy as np
-from scipy.signal import butter, resample_poly, sosfilt
+from scipy.signal import resample_poly
 
 from .. import SR
-from ..dsp import trim
-from .throat import HZ, RATE, STEP, blur, hill
+from ..sound import between, trim
+from .throat import HZ, RATE, blur, fine, hill, overtones, wander
 
 
 def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, clear=.5):
@@ -15,10 +15,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
     rng = np.random.default_rng(seed)
     n = len(b.pitch)
 
-    def drift(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1e-8, z.std())
-    out = lambda x: np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
+    drift = lambda w: wander(rng, n, w)
     pushed = np.clip(blur(b.force, .11), 0, 1.1)
     a = np.clip(wide * (1 - b.lips) * (1 - shut) * (.45 + .55 * pushed) + .02 * drift(.07), .04, 1)
     pitch = b.pitch + 12 * octave + .055 * drift(.084) + .022 * drift(.012)
@@ -40,16 +37,13 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
             g = g * np.exp(min(.18, .022 * k) * drift(.04))
         gains.append(g * np.clip((9000 - q) / 900, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .021)
-    phase = 2 * np.pi / HZ * np.cumsum(out(f), dtype="d") + rng.uniform(0, np.pi)
-    y = np.zeros(n * STEP, "f")
-    for k, g in enumerate(gains, 1):
-        angle = -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)
-        y += out(g / (.13 + mag) ** .84) * np.sin(k * phase + out(angle))
-    y *= out((1 + .035 * drift(.019) + .014 * drift(.003)) * b.force ** 1.1)
+    phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
+    y = overtones(phase, ((g / (.13 + mag) ** .84, -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)) for k, g in enumerate(gains, 1)), b.force)
+    y *= fine((1 + .035 * drift(.019) + .014 * drift(.003)) * b.force ** 1.1)
     if air:
-        z = sosfilt(butter(2, [900, 4600], fs=HZ, btype="bandpass", output="sos"), rng.normal(size=len(y))).astype("f")
+        z = between(rng.normal(size=len(y)), 900, 4600, rate=HZ)
         moving = np.clip(np.abs(np.gradient(blur(b.force, .02))) * RATE / 5, 0, 1)
-        y += z / z.std() * out(.04 * air * blur(moving, .03) * np.clip(b.force * 3, 0, 1) * (1 - .5 * b.lips) * (.35 + .65 * b.airy)) * float(np.abs(y).max())
+        y += z / z.std() * fine(.04 * air * blur(moving, .03) * np.clip(b.force * 3, 0, 1) * (1 - .5 * b.lips) * (.35 + .65 * b.airy)) * float(np.abs(y).max())
     return trim(resample_poly(y, SR // HZ, 1).astype("f"), .008, .02)
 
 

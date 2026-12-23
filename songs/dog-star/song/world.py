@@ -3,8 +3,9 @@ Every sound here is a recording from bigsoundbank.com (Joseph Sardin, CC0). The 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.signal import butter, hilbert, sosfiltfilt
-from soundings.players.field import found
-from soundings.sound import SR, band, put, room, trim
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, put, room, trim
 from .score import RIFF, SCORE as s
 
 N, S, U, at = s.N, s.S, s.U, s.at

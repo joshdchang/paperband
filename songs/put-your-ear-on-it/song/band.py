@@ -1,15 +1,16 @@
 """Who the players are. One guitar in a cabin, and the lake. What they play is on the page, song.txt; the number after a name is the midi note that 1 is for that player.
 
-Every electronic sound is ice or has been through it: the drums are cracks heard from different distances (soundings/players/ice.py), the bass and the lead are two old machines sent
+Every electronic sound is ice or has been through it: the drums are cracks heard from different distances (soundings/world/ice.py), the bass and the lead are two old machines sent
 through a few metres of a frozen sheet, which gets their high notes here first, and the held chord is the real lake at Yellowstone, moaning through strings tuned to the song."""
 import numpy as np
 from scipy.ndimage import uniform_filter1d
-import soundfile as sf
 
-from soundings import SONG
-from soundings.players import ensemble as p, ice, sampler
-from soundings.players.field import whole
-from soundings.sound import SR, band, bell, fx, keys, put, room, shelf, silence
+from soundings import ensemble as p
+from soundings.instruments import sampler
+from soundings.world import ice
+from soundings.world.field import whole
+from soundings import SR, instruments
+from soundings.sound import band, put, silence
 from . import world
 from .score import K, SCORE as s, SHEET as page, TUNE
 
@@ -33,7 +34,7 @@ def _ice(y, metres, thick=.25):
 def bass():
     play = page.bass("bass")
     row = [(s.at(b, q), n, s.long(b, q, d), v) for b in range(s.total) for q, n, d, v in play(b) or ()]
-    return _ice(keys("synth", row, p.secs(s), seed=3, who="bass", patch="sequence", cutoff=430, res=.42), 9) if row else silence(s.N)
+    return _ice(instruments.play("synth", row, p.secs(s), seed=3, who="bass", patch="sequence", cutoff=430, res=.42), 9) if row else silence(s.N)
 
 
 def glass():
@@ -41,8 +42,8 @@ def glass():
     row = [(s.at(b, q), n, s.long(b, q, d), v) for b, q, n, d, v in page.notes("glass", 74 + K, .65)]
     if not row:
         return silence(s.N)
-    a = _ice(keys("synth", row, p.secs(s), seed=5, who="glass", patch="glass"), 16)
-    c = keys("synth", row, p.secs(s), seed=6, who="glass", patch="beam")
+    a = _ice(instruments.play("synth", row, p.secs(s), seed=5, who="glass", patch="glass"), 16)
+    c = instruments.play("synth", row, p.secs(s), seed=6, who="glass", patch="beam")
     b = ice.voice(s, row, metres=22, tilt=1.5, odd=.5, seed=7, quiver=(.07, 5), fade=.16, attack=.007)
     return a / (a.std() + 1e-9) * .035 + c / (c.std() + 1e-9) * .012 + b / (b.std() + 1e-9) * .028
 
@@ -54,13 +55,13 @@ def arp():
             (at("bridge", 7), .16), (at("h3"), .2), (at("h3", 3), .26), (at("h3", 4), .68), (at("h3", 11), .84), (at("h3", 11) + 1.3, .12), (at("end"), .12)]
     row = [(s.at(e.bar, e.beat), (s.chord(e.bar)[1] * 2)[int(e.what) - 1] + (0 if int(e.what) < 5 else 12), s.long(e.bar, e.beat, e.beats) * .8, e.hard or (.8 if e.beat % 1 == 0 else .6)) for e in page.events("arp")]
     row += [(a, n + 12, d, v * .6) for a, n, d, v in row if a >= at("h3", 4) - .01]  # an octave on top, the last time only
-    return keys("synth", row, p.secs(s), seed=11, who="arp", patch="pluck", knob=hand, env=1.7, res=.08, drive=.45, cutoff=620, amp=(.006, .7, .32, .35), filt=(.004, .45, .2, .35), warm=.3, after="juno") if row else silence(s.N)
+    return instruments.play("synth", row, p.secs(s), seed=11, who="arp", patch="pluck", knob=hand, env=1.7, res=.08, drive=.45, cutoff=620, amp=(.006, .7, .32, .35), filt=(.004, .45, .2, .35), warm=.3, after="juno") if row else silence(s.N)
 
 
 def drip():
     """The third machine: short high notes, the same few over and over, that never quite line up with her."""
     row = [(s.at(b, q), n, s.long(b, q, min(d, .3)), v) for b, q, n, d, v in page.notes("drip", 62 + K, .5)]
-    return _ice(keys("synth", row, p.secs(s), seed=9, who="drip", patch="sequence", cutoff=900, env=2.2, low=180, voices=4, wide=.6), 30) if row else silence(s.N)
+    return _ice(instruments.play("synth", row, p.secs(s), seed=9, who="drip", patch="sequence", cutoff=900, env=2.2, low=180, voices=4, wide=.6), 30) if row else silence(s.N)
 
 
 def moan():

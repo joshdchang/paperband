@@ -2,8 +2,11 @@
 half as fast in the first chorus, at full speed once somebody has answered."""
 import numpy as np
 
-from soundings.players import acoustic, drums as big_kit, electric
-from soundings.sound import SR, band, bell, both, comp, db, fx, keys, room, shelf, soft_kit
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import acoustic, electric
+from soundings import SR, instruments
+from soundings.sound import band, bell, both, comp, fx, room, shelf
+from soundings.instruments import small_kit
 from .score import S, SCORE as s, STOPS
 
 SECONDS = s.N / SR
@@ -139,7 +142,7 @@ def strings():
             notes.append((s.at(bar), 42 if k < 6 else r, s.long(bar, 0, 8 if k < 10 else 5.8), .4 + .03 * k))
         elif name == "out" and k < 7:
             notes += [(s.at(bar), r, s.long(bar, 0, 8.2), .36), (s.at(bar), s.chord(bar)[1][0], s.long(bar, 0, 8.2), .32)]
-    return fx(keys("strings", notes, SECONDS, seed=3), shelf(4000, -3))
+    return fx(instruments.play("strings", notes, SECONDS, seed=3), shelf(4000, -3))
 
 
 def piano():
@@ -159,7 +162,7 @@ def piano():
             hit(bar, 0, [mid[0], mid[2], mid[1] + 12], 7, .4)
         elif name == "out" and k == 6:
             hit(bar, 0, [45, 57, 64, 73], 9, .42)
-    return fx(keys("piano_soft", notes, SECONDS, seed=1), bell(300, -2.5), bell(2500, 1.5))
+    return fx(instruments.play("piano_soft", notes, SECONDS, seed=1), bell(300, -2.5), bell(2500, 1.5))
 
 
 def drums():
@@ -217,7 +220,7 @@ def drums():
                 [H(e / 4, "snare", .4 + .06 * e) for e in range(8)]
         elif name == "out" and k < 6:
             H(0, "kick", .6 - .06 * k), H(1.5, "kick", .26 - .03 * k), H(2, "kick", .5 - .05 * k)
-    big, little = big_kit.play(ev, SECONDS, 5), soft_kit.play(small, SECONDS, seed=31)
+    big, little = big_kit.play(ev, SECONDS, 5), small_kit.play(small, SECONDS, seed=31)
     z = lambda got, k: got.get(k, np.zeros((s.N, 2), "f"))[: s.N]
     for bar, a, n in STOPS:
         i, j, m = round((s.at(bar, a) - .02) * SR), min(s.N, round(s.at(bar, a + n) * SR)), round(.1 * SR)

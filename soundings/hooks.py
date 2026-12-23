@@ -14,8 +14,8 @@ import numpy as np
 import soundfile as sf
 
 from . import BUILD, SR
-from .desk import Desk
-from .players import ensemble as p
+from .mixer import Desk
+from . import ensemble as p
 from .sheet import Sheet
 from .voice import close
 from .voice.gesture import Gestures
@@ -80,8 +80,7 @@ def main(args):
         got = dict(crew.map(_play, [(w, path, "his" in args) for w in ("lead", "drums", "bass", "strum")]))
     parts = got.pop("drums") | got
     d = Desk(s.score, dict(drums=p.KIT, bass=dict(bass=0), steel=dict(strum=0), voice=dict(lead=0)), dict(drums={k: 4 for k in s.score.form}, bass={k: 3 for k in s.score.form}, steel={k: -7 for k in s.score.form}),
-             tone=p.DESK["tone"], yields=dict(strum=6), hall=p.DESK["hall"], near=p.DESK["near"], asis=("drums",), sides=.3, clear=dict(steel=6, bass=3), wide=dict(strum=5), wide_from=130, throw=None, loud=next(iter(s.score.form)))
-    d.load = lambda k: parts[k].copy()
+             yields=dict(strum=6), hall=p.DESK["hall"], near=p.DESK["near"], asis=("drums",), sides=.3, clear=dict(steel=6, bass=3), wide=dict(strum=5), wide_from=130, throw=None, loud=next(iter(s.score.form)), parts=parts)
     d.build()
     y, out = d.master(d.total()), BUILD / "hooks"
     out.mkdir(parents=True, exist_ok=True)

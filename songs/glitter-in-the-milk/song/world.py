@@ -1,11 +1,12 @@
-"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/players/milking.py). And the morning.
+"""The barn: a door on a rail, the switch, the pump and eight machines (soundings/world/milking.py). And the morning.
 
 Each machine is switched on by hand, one stall at a time, walking away from you; at the end they go off in the other order, coming back."""
 import numpy as np
 
-from soundings.players import milking
-from soundings.players.field import found, path
-from soundings.sound import SR, band, bell, both, fx, put, room, shelf, silence, trim
+from soundings.world import milking
+from soundings.world.field import found, path
+from soundings import SR
+from soundings.sound import band, bell, both, fx, put, room, shelf, silence, trim
 from .score import ROW, SCORE as s
 
 S = s.S

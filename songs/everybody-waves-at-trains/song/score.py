@@ -5,7 +5,7 @@ First ten seconds: a crossing bell, that horn a long way off, a train that is th
 The bridge: the song goes past without you. The whole band drops in pitch and shrinks into the dark, and she is the one left standing in the grass.
 The rails start to hum, and it comes back. Last five seconds: the horn, far away: long, long, short.
 
-There is no synthesiser and no drum kit. Every sound is a recording from the railway or a steam whistle, the singer included (soundings/players/railway.py and soundings/voice/whistle.py).
+There is no synthesiser and no drum kit. Every sound is a recording from the railway or a steam whistle, the singer included (soundings/world/railway.py and soundings/voice/whistle.py).
 Alt pop: straight eighths, plain triads. C major on board, D flat coming at you, B flat going away. The crossing bell is an F and belongs to all three."""
 from soundings.voice import mouth
 from soundings.score import L, Score, moved  # noqa: F401
@@ -94,7 +94,7 @@ S = SCORE.S
 # the whole band stops for the last word before each chorus; the bell gets one stroke
 STOPS = [(S(k, 3), 2.5, 1.5) for k in ("pre", "pre2")]
 
-# ---- the train itself, as the people in the field hear it: the same band, recorded at its own speed, played past them by soundings/players/passing.py
+# ---- the train itself, as the people in the field hear it: the same band, recorded at its own speed, played past them by soundings/world/passing.py
 REEL_FORM = [("coming", 4), ("going", 5), ("back", 6), ("gone", 6), ("spare", 2)]
 REEL = Score(164, REEL_FORM, ("C C F F " + "F F Am G F " + "F F C C Am G " + "F F Am G F C " + "C C").split(), CHORDS, lead=1.0, tail=2.0)
 CALL = lambda s, name, bars: [moved(8 * i, SO(0, n)) for i, n in enumerate(bars)]

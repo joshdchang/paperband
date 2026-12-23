@@ -2,8 +2,8 @@
 place has under each chord. Three of the six belong to each guitar, the way a handbell ringer holds two bells: the left has 1, 3 and 6, the right has 2, 4 and 5. ME is on the left and YOU is on the right."""
 import numpy as np
 
-from soundings.players import accompany, clean, ensemble as p
-from soundings.sound import silence
+from soundings import ensemble as p
+from soundings.instruments.guitar import accompany, clean
 from .method import AT, HEART, ME, ROUNDS, RUNS, SQUARE, YOU, hunt
 from .score import SCORE as s, SHEET as page
 

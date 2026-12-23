@@ -11,7 +11,7 @@ import numpy as np
 from scipy.signal import istft, stft
 
 from soundings import BUILD, SR, ledger
-from soundings.person import desk
+from soundings.person import vocal
 from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
 from soundings.voice import close, hum, people, singer, whisper as breath
 from soundings.voice.line import Line
@@ -210,9 +210,9 @@ HERS, SISTERS = "bf_emma", "af_nicole"
 
 def flat(y, begin, notes):
     """How far a line sits from its notes, in cents: the middle of the middles of its notes."""
-    p, off = desk.pitch(y), []
+    p, off = vocal.pitch(y), []
     for (t, m), (end, _) in zip(notes, [*notes[1:], (notes[-1][0] + .4, 0)]):
-        q = p[max(0, int((t + .06 - begin) * desk.GRID)):max(0, int((min(end, t + .5) - .04 - begin) * desk.GRID))]
+        q = p[max(0, int((t + .06 - begin) * vocal.GRID)):max(0, int((min(end, t + .5) - .04 - begin) * vocal.GRID))]
         q = q[np.isfinite(q)]
         if len(q) > 3:
             e = np.median(q) - m

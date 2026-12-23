@@ -7,7 +7,7 @@ import numpy as np
 import soundfile as sf
 
 from soundings import BUILD
-from soundings.desk import Desk
+from soundings.mixer import Desk
 from . import band, voice
 from .score import REEL
 
@@ -21,18 +21,13 @@ def people(score):
 WHO = dict(drums=band.drums, iron=band.iron, bass=band.bass, rail=band.rail, whistles=band.whistles, horn=band.horn, roar=band.roar, people=people)
 
 
-class Shed(Desk):
-    def load(self, name):
-        y = sf.read(HERE / f"{name}.wav", dtype="float32", always_2d=True)[0]
-        return self.tone[name](y) if name in self.tone else y
-
-
 def mix():
     from .mix import DUCK, TONE
     full = lambda v: {k: v for k in REEL.form}
     bus = dict(drums=dict(kick=0, door=9, joint=-2, chain=3, clink=4, puff=0, flap=1), bass=dict(bass=0), rails=dict(rail=0), pads=dict(whistles=0, roar=-5), high=dict(steam=0), horns=dict(horn=0), voice=dict(people=0))
     plan = dict(drums=full(6), bass=full(2), rails=full(-6) | dict(coming=-14), pads=full(-6), high=full(-7), horns=full(-1))
-    d = Shed(REEL, bus, plan, lead="people", tone=TONE, loud="going", throw=None, duck=DUCK, goal=-11, crew=(), hall=dict(people=.12, horn=.1), near=dict(rail=.1))
+    stems = {k: sf.read(HERE / f"{k}.wav", dtype="float32", always_2d=True)[0] for b in bus.values() for k in b}
+    d = Desk(REEL, bus, plan, lead="people", tone=TONE, loud="going", throw=None, duck=DUCK, goal=-11, crew=(), hall=dict(people=.12, horn=.1), near=dict(rail=.1), parts=stems)
     d.memory = HERE / "held.json"  # the song keeps its own
     d.build()
     y = d.master(d.total())

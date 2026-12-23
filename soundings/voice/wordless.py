@@ -7,11 +7,12 @@ lead        one person close to you. people: the same person again, beside or ab
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
-from scipy.signal import butter, resample_poly, sosfilt
+from scipy.signal import resample_poly
 
 from .. import SR
-from ..sound import band, bell, comp, db, fx, level, put, room, shelf, trim
+from ..measure import level
+from ..sound import band, bell, between, comp, db, fx, put, room, shelf, trim
+from .throat import blur, fine, overtones, ramp, wander
 
 RATE = 400
 HZ = 16000
@@ -23,10 +24,6 @@ class Airflow:
     pitch: np.ndarray
     weight: np.ndarray
     mouth: np.ndarray
-
-
-def blur(x, sec):
-    return gaussian_filter1d(x, sec * RATE)
 
 
 def lobe(x, c, w):
@@ -41,12 +38,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
     rng = np.random.default_rng(seed)
     n = len(line.pitch)
 
-    def motion(w):
-        z = blur(rng.normal(size=n), w)
-        return z / max(1.0e-8, z.std())
-
-    def expand(x):
-        return np.interp(np.arange(STEP * n) / STEP, np.arange(n), x).astype("f")
+    motion, expand = lambda w: wander(rng, n, w), lambda x: fine(x, STEP)
 
     strength = blur(line.weight, 0.008)
     pushed = blur(strength, 0.112)
@@ -72,13 +64,8 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
         gains.append(gain * np.clip((7270 - fk) / 550, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), 0.021)
     phase = 2 * np.pi / HZ * np.cumsum(expand(f), dtype="d") + rng.uniform(0, np.pi)
-    voice = np.zeros(n * STEP, "f")
-    slow = expand(aperture)
-    for k, g in enumerate(gains, 1):
-        # Excite every partial with the same pulse. A slight shift in
-        # closure changes the higher harmonics more than the first.
-        angle = -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)
-        voice += expand(g / (0.15 + mag) ** 0.86) * np.sin(k * phase + expand(angle) + 0.04 * k * slow)
+    # Excite every partial with the same pulse. A slight shift in closure changes the higher harmonics more than the first.
+    voice = overtones(phase, ((g / (0.15 + mag) ** 0.86, -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)) for k, g in enumerate(gains, 1)), strength, expand(aperture))
     voice *= expand(1 + 0.038 * motion(0.019) + 0.015 * motion(0.003))
     # Optional aspiration for an open vowel. A closed hum has no
     # broadband air layer. Retain small timing and closure variations.
@@ -90,7 +77,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
 
 
 def band_at(x, lo, hi):
-    return sosfilt(butter(2, [lo, hi], fs=HZ, btype="bandpass", output="sos"), x).astype("f")
+    return between(x, lo, hi, rate=HZ)
 
 
 def space(y, send=0.68):
@@ -101,10 +88,6 @@ def space(y, send=0.68):
     put(side, direct[:, ::-1], 0.276, -19.5, 0.48)
     x = direct + band(side, 210, 3300)
     return x + send * room(band(x, 170, 4800), 1.97, 0.97, 4620)
-
-
-def ramp(t):
-    return .5 - .5 * np.cos(np.pi * np.clip(t, 0, 1))
 
 
 @dataclass(frozen=True)

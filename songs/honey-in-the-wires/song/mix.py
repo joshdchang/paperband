@@ -1,15 +1,14 @@
 """Everybody in the same room, with the microphones left where they were."""
-import sys
 
 import numpy as np
 
-from soundings.rides import Rides, finish, load
+from soundings.mixer import Hand, finish, load
 from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE
 
 at, S = SCORE.at, SCORE.S
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 VOICES = ("lead", "sides", "over", "crowd")
 STOPS = ((S("p1", 3), 2.32), (S("p2", 3), 2.32), (S("bridge", 11), 1.95))  # everything lets go here, and is back on the next bar line
 
@@ -77,7 +76,7 @@ def build():
     g, her = DESK.plan(x, PLAN, SING, "c1")
     # Backwards chords: one breath in before a drop, and three quick ones at the end of the tune's answer.
     near = [DESK.mixture(x, dict(left=.8, right=.8, piano=.8, low=.6), S("c2", b), her) for b in range(3)]
-    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.ones()
+    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.flat()
     pull = lambda src, bar, beats, gain, pan=0.0, **k: DESK.backwards(x["back"], src, bar, beats, her * db(gain), pan, **k)
     pull(near[1], S("v1"), 2.5, -14, seconds=3.5)
     pull(near[2], S("v1", 2), 1.6, -14, seconds=2.5)
@@ -99,4 +98,4 @@ def master(x, goal=-11):
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)

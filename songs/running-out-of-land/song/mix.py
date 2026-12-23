@@ -1,11 +1,10 @@
 """Levels, section by section, in dB against her, and what happens once. Every hit has room to land in: the band steps back a tenth of a second for it. soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
 from soundings import moves
-from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
-from soundings.sound import SR, band, bell, fx, room, shelf
+from soundings.mixer import Desk
+from soundings.ensemble import DESK as USUAL, KIT
+from soundings import SR
+from soundings.sound import band, bell, fx, room, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
@@ -65,15 +64,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL
             wide=dict(strum=6, ring=6, over=4, hats=3, others=6, joiners=4, fingers=3, vibes=3, violin=4, boat=4, piano=4, cello=3))
 
 if __name__ == "__main__":
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE)

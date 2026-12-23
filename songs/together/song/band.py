@@ -1,9 +1,11 @@
 """Who is in which room, and how each of them sits. What they play is on the page, song.txt. The number after a name is the midi note that 1 is for that player."""
 import numpy as np
 
-from soundings.band.grooves import shaped
-from soundings.players import arm, driven, ensemble as p
-from soundings.sound import SR, keys, room
+from soundings.instruments.grooves import shaped
+from soundings import ensemble as p
+from soundings.instruments.guitar import arm, driven
+from soundings import SR, instruments
+from soundings.sound import room
 from soundings.voice import people
 from .score import SCORE as s, SHEET as page
 
@@ -25,26 +27,26 @@ def piano():
     big = of("c1", "c2", "c3")
     hers = page.notes("piano", 74, .6)
     chord = [(b, q, m, d, .8 * v) for b, q, _, d, v in hers if b in big for m in s.chord(b)[1][1:]]  # in the choruses she is a rhythm
-    return keys("piano_felt", sec(hers + chord + page.notes("left", 50, .5)), T, 3)
+    return instruments.play("piano_felt", sec(hers + chord + page.notes("left", 50, .5)), T, 3)
 
 
 def harp():
     far = of("open", "spin", "home") | {b for b in of("v1") if b < s.S("v1", 4)} | {s.S("c3", 8), s.S("c3", 9)}  # behind a wall he can be up there; in the room that is a whistle, and he plays the low end
-    return keys("harmonica", sec([(b, q, m - 12 * (b not in far), d, v) for b, q, m, d, v in page.notes("harp", 74, .7)]), T, 4)
+    return instruments.play("harmonica", sec([(b, q, m - 12 * (b not in far), d, v) for b, q, m, d, v in page.notes("harp", 74, .7)]), T, 4)
 
 
 def squeeze():
     top = page.notes("squeeze", 74, .7)
     two = [(b, q, UNDER[m], d, .8 * v) for b, q, m, d, v in top if b in of("c2", "c3", "home") and m in UNDER]
     rows = [(b, q, m - 12, d, v) for b, q, m, d, v in top + two] + [(b, q, m, d, .5 * v) for b, q, m, d, v in top if m <= 81]  # both sets of reeds, an octave apart, as far up as the box goes
-    return keys("accordion", sec(rows), T, 5)
+    return instruments.play("accordion", sec(rows), T, 5)
 
 
 def reeds():
     held = [(b, 0, m, 3.95, .6) for k in ("lift1", "lift2") for b in sorted(of(k)) for m in s.chord(b)[1][:3]]
     held = [(b, q, m, 2.9 if b + 1 in (s.S("c1"), s.S("c2")) else d, v) for b, q, m, d, v in held]
     way = [(0, .3)] + [x for k in ("lift1", "lift2") for x in ((s.at(s.S(k)), .35), (s.at(s.S(k) + s.form[k][1] - 1, 2), 1), (s.at(s.S(k) + s.form[k][1]), .4))] + [(s.at(s.S("alone", 2)), .2), (s.at(s.S("alone", 7)), .6), (s.at(s.S("spin", 1)), .5), (s.at(s.S("hum")), .1)]
-    return keys("harmonium", sec(held + [(s.S("spin"), 0, m, 7.5, .5) for m in (57, 64)] + page.notes("reeds", 62, .5)), T, 2, bellows=sorted(way))
+    return instruments.play("harmonium", sec(held + [(s.S("spin"), 0, m, 7.5, .5) for m in (57, 64)] + page.notes("reeds", 62, .5)), T, 2, bellows=sorted(way))
 
 
 def horns():
@@ -52,11 +54,11 @@ def horns():
     more = [(b, q, m, d, .85 * v) for b, q, n, d, v in low if b in of("c1", "c2", "c3", "lift2", "home") for m in sorted((x - 12 * (x > n) for x in s.chord(b)[1][:3] if (x - n) % 12), reverse=True)[:2]]
     # Which recorded breath each note gets depends on every note they play, so a change in a chorus used to play the verse anew, once 4 dB brighter and "blatting". The verse is its own performance now, the darkest of ten.
     verse, rows = of("v2"), low + more
-    return keys("horns", sec([r for r in rows if r[0] in verse]), T, 1, apart=1.6) + keys("horns", sec([r for r in rows if r[0] not in verse]), T, 6, apart=1.6)
+    return instruments.play("horns", sec([r for r in rows if r[0] in verse]), T, 1, apart=1.6) + instruments.play("horns", sec([r for r in rows if r[0] not in verse]), T, 6, apart=1.6)
 
 
 def glow():
-    return keys("tape_strings", sec(page.notes("glow", 74, .6)), T, 2)
+    return instruments.play("tape_strings", sec(page.notes("glow", 74, .6)), T, 2)
 
 
 def fingers():
@@ -68,7 +70,7 @@ def strum():
 
 
 def upright():
-    return keys("bass_upright", sec([(b, q, m - (12 if m > 50 else 0), d * .95, v) for b, q, m, d, v in page.notes("upright", 38, .7)]), T, 8)
+    return instruments.play("bass_upright", sec([(b, q, m - (12 if m > 50 else 0), d * .95, v) for b, q, m, d, v in page.notes("upright", 38, .7)]), T, 8)
 
 
 SECTIONS = [(kind, s.S(k), s.S(k) + s.form[k][1]) for kind, k in (("lift", "lift1"), ("chorus", "c1"), ("verse", "v2"), ("lift", "lift2"), ("chorus", "c2"), ("last", "c3"))]
@@ -89,7 +91,7 @@ def drums():
 def floor():
     """People. They have only feet and hands and they are not going to be asked twice."""
     ev = [(s.at(e.bar, e.beat), name, int(e.what) / 9) for row, name in (("stomps", "stomps"), ("claps", "claps_all")) for e in page.events(row)]
-    from soundings.band.kit import play
+    from soundings.instruments.small_kit import play
     return sum(play(ev, T, 6).values())
 
 

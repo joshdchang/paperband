@@ -2,9 +2,10 @@
 
 The first version had gulls, running feet, shoes dropping and a jump into the sea, all real recordings. A listener who knew nothing heard a cartoon. The running is
 in the low drums and the guitar now, where it can be felt."""
-from soundings.players import ensemble
-from soundings.players.field import whole
-from soundings.sound import SR, band, put, room, silence, trim
+from soundings import ensemble
+from soundings.world.field import whole
+from soundings import SR
+from soundings.sound import band, put, room, silence, trim
 from .score import SCORE as s, SHEET as page
 
 S = s.S

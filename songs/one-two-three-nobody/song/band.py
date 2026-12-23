@@ -3,8 +3,11 @@
 The one idea, played by everybody: in the verses the kick says one, two, three and nobody plays the four. In the choruses the four is there."""
 import numpy as np
 
-from soundings.players import acoustic, drums as big_kit, electric
-from soundings.sound import SR, band, bell, both, comp, fx, keys, room, shelf, soft_kit
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import acoustic, electric
+from soundings import SR, instruments
+from soundings.sound import band, bell, both, comp, fx, room, shelf
+from soundings.instruments import small_kit
 from .score import SCORE, STOPS
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -156,14 +159,14 @@ def piano():
             [chord(bar, q, [deep, *mid], .8, .74) for q in range(4)]
         elif name == "tag":
             chord(bar, 0, [deep, *mid, 77], 3.4, .8)
-    return fx(keys("piano_upright", notes, SECONDS, seed=1), bell(320, -3), bell(2500, 2), comp(-22, 3, 8, 90))
+    return fx(instruments.play("piano_upright", notes, SECONDS, seed=1), bell(320, -3), bell(2500, 2), comp(-22, 3, 8, 90))
 
 
 def bells():
     """The clock's own voice, only when the count comes out right."""
     notes = [(s.at(s.S(c, k), q), p + 12, .5, .6) for c in ("c2", "c3") for k in (3, 7) for q, p, _ in FOUND]
     notes += [(s.at(s.S("tag"), q), p + 12, .6, .7) for q, p in enumerate((65, 69, 67, 72))] + [(s.at(s.S("tag", 1), q), p + 12, .6, .7) for q, p in enumerate((67, 70, 72, 75))]
-    return keys("glockenspiel", notes, SECONDS, seed=4)
+    return instruments.play("glockenspiel", notes, SECONDS, seed=4)
 
 
 def bass():
@@ -264,7 +267,7 @@ def drums():
                 n = 8 if k == 2 else 16
                 [H(4 * j / n, "snare" if k == 2 else "crack", .4 + .25 * (k - 2) + .3 * j / n) for j in range(n)]
                 [C(q, .5 + .2 * (k - 2), 3) for q in (1, 3)]
-    big, little = big_kit.play(ev, SECONDS, 5), soft_kit.play(small, SECONDS, seed=31)
+    big, little = big_kit.play(ev, SECONDS, 5), small_kit.play(small, SECONDS, seed=31)
     z = lambda got, k: got.get(k, np.zeros((s.N, 2), "f"))[: s.N]
     for bar, a, n in STOPS:  # hands on the cymbals
         i, j, m = round((s.at(bar, a) - .02) * SR), min(s.N, round(s.at(bar, a + n) * SR)), round(.08 * SR)

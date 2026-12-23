@@ -1,12 +1,11 @@
 """Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
 import sys
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from soundings import moves
-from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
+from soundings.mixer import Desk
+from soundings.ensemble import DESK as USUAL, KIT
 from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
@@ -51,14 +50,14 @@ def treat(x, d):
                         x[stem] = x[stem] * hush
     for k in ("pre1", "pre2", "c4"):  # the title, and nothing behind it but the machines: it has to be heard, and the chorus needs somewhere to come from
         if k in d.score.form:
-            a, z = d.score.at(d.score.S(k) + 2, 0), d.score.at(d.score.S(k) + 4)
-            gone = d.curve(1 - .92 * np.interp(d.clock, [a + .1, a + .9, z - .03, z], [0, 1, 1, 0]))
+            a, z = s.at(s.S(k, 2)), s.at(s.S(k, 4))
+            gone = d.fader([a + .1, a + .9, z - .03, z], [1, .08, .08, 1])
             for stem in ("row", "fingers", "strum", "between", "pad", "saws", "sparks"):
                 if stem in x:
                     x[stem] = x[stem] * gone
     if "off" in d.score.form:  # the machines run down behind the last chords, not in front of them
-        a = d.score.at(d.score.S("off"))
-        x["stalls"] = x["stalls"] * d.curve(1 - .45 * np.interp(d.clock, [a, a + 2.5], [0, 1]))
+        a = s.at(s.S("off"))
+        x["stalls"] = x["stalls"] * d.fader([a, a + 2.5], [1, .55])
     # the steel is told from a horn by what is between 1800 and 5000 Hz: its pick, its bar. Whoever else is there moves over while it plays
     if "steel" in x:
         here = d.follow(np.sqrt((x["steel"][: len(x["steel"]) // 480 * 480].reshape(-1, 480, 2) ** 2).mean((1, 2))), .15)
@@ -74,17 +73,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=USUAL
             treat=treat, throw=-17, duck=dict(low=4, sequence=3, strums=2, wash=6, sky=2), clear=dict(low=5, sky=3, wash=4, sequence=5, strums=4, runner=2, barn=2), sides=.25, wide_from=125, lifts=page.lifts() | dict(lead=[(s.S(k), -1.5) for k in ("c1", "c2")], over=[(s.S("c3") + b, -2) for b in range(3, 8)]), wide=dict(strum=6, row=5, pad=5, saws=5, sparks=4, twelve=4, joiners=4, fingers=2, stalls=3))
 
 if __name__ == "__main__":
-    SLUG += "-hummed" * HUM
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""  # soundings mix pre..chorus
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if "quick" not in sys.argv:  # soundings mix quick: only the song, not the figures
-        if not part:
-            DESK.note_form()
-        DESK.report(y)
+    DESK.out(SLUG + "-hummed" * HUM, TITLE)

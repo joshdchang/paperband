@@ -5,11 +5,11 @@ import re
 
 import numpy as np
 
-from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
+from soundings.sound import band, bell, comp, fx, put, shelf, silence, trim
 from soundings.voice import whisper
 from soundings.voice.line import Line
 from . import walkers as they
-from .score import SCORE as s, SHEET as page, TUNE
+from .score import SCORE as s, TUNE
 
 DOWN = -12
 # how each word is said (Kokoro's letters: A is ay, I is eye, O is oh)

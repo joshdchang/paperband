@@ -1,8 +1,10 @@
 """Who the players are. Two guitarists with the arm in the hand, an acoustic doubling the strum for air, a bass with a tune, one drummer. That is the whole wall."""
 import numpy as np
 
-from soundings.players import arm, ensemble as p
-from soundings.sound import SR, band, room
+from soundings import ensemble as p
+from soundings.instruments.guitar import arm
+from soundings import SR
+from soundings.sound import band, room
 from . import road
 from .score import SCORE as s, SHEET as page
 
@@ -92,7 +94,7 @@ def sweep():
 
 def tune():
     """The half nobody had heard: one string high up, pushed hard, with the arm in it."""
-    from soundings.guitar import solid
+    from soundings.instruments.guitar import solid
     got = page.notes("lead", 62, .8)
     if not got:
         return np.zeros((s.N, 2), "f")

@@ -1,7 +1,7 @@
 """The first six blows and two changes, to see what they are taken for."""
 import time
 import numpy as np, soundfile as sf
-from soundings.players import bells as b
+from soundings.instruments import bells as b
 from song.method import ROWS, ROUNDS
 from song.world import STRIKES
 N, g, M = 48000 * 12, 60 / 172, {1: 69, 2: 67, 3: 65, 4: 64, 5: 62, 6: 60}

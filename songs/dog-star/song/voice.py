@@ -2,8 +2,9 @@
 and four friends who only shout the good bits."""
 from dataclasses import replace
 import numpy as np
-from soundings.players import electric as G
-from soundings.sound import band, comp, db, fx, level, put, trim
+from soundings.instruments.guitar import electric as G
+from soundings.measure import level
+from soundings.sound import band, comp, db, fx, put, trim
 from soundings.voice.throat import performance, sing
 from .score import GANG, SCORE, TUNE
 

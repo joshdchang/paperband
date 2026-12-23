@@ -10,7 +10,7 @@ soundings take NAME                   sing it: build/takes/NAME.mp3 over its loo
 import json
 import subprocess
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +19,8 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import PAGES, ROOT, SR
-from ..sound import bell, comp, db, fx, level, limit, put, room, trim
+from ..measure import level
+from ..sound import bell, between, comp, db, fx, limit, room, trim
 from . import hum, singer
 from .throat import NEUTRAL, RATE
 
@@ -48,7 +49,7 @@ def load(path):
     if r != FS:
         g = np.gcd(r, FS)
         y = resample_poly(y, FS // g, r // g).astype("f")
-    return sosfilt(butter(2, 55, fs=FS, btype="highpass", output="sos"), y).astype("f")
+    return between(y, 55, rate=FS)
 
 
 def _candidates(y, size=1280, best=4, block=4000):

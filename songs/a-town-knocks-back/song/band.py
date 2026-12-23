@@ -1,11 +1,11 @@
 """Who plays. Two bands: the bed (an inch away) and the town (sixty people, never far enough). What they play is on the page, song.txt; how far off the town is, is in mix.py."""
-from functools import lru_cache
 
 import numpy as np
 
-from soundings.players import marching as m
-from soundings.players.foley import cut
-from soundings.sound import band, bell, comp, fx, keys, put, room, shelf, silence, trim
+from soundings.instruments import marching as m
+from soundings.world.foley import cut
+from soundings import instruments
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
 from soundings.voice import hum as hums, singer, whisper as w
 from . import voice
 from .score import SCORE as s, SHEET as page
@@ -97,8 +97,8 @@ def bass():
     """You feel it in the mattress more than you hear it."""
     play = page.bass("bass")
     rows = [(s.at(b, q), n + 12 if n < 29 else n, d * s.U * .93, v) for b in range(s.total) for q, n, d, v in play(b)]
-    y = keys("sub_synth", rows, s.N / 48000)[:s.N]
-    z = keys("bass_upright", rows, s.N / 48000, who="bass_up")[:s.N]
+    y = instruments.play("sub_synth", rows, s.N / 48000)[:s.N]
+    z = instruments.play("bass_upright", rows, s.N / 48000, who="bass_up")[:s.N]
     n = min(len(y), len(z))
     out = silence(s.N)
     out[:n] = y[:n] / (y.std() + 1e-9) * .1 + z[:n] / (z.std() + 1e-9) * .062

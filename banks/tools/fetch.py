@@ -2,7 +2,7 @@
 
     gh api "repos/<owner>/<repo>/git/trees/HEAD?recursive=1" \
         -q '(.truncated|tostring), (.tree[]|select(.type=="blob")|"\(.size)\t\(.path)")' > <owner>__<repo>.txt
-    python -I tools/band/fetch.py <owner>__<repo>.txt '<regex on path>' <downloads>/<instrument>
+    python -I banks/tools/fetch.py <owner>__<repo>.txt '<regex on path>' <downloads>/<instrument>
 
 Files are checked against the size GitHub lists. 4 downloads at a time.
 """

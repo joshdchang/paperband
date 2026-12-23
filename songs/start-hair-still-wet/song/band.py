@@ -1,5 +1,5 @@
 """Everything here is ringing: two clean electrics passing notes to each other like light on water, a high capo, and a slide coming up from underneath."""
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 from .score import SCORE as s
 S = s.S
 SHAPE = {"F": "x32010", "Bb": "1x3210", "Dm": "x02010", "C": "3x0033"}

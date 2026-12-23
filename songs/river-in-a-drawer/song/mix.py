@@ -1,11 +1,8 @@
 """Levels, section by section, in dB against the singer, and what happens once. soundings mix [final], then soundings records to see it beside four records."""
 import sys
-from concurrent.futures import ThreadPoolExecutor
-
-import numpy as np
 
 from soundings.sound import bell, fx, shelf
-from soundings.desk import Desk
+from soundings.mixer import Desk
 from . import SLUG, TITLE
 
 HUM = "hum" in sys.argv  # soundings mix hum: the one without words, to sing over
@@ -31,15 +28,15 @@ FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)
 
 def treat(x, d):
     """Nothing rings through the miss. Everything stops, everywhere, in the same hundredth of a second."""
-    x["choir"] = x["choir"] * d.curve(np.interp(d.clock, [MISSED - .01, MISSED + .006, s.at(s.S("fall")), s.at(s.S("fall")) + .1], [1, 0, 0, 1]))
+    x["choir"] = x["choir"] * d.fader([MISSED - .01, MISSED + .006, s.at(s.S("fall")), s.at(s.S("fall")) + .1], [1, 0, 0, 1])
     if "v3" in d.score.form:  # "your hand goes through" is the line it all turns on: her sister is under it, not over it, until the "don't you" she has alone
-        a, z = (d.score.at(s.S("v3") + 6, 3.4), d.score.at(s.S("v3") + 7, 2.9))
-        x["other"] = x["other"] * d.curve(np.interp(d.clock, [a - .05, a, z - .05, z], [1, .4, .4, 1]))
+        a, z = s.at(s.S("v3", 6), 3.4), s.at(s.S("v3", 7), 2.9)
+        x["other"] = x["other"] * d.fader([a - .05, a, z - .05, z], [1, .4, .4, 1])
     if "miss" in d.score.form:
-        t = d.score.at(s.S("miss"), 0)
+        t = s.at(s.S("miss"))
         for k in x:
             if k not in ("clap", "own", "body", "house"):
-                x[k] = x[k] * d.curve(np.interp(d.clock, [t - .012, t + .004, t + 1.5, t + 1.6], [1, 0, 0, float(k in ("lead", "hummed", "answer"))]))
+                x[k] = x[k] * d.fader([t - .012, t + .004, t + 1.5, t + 1.6], [1, 0, 0, float(k in ("lead", "hummed", "answer"))])
 
 
 HALL = dict(lead=.05, hummed=.05, other=.06, crowd=.25, choir=.3, clap=.03, many=.1)
@@ -49,16 +46,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=dict(lead=lambda y: fx(y, b
             duck=dict(floor=4, grain=2), clear=dict(grain=5, crowd=2, choir=2), sides=.3, wide_from=140, wide=dict(grain=5, crowd=6, choir=6, own=2), goal=-10)
 
 if __name__ == "__main__":
-    DESK.build()
-    SLUG += "-hummed" * HUM
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""  # soundings mix pre..chorus
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG + "-hummed" * HUM, TITLE)

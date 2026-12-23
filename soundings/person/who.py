@@ -147,7 +147,7 @@ def sentence(path, first, last):
 
 # him
 def make(name="him", said=SAID, slow=SLOW, between=.1):
-    """Him, from nothing but the free recordings. The talking is left as dull as the booth it was said in: the model sings that well, and what a record adds is added afterwards (desk.forward)."""
+    """Him, from nothing but the free recordings. The talking is left as dull as the booth it was said in: the model sings that well, and what a record adds is added afterwards (vocal.forward)."""
     ys, rows, at = [], [], 0.
     for path, (_, first, last, words) in zip(fetch([q[0] for q in said]), said, strict=True):
         y, sr = sentence(path, first, last)

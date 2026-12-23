@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from soundings import SR
-from soundings.person import Line, Note, desk, takes
+from soundings.person import Line, Note, takes, vocal
 from soundings.person.takes import Heard, Said, Take, comp, loose, mend, pitch
 
 
@@ -37,19 +37,19 @@ def middle(y):
 
 def test_moving_nothing_changes_nothing():
     y = voice(ROWS, 2)
-    x = desk.move(y, pitch(y))
+    x = vocal.move(y, pitch(y))
     assert np.sqrt(((x - y)[: int(1.9 * SR)] ** 2).mean()) < .03 * y.std()
 
 
 def test_tuning_puts_a_flat_note_on_the_note():
     y = voice(ROWS, 2, off=-.4)
-    x = desk.move(y, p := pitch(y), desk.tune(y, 0, LINES, 1., p))
+    x = vocal.move(y, p := pitch(y), vocal.tune(y, 0, LINES, 1., p))
     assert middle(x) == pytest.approx([50, 55, 52], abs=.08)
 
 
 def test_another_take_is_laid_on_the_lead():
     a, b = voice(ROWS, 2), voice([(s + .06, z + .06, p) for s, z, p in ROWS], 2)
-    x = desk.move(b, pitch(b), when=desk.lined_up(b, a))
+    x = vocal.move(b, pitch(b), when=vocal.lined_up(b, a))
     first = lambda v: np.argmax(np.convolve(np.abs(v), np.ones(200), "same") > 5) / SR
     assert abs(first(x[int(.7 * SR):]) - first(a[int(.7 * SR):])) < .012
 
@@ -86,13 +86,13 @@ def test_a_loose_s_is_found_and_pulled_in():
 
 
 def test_a_second_voice_keeps_to_the_chord():
-    up = desk.harmony(LINES, lambda t: {7, 11, 2})
+    up = vocal.harmony(LINES, lambda t: {7, 11, 2})
     assert all(3 <= b.pitch - a.pitch <= 9 for a, b in zip(LINES[0].notes, up[0].notes))
     assert all(n.pitch % 12 in {7, 11, 2} for n in up[0].notes)
 
 
 def test_a_section_comes_out_wide_and_whole():
-    v = desk.Vocal(4 * SR, .5, say=lambda s: None)
+    v = vocal.Vocal(4 * SR, .5, say=lambda s: None)
     v.section(LINES, [heard("a", voice(ROWS, 2.2))], dict(left=[heard("b", voice(ROWS, 2.2, .1))], right=[heard("c", voice(ROWS, 2.2, -.1))]), full=1, throws=("lights",), hold=.1)
     x = v.total()
     assert np.isfinite(x).all() and np.abs(x).max() < 1
@@ -103,7 +103,7 @@ def test_a_section_comes_out_wide_and_whole():
 def test_a_bigger_man_on_the_same_note_is_darker():
     y = voice(ROWS, 2)
     p, mean = pitch(y), lambda v: (np.abs(np.fft.rfft(v)) ** 2 @ np.fft.rfftfreq(len(v), 1 / SR)) / (np.abs(np.fft.rfft(v)) ** 2).sum()
-    big = desk.move(y, p, size=1.1)
+    big = vocal.move(y, p, size=1.1)
     assert middle(big) == pytest.approx(middle(y), abs=.05)
     assert mean(big) < .97 * mean(y)
 
@@ -116,7 +116,7 @@ def test_a_listeners_favourite_is_believed_over_the_reader():
 
 def test_a_folk_chorus_is_narrower_and_drier_than_a_pop_one():
     def made(kind):
-        v = desk.Vocal(4 * SR, .5, say=lambda s: None, kind=kind)
+        v = vocal.Vocal(4 * SR, .5, say=lambda s: None, kind=kind)
         v.section(LINES, [heard("a", voice(ROWS, 2.2))], dict(left=[heard("b", voice(ROWS, 2.2, .1))], right=[heard("c", voice(ROWS, 2.2, -.1))]), full=1)
         x = v.total()
         return (x[:, 0] - x[:, 1]).std() / x.sum(1).std(), np.sqrt((x[int(2.4 * SR):] ** 2).mean()), v.stems
@@ -128,7 +128,7 @@ def test_a_folk_chorus_is_narrower_and_drier_than_a_pop_one():
 def test_bringing_him_forward_leaves_him_his_chest(up):
     """The first harmonic of a low voice was taken for rumble once, because the records it is held against are sung higher."""
     y = voice([(a, z, p + up) for a, z, p in ROWS], 2)
-    x = desk.forward(y, 52 + up)
+    x = vocal.forward(y, 52 + up)
 
     def chest(v):  # his first two harmonics, against all of him
         f, e = np.fft.rfftfreq(len(v), 1 / SR), np.abs(np.fft.rfft(v)) ** 2
@@ -139,7 +139,7 @@ def test_bringing_him_forward_leaves_him_his_chest(up):
 def test_a_word_he_leans_on_is_louder_when_everything_is_done():
     """Words that are all told to be as hard as each other are left as he sang them: Josh's own are."""
     y, h = voice(ROWS, 2), heard("a", voice(ROWS, 2))
-    assert desk.weigh(y, 0, h.said) is y
+    assert vocal.weigh(y, 0, h.said) is y
     said = [Said(replace(s.note, hard=k), 0, s.start, s.end, 1., 0.) for s, k in zip(h.said, (1, .65, 1))]
-    x, size = desk.weigh(y, 0, said, 1.), lambda v: np.array([20 * np.log10(v[int((a + .1) * SR): int((z - .1) * SR)].std()) for a, z, _ in ROWS])
+    x, size = vocal.weigh(y, 0, said, 1.), lambda v: np.array([20 * np.log10(v[int((a + .1) * SR): int((z - .1) * SR)].std()) for a, z, _ in ROWS])
     assert (size(x)[[0, 2]].mean() - size(x)[1]) == pytest.approx(-24 * np.log10(.65), abs=1)

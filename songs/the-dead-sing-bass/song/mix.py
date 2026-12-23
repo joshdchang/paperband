@@ -1,12 +1,11 @@
 """Levels, section by section, in dB against her, and what happens once. The square is in a room; the break and the sub are in no room at all, so when they arrive the walls go. soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from soundings import moves
-from soundings.desk import Desk
-from soundings.sound import SR, band, bell, fx, shelf
+from soundings.mixer import Desk
+from soundings import SR
+from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
@@ -60,15 +59,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=dict(stab=7, t
             duck=dict(floor=2), clear=dict(floor=5, sides=4.5, hits=3, dead=4), throw=None, goal=-9.5, crew=("sides", "right", "under", "man", "dead"), treat=treat, sides=.35, wide_from=125, lifts=page.lifts(), wide=dict(dead=4, walls=4, stab=5, brk=7, snare=3))
 
 if __name__ == "__main__":
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE)

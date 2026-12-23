@@ -3,9 +3,8 @@ import numpy as np
 from scipy.signal import welch
 
 from soundings import SR
-from soundings.guitar import STANDARD, flattop, solid
-from soundings.guitar.family import KINDS, TUNED
-from soundings.players import acoustic, arm, driven, electric, folk
+from soundings.instruments.guitar import STANDARD, acoustic, arm, driven, electric, flattop, folk, solid
+from soundings.instruments.guitar.family import KINDS, TUNED
 from soundings.score import Score
 from soundings.sound import band
 

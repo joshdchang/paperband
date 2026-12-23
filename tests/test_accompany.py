@@ -1,8 +1,8 @@
 """The guitarist who listens: every change has its reason, the same music gives the same part, and the song has the last word."""
 import pytest
 
-from soundings.guitar import STANDARD, solid
-from soundings.players import accompany
+from soundings.instruments.guitar import STANDARD, solid
+from soundings.instruments.guitar import accompany
 from soundings.score import Score
 
 CHORDS = {k: (40, [52, 56, 59]) for k in ("E", "A", "B")}

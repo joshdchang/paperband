@@ -4,8 +4,11 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from soundings import ledger
-from soundings.players import acoustic, drums as big_kit, electric
-from soundings.sound import SR, band, bell, both, comp, fx, keys, put, shelf, soft_kit
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import acoustic, electric
+from soundings import SR, instruments
+from soundings.sound import band, bell, both, comp, fx, put, shelf
+from soundings.instruments import small_kit
 from .score import SCORE, STOPS, TUNE  # noqa: F401
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -129,7 +132,7 @@ def bass():
             notes += [(s.at(bar), low, s.long(bar, 0, 2.8), .72), (s.at(bar, 3), low + (12 if low < 34 else 0), s.long(bar, 3, .8), .55)]
         elif name == "floor" and k < 8 and k % 2 == 0:
             notes += [(s.at(bar), low, s.long(bar, 0, 6.5), .55)]
-    return fx(keys("bass_electric", notes, SECONDS, seed=2), bell(75, 1.5), bell(250, -2.5), bell(900, 2), comp(-20, 4, 9, 80))
+    return fx(instruments.play("bass_electric", notes, SECONDS, seed=2), bell(75, 1.5), bell(250, -2.5), bell(900, 2), comp(-20, 4, 9, 80))
 
 
 def drums():
@@ -183,7 +186,7 @@ def drums():
                 K(0, .8 if name == "chorus" else .92, hard, "crash")
             if big and k in (4, 12):
                 K(0, .85, hard, "crash2")
-    a, b = soft_kit.play(soft, SECONDS, seed=5), big_kit.play(hard, SECONDS, seed=6)
+    a, b = small_kit.play(soft, SECONDS, seed=5), big_kit.play(hard, SECONDS, seed=6)
     z = lambda d, k: d.get(k, np.zeros((s.N, 2), "f"))[: s.N]
     kick = fx(z(a, "kick"), bell(58, 3, 1.1), bell(330, -5, .8), bell(3200, 4, .8), comp(-16, 3, 8, 70))
     snare = fx(z(b, "snare") + .5 * z(b, "wires") + z(b, "toms"), bell(195, 3, 1.1), bell(520, -4, 1.2), bell(4200, 3, .7), comp(-18, 3, 5, 80))
@@ -203,7 +206,7 @@ def vibes():
         elif name in ("chorus2", "chorus3", "flood"):
             for q, i in ((.5, 3), (2, 2), (3.5, 1)):
                 notes.append((s.at(bar, q) + rng.normal(0, .005), mid[i] + 12, s.long(bar, q, 2), .5))
-    return fx(keys("vibraphone", notes, SECONDS, seed=3), bell(350, -2))
+    return fx(instruments.play("vibraphone", notes, SECONDS, seed=3), bell(350, -2))
 
 
 PLAYERS = dict(picked=picked, scuffl=scuffl, scuffr=scuffr, answer=answer, bass=bass, drums=drums, vibes=vibes)

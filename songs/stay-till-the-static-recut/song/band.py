@@ -6,8 +6,11 @@ import soxr
 
 from soundings import BANKS
 from soundings import ledger
-from soundings.players import acoustic, drums as rock
-from soundings.sound import SR, band, bell, comp, db, fx, keys, level, put, room, shelf, silence, soft_kit, trim
+from soundings.instruments import big_kit as rock
+from soundings.instruments.guitar import acoustic
+from soundings import SR, instruments
+from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.instruments import small_kit
 from .cut import TRACKS, stem
 from .score import SCORE as s, STEPS_AT
 
@@ -41,8 +44,8 @@ def walk():
     row = [(b, q, .5 + .012 * j) for j, (b, q) in enumerate(STEPS_AT)]
     row += [(s.S("steps", b), 1.5 * j, .42 + .035 * (4 * b + j)) for b in range(4) for j in range(4) if b < 3 or j < 2]
     for b, q, v in row:
-        put(out, soft_kit.hit("kick_soft", v, rng), s.at(b, q) + rng.normal(0, .002))
-        put(out, soft_kit.hit("mallet", v * .5, rng), s.at(b, q) + .006, -8)
+        put(out, small_kit.hit("kick_soft", v, rng), s.at(b, q) + rng.normal(0, .002))
+        put(out, small_kit.hit("mallet", v * .5, rng), s.at(b, q) + .006, -8)
     return fx(band(out, 45, 2600), bell(110, 2, .8))
 
 
@@ -62,7 +65,7 @@ def drive():
     x = rock.play(hits, SECONDS, seed=3)
     clap = silence(s.N)
     for t, n, v in claps:
-        y = soft_kit.hit(n, v, rng)[: round(.2 * SR)]
+        y = small_kit.hit(n, v, rng)[: round(.2 * SR)]
         put(clap, trim(y, .001, .12), t, -5, .25 if n == "clap_dry" else -.1)
     clap += .6 * room(band(clap, 480, 5600), 1.5, 1.0, 5400)
     snare = fx(x["snare"] + .4 * x["wires"], bell(210, 1.5), shelf(6000, -3))
@@ -74,8 +77,8 @@ def fill():
     out, rng = silence(s.N), np.random.default_rng(8)
     for bar, hits in ((s.S("everyone") - 1, ((3, .4), (4, .52), (4.5, .5), (5, .66), (5.5, .74))), (s.S("c3") - 1, ())):
         for q, v in hits:
-            put(out, soft_kit.hit("tom", v, rng), s.at(bar, q), 0, .3 - .12 * q)
-            put(out, soft_kit.hit("kick_soft", v * .8, rng), s.at(bar, q) + .004, -4)
+            put(out, small_kit.hit("tom", v, rng), s.at(bar, q), 0, .3 - .12 * q)
+            put(out, small_kit.hit("kick_soft", v * .8, rng), s.at(bar, q) + .004, -4)
     return out
 
 
@@ -113,7 +116,7 @@ def push():
         after = s.chord(min(a + k + 1, s.total - 1))[0]
         for q, d, v in ((0, 1.4, .8), (1.5, 1.35, .6), (3, 1.4, .72), (4.5, 1.35, .62)):
             row.append((s.at(a + k, q), after if q == 4.5 and k in (3, 7) and after >= 28 else r, d * s.U, v))
-    y = keys("bass_electric", row, SECONDS, seed=5, who="push")
+    y = instruments.play("bass_electric", row, SECONDS, seed=5, who="push")
     return fx(band(y, 38, 3800), bell(120, 1, .8), bell(700, 1.5, .9), comp(-22, 3, 12, 120))
 
 
@@ -138,7 +141,7 @@ def lamp():
     v, e = s.S("v2"), s.S("everyone")
     row = [(v + 6, 3.05, 68, .42), (v + 6, 3.2, 75, .46), (v + 6, 4.6, 75, .3), (v + 7, 1.5, 68, .28)]
     row += [(e + k, 0, p, .42) for k, p in ((0, 80), (2, 82), (4, 85), (6, 85))]
-    y = keys("vibraphone", [(s.at(b, q), p, 2.2, f) for b, q, p, f in row], SECONDS, seed=2, who="lamp")
+    y = instruments.play("vibraphone", [(s.at(b, q), p, 2.2, f) for b, q, p, f in row], SECONDS, seed=2, who="lamp")
     y = band(y, 230, 4200)
     return y + .8 * room(y, 2.6, 1.1, 5400)
 

@@ -1,8 +1,8 @@
-"""Fetches banks/marching, which players/marching.py plays: python banks/tools/marching.py. What is there already is left alone. All CC0, nothing to credit:
+"""Fetches banks/marching, which instruments/marching.py plays: python banks/tools/marching.py. What is there already is left alone. All CC0, nothing to credit:
   Versilian Community Sample Library, https://github.com/sgossner/VCSL        drums, cymbals, whistle
   VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE              brass (its file names are an octave low, all but the old trombone's)
   Frankensnare by Karoryfer, https://github.com/sfzinstruments/karoryfer.frankensnare     the tight snares
-No free library of a real drumline was found in December 2026: these are single drums, and the line is made in players/marching.py."""
+No free library of a real drumline was found in December 2026: these are single drums, and the line is made in instruments/marching.py."""
 import json
 import re
 import urllib.parse

@@ -10,7 +10,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 
 from .. import SR
-from ..players.tape import mono, passband
+from ..sound import passband
+from ..instruments.tape import mono
 from .throat import RATE, ramp
 
 
@@ -22,7 +23,6 @@ def mean(b, rows, begin, ways):
     for i, r in enumerate(rows):
         come, go = ways[i % len(ways)].split()
         a, z = r[0][0], r[-1][0] + r[-1][2]
-        long = z - a
         on = (t > a - .12) & (t < z + .1)
         # a line leans toward one word: the longest stressed one. What comes before it climbs, what comes after lets go
         heavy = max(r, key=lambda n: n[2] * (1.6 if n[4] else 1))

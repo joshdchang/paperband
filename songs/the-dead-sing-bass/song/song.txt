@@ -3,7 +3,7 @@
 # "Come in", and a hole the size of "come in". Three sides of a square sing it and nobody answers: the hole is on the right, where the bass side sits. Every time it comes round something else is in
 # it: their own feet; a break; the sub, which sings the same two notes; the dead, as people, and then it is they who call; and at the very end nobody at all, because by then it is us they are calling.
 # In shapes it is la LA, la SOL, sol LA FA, LA. That is what a square does before it lets anybody have the words.
-# feet: everybody's, on the wood. below: the same feet from under the floor. brk: our break, cut up (players/breakbeat.py). sub: 6, is home, 58 Hz (it plays an octave over what is written). stab: the square, one chord, as a sampler would play it.
+# feet: everybody's, on the wood. below: the same feet from under the floor. brk: our break, cut up (instruments/breakbeat.py). sub: 6, is home, 58 Hz (it plays an octave over what is written). stab: the square, one chord, as a sampler would play it.
 bpm 170
 key Db
 middle 49

@@ -4,7 +4,7 @@ from dataclasses import replace
 import numpy as np
 
 from soundings import SR
-from soundings.person import desk
+from soundings.person import vocal
 from soundings.person.takes import pitch
 from soundings.voice import close, worded
 from soundings.voice.gesture import Gestures
@@ -109,7 +109,7 @@ def two(size=1.09):
     side = np.abs(y).max(0) / np.abs(y).max()
     at = int(s.at(s.S("bridge")) * SR)
     x = (y[at:] / side).mean(1)
-    y[at:] = desk.move(x, pitch(x), size=size)[:, None] * side
+    y[at:] = vocal.move(x, pitch(x), size=size)[:, None] * side
     return y
 
 

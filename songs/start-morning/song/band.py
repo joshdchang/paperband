@@ -1,5 +1,5 @@
 """A road at night: one low note in eighths that never lets up, and lights going past overhead, which are a piano and a vibraphone."""
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 from .score import SCORE as s
 S = s.S
 

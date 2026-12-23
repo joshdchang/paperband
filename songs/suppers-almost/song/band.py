@@ -9,8 +9,11 @@ bed     quiet strings, a floor
 runner  a clean guitar that runs over the top from the second chorus"""
 import numpy as np
 
-from soundings.players import drums as big_kit, electric
-from soundings.sound import SR, band, bell, both, comp, fx, keys, put, room, shelf, soft_kit
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import electric
+from soundings import SR, instruments
+from soundings.sound import band, bell, both, comp, fx, room, shelf
+from soundings.instruments import small_kit
 from .score import SCORE, TUNE
 
 s, SECONDS = SCORE, SCORE.N / SR
@@ -95,7 +98,7 @@ def drums():
 
 
 def hands():
-    small = soft_kit.play(beats()[1], SECONDS, seed=6)
+    small = small_kit.play(beats()[1], SECONDS, seed=6)
     return {k: small.get(k, NONE()) for k in ("clap",)}
 
 
@@ -128,7 +131,7 @@ def bass():
         elif name == "wind" and k >= 2:
             [add(bar, e / 2, 41, .42, .5 + .04 * e + .1 * (k - 2)) for e in range(8 if k == 2 else 6)]
     notes.append((s.at(s.total), 34, 2.2, 1))
-    y = keys("bass_electric", notes, SECONDS, seed=2)
+    y = instruments.play("bass_electric", notes, SECONDS, seed=2)
     loud = np.zeros(len(y), "f")  # in the big sections it goes through a small amp turned right up
     for name in ("drop", "turn", *BIG):
         b, n = s.form[name]
@@ -165,7 +168,7 @@ def marimba():
                 add(bar, e / 2, m, .6 if e % 3 == 0 else .44)
     for j, m in enumerate((58, 65, 70, 74, 82)):
         notes.append((s.at(s.total) + .004 * j, m, 1.5, .8))
-    return fx(keys("marimba", notes, SECONDS, seed=3), bell(350, -2), shelf(4000, 3))
+    return fx(instruments.play("marimba", notes, SECONDS, seed=3), bell(350, -2), shelf(4000, 3))
 
 
 def piano():
@@ -193,7 +196,7 @@ def piano():
         elif name == "spring" and k >= 6:
             chord(bar, 0, 3.9, .34, mid, low if k < 10 else None)
     chord(s.total, 0, 5, .85, [58, 62, 65, 70, 74], 46)
-    return fx(keys("piano_upright", notes, SECONDS, seed=1), bell(300, -3), bell(2600, 2))
+    return fx(instruments.play("piano_upright", notes, SECONDS, seed=1), bell(300, -3), bell(2600, 2))
 
 
 def wash():
@@ -258,7 +261,7 @@ def bed():
             notes.append((s.at(bar) - .05 + .01 * j, m, s.U * 4.25, (.42 + .05 * j) * rng.uniform(.92, 1.05)))
     for m in (46, 58, 65, 74):
         notes.append((s.at(s.total), m, 4.5, .5))
-    return fx(keys("strings", notes, SECONDS, seed=4), bell(300, -3), shelf(5000, -2))
+    return fx(instruments.play("strings", notes, SECONDS, seed=4), bell(300, -3), shelf(5000, -2))
 
 
 def runner():

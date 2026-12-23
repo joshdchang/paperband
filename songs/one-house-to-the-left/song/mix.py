@@ -1,11 +1,7 @@
 """Levels, section by section, in dB against the singer, and what happens once."""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
-import numpy as np
-
-from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
+from soundings.mixer import Desk
+from soundings.ensemble import DESK as USUAL, KIT
 from soundings.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
@@ -21,8 +17,8 @@ BELLS = dict(belfry=[(b, -2) for k in ("c1", "c2") for b in range(s.S(k), s.S(k)
 
 
 def treat(x, d):
-    sec = lambda k, bar, more=0.: s.at(s.S(k, bar), 0) + more - d.skip / 48000
-    over = lambda a, z, lo, down=.3, up=.05: d.curve(np.interp(d.clock, [a - .02, a + down, z - up, z], [1, lo, lo, 1]))
+    sec = lambda k, bar, more=0.: s.at(s.S(k, bar), 0) + more
+    over = lambda a, z, lo, down=.3, up=.05: d.fader([a - .02, a + down, z - up, z], [1, lo, lo, 1])
     # nobody brushes a snare under her while she is talking
     for k in ("v1", "v2", "days"):
         for stem in ("snare", "air"):
@@ -33,7 +29,7 @@ def treat(x, d):
             x[stem] = x[stem] * over(a, z, 0)
     # After the loudest part he is the same man with his mouth at your ear: more chest, less hiss. Left as it was, he came out thinner there than anywhere, and was somebody else.
     if "lead" in x:
-        near = d.curve(np.interp(d.clock, [sec("part", 1), sec("part", 2)], [0, 1]))
+        near = d.fader([sec("part", 1), sec("part", 2)], [0, 1])
         x["lead"] = x["lead"] * (1 - near) + fx(x["lead"], bell(170, 4, .7), bell(2600, -1.5, .8), shelf(4500, -4.5)) * near
     # The line where nobody sings: the tower and the tail of the chorus make room, and the two guitars get their bodies back.
     a, z = sec("v2", 0), sec("v2", 3)
@@ -50,15 +46,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE,
             crew=("door", "back", "row"), treat=treat, throw=-18, duck=dict(bass=2.5), clear=dict(bass=5, wall=5, guitars=2.5), sides=.3, wide_from=125, lifts=page.lifts() | BELLS | dict(hats=[(b, -2.5) for b in range(s.S("you"), s.S("part"))], over=[(b, -2) for b in range(s.S("you"), s.S("part"))], street=[(b, -2) for b in range(s.S("cross"), s.S("days"))], lead=[(b, -2.5) for b in range(s.S("c2"), s.S("c2") + 3)], left=[(b, -3) for b in range(s.S("days"), s.S("dodge"))], right=[(b, -4) for b in range(s.S("days"), s.S("dodge"))]), wide=dict(ring=4), goal=-9.8)
 
 if __name__ == "__main__":
-    DESK.build()
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE)

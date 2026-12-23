@@ -1,15 +1,15 @@
 """Levels, section by section, in dB against the singer. The voice is in the wall, not on it, but nobody has to look for it. soundings mix [final]"""
 import sys
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from soundings import moves  # noqa: F401
-from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
-from soundings.sound import SR, bell, fx, shelf
+from soundings.mixer import Desk
+from soundings.ensemble import DESK as USUAL, KIT
+from soundings import SR
+from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE, road
-from .score import SCORE as s, SHEET as page, STOPS
+from .score import SCORE as s, STOPS
 
 HUM = "hum" in sys.argv  # soundings mix hum: the one without words, to sing over
 BUS = dict(drums=KIT | dict(kick=8, snare=7.5, hats=-9, over=-5), bass=dict(bass=0), walls=dict(wall=0, wide=0, wash=-12, sweep=1), tune=dict(tune=0, above=-7), top=dict(shine=0), bed=dict(bed=0), crowd=dict(others=0), voice={"hummed" if HUM else "lead": 0}, near=dict(again=0, third=-1),
@@ -46,16 +46,4 @@ DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=dict(again=-.45, 
             throw=-19, duck=dict(bass=2.5, walls=1.5), clear=dict(bass=5, walls=4, top=3), sides=.25, wide_from=125, wide=dict(wall=2, wide=3, shine=6, bed=7), goal=-9.8)
 
 if __name__ == "__main__":
-    DESK.build()
-    SLUG += "-hummed" * HUM
-    part = "-part-" + DESK.part.split("..")[0] if DESK.part else ""
-    with ThreadPoolExecutor(2) as c:
-        full = c.submit(lambda: DESK.master(DESK.total()))
-        bare = c.submit(lambda: DESK.master(DESK.total(DESK.voices))) if "final" in sys.argv else None
-        y = full.result()
-        DESK.export(SLUG + part, y, TITLE)
-        if bare:
-            DESK.export(SLUG + "-band-only" + part, bare.result(), TITLE + " (band only)")
-    if not part:
-        DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG + "-hummed" * HUM, TITLE)

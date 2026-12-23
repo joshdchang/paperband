@@ -16,11 +16,11 @@ from dataclasses import replace
 import numpy as np
 import soundfile as sf
 from scipy.ndimage import gaussian_filter1d
-from scipy.signal import butter, firwin2, oaconvolve, sosfiltfilt
+from scipy.signal import firwin2, oaconvolve
 
 from .. import SR
-from ..sound import db
-from . import desk, engine
+from ..sound import db, passband
+from . import engine, vocal
 from .takes import Take, dB, loud, pitch
 
 GRID, READER = 200, .03
@@ -74,11 +74,11 @@ def nudged(h, far=.1, much=.65, most=.1, moved=(), held=()):
     when = np.interp(t, out, src)
     p = pitch(y)
     m = min(n, len(p))
-    z = desk.move(y, p, np.zeros(m), np.clip(when[:m] - T, 0, None))
+    z = vocal.move(y, p, np.zeros(m), np.clip(when[:m] - T, 0, None))
     still = np.convolve((np.abs(when - t) < .0015).astype(float), np.ones(9) / 9, "same") > .99
     still = gaussian_filter1d(still.astype(float), 2)
     N = min(len(y), len(z))
-    own = desk.grow(np.where(still > .98, 1, still), N)
+    own = vocal.grow(np.where(still > .98, 1, still), N)
     at = lambda x: float(np.interp(x, src, out))
     said = [replace(s, start=at(s.start), end=min(at(s.end), at(nxt.start) if nxt else 1e9)) for s, nxt in zip(S, [*S[1:], None])]
     return replace(h, take=Take(h.take.name, (y[:N] * own + z[:N] * (1 - own)).astype("f"), T), said=said)
@@ -87,12 +87,12 @@ def nudged(h, far=.1, much=.65, most=.1, moved=(), held=()):
 def softened(h, much=1., over=-15., most=9.):
     """Every s and t taken down by what it is over his own vowels, before anything brightens him."""
     y = h.take.y
-    hiss, vowel = desk.power(y, 4500, 11500, .004), desk.power(y, 150, 3000, .05)
+    hiss, vowel = vocal.power(y, 4500, 11500, .004), vocal.power(y, 150, 3000, .05)
     n = min(len(hiss), len(vowel))
     loudest = np.percentile(vowel, 90)
     cut = np.clip(-.6 * much * np.maximum(0, dB(hiss[:n]) - dB(np.maximum(vowel[:n], loudest * .6)) - over), -most, 0)
-    top = sosfiltfilt(butter(2, 3800, fs=SR, btype="highpass", output="sos"), y).astype("f")
-    return replace(h, take=Take(h.take.name, y + top * (desk.grow(db(gaussian_filter1d(cut, .8)), len(y)) - 1), h.take.start))
+    top = passband(y, 3800)
+    return replace(h, take=Take(h.take.name, y + top * (vocal.grow(db(gaussian_filter1d(cut, .8)), len(y)) - 1), h.take.start))
 
 
 def opened(h, much=1.):
@@ -108,9 +108,9 @@ def opened(h, much=1.):
         w += [k, k * .8]
     i, c = np.argsort(t, kind="stable"), np.arange(len(y) // (SR // GRID)) / GRID + at
     here = np.clip(gaussian_filter1d(np.interp(c, np.array(t)[i], np.array(w)[i]), 7), 0, 1)
-    hiss, vowel = desk.power(y, 4500, 11500, .004), desk.power(y, 120, 3000, .012)
+    hiss, vowel = vocal.power(y, 4500, 11500, .004), vocal.power(y, 120, 3000, .012)
     n = min(len(here), len(hiss), len(vowel))
-    here = desk.grow(gaussian_filter1d(here[:n] * np.clip((dB(vowel[:n]) - dB(hiss[:n]) - 4) / 8, 0, 1), 2), len(y))
+    here = vocal.grow(gaussian_filter1d(here[:n] * np.clip((dB(vowel[:n]) - dB(hiss[:n]) - 4) / 8, 0, 1), 2), len(y))
     return replace(h, take=Take(h.take.name, y * (1 - here) + out * here, at))
 
 
@@ -173,7 +173,7 @@ def loudness(hum):
     return e[:n], float(np.median(e[:n][np.isfinite(p[:n])]))
 
 
-class Fader(desk.Vocal):
+class Fader(vocal.Vocal):
     """The desk, with one more hand on him after everything automatic: what the words say, straight onto the fader. Every machine before it brings his words closer together, so a word that has to step back is told so last.
     words: {word: dB}, or {"to$": dB} for a word only where it ends a line."""
 
@@ -194,6 +194,6 @@ class Fader(desk.Vocal):
                 t += [s.start + .01, max(s.end - .03, s.start + .04)]
                 g += [d, d]
             i, c = np.argsort(t, kind="stable"), np.arange(len(y) // (SR // GRID)) / GRID + at
-            hand = desk.grow(db(gaussian_filter1d(np.interp(c, np.array(t)[i], np.array(g, float)[i]), 5)), len(y))
+            hand = vocal.grow(db(gaussian_filter1d(np.interp(c, np.array(t)[i], np.array(g, float)[i]), 5)), len(y))
             y = y * (hand if y.ndim == 1 else hand[:, None])
         return super().put(name, y, at) if end is None else super().put(name, y, at, end)

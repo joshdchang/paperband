@@ -4,7 +4,7 @@ import runpy
 import sys
 import time
 
-from .. import desk
+from ..mixer import Desk, console, rooms
 
 BEGAN = time.time()
 
@@ -25,10 +25,11 @@ def timed(home, name, called):
     setattr(home, name, and_say)
 
 
-timed(desk.Desk, "load", lambda a: f"loaded {a[1]}")
-timed(desk, "room", lambda a: "a room")
+timed(Desk, "load", lambda a: f"loaded {a[1]}")
+timed(rooms, "room", lambda a: "a room")
+timed(console, "loudly", lambda a: "made loud")
 for step in ("build", "total", "master"):
-    timed(desk.Desk, step, lambda a, step=step: dict(build="levels set, everybody in place", total="added up", master="mastered")[step])
+    timed(Desk, step, lambda a, step=step: dict(build="levels set, everybody in place", total="added up", master="mastered")[step])
 sys.argv = ["song.mix", *sys.argv[1:]]
 runpy.run_module("song.mix", run_name="__main__")
 say("done")

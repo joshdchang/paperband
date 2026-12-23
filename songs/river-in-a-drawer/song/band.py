@@ -1,9 +1,9 @@
 """Two pairs of hands, one bass, a door, a teaspoon and a button. What they play is on the page, song.txt; only the opening is written here, because it has no bars in it."""
 import numpy as np
 
-from soundings import SR, ledger
-from soundings.players import hands as game, trapdoor
-from soundings.players.field import found
+from soundings import SR
+from soundings.instruments import hands as game, trapdoor
+from soundings.world.field import found
 from soundings.sound import band, fx, put, room, shelf, trim
 from .score import SCORE as s, SHEET as page
 

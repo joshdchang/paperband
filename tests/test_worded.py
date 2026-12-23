@@ -23,7 +23,7 @@ def asked(monkeypatch):
         t = np.arange(int((lines[-1].end - lines[0].start + .6) * SR)) / SR
         return [[SimpleNamespace(y=(.1 * np.sin(2 * np.pi * 220 * t)).astype("f"), start=lines[0].start - .3)]]
     monkeypatch.setattr(worded.engine, "takes", takes)
-    monkeypatch.setattr(worded.desk, "forward", lambda y, note, much: y)
+    monkeypatch.setattr(worded.vocal, "forward", lambda y, note, much: y)
     return got
 
 

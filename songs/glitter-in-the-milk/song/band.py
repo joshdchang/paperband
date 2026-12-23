@@ -4,9 +4,11 @@ World A is a steel, two picked acoustics and a strummed one. World B is a kick, 
 shut that you only hear the machines ring a little longer. It takes the whole song to open."""
 import numpy as np
 
-from soundings.band import synth
-from soundings.players import ensemble as p, pedalsteel
-from soundings.sound import SR, band, bell, both, comp, db, fx, keys, put, room, shelf, silence, trim
+from soundings.instruments import synth
+from soundings import ensemble as p
+from soundings.instruments.guitar import pedalsteel
+from soundings import SR, instruments
+from soundings.sound import both, put, silence
 from .score import ROW, SCORE as s, SHEET as page
 
 CAPO = 5  # shapes in G, the way a country player would reach for C
@@ -129,7 +131,7 @@ def between():
     """The bass that is only ever where the kick isn't."""
     play = page.bass("bass", 36)
     notes = [(s.at(b, q), m, s.long(b, q, d) * 1.05, v) for b in range(s.total) for q, m, d, v in play(b)]
-    return keys("synth", notes, s.N / SR, patch="offbeat", who="between", knob=opened(.32, .55))
+    return instruments.play("synth", notes, s.N / SR, patch="offbeat", who="between", knob=opened(.32, .55))
 
 
 def opened(a, z):
@@ -151,7 +153,7 @@ def row():
             t = s.at(bar, k / 4)
             if first <= t < last:
                 notes.append((t, ROW[k % 8], s.long(bar, k / 4, .22), (.8, .5, .6, .85, .5, .6, .75, .55)[k % 8]))
-    y = keys("synth", notes, s.N / SR, patch="pluck", who="row", knob=opened(.12, .8))
+    y = instruments.play("synth", notes, s.N / SR, patch="pluck", who="row", knob=opened(.12, .8))
     return y + synth.echo(y, s.long(0, 0, .75), again=.4, level=-9)
 
 
@@ -164,7 +166,7 @@ def pad():
         if s.section(b)[0] in ("floor", "c1", "go", "c2", "rise", "c3", "sky", "c4"):
             low, tones = s.chord(b)
             notes += [(s.at(b), m + 12 * (m < 60), s.long(b, 0, 4) * .985, .62) for m in tones]
-    y = keys("synth", notes, s.N / SR, patch="glitter", who="pad", knob=opened(.2, .72), gate=synth.steps(s, "7-.8-.6.8-.7-.6."))
+    y = instruments.play("synth", notes, s.N / SR, patch="glitter", who="pad", knob=opened(.2, .72), gate=synth.steps(s, "7-.8-.6.8-.7-.6."))
     return y
 
 
@@ -177,7 +179,7 @@ def saws():
             low, tones = s.chord(b)
             up = sorted({m + 12 * o for m in tones for o in (0, 1)})
             notes += [(s.at(b), low + 12, s.long(b, 0, 4) * .99, .7), (s.at(b), low + 19, s.long(b, 0, 4) * .99, .6)] + [(s.at(b), m, s.long(b, 0, 4) * .99, .85) for m in up if m < 82]
-    y = keys("synth", notes, s.N / SR, patch="glitter", who="saws", knob=[(0, .62)], voices=12)
+    y = instruments.play("synth", notes, s.N / SR, patch="glitter", who="saws", knob=[(0, .62)], voices=12)
     return synth.breathe(y, [s.at(e.bar, e.beat) for e in page.events("kick") if int(e.what) > 8], 13, .27)
 
 
@@ -190,7 +192,7 @@ def sparks():
             up = [m + 24 for m in s.chord(b)[1]]
             for j, q in enumerate((0, 3, 6, 8, 11, 14)):
                 notes.append((s.at(b, q / 4), up[(0, 2, 1, 3, 2, 1)[j]], s.long(b, 0, .3), .8 if q in (0, 6, 14) else .6))
-    y = keys("synth", notes, s.N / SR, patch="pluck", who="sparks", knob=[(0, .8)], low=700)
+    y = instruments.play("synth", notes, s.N / SR, patch="pluck", who="sparks", knob=[(0, .8)], low=700)
     return .7 * y + synth.echo(y, s.long(0, 0, .75), again=.5, level=-4, dark=9000, low=900)
 
 
@@ -200,7 +202,7 @@ def beam():
     for b, k in [(S("go"), 1)] * ("go" in s.form) + [(S("sky"), 1), (S("sky") + 4, 1)] * ("sky" in s.form):
         if k:
             rows += [(b - 1, 3, 67, .5), (b - 1, 3.5, 69, .5), (b, 0, 72, 3), (b, 3, 67, .5), (b, 3.5, 69, .5), (b + 1, 0, 74, 3.6), (b + 2, .5, 76, 1.5), (b + 2, 2, 72, 1.5), (b + 2, 3.5, 69, .5), (b + 3, 0, 71, 2.4)]
-    return keys("synth", [(s.at(b, q), m - 12 * (b < S("ask") if "ask" in s.form else 0), s.long(b, q, d) * 1.01, .8) for b, q, m, d in rows], s.N / SR, patch="beam", who="beam", knob=opened(.3, .7))
+    return instruments.play("synth", [(s.at(b, q), m - 12 * (b < S("ask") if "ask" in s.form else 0), s.long(b, q, d) * 1.01, .8) for b, q, m, d in rows], s.N / SR, patch="beam", who="beam", knob=opened(.3, .7))
 
 
 def twelve():

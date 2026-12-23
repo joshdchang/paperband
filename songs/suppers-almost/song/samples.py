@@ -6,10 +6,11 @@ record, spoken by Len Spencer, 1906. All cleaned and brought to B flat, in banks
 from functools import lru_cache
 
 import numpy as np
-from scipy.signal import butter, sosfilt, sosfiltfilt
+from scipy.signal import butter, sosfilt
 
-from soundings.players.tape import mono
-from soundings.sound import SR, band, bell, fx, put, shelf
+from soundings.instruments.tape import mono
+from soundings import SR
+from soundings.sound import band, bell, fx, put
 
 OLD = dict(mar=("dengozo-marimbas-1923", 1), vic=("dengozo-brass-1914", 1.2649466), said=("edison-phonograph-talking-1906", 1))  # file in banks/records, and how loud
 

@@ -5,8 +5,8 @@ television  a small speaker in a cabinet, an old tape, across a room"""
 import numpy as np
 
 from . import SR
-from .dsp import strongest
-from .rides import warp
+from .measure import strongest
+from .sound import warp
 from .sound import band, put, room
 
 

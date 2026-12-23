@@ -1,9 +1,7 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
-from soundings.desk import Desk
-from soundings.sound import bell, comp, fx, shelf
+from soundings.mixer import Desk
+from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 
@@ -28,11 +26,4 @@ PAN = dict(fingers=-.3, second=.5)
 DESK = Desk(SCORE, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, pan=PAN, yields=YIELDS, hall=HALL, near=NEAR, stops=STOPS, loud="c3", asis=("drums",), duck=dict(bass=2.5), throw=-17, goal=-11, crew=("crowd", "after"))
 
 if __name__ == "__main__":
-    DESK.build()
-    with ThreadPoolExecutor(2) as c:
-        full, bare = c.submit(lambda: DESK.master(DESK.total())), c.submit(lambda: DESK.master(DESK.total(DESK.voices)))
-        y = full.result()
-        DESK.export(SLUG, y, TITLE)
-        DESK.export(SLUG + "-band-only", bare.result(), TITLE + " (band only)")
-    DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE, bare=True)

@@ -21,10 +21,10 @@ import soundfile as sf
 from scipy.ndimage import gaussian_filter1d
 
 from .. import BANKS, SR
-from ..person import desk
+from ..person import vocal
 from ..sound import bell, comp, db, fx, shelf
 
-HOME, GRID = BANKS / "people", desk.GRID
+HOME, GRID = BANKS / "people", vocal.GRID
 ALSO = dict(fa=("la", "ah"), sol=("doh", "oh"), la=("fa", "ah"), mi=("la",), oh=("sol", "doh", "ooh"), ooh=("oh", "sol"), ah=("la", "fa"), dum=("bom", "doh"), bom=("dum", "doh"), doh=("dum", "oh"), sha=("ba", "fa"), wah=("ah", "la"), ba=("fa", "la"), hm=("ooh",))
 
 # syllables made here, from a long vowel and a mouth that shuts and opens: which vowel, what shuts it before (d the tongue, b and m the lips, w round lips, h nothing), and how much of it is hummed at the end
@@ -72,8 +72,8 @@ def nearest(p, note):
 @lru_cache(512)
 def _unit(bank, file, note):
     y = sf.read(HOME / bank / file, dtype="float32")[0]
-    p = nearest(desk.pitch(y), note)
-    return y, p, desk.marks(y, p)
+    p = nearest(vocal.pitch(y), note)
+    return y, p, vocal.marks(y, p)
 
 
 def _pick(bank, note, ways, seconds, go):
@@ -119,7 +119,7 @@ def _mouth(x, says, vowel, seconds, rng):
         out = _shape(x, SHUT) * db(-7) * (1 - opens) + x * opens
         n = int(.022 * SR)
         k = int((vowel - .006) * SR)
-        burst = desk.band(np.stack([rng.standard_normal(n)] * 2, 1).astype("f"), *((2600, 6500) if shut == "d" else (350, 1500)))[:, 0]
+        burst = vocal.band(np.stack([rng.standard_normal(n)] * 2, 1).astype("f"), *((2600, 6500) if shut == "d" else (350, 1500)))[:, 0]
         burst = burst / burst.std() * np.exp(-np.arange(n) / SR / (.0045 if shut == "d" else .006)) * db((-33 if shut == "d" else -31) + bite)
         k = max(0, k)
         out[k: k + n] += burst[: max(0, len(out) - k)]
@@ -128,7 +128,7 @@ def _mouth(x, says, vowel, seconds, rng):
         opens = opens * opens * (3 - 2 * opens)
         out = _shape(x, ROUND) * (1 - opens) + x * opens
     elif shut == "sh":
-        air = desk.band(np.stack([rng.standard_normal(len(x))] * 2, 1).astype("f"), 2100, 7500)[:, 0]
+        air = vocal.band(np.stack([rng.standard_normal(len(x))] * 2, 1).astype("f"), 2100, 7500)[:, 0]
         out = x * np.clip((t + .01) / .03, 0, 1) + air / air.std() * db(-39) * np.interp(t, [-.13, -.07, -.02, .015], [0, 1, 1, 0])
     else:
         out = x.copy()
@@ -176,7 +176,7 @@ def one(bank, note, says="ah", seconds=.8, hard=1.0, size=1.0, off=0.0, loose=1.
     goal = note + (off + _slow(rng, len(when), 6 * loose)) / 100
     goal = goal - .45 * loose * rng.uniform(.3, 1) * np.exp(-np.maximum(k + .02, 0) / .045)  # nobody starts on the middle of a note
     goal = goal - .25 * rng.uniform(.2, 1) * np.clip((k - seconds + .06) / .12, 0, 1)
-    x = desk.move(y, p, goal + .5 * own - there, when, size, m)
+    x = vocal.move(y, p, goal + .5 * own - there, when, size, m)
     if made:
         x = _mouth(x, says, vowel, seconds, rng)
     # how hard: louder is brighter, and the consonants don't grow with it
@@ -199,7 +199,7 @@ def one(bank, note, says="ah", seconds=.8, hard=1.0, size=1.0, off=0.0, loose=1.
 def _room(kind, seed=5):
     """The first walls, for each ear. square: a wooden church with its windows shut, short and warm. corner: brick on two sides and the sky."""
     long, first, dark = dict(square=(1.0, .011, 5200), corner=(.45, .007, 4200), crowd=(.7, .015, 5600)).get(kind, (1.0, .011, 5200))
-    return desk.plate(long, seed, dark, first)
+    return vocal.plate(long, seed, dark, first)
 
 
 def reach(who, note):
@@ -246,7 +246,7 @@ def sing(N, parts, who, room="square", wet=-13., seed=1, dry=False):
             sent[k: k + len(x)] += x
     if dry:
         return near
-    wall = desk.through(sent, _room(room))[:N] * db(wet)
+    wall = vocal.through(sent, _room(room))[:N] * db(wet)
     return fx(near + wall, comp(-14, 1.5, 15, 160))
 
 
@@ -263,7 +263,7 @@ def breath(N, at, who, seconds=.55, hard=.5, seed=3):
             x = np.zeros(n)
             for f, q, g in ((620, 2.5, .7), (1500, 3, 1.), (2700, 3.5, .8), (4300, 2, .5)):
                 lo, hi = f / big * (1 - .5 / q), f / big * (1 + .5 / q)
-                x += g * desk.band(np.stack([rng.standard_normal(n)] * 2, 1).astype("f"), lo, hi)[:, 0]
+                x += g * vocal.band(np.stack([rng.standard_normal(n)] * 2, 1).astype("f"), lo, hi)[:, 0]
             x *= (np.minimum(1, u / .55) ** 1.6) * np.minimum(1, (1 - u) / .12) ** 1.2
             k = int((t - long - .05 - .07 * rng.random()) * SR)
             if k < 0 or k + n > N:

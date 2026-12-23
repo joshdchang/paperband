@@ -1,4 +1,4 @@
-"""Whole performances by real drummers -> soundings/band/hands.json: not averages, but bar after bar of what one person's hands and foot did, so that their habits come along.
+"""Whole performances by real drummers -> soundings/instruments/hands.json: not averages, but bar after bar of what one person's hands and foot did, so that their habits come along.
 
     PYTHONPATH=<folder with mido> python -m banks.tools.hands_fit <unzipped groove folder>
 
@@ -75,7 +75,7 @@ def main(folder):
         keep += sorted((r for r in out if r["who"] == who), key=lambda r: r["spread"])[:5]
     for r in keep:
         print(r["who"], r["style"], r["bpm"], "ms", r["spread"], "ghosts", r["ghosts"], "hats", r["hats"], "bars", len(r["bars"]))
-    (Path(__file__).parents[2] / "soundings/band/hands.json").write_text(json.dumps(dict(beats=keep, fills=fills(folder)), separators=(",", ":")) + "\n")
+    (Path(__file__).parents[2] / "soundings/instruments/hands.json").write_text(json.dumps(dict(beats=keep, fills=fills(folder)), separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

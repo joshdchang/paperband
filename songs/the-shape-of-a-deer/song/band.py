@@ -1,6 +1,8 @@
 """The motorway: one drummer, one bass, and later the lights. What they play is on the page."""
-from soundings.players import accompany, driven, ensemble as p
-from soundings.sound import band, keys, room
+from soundings import ensemble as p
+from soundings.instruments.guitar import accompany, driven
+from soundings import instruments
+from soundings.sound import band, room
 from .score import SCORE as s, SHEET as page
 
 
@@ -74,7 +76,7 @@ def night():
     """The size of the dark outside: one wide chord to a bar, opening as the middle goes on and all the way open in the last chorus."""
     notes = [(s.at(b), m, s.long(b, 0, 4) * 1.02, .6) for b in range(s.total) if _in(b, "clouds", "c3") for m in WIDE.get(s.bars[b]) or s.chords[s.bars[b]][1]]
     a, z, e = s.at(s.S("clouds")), s.at(s.S("dark")), s.at(s.S("c3"))
-    return keys("synth", notes, s.N / 48000, 6, "night", patch="warm", knob=[(a, .25), (z - .1, .7), (e, .8), (e + 24, .95)])
+    return instruments.play("synth", notes, s.N / 48000, 6, "night", patch="warm", knob=[(a, .25), (z - .1, .7), (e, .8), (e + 24, .95)])
 
 
 def lamps():

@@ -19,7 +19,7 @@ It is written in C and sounds in A: a third lower, the hook sits where the voice
 
 The second chorus never gets to "over": "one more house, one more hill" goes on asking, a step higher each time, and the ball takes the end of the sentence. The third chorus finishes it.
 
-**The engine** (`soundings/players/sampler.py`, `soundings/voice/talk.py`): tuned one-shots with rotation; long notes built from a recording's own steady part; `ring()`, which hears any noise through strings tuned to the chord (a playground that hums the harmony, a sprinkler that ticks in chords); real distance and Doppler (the van); and a harmonica shaped into vowels for the voice.
+**The engine** (`soundings/instruments/sampler.py`, `soundings/voice/talk.py`): tuned one-shots with rotation; long notes built from a recording's own steady part; `ring()`, which hears any noise through strings tuned to the chord (a playground that hums the harmony, a sprinkler that ticks in chords); real distance and Doppler (the van); and a harmonica shaped into vowels for the voice.
 
 ## Heard by a listening model (Codex, told nothing), not by a person
 

@@ -1,5 +1,5 @@
 """Who the players are and how each of them sits. What they play is on the page, song.txt. The number after a name is the midi note that 1 is for that player."""
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 from .score import SCORE as s, SHEET as page
 
 CAPO = 0

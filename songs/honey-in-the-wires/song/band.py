@@ -2,9 +2,10 @@
 import numpy as np
 
 from soundings import SR
-from soundings.band import keys, kit
-from soundings.players import acoustic
-from soundings.players.wall import wall as amplifiers
+from soundings import instruments
+from soundings.instruments import keys, small_kit
+from soundings.instruments.guitar import acoustic
+from soundings.instruments.guitar.wall import wall as amplifiers
 from soundings.sound import band, bell, comp, fx, put, shelf
 from .score import RIFF, SCORE
 
@@ -176,7 +177,7 @@ def soft():
     for sec, k, notes in (("v1", 1, (79, 75, 70)), ("v1", 3, (74, 72, 67)), ("v1", 7, (77, 74, 70)), ("v2", 5, (77, 74, 70)), ("bridge", 2, (79, 75, 72)), ("bridge", 5, (77, 74, 70))):
         v += [(at(S(sec, k), 2 + .5 * j), n, 1.3 * U, f) for j, (n, f) in enumerate(zip(notes, (.42, .34, .38)))]
     sec = N / SR
-    return dict(piano=keys.play("piano_soft", p, sec, seed=3), vibes=band(keys.play("vibraphone", v, sec, seed=8), 240, 7000), pad=keys.play("pad", w, sec, seed=6))
+    return dict(piano=instruments.play("piano_soft", p, sec, seed=3), vibes=band(instruments.play("vibraphone", v, sec, seed=8), 240, 7000), pad=instruments.play("pad", w, sec, seed=6))
 
 
 def bass():
@@ -200,7 +201,7 @@ def bass():
         else:
             continue
         rows += [(at(bar, q) + .003, n, d * U, v) for q, n, d, v in plan]
-    y = keys.play("bass_electric", rows, N / SR, seed=2)
+    y = keys.recorded("bass_electric", rows, N / SR, seed=2)
     return fx(y, bell(70, 2), bell(230, -2), bell(800, 1), shelf(2000, -4), comp(-24, 3.5, 14, 110))
 
 
@@ -210,7 +211,7 @@ def drums():
     kick, hits = np.zeros((N, 2), "f"), []
 
     def boom(bar, beat, v):
-        put(kick, kit.thump(int(rng.integers(5)), round(min(1, v) * 8) / 8), at(bar, beat) + rng.normal(0, .0015), 20 * np.log10(max(.05, v)))
+        put(kick, small_kit.thump(int(rng.integers(5)), round(min(1, v) * 8) / 8), at(bar, beat) + rng.normal(0, .0015), 20 * np.log10(max(.05, v)))
 
     def hit(bar, beat, name, v, late=0.0):
         hits.append((at(bar, beat) + late + rng.normal(0, .003), name, min(1, v * rng.uniform(.93, 1.06))))
@@ -282,7 +283,7 @@ def drums():
         if name == "out" and k < 2:
             for q in (1, 3):
                 hands(bar, q, .4 - .1 * k, 3)
-    stems = kit.play(hits, N / SR, seed=31)
+    stems = small_kit.play(hits, N / SR, seed=31)
     zero = np.zeros((N, 2), "f")
     return dict(kick=fx(band(kick, 28, 7000), bell(50, 1.5), bell(260, -4, .8), bell(3000, 2), comp(-12, 2, 12, 80)), **{k: stems.get(k, zero) for k in ("snare", "shaker", "tambourine", "clap", "tom", "mallet")})
 

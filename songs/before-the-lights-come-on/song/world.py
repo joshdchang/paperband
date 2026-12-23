@@ -4,10 +4,11 @@ moved those eleven cents. When the power goes the motor runs down three half ton
 Three times: it goes out in the second bar, it comes back and goes out again before the last chorus, and at the end it comes back and stays."""
 import numpy as np
 
-from soundings.players.field import found
-from soundings.players.passing import ride
-from soundings.players.tape import endless, tuned
-from soundings.sound import SR, band, bell, fx, put, room, silence, trim
+from soundings.world.field import found
+from soundings.world.passing import ride
+from soundings.instruments.tape import endless, tuned
+from soundings import SR
+from soundings.sound import band, bell, fx, put, room, silence, trim
 from .score import SCORE as s
 
 S = s.S

@@ -28,7 +28,7 @@ write
   sing [SECTION ..] [who= steps=] sung with its words by a man who doesn't exist, kept in build/sung; sing words | check | setup
   hooks [FILE] [ask]             every hook in song/hooks.txt sung over the same small band, beside the numbers of ones he loves; ask makes the blind test
   score                          check words, breath, range, stress and chords before any sound
-  render ["a b" c]               render players (a quoted group shares one process); no names renders everybody
+  render [fresh] [NAME ..]       let these players play; no names is everybody. Whoever would play what is already there is left out (made.py), unless it says fresh
   mix [final]                    mix and print the report; final also makes the band-only version
   mix pre..chorus                only that passage, to try levels (run a whole mix once first)
   round [players]                render those, mix, run every check together, draw build/look.png
@@ -46,6 +46,7 @@ check
   blind [OTHER.mp3 ...]          clips for a listener that can hear, and its brief
   point "WORD" FROM LONG FOLDER   he said a word about the sound: which player is it? the passage whole and every stem in FOLDER alone, unnamed
   audition FROM LONG A B ..      the same passage of several versions, shuffled and evened, for ranking; "audition playing .." when nobody sings: a person or a machine, scratchy, resonant?
+  instruments [NAME ..] [setting=value ..]   everything that can be played, how, and what it can be told; with names, a phrase on each to listen to
   guitars [FOLDER] [picked ..]   passages of our own that ask a lot of the guitars, the electric, the 12-string, the banjo and the mandolin; run it before and after changing one
 
 find sounds
@@ -64,6 +65,7 @@ finish
   film [...]                     make the music video; soundings film help
 
 machine
+  same OTHER [SONG ..]           after a change to the program: every stem and mix rendered again and compared, sample for sample, with a second checkout as it was
   setup                          build the engine, say what is missing
   banks get [NAME ..] | pack     fetch the recorded instruments; pack them for a release
   serve                          serve the listening pages
@@ -95,7 +97,7 @@ class Song:
         exec(says, scope)  # two plain strings
         self.title, self.slug = scope["TITLE"], scope["SLUG"]
         self.env = os.environ | dict(
-            SOUNDINGS_SONG=str(home), PYTHONPATH=str(home), PYTHONDONTWRITEBYTECODE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", NUMBA_CACHE_DIR=str(self.build / "numba"),
+            SOUNDINGS_SONG=str(home), PYTHONPATH=str(home), PYTHONDONTWRITEBYTECODE="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", NUMBA_CACHE_DIR=str(ROOT / "build/numba"),
             # On a busy machine a mix spent 95% of its time asking for fresh memory. Keep what it has and skip huge pages: ten times less of that.
             MALLOC_ARENA_MAX="1", MALLOC_MMAP_MAX_="0", MALLOC_TRIM_THRESHOLD_="9000000000", MALLOC_TOP_PAD_="200000000", NUMPY_MADVISE_HUGEPAGE="0")
 
@@ -123,15 +125,10 @@ class Song:
         return code
 
 
-def render(s, groups):
-    if not groups:
-        groups = subprocess.run([*PY, "soundings.parts"], cwd=s.home, env=s.env, capture_output=True, text=True, timeout=60).stdout.split()
-    crew = int(os.environ.get("SOUNDINGS_CREW", 5))
-    with ThreadPoolExecutor(crew) as pool:
-        bad = list(pool.map(lambda g: s.run("soundings.parts", *g.split(), timeout=3600, out=f"render-{g.split()[0]}"), groups))
-    for g in groups:
-        s.tail(f"render-{g.split()[0]}", 12)
-    return max(bad, default=0)
+def render(s, args):
+    code = s.run("soundings.parts", *args, timeout=6 * 3600, out="render")
+    s.tail("render", 200)
+    return code
 
 
 def mix(s, args):
@@ -294,12 +291,19 @@ def new(args):
 
 def setup(args):
     """Build the engine and say what is missing, without fetching anything large on its own."""
-    from . import BANKS, MODELS, dsp
+    from . import BANKS, MODELS, engine
     from .person import engine as person
     subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "native", check=True, timeout=600)
-    dsp.kernel()
+    engine.library()
     print("engine: built")
-    for what, there in (("ffmpeg", shutil.which("ffmpeg")), ("banks (soundings banks get)", (BANKS / "band/kick_soft/index.json").exists()), ("listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)", (MODELS / "hf").exists()), ("a singer with words (soundings sing setup, 1.5 GB)", person.here()), ("page pictures: agent-browser", shutil.which("agent-browser"))):
+    needed = {
+        "ffmpeg": shutil.which("ffmpeg"),
+        "banks (soundings banks get)": (BANKS / "band/kick_soft/index.json").exists(),
+        "somebody to sing the words (soundings sing setup, 1.5 GB)": person.here(),
+        "somebody to say the words (python -m soundings.voice.whisper, 90 MB)": (MODELS / "kokoro/model_quantized.onnx").exists(),
+        "listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)": (MODELS / "hf").exists(),
+        "page pictures: agent-browser": shutil.which("agent-browser")}
+    for what, there in needed.items():
         print(("have     " if there else "missing  ") + what)
     return 0
 
@@ -316,10 +320,10 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(album="soundings.page.album", guitars="soundings.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(album="soundings.page.album", same="soundings.check.same", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
-FIND = dict(found="soundings.players.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
+FIND = dict(found="soundings.world.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
 
 
 def main():

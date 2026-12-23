@@ -1,11 +1,13 @@
 //! Small offline stereo DSP kernel. FFI buffers use native-endian f32 at 48 kHz.
 #![deny(unsafe_op_in_unsafe_fn)]
+mod filter;
+mod lay;
 mod modal;
 mod string;
 mod wire;
 use std::{f32::consts::TAU, slice};
 const RATE: f32 = 48000.0;
-pub const API: i32 = 2;
+pub const API: i32 = 4;
 #[no_mangle]
 pub extern "C" fn soundings_api() -> i32 {
     API

@@ -1,11 +1,8 @@
 """How loud each of them is, and which side of a wall. soundings mix [final]."""
-import sys
-
-import numpy as np
 
 from soundings import moves  # noqa: F401
-from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
+from soundings.mixer import Desk
+from soundings.ensemble import DESK as USUAL, KIT
 from soundings.sound import band, bell, db, fx, room, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
@@ -38,8 +35,7 @@ def wall(y):
 def opens(d, x, k, way):
     """way: [(second, how far open his door is)]."""
     if k in x:
-        t = [a - d.skip / 48000 for a, _ in way]
-        g = d.curve(np.interp(d.clock, t, [v for _, v in way]))
+        g = d.fader(*zip(*way))
         x[k] = x[k] * g + 1.7 * wall(x[k]) * (1 - g)
 
 
@@ -50,16 +46,16 @@ def treat(x, d):
     his = [at(S("c3", 12)) - .3, at(S("c3", 12)), at(S("c3", 15)) - .4, at(S("c3", 15))]  # the bars where the tune is his: the people under it are a floor and not a second singer
     for k, much in dict(crowd=-9, squeeze=4, harp=4).items():
         if k in x:
-            x[k] = x[k] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in his], [0, much, much, much if much > 0 else 0])))
+            x[k] = x[k] * db(d.fader(his, [0, much, much, much if much > 0 else 0]))
     if "crowd" in x:  # a choir behind a guitar tells people what to feel: far off, until the tune is his
-        x["crowd"] = x["crowd"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 11), 2), at(S("c3", 12)))], [-12, 0])))
+        x["crowd"] = x["crowd"] * db(d.fader([at(S("c3", 11), 2), at(S("c3", 12))], [-12, 0]))
     # his hole is a hole: feet, bass and him. With the band playing on through it four listeners in a row asked for the small voice that was already there
-    hole = [t - d.skip / 48000 for t in (at(S("c3", 8)) - .05, at(S("c3", 8)) + .05, at(S("c3", 9), 2.4), at(S("c3", 9), 3))]
+    hole = [at(S("c3", 8)) - .05, at(S("c3", 8)) + .05, at(S("c3", 9), 2.4), at(S("c3", 9), 3)]
     for k, much in dict(crowd=-40, horns=-40, strum=-40, floor=-40, squeeze=-40, piano=-12, snare=-40, clap=-40, toms=-40, air=-20, over=-6, kick=-3, bass=-3).items():
         if k in x:
-            x[k] = x[k] * db(d.curve(np.interp(d.clock, hole, [0, much, much, 0])))
+            x[k] = x[k] * db(d.fader(hole, [0, much, much, 0]))
     if "harp" in x:
-        x["harp"] = x["harp"] * db(d.curve(np.interp(d.clock, [t - d.skip / 48000 for t in (at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 9), 3), at(S("c3", 10)))], [0, 7, 9, 0])))
+        x["harp"] = x["harp"] * db(d.fader([at(S("c3", 8)) - .3, at(S("c3", 8)), at(S("c3", 9), 3), at(S("c3", 10))], [0, 7, 9, 0]))
     opens(d, x, "harp", [(at(S("v1")), 0), (at(S("v1", 4)), .15), (at(S("lift1")), .45), (at(S("c1")), 1), *gone, *home[1:]])
     opens(d, x, "squeeze", [(at(S("v1", 4)), 0), (at(S("lift1")), .6), (at(S("lift1", 2)), 1), *home])
     opens(d, x, "horns", [(at(S("c1")), .5), (at(S("c1", 4)), 1), *home])
@@ -70,8 +66,4 @@ DESK = Desk(s, BUS, PLAN, fade=FADE, tone=TONE, yields={}, hall=dict(piano=.12, 
             pan=dict(harp=-.3, squeeze=.28, horns=.1, fingers=-.35, howl=.15), duck=dict(bass=3, upright=2, guitars=1, glow=2, fan=3), clear=dict(bass=4, squeeze=2, horns=2, guitars=3, glow=3, fan=3, crowd=1.5), wide_from=140, lifts=page.lifts(), wide=dict(strum=5, glow=5, piano=2, crowd=3), goal=-10.5)
 
 if __name__ == "__main__":
-    DESK.build()
-    y = DESK.master(DESK.total())
-    DESK.export(SLUG, y, TITLE)
-    DESK.note_form()
-    DESK.report(y)
+    DESK.out(SLUG, TITLE)

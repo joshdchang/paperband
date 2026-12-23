@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from .. import SONG, SR
-from ..players.field import whole
+from ..world.field import whole
 
 FOUND = SONG / "found"
 warnings.filterwarnings("ignore")
@@ -60,7 +60,7 @@ def moments(x, rise=.22, gap=.05, top=40):
 def line(name):
     x = whole(name)[: 75 * SR].mean(1)
     ms = moments(x)
-    f, S = np.fft.rfftfreq(4096, 1 / SR), 0
+    f = np.fft.rfftfreq(4096, 1 / SR)
     bits = []
     for a, z, g in ms[:14]:
         s = x[int(a * SR): int(min(z, a + .5) * SR) + 1]

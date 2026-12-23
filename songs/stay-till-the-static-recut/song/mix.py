@@ -1,14 +1,13 @@
 """Levels. The first version's players keep the balance they had with each other; everybody new, and she, are set against them section by section.
 soundings mix [final]"""
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pyloudnorm
 import soundfile as sf
 
-from soundings.dsp import SR, band, db, limit, room, trim
-from soundings.desk import GONE, STEP, Desk
+from soundings import SR
+from soundings.sound import band, db, limit, room, trim
+from soundings.mixer import Desk
 from soundings.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .cut import TRACKS
@@ -77,7 +76,7 @@ def master(x, goal):
 
 
 def whole(leave=()):
-    y = master(console(DESK.total(leave)), -13.6)
+    y = master(console(DESK.total((*leave, "ends_") if leave else ())), -13.6)
     first = sf.read(TRACKS / "whole/mix.flac", dtype="float32", always_2d=True)[0] if not leave else None
     if first is not None:  # the opening is the one he called so so pretty: the very same file, at the level of the rest
         a, z = round(17.6 * SR), round(19.4 * SR)
@@ -90,11 +89,4 @@ def whole(leave=()):
 
 
 if __name__ == "__main__":
-    DESK.build()
-    jobs = [((), "", "")] + ([(tuple(DESK.voices) + ("ends_",), "-band-only", " (band only)")] if "final" in sys.argv else [])
-    with ThreadPoolExecutor(2) as c:
-        done = list(c.map(lambda j: whole(j[0]), jobs))
-    for y, (_, tail, name) in zip(done, jobs):
-        DESK.export(SLUG + tail, y, TITLE + name)
-    DESK.note_form()
-    DESK.report(done[0])
+    DESK.out(SLUG, TITLE, whole)

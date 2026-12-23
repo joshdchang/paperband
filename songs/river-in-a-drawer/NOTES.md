@@ -91,9 +91,9 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 
 | Sound | Source | Licence |
 | --- | --- | --- |
-| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/players/hands.py` | CC0 |
+| All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/instruments/hands.py` | CC0 |
 | Fetched for this song | found/SOURCES.json | CC0 |
 | Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `soundings/voice/people.py` | see banks/README.md |
 | Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
 | Her words and her sister's | Kokoro 82M's made voices `bf_emma` and `af_nicole`, Apache 2.0, through `soundings/voice/line.py` | free |
-| Bass and kick | ours, `soundings/players/trapdoor.py` | ours |
+| Bass and kick | ours, `soundings/instruments/trapdoor.py` | ours |

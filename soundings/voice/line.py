@@ -14,7 +14,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import butter, istft, sosfiltfilt, stft
 
 from .. import BUILD, SR
-from ..person import desk
+from ..person import vocal
 from .whisper import HOP, WIN, spoken
 
 RATE = SR // HOP
@@ -117,13 +117,13 @@ class Line:
         begin, u, at, gain = self._times(when)
         letters, who, speed = self.key
         y, p, m, usual, raw = _throat(letters, who, speed)
-        n = int(len(u) / RATE * desk.GRID)
-        t = begin + np.arange(n) / desk.GRID
+        n = int(len(u) / RATE * vocal.GRID)
+        t = begin + np.arange(n) / vocal.GRID
         src = np.interp(t, u, at / RATE)
-        there = np.interp(src * desk.GRID, np.arange(len(p)), p)
+        there = np.interp(src * vocal.GRID, np.arange(len(p)), p)
         rng = np.random.default_rng(seed)
-        goal = self._pitch(t, notes, rng, off, loose) + .3 * np.clip(there - np.interp(src * desk.GRID, np.arange(len(p)), usual), -1, 1)
-        x = desk.move(y, raw, goal - there, src, size, m)
+        goal = self._pitch(t, notes, rng, off, loose) + .3 * np.clip(there - np.interp(src * vocal.GRID, np.arange(len(p)), usual), -1, 1)
+        x = vocal.move(y, raw, goal - there, src, size, m)
         g = np.interp(np.arange(len(x)) / SR + begin, u, gain)
         x = (x * g).astype("f")
         k = min(len(x) // 3, round(.03 * SR))
@@ -208,10 +208,10 @@ class Line:
 def _throat(letters, who, speed):
     """(sound, pitch without holes, marks, the pitch he was wandering about, pitch as it is)"""
     y = speech(letters, who, speed)
-    p = desk.pitch(y)
+    p = vocal.pitch(y)
     ok = np.isfinite(p)
     whole = np.interp(np.arange(len(p)), np.flatnonzero(ok), p[ok])
-    return y, whole, desk.marks(y, p), gaussian_filter1d(whole, 30), p
+    return y, whole, vocal.marks(y, p), gaussian_filter1d(whole, 30), p
 
 
 @lru_cache(None)

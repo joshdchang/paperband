@@ -1,15 +1,14 @@
 """Everybody in the same room, with the microphones left where they were."""
-import sys
 
 import numpy as np
 
-from soundings.rides import Rides, finish, load
+from soundings.mixer import Hand, finish, load
 from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE
 
 at, S = SCORE.at, SCORE.S
-DESK = Rides(SCORE)
+DESK = Hand(SCORE)
 VOICES = ("lead", "sides", "over", "crowd")
 STOPS = ((S("p1", 3), 2.32), (S("p2", 3), 2.32), (S("bridge", 10), 1.95))  # everything lets go here, and is back on the next bar line
 
@@ -68,7 +67,7 @@ def build():
     g, her = DESK.plan(x, PLAN, SING, "c1")
     # Backwards chords: one breath in before a drop, and three quick ones at the end of the tune's answer.
     near = [DESK.mixture(x, dict(left=.8, right=.8, piano=.8, low=.6), S("c2", b), her) for b in range(3)]
-    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.ones()
+    x["back"], g["back"] = np.zeros((SCORE.N, 2), "f"), DESK.flat()
     pull = lambda src, bar, beats, gain, pan=0.0, **k: DESK.backwards(x["back"], src, bar, beats, her * db(gain), pan, **k)
     pull(near[1], S("v1"), 3, -9, seconds=3.5)
     pull(near[0], S("v1", 4), 1.6, -13, seconds=2.5)
@@ -79,7 +78,7 @@ def build():
             pull(near[(1, 2, 0)[j]], S(sec, 0), .62, v + 1.5 * j, (-.8, .8, 0)[j], beat=q, seconds=1.2, half=j == 1)
     for bar in (S("v2"), S("bridge"), S("out")):
         pull(near[2], bar, 1.8, -12, .3, seconds=2.8)
-    g["click"] = np.full(DESK.K, her * 20, "f")  # not in the plan: always the same loudness against her
+    g["click"] = DESK.flat(her * 20)  # not in the plan: always the same loudness against her
     ends = [(at(bar, beat), at(bar + 1)) for bar, beat in STOPS]
     DESK.let_go(g, [(a - .03, a + .03, z - .012, z - .01) for a, z in ends], free=("lead", "back", "click"))
     return DESK.band(x, g, loud=her, duck=DUCK, yields=YIELD, pans=PANS, hall=HALL, near=NEAR, echo=ECHO, rings=[(a, z, .25) for a, z in ends])
@@ -91,4 +90,4 @@ def master(x, goal=-11):
 
 if __name__ == "__main__":
     mix = build()
-    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master, "final" in sys.argv), VOICES)
+    DESK.report(mix, DESK.print(SLUG, TITLE, mix, VOICES, master), VOICES)
