@@ -40,6 +40,19 @@ def alive(b, rows, a, seed=5):
     return replace(b, pitch=pitch, force=force * swell ** .4, lips=np.clip(blur(lips, .02), 0, 1), airy=blur(airy, .05)), blur(swell, .012), ramp((pitch - 65) / 5)
 
 
+def chosen(rows, seed=29):
+    """She lingers on some words and hurries past others: a big word is come to late and takes it from the one before; the small ones after it catch up. Never the same amount twice."""
+    rng, out = np.random.default_rng(seed), []
+    for r in rows:
+        at = [q[0] for q in r]
+        for j in range(1, len(r)):
+            room = min(r[j - 1][2], r[j][2])
+            at[j] += min(.05, .22 * room) * (rng.uniform(.35, 1) if r[j][4] else -rng.uniform(0, .7))
+        ends = at[1:] + [r[-1][0] + r[-1][2]]
+        out.append([(t, p, max(.06, min(d + (q[0] - t), e - t)), *rest) for q, t, e in zip(r, at, ends) for _, p, d, *rest in [q]])
+    return out
+
+
 def spoken(rows, a, n):
     """The mouth closes for a moment before a word and the end of a line gives out, some sooner than others. Without it every note is as full as the last, and that is a pipe."""
     t, g, rng = np.arange(n) / RATE + a, np.ones(n), np.random.default_rng(3)
@@ -79,7 +92,7 @@ def rounder(b, high, by):
 def lead():
     out = np.zeros((s.N, 2), "f")
     for name, (bright, wide, low, chest, late) in HOW.items():
-        rows = [r for k, r in TUNE if k == name]
+        rows = chosen([r for k, r in TUNE if k == name])
         a, z = close.span(rows)
         for r in rows:
             for t, p, d, *_ in r:
@@ -97,7 +110,8 @@ def lead():
         h = h + slow(high) * (hum.close(c, low=chest * 1.7, wide=.55, clear=.18, edge=.05, air=.4)[: len(y)] - h)
         lips = slow(blur(b.lips, .03))
         y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
-        put(out, close.even(y, -22) * slow(swell) ** .6, a)
+        y = close.even(y, -22) * slow(swell) ** .6
+        put(out, y, a)
     return fx(out, bell(300, -1, .8), bell(820, -2, .7), shelf(2600, -3.5))
 
 

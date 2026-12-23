@@ -42,11 +42,12 @@ def flame(midi, long, far, seed, hard=.6):
 
 
 def match():
-    """Struck in the dark by itself, a good second before anybody plays; it takes, and burns between two hands. What a hand held close round it would hear: the burning is nearer than the clip has it."""
+    """One small strike in the dark by itself, a good second before anybody plays, and the crackle of it taking. Left as it was recorded: levelled or thickened it turned into a latch or a zip fastener. Of six
+    ways to begin, heard blind with no hint, this was the one called a match, and the one that made the listener lean in."""
     out = silence(s.N)
-    x = cut("326463", .17, 2.2, 0, (.012, .9))
-    x = fx(band(x[:, None].repeat(2, 1), 110, 14000), comp(-30, 3, 3, 150))
-    put(out, x / np.abs(x).max() * .5, s.at(0) - 1.15, 3, .06)
+    x = cut("415155", .6, 2.4, 0, (.01, .5))[:, None].repeat(2, 1)
+    x = x + .12 * room(x, .5, 1., 6000)[:len(x)]
+    put(out, x / np.abs(x).max() * .5, s.at(0) - 1.24, 1, .06)
     return out
 
 
@@ -59,19 +60,8 @@ def fires():
         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
         midi = page.pitch(e, 52)
         put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -10, pan)
-    put(out, flame(52, 4, 0, 7, .9), s.at(0) - .3, -19, 0)  # the one in your hand
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
     return out + .55 * far
 
 
-def bird():
-    """The first one, a long way up the hill, when it gets light."""
-    out = silence(s.N)
-    for j, e in enumerate(page.events("bird")):
-        a, z = ((.03, .98), (1.05, 2.0), (.03, .55))[j % 3]
-        x = band(cut("189540", a, z, -3, (.03, .2))[:, None].repeat(2, 1), 900, 7000)
-        put(out, x * .25, s.at(e.bar, e.beat), -4, .5)
-    return .4 * out + 1.0 * room(out, 2.6, 1.4, 5000)
-
-
-PLAYERS = dict(match=match, fires=fires, bird=bird)
+PLAYERS = dict(match=match, fires=fires)

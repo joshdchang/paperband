@@ -1,6 +1,6 @@
 # While It Catches
 
-One idea of three, made for Josh on 23 Dec 2026 as a first minute and a quarter; the coordinator picks one.
+Made for Josh on 23 Dec 2026: first a minute and a quarter in A, then, when he liked it, the whole song in E, three minutes.
 
 **The idea.** A spring night when the blossom would freeze. Everybody runs down the rows lighting small fires between the trees until a white valley glows from underneath. You hold somebody's eye while the match takes ("look at me while it catches"), and then all of it is lit.
 
@@ -19,7 +19,17 @@ One idea of three, made for Josh on 23 Dec 2026 as a first minute and a quarter;
 Then the recut's hum with the original's long notes (shake 12 cents and not 7, a mouth that opens and closes, the low octave kept up on high notes): slightly preferred once, no difference twice. Kept. Pushing the top notes further from a pure tone (the note itself down 9 dB at 500 Hz) was called thin and reedy by one, slightly better by the other: dropped.
 Still open: from A4 up every version turns to a flute. The original never sang above A flat 4; this chorus lives on A4 to D5. That is the key or the octave, not the tone.
 
-**Sounds:** only the banks' own instruments (`banks/README.md`); no found sounds, no effects.
+**Sounds:** the banks' own instruments (`banks/README.md`), and from FSD50K, both CC0: a match (415155) and a fire catching (186374). Versions before v3 also had 164672 (match) and 189540 (blackbird).
+
+**The whole song.** Open 6 bars, verse 8, pre 4, chorus 12, go 2, verse 6 (half length, "half past four", voice and guitar), chorus 16, dawn 12 ("smoke lying down in the rows"), last chorus 18, out 8. In E, so the held notes stay at or under A flat 4.
+- *Opening:* a match, and the crackle of it taking, by itself for a second; then every note of the slow figure lights a fire down the row, and the figure closes up into itself.
+- *Second chorus:* starts small, the valley humming the tune while she answers; the band comes in at bar 5; "not one of them" climbs three times.
+- *Last chorus:* the valley has the tune again, all of it lit, and she answers over it and climbs.
+- *End:* the rows go out note by note. The strings have the last word.
+
+**What the amateur moment taught.** A stiff mended hand lost to the old loose one ("almost too coordinated"). One hand that breathes, with everybody breathing the same way, beat it on both hidden copies: "one good player, then several playing as one". Two loose players are a rehearsal; one loose player doubled is a band.
+
+**Six ways to strike a match, heard blind with no hint.** Real clips made louder or levelled were heard as a latch, a sliding door, a lighter. Scratch and flare made from noise were called a match but hard. The smallest real one, untouched, won: "someone alone lighting a candle… the guitar seems to emerge from the stillness around it". `soundings name` was no use here: the same sound scored 5 or 87 with the length of the clip.
 
 **Checked:** measured, and heard by Codex listeners. No person has heard it.
 
@@ -33,4 +43,4 @@ Still open: from A4 up every version turns to a flute. The original never sang a
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
-| The first minute (the first voice or the softer one, he didn't say) | 23 Dec 2026, about 11:25 | "while it catches is better. there is a moment in the beginning where the instrument players sound kinda amateur. the goal is maximal song quality at the end of the day, and that can often be through high quality human simulations but we can also do our own thing" (better than Fire or a Fair) | To be found: which players, which seconds | The whole song is being made |
+| The first minute (the first voice or the softer one, he didn't say) | 23 Dec 2026, about 11:25 | "while it catches is better. there is a moment in the beginning where the instrument players sound kinda amateur. the goal is maximal song quality at the end of the day, and that can often be through high quality human simulations but we can also do our own thing" (better than Fire or a Fair) | The guitar and the twelve-string had the same figure and each kept its own time: 65 of the 100 notes they share were more than 12 ms apart, the worst 113, and one brushed the other at 5 to 7 s | One hand for the figure (`hand.py`): everybody who has it takes each note's moment and weight from one player. The whole song made |
