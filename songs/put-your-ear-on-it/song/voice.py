@@ -1,4 +1,4 @@
-"""Who sings. He is close, low and dry, and doesn't raise his voice until the lake does. From the bridge on there is a second person in it, a little to one side, and by the end you can't say which of them is the one who isn't afraid."""
+"""Who sings. He is close, low and dry, and doesn't raise his voice until the lake does. From the last chorus on there is a second person in it, a little to one side, and by the end you can't say which of them is the one who isn't afraid."""
 from dataclasses import replace
 
 import numpy as np
@@ -74,7 +74,7 @@ SAME = dict(vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() fo
 
 def lead():
     """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
-    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", **SAME)
+    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", seeds=dict(v2=2), **SAME)
 
 
 def hum():
@@ -83,8 +83,8 @@ def hum():
 
 
 def two():
-    """The other one, where the page is written, an octave over him: nothing before "you're allowed now", then at his side, and at the end alone, telling him what he told them."""
-    return worded.others(s, page.sings("two"), "treble", pan=.12)
+    """The other one, where the page is written, an octave over him: nothing before the last chorus, then at his side, and at the end alone, telling him what he told them."""
+    return worded.others(s, page.sings("two"), "aunt", pan=.12)
 
 
 PLAYERS = dict(lead=lead, two=two)
