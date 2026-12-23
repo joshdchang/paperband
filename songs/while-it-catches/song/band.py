@@ -22,7 +22,8 @@ def figure():
 
 def twelve():
     """The next row: the same hand on twelve strings, whose thin pairs are an octave up."""
-    return hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 52, 9, twelve=True)
+    a, b = (hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 52, seed, twelve=True) for seed in (9, 23))
+    return p.side(a.mean(1, keepdims=True) * [1, 1], -.8).astype("f") + p.side(b.mean(1, keepdims=True) * [1, 1], .8).astype("f")
 
 
 def mando():
@@ -59,7 +60,7 @@ def fiddle():
     """Two of them, low on the instrument, one each side: warm and never a sheen on top."""
     a = p.bowed(s, _bow("fiddle", 52), "vn", 180, 3600, 1.0, .9, .35)
     b = p.bowed(s, [(x, q + .03, n - 12, d, g) for x, q, n, d, g in _bow("fiddle", 52)], "vc", 150, 3400, 1.0, .9, .35)
-    return p.side(a, .6) + p.side(b, -.6)
+    return p.side(a, .85) + p.side(b, -.85)
 
 
 def reeds():

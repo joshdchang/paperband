@@ -35,9 +35,22 @@ def alive(b, rows, a, seed=5):
             lips += on * np.maximum(0, shut - lips)
             pitch += on * ramp((t - at - .2) / .35) * ramp((at + d - t) / .14) * .12 * np.sin(2 * np.pi * rng.uniform(4.7, 5.4) * (t - at) + rng.uniform(0, 6))
             if j == len(r) - 1:
-                pitch -= on * .29 * ramp((u - .8) / .2)
+                pitch -= on * .12 * ramp((u - .8) / .2)
                 airy = np.maximum(airy, on * ramp((u - .7) / .25) * (.8, .3, 1)[i % 3])
     return replace(b, pitch=pitch, force=force * swell ** .4, lips=np.clip(blur(lips, .02), 0, 1), airy=blur(airy, .05)), blur(swell, .012), ramp((pitch - 65) / 5)
+
+
+def spoken(rows, a, n):
+    """The mouth closes for a moment before a word and the end of a line gives out, some sooner than others. Without it every note is as full as the last, and that is a pipe."""
+    t, g, rng = np.arange(n) / RATE + a, np.ones(n), np.random.default_rng(3)
+    for r in rows:
+        for j, (at, p, d, w, k) in enumerate(r):
+            if j and w.strip("^!<_") != "~":
+                g *= 1 - (.62 if k else .4) * np.exp(-((t - at + .022) / (.03 if k else .02)) ** 2)
+            g *= np.where((t >= at) & (t < at + d), 1.06 if k else rng.uniform(.68, .86), 1)
+        at, _, d, *_ = r[-1]
+        g *= 1 - (1 - rng.uniform(.25, .7)) * ramp((t - at - d * rng.uniform(.35, .6)) / (d * .5)) * (t < at + d + .3)
+    return blur(g, .008)
 
 
 def rounder(b, high, by):
@@ -55,8 +68,8 @@ def lead():
         for r in rows:
             for t, p, d, *_ in r:
                 ledger.note("lead", t, p, d)
-        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.4 if name[0] == "c" else .2, reach=.02)
-        b = replace(b, airy=b.airy * .3)
+        b = singer.performance(rows, a, z - a, 841, late, mouth=1.05, clean=1.0, vary=.2, reach=.02)
+        b = replace(b, airy=b.airy * .3, force=b.force * spoken(rows, a, len(b.force)))
         b, swell, high = alive(b, rows, a)
         y = singer.sing(rounder(b, high, 1.4), 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
         c = rounder(b, high, 2.1)

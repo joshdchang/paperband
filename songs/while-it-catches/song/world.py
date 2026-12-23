@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 from soundings import SR
-from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
 from soundings.world.foley import cut, mono
 from .score import SCORE as s, SHEET as page
 
@@ -24,30 +24,29 @@ def flame(midi, long, far, seed, hard=.6):
     t, f = np.arange(n) / SR, 440 * 2 ** ((midi - 69) / 12)
     flicker = gaussian_filter1d(rng.normal(size=n // 480 + 2), 2.2)
     flicker = np.interp(t * 100, np.arange(len(flicker)), flicker / flicker.std())
-    env = np.clip(t / .07, 0, 1) ** 1.5 * np.exp(-np.maximum(0, t - .07) / (.35 + .4 * long)) * np.clip((long + 1.5 - t) / .5, 0, 1)
+    env = np.clip(t / .16, 0, 1) ** 1.5 * np.exp(-np.maximum(0, t - .16) / (.4 + .5 * long)) * np.clip((long + 1.5 - t) / .5, 0, 1)
     air = rng.normal(size=n)
     y = np.zeros(n)
-    for k, (h, g) in enumerate(((1, 1), (2, .5), (3, .26), (4, .12), (6, .05))):
+    for k, (h, g) in enumerate(((1, 1), (2, .6), (3, .4), (4, .2), (6, .08))):
         breath = throat(air, f * h, .5)
         pure = np.sin(2 * np.pi * f * h * t + rng.uniform(0, 6))
-        y += g * (.75 * pure + .5 * breath / (breath.std() + 1e-9) * .7) * env ** (1 + .35 * k)
-    y *= 1 + .13 * flicker
+        y += g * (.3 * pure + .8 * breath / (breath.std() + 1e-9) * .7) * env ** (1 + .35 * k)
+    y *= np.clip(1 + .22 * flicker, .3, 2)
     catch = np.zeros(n)
-    w = cut("186374", 1.27, 1.95, rng.uniform(-1, 4), (.03, .3))
-    w = band(w[:, None], 90, 1500)[:, 0]
+    w = cut("186374", 1.27, 2.3, rng.uniform(-1, 4), (.02, .5))
+    w = fx(band(w[:, None], 90, 3500), shelf(500, 6))[:, 0]
     m = min(n, len(w))
     catch[:m] = w[:m]
-    y = (y * .5 + catch / (np.abs(catch).max() + 1e-9) * .5 * (1 - .5 * far)) * (.45 + .9 * hard) * (1 - .55 * far)
+    y = (y * .2 + catch / (np.abs(catch).max() + 1e-9) * .75 * (1 - .3 * far)) * (.45 + .9 * hard) * (1 - .55 * far)
     return fx(y.astype("f")[:, None], shelf(1400, -9 * far))[:, 0]
 
 
 def match():
-    """Struck and cupped. The flare lands on the first beat."""
+    """Struck, and it takes, and burns between two hands. The flare lands on the first beat."""
     out = silence(s.N)
-    x = cut("423810", .08, 1.5, -1.5, (.02, .5))
-    x = fx(band(x[:, None].repeat(2, 1), 160, 9000), bell(2600, -3, .7), shelf(4200, -8))
-    peak = int(np.argmax(np.convolve(np.abs(x[:, 0]), np.ones(960), "same"))) / SR
-    put(out, x * .5, max(0, s.at(0) - peak), 0, .06)
+    x = cut("164672", .5, 3.4, 0, (.03, 1.2))
+    x = fx(band(x[:, None].repeat(2, 1), 140, 11000), bell(3000, -2, .7), shelf(5000, -4), comp(-22, 3, 2, 120))
+    put(out, x / np.abs(x).max() * .5, s.at(0) - .54, 4, .06)
     return out
 
 
@@ -57,10 +56,10 @@ def fires():
     rows = page.events("fires")
     for j, e in enumerate(rows):
         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
-        pan = (-.55, .35, -.2, .6, -.7, .15, .45, -.4)[j % 8] * (.5 + .5 * far)
-        midi = page.pitch(e, 64)
-        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -9, pan)
-    put(out, flame(52, 5.5, 0, 7, .9) + .5 * flame(59, 5.5, 0, 8, .9), s.at(0) - .02, -8, 0)  # the one in your hand
+        pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
+        midi = page.pitch(e, 52)
+        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -9 if e.bar or e.beat else -16, pan)
+    put(out, flame(52, 4, 0, 7, .9), s.at(0) + .25, -11, 0)  # the one in your hand
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
     return out + .55 * far
 

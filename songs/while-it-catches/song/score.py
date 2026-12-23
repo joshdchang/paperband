@@ -12,6 +12,6 @@ mouth.SAID.update({"weath": "eh", "er": "er", "night": "ai", "catch": "ae", "es"
 # (the lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60. A fourth under where it was written: from A4 up the hum turns into a flute, and down here the guitar has its open strings
 CHORDS = {"E": (28, [52, 56, 59, 64]), "E/G#": (32, [52, 56, 59, 64]), "A": (33, [52, 57, 61, 64]), "C#m": (37, [52, 56, 61, 64]), "B": (35, [54, 59, 63, 66]), "Bsus": (35, [52, 54, 59, 64]), "F#m": (30, [54, 57, 61, 66]),
           "F#/A#": (34, [54, 58, 61, 66]), "C": (36, [52, 55, 60, 64]), "E/B": (35, [52, 56, 59, 64])}
-SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.55, tail=3.5, middle=52)
+SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.6, tail=3.5, middle=52)
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []
