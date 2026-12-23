@@ -28,3 +28,9 @@ Still open: from A4 up every version turns to a flute. The original never sang a
 - Against it, and changed: guitar buried in the chorus; second pass too like the first; ending too triumphant; first low hum "a funny little horn"; bowed backing like film music.
 - Tried and dropped: the band falling back for two bars before the second pass. "The beat loses its nerve."
 - Still against it: the hum's long high notes are even and a little reed-like; "a little grand" at the end of the chorus.
+
+## Verdicts
+
+| Version | When | His words | What I think caused it | What I changed |
+| --- | --- | --- | --- | --- |
+| The first minute (the first voice or the softer one, he didn't say) | 23 Dec 2026, about 11:25 | "while it catches is better. there is a moment in the beginning where the instrument players sound kinda amateur. the goal is maximal song quality at the end of the day, and that can often be through high quality human simulations but we can also do our own thing" (better than Fire or a Fair) | To be found: which players, which seconds | The whole song is being made |

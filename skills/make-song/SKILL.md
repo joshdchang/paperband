@@ -252,6 +252,10 @@ voice with no body under it is "grating": keep the soft hum and its low shadow l
 the open mouth only say which vowel. Letting an instrument or other voices join as she lets go
 of a line was rated highest of anything tried.
 
+**The song comes before the simulation.** "The goal is maximal song quality at the end of the day, and that can often
+be through high quality human simulations but we can also do our own thing." A person's unevenness is only worth having when it
+makes the song better; when players sound amateur, play it tighter, or make a sound nobody could play.
+
 **Full and beautiful, whatever the idea is.** "You took creative and did creepy and weird and raspy and
 minimal. They should still sound full and beautiful." A strange idea is wanted; a dark, bare or eerie
 sound is not. If a listener says haunted, creepy or unsettling, that is a fault to mend.
