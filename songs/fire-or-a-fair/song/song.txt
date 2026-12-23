@@ -7,7 +7,7 @@
 # THE BRIDGE goes to live in the dark chord (D major), and it turns out to be warm: a ring of people round a light.
 bpm 124
 key F#
-form open 6, v1 8, pre 4, c1 16, go 4, v2 6, c2 12, bridge 12, c3 14, home 4, end 7
+form open 6, v1 8, pre 4, c1 16, go 2, v2 6, c2 12, bridge 10, c3 14, home 4, end 6
 
 == open 1-6
 chords   F#|F#/A#|Bm/D|C#sus|F#|B
@@ -76,7 +76,7 @@ figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|1-2-3-1-2-3-5---|5-3-2-5-3-2-5---|3-2
 all      ................|................|1'--7-5-6-------|........3-2-1---|5-----..3-2-1-6-|------..3-2-1-..|..2'------------|--------........
 everybody~ 0|0|5|0|0|0|0|0
 all:     OH OH OH OH EI ther WAY OH EI ther WAY OH EI ther WAY OH
-mandolin~ -50|0|0|0|0|0|0|0
+mandolin~ -50|0|0|0|0|0|-2|-14
 banjo~   -50|0|0|0|0|0|0|0
 piano~   -50|0|0|0|0|0|0|0
 twelve~  -50|0|0|0|0|0|0|0
@@ -85,36 +85,35 @@ harmonium~ -9|0|0|0|0|0|0|0
 glow~    -50|0|0|0|0|0|0|0
 fingers~ 4|0|0|0|0|0|0|0
 
-# The guitars' own four bars. The figure turns over and runs down the other side.
-== go 1-4
-chords   F#|B|D#m|B
-kick     9...7...8...7...|%|%|%
-hat_half ................|................|..4...4...4...4.|%
-snare    ........5.......|%|%|%
-upright  r-----r-r---r-r-|%|%|%
-strum    D---------------|................|D...d.u.D...d.u.|%
-figure   3-2-1-3-2-1-5---|6-5-3-6-5-3-1---|3-5-1'3-5-1'2'--|1'--6-5-3-2-1---
-banjo~   -50|-50|-12|-8
-mandolin~ -50|-50|-9|-6
+# The guitar's own two bars, with the wood to itself. The figure turns over and runs down the other side.
+== go 1-2
+chords   F#|B
+kick     9...7...8...7...|%
+snare    ........5.......|%
+upright  r-----r-r---r-r-|%
+strum    D---------------|................
+figure   3-2-1-3-2-1-1'--|6-5-3-2-1-......
+banjo~   -50|-50
+mandolin~ -50|-50
 
-# Two things she knows, in one breath, and they don't help: sugar is a fair and smoke is a fire. It stops early and the guitar finishes it. Half as long, and the question runs straight into the chorus.
+# Two things on the wind, and they don't help: sugar is a fair and smoke is a fire. Two words, held, with the guitar between them; then the question, straight into the chorus.
 == v2 1-6
-chords   D#m|B|F#/A#|C#|G#m|C#sus
-sing     ..3-5-6---5-3-5-|6-1'--6---......|........5-6-5-3-|2---..5-6---3-2-|--..121-3---2-1-|5-----..3-2-1---
-words    I can SMELL SU gar I can SMELL SMOKE you TRY to COUNT them they WON'T hold STILL is that a FIRE or a FAIR EI ther WAY
+chords   D#m|B|E|C#sus|G#m|C#sus
+sing     ..3-5-6-----5---|--------........|..3---1'--------|----------......|....121-3---2-1-|5-----..3-2-1---
+words    I smell SU gar and SMOKE is that a FIRE or a FAIR EI ther WAY
 kick     8...7...8...7...|%|%|8...7...8...7.5.|8...7...8...7...|8...8...8...8...
 hat_half ................|................|................|................|..3...4...3...4.|..4...4...5...5.
 snare    ........5.......|%|%|%|%|........5...4.5.
 floor    ................|................|................|................|6.....5.....4...|6.....6.....6.7.
 upright  r-----r-r-----r-|%|%|%|%|r-----r-r---r-r-
 strum    ................|................|................|................|d...d.u.d...d.u.|D.d.D.d.D.duD.du
-figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-5-6-1'6-5-3---|5-3-2-5-3-2-5---|3-2-1-3-2-1-5---|3-2-5,3-2-5,5---
+figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-1-3-2-1-5---|5-3-2-5-3-2-5---|3-2-1-3-2-1-5---|3-2-5,3-2-5,5---
 
-# This time the others are asking as well: her question comes back from them while she waits for the answer. And there is new ground under every "drive".
+# This time it isn't her who asks. She holds "drive" straight through it, and the others ask. And there is new ground under every one.
 == c2 1-8
 chords   D#m|B|G#m|B|F#/A#|E|B/D#|C#sus
-sing     5---------..121-|3---2-2-1-------|--......3-2-1-6-|--------..1-2-1-|3---2-3-5-------|--......3-2-1---|1'--------------|----....1'----7-
-words    DRIVE is that a FIRE or a FAIR EI ther WAY DRIVE is that a FAIR or a FIRE EI ther WAY DRIVE EI ther
+sing     5---------------|------------....|........3-2-1-6-|------------....|................|........3-2-1---|1'--------------|----....1'----7-
+words    DRIVE EI ther WAY DRIVE EI ther WAY DRIVE EI ther
 kick     9...8...9...8...|9...8...9...8.5.|%2|%2|%2|%2|%2|%2
 hat_half ..4...5...4...5.|%|%|%|%|%|%|%
 crash    4...............
@@ -125,7 +124,7 @@ strum    D.duD.duD.duD.du|%|%|%|%|%|%|%
 figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|1-2-3-1-2-3-5---|3-2-1-3-2-1-6-5-|3-2-1-3-2-1-5---|2-1-2-3-2-1-2---|3-5-1'3-5-1'1'--|5-3-2-5-3-2-5---
 all      5---------------|................|........3-2-1-6-|------------....|................|........3-2-1---|1'--------------|----....1'----7-
 all:     OH EI ther WAY OH EI ther WAY OH EI ther
-ask      ................|........1-2-1-3-|--2-2-1---......|................|........1-2-1-3-|--2-3-5-........|................|................
+ask      ............121-|3---2-2-1-------|................|..........1-2-1-|3---2-3-5-------|................|................|................
 ask:     is that a FIRE or a FAIR is that a FAIR or a FIRE
 # And here it turns over. Every other time she goes up; this time she comes all the way down, a step of three at a time, and drive is one shy step. Nobody answers it.
 == c2 9-12
@@ -161,19 +160,19 @@ harmonium~ -8|-8|-6|-2|0|0|0|0
 cello~   -4|-4|-2|0|0|0|0|0
 figure   5-3b1-5-3b1-5-3b|7b5-3b7b5-3b7b5-|4-2-1-4-2-1-4-2-|5-3-1-5-3-1-6---|5-3b1-5-3b1-5-3b|7b5-3b7b5-3b7b5-|6-3-1-6-3-1-6-3-|5-2-1-5-2-1-5---
 # And they are singing it.
-== bridge 9-12
-chords   B|F#/A#|G#m|C#sus
-sing     ................|................|................|........3-2-1---
+== bridge 9-10
+chords   B|C#sus
+sing     ................|........3-2-1---
 words    EI ther WAY
-people   3-2-1-5---------|--......3-2-1---|6---------------|--..............
-people:  EI ther WAY OH EI ther WAY OH
-kick     7...6...7...6...|%|8...7...8...7...|9...8...9...8...
-snare    ................|................|........5.......|........5...5.6.
-floor    ................|................|6.....5.....4...|6.....6.....7.8.
-upright  r-------r-----r-|%|r-----r-r-----r-|r-r-r-r-r-r-r-r-
-strum    ................|................|d...d.u.d...d.u.|D.d.D.d.D.duD.du
-figure   3-2-1-3-2-1-5---|3-2-1-3-2-1-5---|3-2-1-3-2-1-6---|3-2-5,3-2-5,5---
-all      ................|................|................|........3-2-1---
+people   3-2-1-5---------|------..........
+people:  EI ther WAY OH
+kick     8...7...8...7...|9...8...9...8...
+snare    ........5.......|........5...5.6.
+floor    6.....5.....4...|6.....6.....7.8.
+upright  r-----r-r-----r-|r-r-r-r-r-r-r-r-
+strum    d...d.u.d...d.u.|D.d.D.d.D.duD.du
+figure   3-2-1-3-2-1-5---|3-2-5,3-2-5,5---
+all      ................|........3-2-1---
 all:     EI ther WAY
 
 # The bass walks down under a tune that stays where it is.
@@ -194,24 +193,26 @@ all      5---------------|................|........3-2-1-6-|------------....|...
 all:     OH EI ther WAY OH EI ther WAY OH there's
 high     1'--------------|................|..............1'|------------....|................|........5-5-5---|3'--------------|------..........
 high:    OH OH EI ther WAY OH
-# There was nothing here the first time.
+# There was nothing here the first time. And at the end she holds the highest one right through their "either way", and comes down onto home with them.
 == c3 9-14
 chords   F#|B|G#m|C#sus|Bm/D|C#sus
-sing     1'--7-5-3---5---|6---------------|--------........|........3-2-1---|..2'------------|------..3-2-1---
-words    SING ing from HERE to THERE EI ther WAY DRIVE EI ther WAY
-kick     9...8...9...8.5.|9...8...9...8.5.|9...8...9...8.5.|9...8...9...8.5.|9...8...9...8.5.|9...8...9...8...
-hat_half ..5...6...5...6.|..5...6...5...6.|..5...6...5...6.|..5...6...5...6.|..5...6...5...6.|..5...6...5...6.
+sing     1'--7-5-3---5---|6---------------|--------........|........3-2-1---|..2'------------|----------......
+words    SING ing from HERE to THERE EI ther WAY DRIVE
+kick     9...8...9...8.5.|9...8...9...8.5.|9...8...9...8.5.|9...8...........|9...8...9...8.5.|9...8...9...8...
+hat_half ..5...6...5...6.|..5...6...5...6.|..5...6...5...6.|..5.............|..5...6...5...6.|..5...6...5...6.
 crash    5...............
-snare    ........7.......|........7.......|........7.......|........7.......|........7.......|........7...5.6.
-tamb     ........4.......|........4.......|........4.......|........4.......|........4.......|........4.......
-floor    7.....6.....5...|7.....6.....5...|7.....6.....5...|7.....6.....5...|7.....6.....5...|7.....7.....7.8.
-upright  r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-
-strum    D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD.duD.duD.du
+snare    ........7.......|........7.......|........7.......|................|........7.......|........7...5.6.
+tamb     ........4.......|........4.......|........4.......|................|........4.......|........4.......
+floor    7.....6.....5...|7.....6.....5...|7.....6.....5...|7...............|7.....6.....5...|7.....7.....7.8.
+upright  r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-|r-----..........|r-r-r-r-r-r-r-r-|r-r-r-r-r-r-r-r-
+strum    D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD.duD.duD.du|D.duD...........|D.duD.duD.duD.du|D.duD.duD.duD.du
 figure   1'--7-5-3---5---|3-2-1-3-2-1-6---|1-2-3-1-2-3-5---|5-3-2-5-3-2-5---|3b2-1-3b2-1-1'--|3-2-5,3-2-5,5---
 all      1'--7-5-3---5---|6---------------|1'--7-5-6-------|........3-2-1---|..2'------------|------..3-2-1---
 all:     SING ing from HERE to THERE OH OH OH OH EI ther WAY OH EI ther WAY
 high     3'--2'1'5---1'--|1'--------------|3'--2'1'2'------|................|..4'------------|------..5-5-5---
 high:    SING ing from HERE to THERE OH OH OH OH OH EI ther WAY
+harmonium~ 0|0|0|-4|0|0
+fiddle~  0|0|-3|-6|0|0
 
 # Home, for the first time: 1' over F#. Four bars and no more: it was finished when she got there.
 == home 1-4
@@ -233,12 +234,12 @@ high     3'--------------|--......5-5-5---|1'--------------|--------........
 high:    OH EI ther WAY OH
 
 # The opening again, from inside it. She says either way. They say drive.
-== end 1-7
-chords   F#|F#/A#|Bm/D|C#sus|F#|F#|F#
-sing     ................|........3-2-1---|................|........3-2-1---|................|................|................
+== end 1-6
+chords   F#|F#/A#|Bm/D|C#sus|F#|F#
+sing     ................|........3-2-1---|................|........3-2-1---|................|................
 words    EI ther WAY EI ther WAY
-figure   3-2-1-3-2-1-5---|3-2-1-..3-2-1---|2'--1-3b2-1-1'--|3-2-5,..3-2-1---|1'----------....|3---2---1-------|----------------
-kick     5...4...5...4...|5...4...5.......|6...............|................|6...............|................|................
-upright  ................|................|r---------------|r---------------|r---------------|----------------|................
-all      ................|................|2'--------------|--------........|1'--------------|--------------..|................
+figure   3-2-1-3-2-1-5---|3-2-1-..3-2-1---|2'--1-3b2-1-1'--|3-2-5,..3-2-1---|1'----------....|3---2---1-------
+kick     5...4...5...4...|5...4...5.......|6...............|................|6...............|................
+upright  ................|................|r---------------|r---------------|r---------------|----------------
+all      ................|................|2'--------------|--------........|1'--------------|--------------..
 all:     OH OH

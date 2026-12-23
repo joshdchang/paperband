@@ -56,14 +56,14 @@ def fingers():
 
 def twelve():
     """The same again on twelve strings, across from it: so the octave above is there from the third bar."""
-    alone = {S("v1") + k for k in (0, 2, 4, 6)} | {S("v2") + k for k in (0, 1, 2, 3)} | (of("bridge") - {S("bridge") + k for k in (3, 9, 10, 11)}) | {S("end") + k for k in (0, 1, 3, 5, 6)}
+    alone = {S("v1") + k for k in (0, 2, 4, 6)} | {S("v2") + k for k in (0, 1, 2, 3)} | (of("bridge") - {S("bridge") + k for k in (3, 8, 9)}) | {S("end") + k for k in (0, 1, 3, 5, 6)}
     rows = [r for r in F if r[0] not in alone]  # under her lines there is one guitar, and two in the holes; and when she sees their FAces
     return p.pick(s, OTHER["shape"], lambda b: [] if b in alone else [(0, 24, OTHER["low"].get(s.bars[b], "5"), 0)], OTHER["capo"], 9, "twelve", tune=tune(rows, OTHER["one"] - 54, .95), body="twelve")
 
 
 def mandolin():
     rows = [(b, q, 66 if m == 57 else m + 12, d + .3, .48 + .08 * (d >= .9), "flesh") for b, q, m, d, v in F if b in of(*BIG)]
-    for b, q, m in ((S("pre"), 1.5, 71), (S("v2"), 2.5, 73), (S("bridge", 3), 2.5, 78)):  # LIGHT, SUgar, FAces: one glint each
+    for b, q, m in ((S("pre"), 1.5, 71), (S("v2", 1), 2, 73), (S("bridge", 3), 2.5, 78)):  # LIGHT, SUgar, FAces: one glint each
         rows += [(b, q, m, 1.4, .5, "flesh"), (b, q + .5, m + (7 if m == 78 else -5), 1.2, .38, "flesh")]
     return p.on(s, "mandolin", sorted(rows), 6, hand=.3)
 
@@ -71,7 +71,7 @@ def mandolin():
 def banjo():
     """Rolled softly with the flesh of the fingers, the figure and the open strings round it."""
     rows = []
-    for b in sorted(of(*BIG, "v2") - {S("go", 3), S("home", 3)}):
+    for b in sorted(of(*BIG, "v2") - {S("home", 3)}):
         mine = {round(q * 4): m for bb, q, m, d, v in F if bb == b}
         ch = [m + 12 for m in sorted(s.chord(b)[1])]
         for k in range(0, 16, 1):
@@ -129,7 +129,7 @@ def held(up=0, only=None):
 
 
 def harmonium():
-    way = [(0, .35), (s.at(1), .4), (s.at(2), .85), (s.at(4), .5), (s.at(S("v1")), .4), (s.at(S("pre")), .4), (s.at(S("c1")), .85), (s.at(S("go", 2)), .8), (s.at(S("v2")), .45), (s.at(S("c2")), .85), (s.at(S("bridge")), .4), (s.at(S("bridge", 8)), .5), (s.at(S("c3")), .95), (s.at(S("home", 3)), .9), (s.at(S("end")), .35), (s.at(S("end", 2)), .7), (s.at(S("end", 4)), .5), (T, .1)]
+    way = [(0, .35), (s.at(1), .4), (s.at(2), .85), (s.at(4), .5), (s.at(S("v1")), .4), (s.at(S("pre")), .4), (s.at(S("c1")), .85), (s.at(S("go", 1)), .8), (s.at(S("v2")), .45), (s.at(S("c2")), .85), (s.at(S("bridge")), .4), (s.at(S("bridge", 7)), .5), (s.at(S("c3")), .95), (s.at(S("home", 3)), .9), (s.at(S("end")), .35), (s.at(S("end", 2)), .7), (s.at(S("end", 4)), .5), (T, .1)]
     return instruments.play("harmonium", [(s.at(b, q), m, s.long(b, q, d), v) for b, q, m, d, v in held()], T, 2, bellows=way)
 
 
@@ -168,24 +168,21 @@ def steel():
     leap(o + 2, 73, 7.6, .55, 67, then=((3.4, 66),))  # what hurts, in the first five seconds
     for c, under in ((S("c1"), 63), (S("c2"), 63), (S("c3"), 63)):
         leap(c, 66, 3.8, .7, under)
-        leap(c + 2, 68, 4.4, .75, 64, 3.5)
         leap(c + 6, 71, 7.4, .8, 63 if c == S("c3") else 64, then=((4, 64),) if c == S("c3") else ())
     for c in (S("c1", 12),):
         leap(c, 66, 1.9, .7, 63)
         leap(c, 68, 2.4, .75, 64, 3.5)
         leap(c + 2, 73, 7.0, .85, 67, .5, then=((3.4, 66),))
     leap(S("c3", 12), 73, 7.0, .85, 67, .5, then=((3.4, 66),))
-    leap(S("go"), 71, 7.6, .7, 66)
-    leap(S("go", 2), 68, 6.5, .65, 63)
     # the bridge is the two of them: she says a thing and it looks where she is looking
     leap(br + 1, 69, 3.4, .6, 62, 1.5)
     leap(br + 3, 71, 1.4, .7, 68, 2.5)
     leap(br + 5, 69, 3.4, .6, 62, 1.5)
     leap(br + 7, 73, 4.0, .7, 66, 1)
-    leap(br + 8, 66, 3.6, .5, 64, 1)
+    leap(br + 8, 66, 3.0, .5, 64, 1)
     leap(h, 71, 7.6, .85, 66)  # home
     leap(end + 2, 73, 6.0, .55, 67, then=((3.4, 66),))
-    leap(end + 4, 71, 9.0, .5, 66)
+    leap(end + 4, 71, 6.5, .5, 66)
     return p.side(pedalsteel.play(s.N, [one, two], 5, bright=.75, rock=.12), .15)
 
 

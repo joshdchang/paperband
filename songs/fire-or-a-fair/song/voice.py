@@ -105,7 +105,7 @@ def doubles():
 
 def joiners():
     """Two people already holding her note as she lets go of it."""
-    lets_go = dict(v1=(1, 4), pre=(0,), c1=(1, 3, 4, 5), v2=(0, 3), bridge=(2,), c2=(1, 3, 5, 6), c3=(1, 3, 4, 5), home=(0,))
+    lets_go = dict(v1=(1, 4), pre=(0,), c1=(1, 3, 4, 5), v2=(0, 1), bridge=(2,), c2=(1, 2, 4), c3=(1, 3, 4, 5), home=(0,))
     return close.joiners(s, TUNE, lambda k, j: j in lets_go.get(k, ()), 2.0)
 
 
