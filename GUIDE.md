@@ -54,7 +54,7 @@ git clone https://github.com/joshdchang/paperband && cd paperband
 uv sync                                  # Python 3.12 and its libraries
 . .venv/bin/activate
 paperband setup                          # builds the fast part, says what else is missing
-paperband banks get instruments          # the recorded instruments, 2.5 GB, no login
+paperband banks get instruments          # the recorded instruments, 2.8 GB, no login
 ```
 
 `paperband setup` also lists things you only need for other work: singers with words, a listening model, page pictures. A

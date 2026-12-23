@@ -12,12 +12,13 @@ traced to a line of text you can change. It makes songs, instrumental scores for
 git clone https://github.com/joshdchang/paperband && cd paperband
 uv sync && . .venv/bin/activate          # Python 3.12
 paperband setup                          # builds the engine (needs Rust and ffmpeg), says what is missing
-paperband banks get instruments          # the recorded instruments, 2.5 GB, no login
+paperband banks get instruments          # the recorded instruments, 2.8 GB, no login
 paperband new "Title" score && cd songs/title
 paperband round                          # everybody plays, it is mixed, every check runs
 ```
 
-`paperband banks get` with no name also fetches the found sounds each song here was made with, .8 GB more. `uv sync --extra listen --extra video` adds
+`paperband banks get` with no name also fetches the found sounds most of the older songs were made with, .8 GB more. The newest songs' found sounds aren't uploaded yet, so those can be read
+but not rendered elsewhere: *While It Catches*, *Still August*, *Before the Lights Come On* and the eight of `albums/one-night.json`. `uv sync --extra listen --extra video` adds
 the models that name sounds and follow a pitch, and the drawing library for films.
 
 For a song: `paperband new "Title"`, put a dozen hooks in `song/hooks.txt` and run `paperband hooks`, then write the whole song in
