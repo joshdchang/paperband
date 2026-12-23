@@ -1,8 +1,8 @@
 """Who sings: nobody. Instruments have her line until Josh does, and they play the words and not only the notes (Josh, 23 Dec 2026: "use the real instruments to substitute for the voice, in a really refined
 great way such that it does not sound too orchestral and i can sub out later for my own voice recording").
 
-One steel has nearly all of it: with the thumb and close for what is said to one person, with the pick for what is said to everybody. A bow was tried, and it was a brass band to one listener and a film to another.
-A piano with a cloth on its strings has the morning, and the valley humming before the second chorus; when everything is lit, everybody who can pick a string has the tune, and the steel answers.
+What is said to one person is said by a piano with a cloth on its strings, low, under the fingers; what is said to everybody, by a steel. Four blind listeners cast them: a bow was a brass band to one and a film to
+another, and the steel by itself in a verse was "slightly comic". When everything is lit, everybody who can pick a string has the tune, and the steel answers.
 What makes it speech: a word is started, not slid into, and one that begins on a T or a K is always picked, where a soft one may be slid to. Big words are come to late, small ones hurry after. A word that ends on
 a T is over; one that ends open is let go of. A line that comes back is never bent in the same place."""
 import numpy as np
@@ -13,7 +13,7 @@ from soundings.sound import silence
 from soundings.voice.mouth import word
 from .score import SCORE as s, SHEET as page, TUNE
 
-CAST = dict(v1="low steel", pre="low steel", c1="steel", v2="low steel", c2="steel", dawn="felt", c3="steel", out="low steel")
+CAST = dict(v1="felt", pre="felt", c1="steel", v2="felt", c2="steel", dawn="felt", c3="steel", out="felt")
 HARD = tuple("ptkbdgcq")
 ONE_WORD = {("weath", "er"), ("pri", "cots"), ("min", "ute"), ("buck", "et"), ("catch", "es"), ("match", "es"), ("ly", "ing"), ("to", "night")}
 
@@ -71,11 +71,14 @@ def steel(rows, seed=6, bright=.8, bar=.11, reach=.35, hide=.55):
 
 
 def struck(rows, name="piano_felt", by=0, soft=1.0, seed=6, **how):
-    out = []
+    """Fingers: they lean, or only brush the key, and a big word is let ring on under the next where the two agree."""
+    rng, out = np.random.default_rng(seed), []
     for r in rows:
         for i, (at, p, d, w, k) in enumerate(r):
-            part, _ = lets_go(word(w), d, i == len(r) - 1)
-            out.append((at, p + by, d * part + .1, (.68 if k else .42) * soft))
+            part, last = lets_go(word(w), d, i == len(r) - 1)[0], i == len(r) - 1
+            hard = rng.uniform(.62, .9) if k else rng.uniform(.26, .52)
+            over = .4 if last else .3 if k and d > .4 and abs(r[i + 1][1] - p) in (3, 4, 5, 7, 8, 9) else .06
+            out.append((at, p + by, d * part + over, hard * soft))
     return instruments.play(name, out, s.N / SR, seed=seed, who="lead", **how)[: s.N]
 
 
@@ -99,11 +102,9 @@ def has(who, rows):
     if not rows:
         return silence(s.N)
     if who == "felt":
-        return even(one(even(struck(rows, close=.35), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
+        return even(one(even(struck(rows, close=.7), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
     if who == "steel":
         return even(one(steel(rows)), rows)
-    if who == "low steel":  # the same player, close, with the thumb and not the pick
-        return even(one(steel(rows, 15, .55, .07, 0, .72)), rows)
     raise ValueError(who)
 
 
