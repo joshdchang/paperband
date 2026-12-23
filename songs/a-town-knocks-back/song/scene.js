@@ -1,4 +1,4 @@
-// A dark bedroom seen from the pillow: the window, the hill outside it, and sixty lanterns. They come over the hill, down the lane, vanish into the house, and then they are all round the bed.
+// A dark bedroom seen from the pillow: the window, the hill outside it, and sixty lanterns. They come over the hill, down the lane, put themselves out when she says so, and then they are all round the bed.
 // They dip on the big drums. On the last breath they go out, one after another.
 const scene = (() => {
   const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }, mix = (a, b, u) => a + (b - a) * u, ease = u => (u = Math.max(0, Math.min(1, u)), u * u * (3 - 2 * u));
@@ -15,7 +15,7 @@ const scene = (() => {
     g.fillStyle = '#0c1119'; g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, hill + wh * .06); g.quadraticCurveTo(wx + ww * .3, hill - wh * .12, wx + ww * .62, hill); g.quadraticCurveTo(wx + ww * .85, hill + wh * .08, wx + ww, hill - wh * .02); g.lineTo(wx + ww, wy + wh); g.fill();
     if (t > C.answer && t < C.stairs + 1) for (let i = 0; i < 60; i++) { // where on the road each one is: 0 the crest, 1 the gate
       const p = ease((t - C.answer - 2) / (C.stairs - C.answer - 2)) * 1.12 - .16 * rnd(i * 11), u = Math.max(0, Math.min(1, p)), s = D * mix(.3, 2.3, u ** 2.2), side = (rnd(i) - .5) * ww * mix(.13, .95, u ** 1.8), road = Math.sin(u * 5) * ww * .13 * (1 - u);
-      const x = wx + ww * mix(.44, .5, u) + road + side, y = mix(hill - wh * .045, wy + wh * .94, u ** 1.25) - (i % 5) * wh * .05 * u + Math.sin(walk + i) * 1.6 * s + dip * 3 * s, a = Math.min(1, (t - C.answer) / 1.2) * (t > C.stairs ? Math.max(0, 1 - (t - C.stairs)) : 1); lamp(x, y, s, a * (.6 + .4 * rnd(i * 9))) }
+      const x = wx + ww * mix(.44, .5, u) + road + side, y = mix(hill - wh * .045, wy + wh * .94, u ** 1.25) - (i % 5) * wh * .05 * u + Math.sin(walk + i) * 1.6 * s + dip * 3 * s, a = Math.min(1, (t - C.answer) / 1.2) * (t > C.stairs ? Math.max(0, 1 - (t - C.stairs)) : 1) * (1 - .86 * ease((t - C.dark - .05 * i * rnd(i * 17)) / .5)); lamp(x, y, s, a * (.6 + .4 * rnd(i * 9))) }
     g.restore();
     g.strokeStyle = '#1c2130'; g.lineWidth = 5 * D; g.strokeRect(wx, wy, ww, wh); g.lineWidth = 3 * D; g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.moveTo(wx, wy + wh * .5); g.lineTo(wx + ww, wy + wh * .5); g.stroke();
     if (t > C.stairs && !inside) { const u = (t - C.stairs) / (C.door - C.stairs), y = bed - 2 * D; const l = g.createLinearGradient(W * .8, 0, W, 0); l.addColorStop(0, 'rgba(255,190,98,0)'); l.addColorStop(1, `rgba(255,190,98,${.12 + .6 * u})`); g.fillStyle = l; g.fillRect(W * .8, y - 3 * D, W * .2, 2.5 * D) } // the light under the door
