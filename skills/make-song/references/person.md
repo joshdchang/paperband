@@ -199,6 +199,20 @@ What seven listens said about Josh singing eight lines of Static at a laptop, la
 
 What no tool gives him is a louder take: a loud one can be made soft and a soft one can't be made loud.
 
+## Something else in place of the hum
+
+Tried on 23 Dec 2026 for a stand-in lead with no real words, on fifteen seconds of The Shape of a Deer, each time blind against the hum (`close.lead`) with one clip there twice. One listener a round, scores out of ten for "a person". None was better enough to use.
+
+| Tried | It | The hum | What was said |
+| --- | --- | --- | --- |
+| A tune joined out of a made-up person's recorded vowels, with soft consonants | 1 (man), 2 (woman) | 1, liked best | "cartoonish"; softer vowels changed nothing |
+| The hum's line sung again by the model (`engine.again_as`) as a woman and as a man | 1, 1 | 3, liked best | a bowed, nasal instrument; the two couldn't be told apart: a wordless hum leaves the model nothing to be a person with |
+| The hum untouched, those two at its sides, 10 dB under: a verse | 2 | 2, liked best | "a little comic" |
+| The same: a chorus | 3, liked best, barely | 2 | the listener wouldn't claim the singing itself was different |
+| The hum shaping each long note, lips closed, open, closed (two strengths, then the shut layer stepping back) | 2 | 2 | nobody could tell them apart, though they had asked for it |
+
+Every listener liked how it is phrased, and none believed the sound. Choirs of single syllables did win (`voice/people.py`): 5 against 2 and 1.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
