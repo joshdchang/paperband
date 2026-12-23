@@ -47,6 +47,24 @@ man stacked beside and above himself, and finished like a record. "Breaks weirdl
 real weight behind calling your name", "a little roughness and urgency". Second `m11p`: "full and quite direct, with a good earthy opening". `m6`, who won when he was quiet, is seventh when he is loud: "gets quite narrow when it should be filling out". `m10p` is theatre. What the best one still gets wrong: "brighter and narrower as he climbs",
 and the last line "feels like he's neatly finishing an exercise when it ought to feel like the emotional payoff".
 
+## Phrasing
+
+`perform(lines, meant)` in `soundings/person/phrasing.py`. Every word of four records he loves was timed on this machine (the transcript, then the place of each letter, then pitch and loudness), and verses
+were kept apart from choruses. Reasons, with what they were read from:
+
+- **Telling and singing are made of silence.** Inside one breath the verses of War are voice for 55 to 70% of the time, with two holes a second. Its first chorus is 98%, with a hole every ten seconds, and
+  14 semitones higher. Paper Teeth is sung from the start: 89 to 95% in most verses. So a verse leaves a hole in front of the word that matters; in a chorus only the mouth makes a gap. The holes are never inside a word.
+- **Little words are thrown away by length first.** In the verse of Feels Like they fill a third of their time, in its chorus three quarters. They are 4 to 8 dB under the word they lead to.
+- **Late means 10 to 50 ms, and only for the words that matter.** Little words are on time or early. Later than that is a mistake and not a manner.
+- **The word that hangs is the one with a hole after it**, where the band answers. The others are not long. A word that shuts ("socks") can't hang: it loses its k and s.
+- **A big word is come to from somewhere.** In half of those on Paper Teeth, and 4 in 10 in the chorus of Feels Like, the first moment of the vowel is still 1 to 4 semitones below; some start on the higher note before and come down inside the vowel.
+  In the verse of Feels Like almost none do.
+- **A line comes back with other lengths, at the same times.** One word of Feels Like is 1.4 s the first time and .8 the next three; where it lands moves by 20 ms.
+- **The end of a line fades.** The last word is 15 dB down when it stops.
+
+**Who bends the notes.** A pitch curve that stops wherever the mouth shuts keeps the words as clear as `score` does (the smear is gone), so everything can be controlled. It should be in a chorus and shouldn't in a verse:
+listeners put the curve first in the chorus and the model left alone last (it lost the first "come"), and the other way round in the verse. `perform` does that by itself.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
