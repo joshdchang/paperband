@@ -7,7 +7,7 @@ NAMES = dict(away="Pulling away", lock="The road is a man", v1="Verse", pre1="Th
 Q = "Who left the lights on in you?"
 TEXT = dict(
     v1=["The moon's been in the pas-sen-ger seat since Ma-con.", "Your lamp sits up bet-ter than you did.", "There's a peach in the door if you're hun-gry.", "The road says your name", "in two pie-ces."],
-    pre1=["There's a hole in the road the shape of a deer.", "Ev-ry-bo-dy goes round it."],
+    pre1=["There's a hole in the road the shape of a deer.", "Eve-ry-bo-dy goes round it."],
     c1=[Q, Q, "Moon in the seat,", Q],
     v2=["The girl at the toll booth charged me for two.", "The seat belt light says there's some-bo-dy there.", "I keep tell-ing it no.", "The road says your name", "in two pie-ces.", "Half of it's be-hind me."],
     c2=[Q, Q, "Lamp in the car,", Q, Q, "I could read the map by you.", "Peach in the door,", Q],

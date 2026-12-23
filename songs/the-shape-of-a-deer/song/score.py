@@ -57,3 +57,4 @@ def joints():
 
 
 STOPS = []
+SPELT = {"ev": "eve"}  # sung: as the page spells it

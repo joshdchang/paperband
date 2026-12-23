@@ -50,7 +50,10 @@ def road_says():
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1 + .045, 41, 1.34, "DUM", 1.12)])
         elif abs(t1 - drop - .8) < .1:
             out.append([(t1 + .75 * .8, 41, .13, "da", .35)])
-        elif t0 > s.lead + 1.4:  # the first two are only wheels
+        elif s.lead + 1.4 < t0 < drop - .3:  # no two alike before that, and one joint he lets the road say by itself: eight the same were heard as somebody pressing a button
+            long, hard = ((.4, .7), (.62, .85), (.34, .6), (.66, 1.0), (.5, .75), None, (.64, 1.0), (.36, .65), (.58, .9), (.44, .7))[i % 10] or (0, 0)
+            out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5 * hard), (t1, 41, long, "DUM", hard)] if long else [(t0, 41, .05, "da", .02)])
+        elif t0 >= drop - .3:
             out.append([(t0, 41, min(.2, t1 - t0 - .015), "da", .5), (t1, 41, min((.42, .48, .4, .56, .45)[i % 5], .7 * nxt), "DUM", 1.0)])
     out.append([(js[-1][0], 41, .2, "da", .6)])  # the last joint: the front wheels go over it and the back ones don't
     return out
@@ -61,16 +64,13 @@ BESIDE = {"F": (48, 57, 60), "Dm/F": (50, 57, 62), "Dm": (50, 57, 62), "Gm/D": (
 
 
 def corner():
-    """Street corner, not stairwell: three more men in the car with him, close and dry. The second does what the road does, by the other door; the third and fourth only fill the hole after it, mouths shut, round and soft, and open them a little once the floor has dropped."""
+    """Street corner, not stairwell: three more men in the car with him, close and dry. None of them does what the bass man does: a second voice on every joint was heard as 'bah, bah' by five people running. They hum, each with breaths of his own, until the driver talks; then they answer the road, round and soft."""
     a, k, rows = s.S("away"), s.S("lock"), dict(two=[], three=[], four=[])
-    for b in range(a + 3, a + 8):
-        soft = .3 + .12 * (b - a - 3)
-        rows["two"].append((s.at(b), 48, .4, "hm" if b < a + 6 else "dum", soft))
-    # until he talks they answer with one long hum to a bar, not with a stroke to every joint: that was heard as a breathing exercise
+    rows["two"] += [(s.at(a + 4, .5), 48, s.at(a + 7, .3) - s.at(a + 4, .5), "ooh", .5), (s.at(a + 7, 1.2), 48, s.at(k + 1, .4) - s.at(a + 7, 1.2), "ooh", .7),
+                    (s.at(k + 1, 1.3), 48, s.at(k + 1, 3.7) - s.at(k + 1, 1.3), "ooh", .8), (s.at(k + 2, .1), 50, s.at(k + 3, 1.2) - s.at(k + 2, .1), "ooh", .95), (s.at(k + 3, 1.9), 50, s.long(k + 3, 1.9, 1.7), "ooh", .75)]
     rows["three"].append((s.at(a + 6, .75), 57, s.long(a + 6, .75, 3.0), "ooh", .5))
     for b in range(k, k + s.form["lock"][1]):
         lo, mid, hi = BESIDE[s.bars[b]]
-        rows["two"] += [(s.at(b), lo, .45, "dum", .7), (s.at(b, 2), lo, .6, "dum", .7)]
         rows["three"].append((s.at(b, .75), mid, s.long(b, .75, 2.8 - .3 * (b % 2)), "ooh", .75))
         if b > k:
             rows["four"].append((s.at(b, 1), hi, s.long(b, 1, 2.3 + .3 * (b % 2)), "ooh", .65))
@@ -111,8 +111,9 @@ def man():
     rows = road_says()
     *rows, _ = rows
     y = np.repeat(stairwell.doom(s, rows, _held())[:, None], 2, 1)
-    # the back wheel turns out to be a mouth: shut, then humming, then open, over five joints, and never on one of them. When the car brakes it shuts again, and he is a road
-    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 1.4, s.lead + 3.2, s.lead + 5.4, FOOT + .1, FOOT + 1.1], [0, .5, 1, 1, .1]).astype("f")[:, None]
+    o = s.at(s.S("lock", 2))
+    # the back wheel turns out to be a mouth: shut, then humming, then open, over a dozen joints, and never on one of them. When the car brakes it shuts again, and he is a road
+    lips = np.interp(np.arange(s.N) / 48000, [s.lead + 1.4, s.lead + 3.2, s.lead + 5.4, o - .1, o + .1, FOOT + .1, FOOT + 1.1], [0, .4, .5, .53, 1, 1, .1]).astype("f")[:, None]
     shut, hums, opened = band(y, 45, 150), band(y, 45, 480), band(y, 45, 2400)
     y = band(np.where(lips < .5, shut * (1 - 2 * lips) + hums * 2 * lips, hums * (2 - 2 * lips) + opened * (2 * lips - 1)), 45, 2800).mean(1)  # his oohs have a hiss at 4 to 8 kHz, which was heard as "tss" on every beat
     # the last joint is only gone over by the front wheels, so he gets as far as "da", under his breath. Said out loud it was a punchline
