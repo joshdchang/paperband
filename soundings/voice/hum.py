@@ -38,7 +38,7 @@ def sing(b, seed, *, octave=0, size=1.0, wide=1.0, shut=0.0, edge=.2, air=.0, cl
         gains.append(g * np.clip((9000 - q) / 900, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .021)
     phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
-    y = overtones(phase, ((g / (.13 + mag) ** .84, -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)) for k, g in enumerate(gains, 1)))
+    y = overtones(phase, ((g / (.13 + mag) ** .84, -np.arctan((f * k - r1) / 137) - np.arctan((f * k - r2) / 207)) for k, g in enumerate(gains, 1)), b.force)
     y *= fine((1 + .035 * drift(.019) + .014 * drift(.003)) * b.force ** 1.1)
     if air:
         z = sosfilt(butter(2, [900, 4600], fs=HZ, btype="bandpass", output="sos"), rng.normal(size=len(y))).astype("f")

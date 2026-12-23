@@ -65,7 +65,7 @@ def sing(line, seed, *, octave=0, size=1.0, opening=1.0, air=0.0, edge=0.0):
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), 0.021)
     phase = 2 * np.pi / HZ * np.cumsum(expand(f), dtype="d") + rng.uniform(0, np.pi)
     # Excite every partial with the same pulse. A slight shift in closure changes the higher harmonics more than the first.
-    voice = overtones(phase, ((g / (0.15 + mag) ** 0.86, -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)) for k, g in enumerate(gains, 1)), expand(aperture))
+    voice = overtones(phase, ((g / (0.15 + mag) ** 0.86, -np.arctan((f * k - throat) / 137) - np.arctan((f * k - upper) / 207)) for k, g in enumerate(gains, 1)), strength, expand(aperture))
     voice *= expand(1 + 0.038 * motion(0.019) + 0.015 * motion(0.003))
     # Optional aspiration for an open vowel. A closed hum has no
     # broadband air layer. Retain small timing and closure variations.

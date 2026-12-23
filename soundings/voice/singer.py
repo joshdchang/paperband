@@ -204,7 +204,7 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, dark=1.0, air=1.
         gains.append(g * np.clip((10400 - q) / 1600, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .02)
     phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
-    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)))
+    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)), b.force)
     y *= fine((1 + .03 * drift(.02) + .012 * drift(.003)) * (1 - .12 * h))
     y *= fine(b.force ** 1.15)
     if air:

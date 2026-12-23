@@ -189,14 +189,17 @@ def fine(x, step=STEP):
     return out
 
 
-def overtones(phase, parts, bulge=None, block=8192):
-    """A voice from its overtones. parts: (how loud, how far round it starts) for the 1st, 2nd, ..., both as controls. bulge: how far the pulse leans at each sample, more for the higher ones."""
-    y, room = np.zeros(len(phase), "f"), np.empty(block)
+def overtones(phase, parts, breath, bulge=None, block=4800):
+    """A voice from its overtones. parts: (how loud, how far round it starts) for the 1st, 2nd, ..., both as controls. breath: the control everything is
+    multiplied by afterwards: where it is nothing, nothing is worked out. bulge: how far the pulse leans at each sample, more for the higher ones."""
+    y, room, step = np.zeros(len(phase), "f"), np.empty(block), len(phase) // len(breath)
+    sounding = [slice(i, min(len(y), i + block)) for i in range(0, len(y), block) if breath[i // step: (i + block) // step + 2].any()]  # in pieces that stay in the cache
     for k, (loud, turn) in enumerate(parts, 1):
-        loud, turn = (fine(x, len(phase) // len(x)) for x in (loud, turn))
-        for i in range(0, len(y), block):  # in pieces that stay in the cache
-            at = slice(i, min(len(y), i + block))
-            a = np.multiply(k, phase[at], out=room[: at.stop - i])
+        loud, turn = (fine(x, step) for x in (loud, turn))
+        for at in sounding:
+            if not loud[at].any():
+                continue  # too high to be heard here
+            a = np.multiply(k, phase[at], out=room[: at.stop - at.start])
             a += turn[at]
             if bulge is not None:
                 a += .04 * k * bulge[at]
@@ -234,7 +237,7 @@ def sing(b, seed, *, octave=0, size=1.0, bright=1.0, open_=1.0, buzz=1.0, dark=0
         gains.append(g * np.clip((10400 - q) / 1600, 0, 1))
     mag = blur(np.sqrt(np.sum(np.square(gains), axis=0)), .02)
     phase = 2 * np.pi / HZ * np.cumsum(fine(f), dtype="d") + rng.uniform(0, np.pi)
-    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)))
+    y = overtones(phase, ((g / (.1 + mag) ** .8, -np.arctan((f * k - r1) / 110) - np.arctan((f * k - r2) / 200)) for k, g in enumerate(gains, 1)), b.force)
     y *= fine(1 + .03 * drift(.02) + .012 * drift(.003))
     y *= fine(b.force ** 1.15)
     return trim(resample_poly(y, SR // HZ, 1).astype("f"), .008, .02)
