@@ -23,7 +23,7 @@ from ..person import desk
 from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
-PEOPLE = VOICES / "people" / "raw"
+PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
 CUSHION, VERSION = .4, 1  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
@@ -166,8 +166,8 @@ def _line(job):
     return out
 
 
-def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5, crew=3):
-    """(near, walls). about: what to hand bank()."""
+def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5, crew=3, walls=-4.5):
+    """(near, walls). walls: how loud the room is against the people, dB. about: what to hand bank()."""
     folder = Path(about[0]) if about else PEOPLE
     known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
     for row in rows:
@@ -192,5 +192,6 @@ def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=
     near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2700, bright, .7), shelf(7000, 2), comp(-22, 2.5, 4, 80))
     wet = room(far, rt, .62, dark)[: s.N] + .5 * room(far, .28, .3, 7500)[: s.N]
     wet = band(wet, 140, 9000)
-    k = db(vol) / (np.sqrt((near[np.abs(near).max(1) > 1e-3] ** 2).mean()) + 1e-9)
-    return near * np.float32(k), wet * np.float32(k * .8)
+    singing = np.abs(near).max(1) > 1e-3
+    k, w = (db(v) / (np.sqrt((y[singing] ** 2).mean()) + 1e-9) for v, y in ((vol, near), (vol + walls, wet)))
+    return near * np.float32(k), wet * np.float32(w)

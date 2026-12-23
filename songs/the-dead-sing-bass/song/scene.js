@@ -9,7 +9,7 @@ function scene(g, W, H, t, beat, cue, calm) {
   const foot = hit(cue.feet, .16), under = Math.max(hit(cue.below, .3), 0), chop = hit(cue.brk, .07), stab = hit(cue.stab, .12);
   const [low, pitch] = note(cue.sub);
   g.fillStyle = '#17120e'; g.fillRect(0, 0, W, H);
-  const cx = W / 2, cy = H * .5, R = Math.min(W * .4, H * .3), n = 26, gap = Math.max(W, H) / n, shake = calm ? 0 : 1;
+  const cx = W / 2, cy = H * .53, R = Math.min(W * .4, H * .26), n = 26, gap = Math.max(W, H) / n, shake = calm ? 0 : 1;
   // floorboards, and the light that comes up between them
   for (let i = -1; i <= n; i++) {
     const y = i * gap + gap / 2, near = Math.exp(-(((y - cy) / (R * 1.3)) ** 2));
@@ -21,7 +21,7 @@ function scene(g, W, H, t, beat, cue, calm) {
   }
   // a side: rows of people, or of chairs with nobody on them
   const side = (turn, name, people) => {
-    const [on, p] = note(cue[name]), rows = 3;
+    const [on] = note(cue[name]), rows = 3, end = cue[name][cue[name].length - 1], gone = people ? Math.min(1, Math.max(0, (t - end[0] - end[1]) / 1.5)) : 0;
     g.save(); g.translate(cx, cy); g.rotate(turn);
     for (let r = 0; r < rows; r++) for (let i = 0; i < 5 + r; i++) {
       const m = 5 + r, x = (i - (m - 1) / 2) * R * .235, y = R * (.62 + r * .2), k = Math.sin(i * 12.9 + r * 78.2) * .5 + .5, s = R * .062;
@@ -29,7 +29,7 @@ function scene(g, W, H, t, beat, cue, calm) {
       g.strokeRect(x - s, y - s, 2 * s, 2 * s); g.beginPath(); g.moveTo(x - s, y + s * 1.25); g.lineTo(x + s, y + s * 1.25); g.stroke();
       const full = people || (t > cue.sit && r == 0 && i == 2) || on > .02;
       if (!full) continue;
-      const a = people ? .2 + .8 * on : t > cue.sit && r == 0 && i == 2 ? .8 : on, arm = shake * (1 - foot) * R * .035 * (k * .4 + .8);
+      const a = people ? (.34 + .66 * on) * (1 - .9 * gone) : t > cue.sit && r == 0 && i == 2 ? .8 : on, arm = shake * (1 - gone) * (1 - foot) * R * .035 * (k * .4 + .8);
       g.fillStyle = ink(warm, a * .22); g.beginPath(); g.arc(x, y, s * (1.2 + on * .9), 0, 7); g.fill();
       g.fillStyle = ink(warm, a); g.beginPath(); g.arc(x, y - s * .1, s * (.52 + .2 * k), 0, 7); g.fill();
       g.strokeStyle = ink(warm, a * .8); g.lineWidth = R / 60; g.beginPath(); g.moveTo(x + s * .5, y - s * .4); g.lineTo(x + s * .62, y - s * .7 - arm); g.stroke();
