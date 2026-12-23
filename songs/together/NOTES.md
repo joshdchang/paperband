@@ -22,3 +22,19 @@ Twelve tunes, four bars each, the same small band (piano, mouth organ, harmonium
 most". **SPRING** ("push") tenth for one and first for the other: "someone asking a friend to come along, getting more persuasive each time". The tune of the fourth Together came eighth and ninth. Each had one change taken from them: a beat of nothing after SIGH's last note, and the
 middle note of SPRING's third climb left out in the choruses.
 
+
+## Rounds
+
+Every judge is a listening model that wasn't told whose piece it was or what it was for. Nobody has heard it with ears. The number is "would you play it again", out of 10.
+
+| Version | Alone | Beside another, one of them hidden twice | What it changed |
+| --- | --- | --- | --- |
+| 1 | 7.5, 7.5 | | the form as it is. "I actually felt a lift in my chest" where the guitar comes out of the fan |
+| 2 | 7.5 | 8 against 7 and 7 for the fourth Together | the mouth organ lower in the choruses, no strumming until the last chorus, a second chorus half as long |
+| 3 | | 7.5 against 6.5 and 6.5 for version 2; 8 and 8 against 6.5 for the fourth Together | the first tune behind a wall for four bars; the second verse asks its question higher; the guitar finishes its sentence before anybody joins; the crowd; a fan that hums and doesn't flutter |
+
+What two listeners said was still wrong with version 3, without knowing of each other: the first loud entrance "almost comically emphatic"; the charge before the fan comes back "assembled to announce another transition"; the last chorus crowded.
+
+## What needs a line of credit
+
+The people and the hands behind the drums: the lines for `people` and `band/groove_midi` in `banks/README.md`.

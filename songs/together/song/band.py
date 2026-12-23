@@ -8,7 +8,7 @@ from soundings.voice import people
 from .score import SCORE as s, SHEET as page
 
 T = s.N / SR
-SHAPE = {"D": "xx0232", "Bm": "x24432", "G": "320033", "A": "x02220", "Em": "022000"}
+SHAPE = {"D": "xx0232", "Bm": "x24432", "G": "320033", "A": "x02220", "Em": "022000", "F#m": "244222"}
 UNDER = {69: 66, 71: 67, 73: 69, 74: 71, 76: 73, 78: 74, 79: 76, 81: 78, 83: 79, 86: 81, 88: 85}
 
 
@@ -29,7 +29,7 @@ def piano():
 
 
 def harp():
-    far = of("open", "home")  # behind a wall he can be up there; in the room that is a whistle, and he plays the low end
+    far = of("open", "spin", "home") | {b for b in of("v1") if b < s.S("v1", 4)}  # behind a wall he can be up there; in the room that is a whistle, and he plays the low end
     return keys("harmonica", sec([(b, q, m - 12 * (b not in far), d, v) for b, q, m, d, v in page.notes("harp", 74, .7)]), T, 4)
 
 
@@ -41,15 +41,15 @@ def squeeze():
 
 
 def reeds():
-    held = [(b, 0, m, 3.95, .6) for k in ("lift1", "lift2", "spin") for b in sorted(of(k)) for m in s.chord(b)[1][:3]]
-    held = [(b, q, m, 2.9 if b + 1 in (s.S("c1"), s.S("c2"), s.S("hum")) else d, v) for b, q, m, d, v in held]
-    way = [(0, .3)] + [x for k in ("lift1", "lift2", "spin") for x in ((s.at(s.S(k)), .35), (s.at(s.S(k) + s.form[k][1] - 1, 2), 1), (s.at(s.S(k) + s.form[k][1]), .4))] + [(s.at(s.S("alone", 2)), .2), (s.at(s.S("alone", 7)), .6)]
-    return keys("harmonium", sec(held + page.notes("reeds", 62, .5)), T, 2, bellows=sorted(way))
+    held = [(b, 0, m, 3.95, .6) for k in ("lift1", "lift2") for b in sorted(of(k)) for m in s.chord(b)[1][:3]]
+    held = [(b, q, m, 2.9 if b + 1 in (s.S("c1"), s.S("c2")) else d, v) for b, q, m, d, v in held]
+    way = [(0, .3)] + [x for k in ("lift1", "lift2") for x in ((s.at(s.S(k)), .35), (s.at(s.S(k) + s.form[k][1] - 1, 2), 1), (s.at(s.S(k) + s.form[k][1]), .4))] + [(s.at(s.S("alone", 2)), .2), (s.at(s.S("alone", 7)), .6), (s.at(s.S("spin", 1)), .5), (s.at(s.S("hum")), .1)]
+    return keys("harmonium", sec(held + [(s.S("spin"), 0, m, 7.5, .5) for m in (57, 64)] + page.notes("reeds", 62, .5)), T, 2, bellows=sorted(way))
 
 
 def horns():
     low = page.notes("horns", 62, .7)
-    more = [(b, q, m, d, .85 * v) for b, q, n, d, v in low if b in of("c1", "c2", "c3", "lift2", "spin", "home") for m in sorted((x - 12 * (x > n) for x in s.chord(b)[1][:3] if (x - n) % 12), reverse=True)[:2]]
+    more = [(b, q, m, d, .85 * v) for b, q, n, d, v in low if b in of("c1", "c2", "c3", "lift2", "home") for m in sorted((x - 12 * (x > n) for x in s.chord(b)[1][:3] if (x - n) % 12), reverse=True)[:2]]
     return keys("horns", sec(low + more), T, 6, apart=1.6)
 
 
@@ -69,9 +69,15 @@ def upright():
     return keys("bass_upright", sec([(b, q, m - (12 if m > 50 else 0), d * .95, v) for b, q, m, d, v in page.notes("upright", 38, .7)]), T, 8)
 
 
-SECTIONS = [(kind, s.S(k), s.S(k) + s.form[k][1]) for kind, k in (("lift", "lift1"), ("chorus", "c1"), ("verse", "v2"), ("lift", "lift2"), ("chorus", "c2"), ("lift", "spin"), ("last", "c3"))]
-BEAT = shaped("racing", s, SECTIONS, hook="..x.x.x.x.x.xx..")
+SECTIONS = [(kind, s.S(k), s.S(k) + s.form[k][1]) for kind, k in (("lift", "lift1"), ("chorus", "c1"), ("verse", "v2"), ("lift", "lift2"), ("chorus", "c2"), ("last", "c3"))]
+RACING = shaped("racing", s, SECTIONS, hook="..x.x.x.x.x.xx..")
 HANDS = dict(loose=.4, ghosts=0)
+
+
+def BEAT(bar, H, X):
+    """He stops with everybody else in the middle of the word, and doesn't announce it."""
+    cut = 2 if bar == s.S("c2", 3) else 9
+    RACING(bar, lambda q, *a: q < cut and H(q, *a), lambda q, *a: q < cut and X(q, *a))
 
 
 def drums():
