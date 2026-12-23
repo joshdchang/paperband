@@ -65,6 +65,9 @@ were kept apart from choruses. Reasons, with what they were read from:
 **Who bends the notes.** A pitch curve that stops wherever the mouth shuts keeps the words as clear as `score` does (the smear is gone), so everything can be controlled. It should be in a chorus and shouldn't in a verse:
 listeners put the curve first in the chorus and the model left alone last (it lost the first "come"), and the other way round in the verse. `perform` does that by itself.
 
+**What he said of `m4p` in the big chorus, 22 Dec 2026:** "he sounds too nasaly and old". Weight and roughness were the wrong things to choose by. The man is young, in his twenties, and open: warm, out of the mouth and the chest and not the nose. Ask every listener how old he is and whether
+he sings through his nose, and hide `m4p` among the clips: a listener who doesn't call him nasal and old is not hearing what Josh hears.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
