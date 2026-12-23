@@ -1,30 +1,26 @@
-"""How a line is said by somebody who means it: when each word comes, how it is reached and left, how hard, how open the mouth is. Nothing here makes a sound; onethroat.py does, for whichever instruments she is.
+"""How a line is said by somebody who means it: when each word comes, how hard, how it is reached and how it is let go. Nothing here makes a sound; told.py has it played, and bends what was played.
 
-Read off three records, word by word (War, Paper Teeth and Feels Like, 350 words; only numbers were kept), and off what listeners said of our own tries:
+Read off records, word by word (War, Paper Teeth and Feels Like, 350 words, and one plain low singer near a microphone; only numbers were kept), and off what listeners said of our own tries:
 
-- Most words begin on their note, within a fifth of a semitone, and every little one does. The slides are nearly all in one place: the long word that matters. There a half begin on the note; a quarter are a whole step or
-  more away, usually still up or down where the last word was, and take a fifth of a second to come in, inside the vowel. So a slide is rare, wide and slow, and all the rest is quick. Every join a little bent is what
-  was heard as sliding "too regularly".
-- A word is loudest about a third of the way in, and is 4 to 10 dB down when it is left. The last one in a breath is 14 down, sometimes 25.
-- Little words are 2 to 5 dB under the others. She hurries to the word that matters and is a few hundredths late on it.
-- Little words and most others run on out of the word before; the one that matters is begun.
-- Held notes shake 5 to 25 cents, hardly.
+- Most words begin on their note, and every little one does. The slides are nearly all in one place: the long word that matters. Half of those begin on the note; a quarter are a whole step or more away, usually still where the
+  last word was, and take a fifth of a second to come in, inside the vowel. So a slide is rare, wide and slow, and all the rest is quick.
+- The high word of a line may be climbed into from a fifth to an octave under it, in about a quarter of a second, and it is already loud on the way.
+- A leaned word is not one note: he says it, and speech falls. It is lower before it ends, and the last one goes on falling as the breath does. A long one is never a ruled line: it sags and is caught, or comes up from under, or shakes late.
+- Little words are 2 to 5 dB under the others, and one of them nearly isn't there. She hurries to the word that matters and is a few hundredths late on it.
+- Three lines that begin alike are not begun alike: "the way it gets into the tune at 0:01, 0:05 and 0:10" was what stood between a good take and a person.
 
-What can happen to a word is dealt out like cards, so that something doesn't happen twice running and everything happens some time. A mark on the page decides instead, and means what it has always meant to the hum:
-/word slide into it   \\word the note above, touched on the way   *word turn it, once, in the middle   ^word the voice breaks into it   <word grow   _word droop as it goes   !word short   =word hold it out"""
+What can happen to a word is dealt out like cards, so that something doesn't happen twice running and everything happens some time. A mark on the page decides instead:
+/word slide into it   \\word the note above, touched on the way   *word turn it, once, in the middle   ^WORD climb into it from far below   ^word the voice breaks into it   <word grow   _word droop as it goes   !word short   =word hold it out"""
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-from .. import SR
 from ..instruments.sings import words
 from .mouth import SAID, VOWEL
-from .onethroat import STEP
 
-RATE = SR / STEP
-PLAIN = (500, 1500, 2500)
+PLAIN = (500, 1500)
 
 
 @dataclass
@@ -37,36 +33,24 @@ class Said:
     word: object  # sings.Word
     big: bool  # the one the line is for
     marks: str
-    reach: str = ""  # from where it is come to: "" "last" "under" "over" "break"
+    reach: str = ""  # from where it is come to: "" "last" "under" "over" "climb" "break"
     leave: str = ""  # how the line is let go: "" "fall" "sink" "lift"
     turn: bool = False
-    held: int = -1  # which of the held notes in held.npz it moves like
+    inside: str = ""  # what a long one does: "" "sags" "creeps" "shakes" "gives"
+    held: int = -1  # which of the held notes in held.npz it lives like
     touch: float = 1.0  # how plainly it is begun: 0 it only goes on from the last one
-    shape: tuple = ()
-
-
-@dataclass
-class Told:
-    """What she does, a point every STEP samples."""
-    lines: list
-    key: np.ndarray  # midi
-    loud: np.ndarray  # dB, 0 is as hard as she goes; -90 nothing
-    shut: np.ndarray  # 0 open, 1 lips closed
-    hum: np.ndarray  # how much goes on through the nose while they are
-    air: np.ndarray  # 0-1: how much breath or hair there is in it
-    vowel: np.ndarray  # [moments, 2]: where the mouth resonates, Hz
 
 
 @lru_cache(1)
 def held():
-    """170 held notes of three singers as they moved inside them, 48 points each: hundredths of a semitone from the note, tenths of a dB from the loudest, how open the mouth is (hundredths). Numbers only, and no tune: a rule for what a
-    held note does was the same rule every time, and that is what was heard."""
+    """170 held notes of three singers as they moved inside them, 48 points each: hundredths of a semitone from the note, tenths of a dB from the loudest. Numbers only, and no tune: a rule for what a held note does was
+    the same rule every time, and that is what was heard."""
     z = np.load(Path(__file__).with_name("held.npz"))
-    return {k: z[k].astype(float) for k in z.files}
+    return {k: z[k].astype(float) for k in ("long", "cents", "loud")}
 
 
 class Cards:
-    """Dealt, not thrown: each comes as often as it says, and the same one not twice running unless there is nothing else."""
+    """Dealt, not thrown: each comes as often as it says, and the same one not twice running unless there is nothing else. "on" is nothing, and may."""
     def __init__(self, rng, **many):
         self.rng, self.pack, self.hand, self.last = rng, [k for k, n in many.items() for _ in range(n)], [], None
 
@@ -88,210 +72,171 @@ def closed(w):
     return 0.0 if w.more else 1 - w.shut
 
 
-class Teller:
-    """One person. sung: 0 she says it to somebody beside her, 1 she sings it out. seed: another take."""
-    def __init__(self, seed=1, sung=.5):
-        self.rng, self.sung = np.random.default_rng([*np.atleast_1d(seed), 77]), sung
-        self.reaches = Cards(self.rng, on=5, last=3, under=3, over=1)
-        self.leaves = Cards(self.rng, away=3, fall=2, sink=2, lift=1)
-        self.used = np.zeros(len(held()["long"]))
-        self.shapes = Cards(self.rng, leans=4, given=2, grows=2, twice=1)
+def step(t, at, run):
+    x = np.clip((t - at) / run + .5, 0, 1)
+    return x * x * (3 - 2 * x)
 
-    # when, how long, how hard
+
+class Teller:
+    """One person. sung: 0 she says it to somebody beside her, 1 she sings it out. life: how much of what real singers do inside a long note. seed: another take."""
+    def __init__(self, seed=1, sung=.5, life=1.0):
+        self.rng, self.sung, self.life = np.random.default_rng([*np.atleast_1d(seed), 77]), sung, life
+        self.lives = np.random.default_rng([*np.atleast_1d(seed), 78])  # for what goes on inside a held note, so that the rest of the take stays as it is
+        self.reaches = dict(big=Cards(self.rng, last=3, on=1, under=3, over=1, climb=2), other=Cards(self.rng, on=4, last=2, under=3, over=1))
+        self.leaves = Cards(self.rng, away=1, fall=3, sink=2, lift=1)
+        self.insides = Cards(self.lives, sags=3, creeps=2, shakes=2, gives=2)
+        self.used = np.zeros(len(held()["long"]))
+        self.starts = Cards(self.rng, plain=2, holds_back=2, steps_in=2)
 
     def said(self, rows, late=0.0):
-        rng, out = self.rng, []
-        for row, line in zip(rows, words(rows, 1.0, late)):
-            weigh = [(w.lean, w.long * (1 + .05 * (w.key - np.mean([v.key for v in line])))) for w in line]
-            top = max(range(len(line)), key=lambda i: weigh[i])
-            got, hurry = [], rng.uniform(.6, 1.3)
-            for i, (w, r) in enumerate(zip(line, row)):
-                marks = "".join(c for c in r[3] if c in "*^!<_\\/=")
-                big, last = i == top or "=" in marks, i == len(line) - 1
-                weight = 1.0 if big else .8 if w.lean else .56 if w.long > .24 else .47
-                if w.more:
-                    weight = got[-1].hard * rng.uniform(.88, 1.0)
-                else:
-                    weight *= (1 - .03 * abs(i - top)) * rng.uniform(.9, 1.1)
-                at = w.at + (rng.uniform(.02, .05) if big and i else rng.uniform(.004, .022) if w.lean else -.018 * hurry * rng.uniform(0, 1) if i else rng.uniform(-.03, .005))
-                got.append(Said(at, w.key, w.long, float(np.clip(weight, .1, 1)), w, big, marks))
-            for i, (q, w) in enumerate(zip(got, line)):
-                on = got[i + 1] if i + 1 < len(got) else None
-                if on and on.at - q.at - w.long < .14:  # one breath: it lasts until the next one shuts it
-                    gap = closed(on.word)
-                    q.long = on.at - q.at - (.012 + .05 * (gap > .8) * rng.uniform(.4, 1.2) if gap > .45 else 0)
-                    if not w.lean and not w.more and w.stops and self.sung < .8:
-                        q.long *= rng.uniform(.72, .92)
-                elif w.long > .5:
-                    q.long = w.long * rng.uniform(.84, .97)
-                if "!" in q.marks:
-                    q.long *= .5
-                self._way(got, i)
-                q.touch = self._touch(got, i)
-            out.append(got)
-        return out
+        """Every line as she says it: [[Said]]."""
+        return [self._line(row, line) for row, line in zip(rows, words(rows, 1.0, late))]
+
+    def _line(self, row, line):
+        rng = self.rng
+        weigh = [(w.lean, w.long * (1 + .05 * (w.key - np.mean([v.key for v in line])))) for w in line]
+        top = max(range(len(line)), key=lambda i: weigh[i])
+        start, hurry, got = self.starts.next(), rng.uniform(.6, 1.3), []
+        for i, (w, r) in enumerate(zip(line, row)):
+            marks = "".join(c for c in r[3] if c in "*^!<_\\/=")
+            big = i == top or "=" in marks
+            weight = 1.0 if big else .8 if w.lean else .56 if w.long > .24 else .47
+            if w.more:
+                weight = got[-1].hard * rng.uniform(.88, 1.0)
+            else:
+                weight *= (1 - .03 * abs(i - top)) * rng.uniform(.9, 1.1)
+            at = w.at + (rng.uniform(.02, .05) if big and i else rng.uniform(.004, .022) if w.lean else -.018 * hurry * rng.uniform(0, 1) if i else rng.uniform(-.03, .005))
+            if i == 0 and not big:  # not sure of it yet, or already knowing
+                weight, at = weight * dict(plain=1, holds_back=.72, steps_in=1.15)[start], at + dict(plain=0, holds_back=.035, steps_in=-.02)[start]
+            got.append(Said(at, w.key, w.long, float(np.clip(weight, .1, 1)), w, big, marks))
+        little = [q for q in got[1:] if not q.word.lean and not q.word.more]
+        if len(little) > 1:
+            little[rng.integers(len(little))].hard *= .7
+        for i, (q, w) in enumerate(zip(got, line)):
+            on = got[i + 1] if i + 1 < len(got) else None
+            if on and on.at - q.at - w.long < .14:  # one breath: it lasts until the next one
+                q.long = max(.05, on.at - q.at)
+            elif w.long > .5 and "=" not in q.marks:
+                q.long = w.long * rng.uniform(.84, .97)
+            if "!" in q.marks:
+                q.long *= .5
+            self._way(got, i)
+            q.touch = self._touch(got, i)
+        return got
 
     def _way(self, line, i):
         q, w = line[i], line[i].word
         last = i == len(line) - 1
         far = q.key - line[i - 1].key if i else 0
-        joined = i and q.at - line[i - 1].at - line[i - 1].long < .1
+        near = joined(line, i) and 1 <= abs(far) <= 5
         if "/" in q.marks:
-            q.reach = "last" if joined and 0 < abs(far) <= 5 else "under"
+            q.reach = "last" if near else "under"
         elif "^" in q.marks:
-            q.reach = "break"
+            q.reach = "climb" if w.lean else "break"
         elif "\\" in q.marks:
             q.reach = "over"
         elif not w.more and w.lean and w.long > .32 and closed(w) < .8:
-            card = self.reaches.next(() if joined and 1 <= abs(far) <= 5 else ("last",))
+            high = i and far >= 2 and q.key == max(p.key for p in line)
+            card = self.reaches["big" if q.big else "other"].next([k for k, can in (("last", near), ("climb", high), ("over", i > 1)) if not can])
             q.reach = "" if card == "on" else card
         if last:
-            q.leave = "fall" if "_" in q.marks else self.leaves.next()
-        if w.long > .55:
-            q.shape = ("grows" if set("<=") & set(q.marks) else self.shapes.next(),)
-        if w.long > .28:
-            cost = 1.5 * np.abs(np.log(held()["long"] / q.long)) + self.used + self.rng.exponential(.3, len(self.used))
+            q.leave = "fall" if "_" in q.marks else self.leaves.next(("fall",) if len(line) < 4 else ())  # three notes that end in a swoop are "a familiar gesture"
+        if q.long > .5:
+            cost = 1.5 * np.abs(np.log(held()["long"] / q.long)) + self.used + self.lives.exponential(.3, len(self.used))
             q.held = int(cost.argmin())
             self.used *= .95
             self.used[q.held] += 3
-        q.turn = "*" in q.marks or w.long > .85 and q.big and self.rng.random() < .5 and not w.more and not q.marks
+            q.inside = self.insides.next()
+        q.turn = "*" in q.marks or w.long > .85 and q.big and self.rng.random() < .4 and not w.more and not q.marks
 
     def _touch(self, line, i):
         """Two or three words run into one another, and then one arrives. Every note begun alike was the first thing two listeners asked to have mended."""
         q, w = line[i], line[i].word
         if w.more:
             return 0.0
-        if not i or line[i].at - line[i - 1].at - line[i - 1].long > .1:
+        if not joined(line, i):
             return .45 if not w.lean else .85
         if q.big:
-            return .5 if q.reach in ("last", "under") else 1.0
+            return .5 if q.reach in ("last", "under", "climb") else 1.0
         return (.12 + .4 * closed(w) ** 2) * self.rng.uniform(.5, 1.3) * (1.35 if w.lean else 1)
 
-    # what that is in curves
-
-    def told(self, rows, seconds, late=0.0):
-        rng, lines = self.rng, self.said(rows, late)
-        n = int(seconds * RATE) + 2
-        t = np.arange(n) / RATE
-        slow = lambda every, wide: np.interp(t, (a := np.arange(0, t[-1] + 2 * every, every)), rng.normal(0, wide, len(a)))
-        key, loud, shut, hum = np.zeros(n), np.full(n, -90.0), np.zeros(n), np.zeros(n)
-        air, vowel = np.full(n, .35), np.tile(np.array(PLAIN[:2], float), (n, 1))
-        for line in lines:
-            a, z = line[0].at, line[-1].at + line[-1].long
-            on = (t >= a - .25) & (t < z + .6)
-            u = t[on]
-            k, l = self._pitch(u, line), self._strength(u, line)
-            key[on], loud[on] = k, np.maximum(loud[on], l)
-            s, h, v = self._mouth(u, line)
-            shut[on], hum[on], vowel[on] = s, h, v
-            spent = np.clip((u - a) / max(z - a, .5), 0, 1)
-            e = .3 + .55 * spent ** 2 + .5 * np.clip((-l - 7) / 14, 0, 1)
-            for q in line:
-                if q.big or q.word.lean and q.hard > .7:  # rough for a moment as it is begun
-                    e += (.9 if q.big else .35) * np.clip((u - q.at + .03) / .02, 0, 1) * np.exp(-np.clip(u - q.at, 0, None) / .11)
-            air[on] = e
-        missing = key == 0
-        key[missing] = np.interp(t[missing], t[~missing], key[~missing])
-        return Told(lines, key + slow(.6, .04) + slow(.13, .02), loud + slow(.35, .5) + slow(.08, .3), shut, hum, np.clip(air, 0, 1.3), vowel)
-
-    def _pitch(self, u, line):
-        rng = self.rng
-        out = np.full(len(u), float(line[0].key))
-        for q, w in zip(line, line[1:]):  # from one to the next: quick, and mostly while the mouth is shut
-            far, run = w.key - q.key, rng.uniform(.03, .05) + .004 * abs(w.key - q.key)
-            if w.word.more:
-                run, mid = rng.uniform(.06, .1), rng.uniform(-.01, .015)
-            else:
-                mid = -.35 * run - .01 * closed(w.word)
-            if w.reach == "last":  # still on the old one when the word has begun
-                run, mid = rng.uniform(.11, .2), rng.uniform(.055, .1)
-            x = np.clip((u - w.at - mid) / run + .5, 0, 1)
-            out += far * x ** 2 * (3 - 2 * x)
-            if abs(far) > 2.5 and not w.reach and rng.random() < .4:  # a little too far, and back
-                v = np.clip(u - w.at - mid - run * .4, 0, None) / .035
-                out += np.sign(far) * rng.uniform(.1, .28) * v * np.exp(1 - v)
+    def bends(self, line, t):
+        """How far from the note she is at every moment t, in semitones, beyond what any player's finger does by itself."""
+        rng, out = self.rng, np.zeros(len(t))
         for i, q in enumerate(line):
-            v, inside = u - q.at, (u >= q.at - .02) & (u < q.at + q.long)
-            if q.reach == "under":
-                deep, slow = rng.uniform(.9, 2.2) * (1 if q.long > .5 else .7), rng.uniform(.045, .085)
+            v = t - q.at
+            inside = (v > -.02) & (v < q.long)
+            was = q.key - line[i - 1].key if joined(line, i) else 0
+            if q.reach == "last" and was:  # still on the old one when the word has begun
+                out += was * (step(t, q.at + rng.uniform(.05, .09), rng.uniform(.13, .2)) - step(t, q.at - .012, .034))
+            elif q.reach in ("under", "last"):
+                deep, slow = rng.uniform(1.0, 2.6) * (1 if q.long > .5 else .7), rng.uniform(.05, .1)
                 out -= deep * np.where(v < 0, np.clip(1 + v / .05, 0, 1) if i else 1, np.exp(-(np.clip(v, 0, None) / slow) ** 1.4)) * (v < q.long)
-            elif q.reach == "over":  # the note above, touched on the way
+            elif q.reach == "over":
                 out += rng.choice([1, 2]) * np.exp(-((v - .03) / .032) ** 4) * inside
+            elif q.reach == "climb":  # out of the word before, down, and all the way up
+                deep, takes = rng.uniform(3, 5) + 3 * self.sung * rng.random(), rng.uniform(.17, .25)
+                out -= deep * step(v, -.09, .07) * (1 - step(v, takes / 2 - .03, takes)) if was else deep * (1 - step(v, takes / 2 - .03, takes)) * (v < q.long)
             elif q.reach == "break":
                 out += rng.uniform(4, 6) * np.exp(-((v + .005) / .028) ** 4)
-            elif q.word.lean and not q.word.more and rng.random() < .6:
-                out -= rng.uniform(.1, .35) * np.exp(-np.clip(v, 0, None) / .04) * inside
+            if q.word.lean and .4 < q.long <= .5 and i < len(line) - 1 and not line[i + 1].word.more and not q.turn:  # said, not held
+                out -= rng.uniform(.15, .5) * np.clip((v - .5 * q.long) / (.5 * q.long), 0, 1) ** 2 * (v < q.long)
             if q.held >= 0:
                 x = np.clip(v / q.long, 0, 1)
-                out += np.interp(x, np.linspace(0, 1, 48), held()["cents"][q.held]) / 100 * np.clip(x / .12, 0, 1) * np.clip((1 - x) / .1, 0, 1)
-            if q.long > .75:
-                come = np.clip((v - rng.uniform(.38, .62) * min(q.long, 1.4)) / .5, 0, 1) * np.clip((q.long - v) / .12, 0, 1)
-                deep = rng.uniform(.08, .17)
-                turns = rng.uniform(4.5, 5.3) * v + rng.uniform(.05, .25) * v ** 2 / q.long + .1 * np.sin(2 * np.pi * rng.uniform(.6, 1.1) * v)
-                out += deep * come * np.sin(2 * np.pi * turns)
-            if q.turn:  # a folk singer's turn: the note above and back, once, in the middle of it
-                at = q.long * rng.uniform(.3, .45)
-                out += 1.9 * np.exp(-np.abs((v - at) / .05) ** 2.4)
+                live = .7 * np.interp(x, np.linspace(0, 1, 48), held()["cents"][q.held]) / 100
+                far, mid = self.lives.uniform(.35, .8), self.lives.uniform(.4, .6)
+                if q.inside == "sags":  # lets go of it, and catches it again
+                    live = live - far * np.exp(-((x - mid) / .17) ** 2)
+                elif q.inside == "creeps":
+                    live = live - .7 * far * (1 - np.clip(x / mid, 0, 1)) ** 1.5
+                elif q.inside == "shakes":
+                    late = np.clip((v - .35 * q.long) / .35, 0, 1)
+                    live = live + self.lives.uniform(.14, .26) * late * np.sin(2 * np.pi * (self.lives.uniform(4.4, 5.4) * v + .2 * np.sin(2 * np.pi * self.lives.uniform(.5, 1) * v)))
+                elif q.inside == "gives":
+                    live = live - far * np.clip((x - mid) / (1 - mid), 0, 1) ** 1.6
+                out += self.life * live * np.clip(x / .08, 0, 1) * (np.clip((1 - x) / .1, 0, 1) if i + 1 < len(line) else 1) * (v < q.long + (0 if i + 1 < len(line) else 9))
+            if q.turn:  # a folk singer's: the note above and back, once, in the middle of it
+                out += 1.9 * np.exp(-np.abs((v - q.long * rng.uniform(.3, .45)) / .05) ** 2.4)
         q = line[-1]
-        v = np.clip((u - q.at - q.long * .74) / (q.long * .26 + .12), 0, 1.5)
-        out += {"fall": -rng.uniform(1.2, 2.6), "sink": -rng.uniform(.25, .6), "lift": rng.uniform(.4, .9)}.get(q.leave, -.1) * v ** (2.4 if q.leave == "fall" else 1.8)
+        v = np.clip(t - q.at - q.long * .76, 0, None) / (q.long * .24 + .1)  # quicker as it lets go, and still going when it can't be heard any more
+        return out + {"fall": -rng.uniform(1.0, 2.4), "sink": -rng.uniform(.35, .8), "lift": rng.uniform(.25, .6)}.get(q.leave, -.1) * 3 * (np.sqrt(1 + v ** 2 / 1.5) - 1)
+
+    def leans(self, line, t):
+        """dB over what the player's arm does by itself: a long note has the shape of a word. She comes to it not quite sure, leans on one moment of it and lets it go."""
+        out = np.zeros(len(t))
+        for i, q in enumerate(line):
+            x = np.clip((t - q.at) / q.long, 0, 1) * (t < q.at + q.long + (.05 if i + 1 < len(line) else 9))
+            if q.held >= 0:
+                really = np.maximum(np.interp(x, np.linspace(0, 1, 48), held()["loud"][q.held]) / 10, -10)
+                lean = self.lives.uniform(.25, .5)
+                out += self.life * (.45 * really + np.interp(x, [0, lean, .7, 1], [-1.5, 1, -1, -4 if i + 1 == len(line) else -1.5])) * np.clip(x / .06, 0, 1) * (1 if i + 1 == len(line) else np.clip((1 - x) / .08, 0, 1))
+            if "<" in q.marks:
+                out += np.interp(x, [0, .05, .75, 1], [0, -5, 2, 0])
         return out
 
-    def _strength(self, u, line):
-        rng = self.rng
-        out = np.full(len(u), -90.0)
-        for i, q in enumerate(line):
-            v, w, last = u - q.at, q.word, i == len(line) - 1
-            x = np.clip(v / q.long, 0, 1)
-            goes = line[i + 1] if not last and line[i + 1].at - q.at - q.long < .1 else None
-            shape = {"leans": ([0, .08, .3, .45, .75, 1], [-6, -3, 0, -.4, -5, -11]), "given": ([0, .12, .35, .7, 1], [-1.5, 0, -.8, -4, -7]), "grows": ([0, .1, .45, .72, 1], [-6, -5, -1.6, 0, -4.5]),
-                     "twice": ([0, .1, .32, .62, 1], [-.5, 0, -4, -.8, -6])}[q.shape[0]] if q.shape else ([0, .3, 1], [-1.2, 0, -3.5])
-            if q.held >= 0:  # the shape she means to give it, and what a breath really does with that
-                path = np.interp(x, np.linspace(0, 1, 48), held()["loud"][q.held]) / 10
-                shape = (np.linspace(0, 1, 60), np.interp(np.linspace(0, 1, 60), *shape) * .8)
-                level = .5 * np.maximum(path, -12) * np.clip(x / .1, 0, 1)
-            else:
-                level = 0
-            level = level + 20 * np.log10(q.hard) * .95 + np.interp(x, *shape) + (0 if goes else np.interp(x, [.5, 1], [0, -5 if q.leave != "lift" else -2]))
-            begins = .05 if closed(w) < .3 and not i else .022
-            level += np.interp(v, [-begins * .6, -begins * .3, begins * .5], [-60, -14, 0]) if not (i and self._joined(line, i)) else np.interp(v, [-.02, 0], [-60, 0])
-            end = .16 if last and not w.stops else .11 if w.hums and not goes else .03 if w.stops else .05
-            level -= np.clip(v - q.long, 0, None) / end * 26
-            out = np.maximum(out, level)
-            if i and self._joined(line, i) and not w.more:  # the mouth shuts before it
-                c, deep = closed(w), 0
-                deep = 3 + 25 * c ** 1.6 if c > .3 else 1.5
-                wide = .012 + .022 * c
-                out -= deep * np.exp(-((v + wide * .9) / wide) ** 2 * 1.2)
-        return out
+    def hair(self, line, t):
+        """How much more of the bow's hair there is than there was: for a moment, as a word that matters begins, and as a breath runs out."""
+        out = np.zeros(len(t))
+        for q in line:
+            if q.word.lean and not q.word.more:
+                u = t - q.at
+                out += (1 if q.big else .5) * np.clip((u + .04) / .03, 0, 1) * np.exp(-np.clip(u, 0, None) / .09)
+        q = line[-1]
+        return out + .6 * np.clip((t - q.at - .5 * q.long) / (.5 * q.long), 0, 1)
 
-    @staticmethod
-    def _joined(line, i):
-        return line[i].at - line[i - 1].at - line[i - 1].long < .1
-
-    def _mouth(self, u, line):
-        shut, hum, vowel = np.zeros(len(u)), np.zeros(len(u)), np.tile(np.array(PLAIN[:2], float), (len(u), 1))
-        for i, q in enumerate(line):
-            v, w = u - q.at, q.word
-            on = v >= -.03
-            path = VOWEL.get(SAID.get(w.word, ""), [PLAIN]) if not w.more else None
+    def vowels(self, line, t):
+        """Where the mouth resonates: [moments, 2], Hz."""
+        out = np.tile(np.array(PLAIN, float), (len(t), 1))
+        for q in line:
+            path, v = None if q.word.more else VOWEL.get(SAID.get(q.word.word, ""), [PLAIN]), t - q.at
             if path:
                 first, then = np.array(path[0][:2], float), np.array(path[-1][:2], float)
                 x = np.clip((v / max(q.long, .1) - .5) / .4, 0, 1)[:, None]
                 opens = np.sin(np.pi * np.clip(v / max(q.long, .1), 0, 1) ** .7)[:, None] * min(1, q.long / .5)
-                vowel[on] = ((first + (then - first) * x) * (1 + self.rng.uniform(.03, .2) * opens))[on]
-            if q.held >= 0:
-                x = np.clip(v / q.long, 0, 1)
-                shut += np.clip(.18 - .5 * np.interp(x, np.linspace(0, 1, 48), held()["open"][q.held]) / 100, 0, .5) * (v > 0) * (x < 1)
-            if not w.more:
-                shut = np.maximum(shut, np.exp(-(np.clip(v + .02, None, 0) / .02) ** 2) * np.exp(-np.clip(v + .02, 0, None) / (.02 + .05 * w.lips)) * closed(w))
-                hum = np.maximum(hum, w.lips * (v < .05) * (v > -.08))
-            if w.hums:
-                x = np.clip((v - q.long * .72) / (q.long * .22 + .02), 0, 1) * (v < q.long + .15)
-                shut, hum = np.maximum(shut, .8 * x), np.maximum(hum, x)
-            elif i == len(line) - 1:
-                shut = np.maximum(shut, .5 * np.clip((v - q.long * .7) / (q.long * .3 + .1), 0, 1))
+                out[v >= -.03] = ((first + (then - first) * x) * (1 + .12 * opens))[v >= -.03]
         k = np.hanning(37)
-        k /= k.sum()
-        blur = lambda x: np.convolve(np.pad(x, 18, "edge"), k, "valid")
-        return blur(np.minimum(shut, 1)), blur(hum), np.stack([blur(vowel[:, 0]), blur(vowel[:, 1])], 1)
+        return np.stack([np.convolve(np.pad(c, 18, "edge"), k / k.sum(), "valid") for c in out.T], 1)
+
+
+def joined(line, i):
+    return i > 0 and line[i].at - line[i - 1].at - line[i - 1].long < .1

@@ -244,7 +244,10 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
 really refined great way such that it does not sound too orchestral and i can sub out later for my own voice recording."
 (23 Dec 2026.) So the words are still written first, and the instrument plays the words: leaned on, thrown away, breathed.
 
-- `sung_by("told", s, TUNE, HOW)` in `voice.py` is several instruments heard as one singer and came first of five in a blind test;
+- `sung_by("told", s, TUNE, HOW)` in `voice.py` is the singer made of instruments: one player's bow, an electric guitar's finger inside its
+  notes, and a performer who decides how each word is said. HOW is `low`, `still`, `open`, `keys` or `blown` for a section (`soundings/voice/told.py`);
+  another `seed` is another take, and takes differ by up to two points out of ten, so make several and keep one. It beat the plain cello and its own
+  older self, blind;
   any instrument's name works too, and `{"v1": "piano_felt", "c1": "told"}` hands the tune over. Cast them as you would a singer.
 - **Not orchestral:** one player, close, in a small room; little vibrato and late; notes let go like words; no hall, no swell on every
   long note, no tune in octaves. A cello with a chorus to itself was "a dramatic score".
