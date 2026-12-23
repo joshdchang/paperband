@@ -1,8 +1,13 @@
 """From how much of everything there is to a picture on black.   python develop.py IN.exr OUT.png"""
-import sys, numpy as np, cv2
-hexa = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.) ** 2.2
+import sys, math, numpy as np, cv2
+hexa = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255) ** 2.2
 HIS, HERS, PINK, STEEL, GLASS, COLD = map(hexa, ("#ff7012", "#ffc02a", "#ff2f93", "#2a63ff", "#22e07c", "#dfeaff"))
-blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s, borderType=cv2.BORDER_CONSTANT)
+def blur(a, s):
+    """A wide blur is done small: it comes out the same and takes a tenth of the time"""
+    k = 2 ** int(math.log2(max(s / 4, 1))); h, w = a.shape[:2]
+    if k == 1: return cv2.GaussianBlur(a, (0, 0), s, borderType=cv2.BORDER_CONSTANT)
+    H, W = -(-h // k) * k, -(-w // k) * k; p = cv2.copyMakeBorder(a, 0, H - h, 0, W - w, cv2.BORDER_CONSTANT) if (H, W) != (h, w) else a
+    return cv2.resize(cv2.GaussianBlur(cv2.resize(p, (W // k, H // k), interpolation=cv2.INTER_AREA), (0, 0), s / k, borderType=cv2.BORDER_CONSTANT), (W, H), interpolation=cv2.INTER_CUBIC)[:h, :w]
 lit = lambda d, k: 1 - np.exp(-k * d)
 
 
@@ -12,7 +17,7 @@ def read(path):
     for p in f.parts:
         for k, v in p.channels.items():
             a = v.pixels; n = k.split(".")[0] if "." in k else (p.name() or "x").split(".")[0]
-            if a.ndim == 3: out[n] = a[..., :3]
+            if a.ndim == 3: out[n] = a[..., :3].astype(np.float32)
     return out
 
 
@@ -23,13 +28,13 @@ def mend(a):
 
 def scan(d, seed, s, roll=0., rough=1.):
     """What the machine does to it: every row is one detector and none are quite alike, rays arrive one at a time, and it sharpens. roll: how many pixels the belt has gone, so the grain goes with the things on it"""
-    h, w = d.shape; g = np.random.default_rng(seed); W = w + 64; n = np.random.default_rng((seed, 1)).standard_normal((h, W)).astype(np.float32); n = np.roll(n, -int(roll) % W, 1)[:, :w]; fine = blur(n, .55 * s); fine /= fine.std(); mid = blur(n[:, ::-1], 1.7 * s); mid /= mid.std(); row = g.standard_normal(h).astype(np.float32); row = np.convolve(np.pad(row, 2, "edge"), np.ones(5) / 5 if s > 1.4 else np.array([0, .25, .5, .25, 0]), "valid"); row /= row.std()
+    h, w = d.shape; g = np.random.default_rng(seed); W = w + 64; n = np.random.default_rng((seed, 1)).standard_normal((h, W)).astype(np.float32); n = np.roll(n, -int(roll) % W, 1)[:, :w]; fine = blur(n, .55 * s); fine /= fine.std(); mid = blur(n[:, ::-1], 1.7 * s); mid /= mid.std(); row = g.standard_normal(h).astype(np.float32); row = np.convolve(np.pad(row, 2, "edge"), np.ones(5) / 5 if s > 1.4 else np.array([0, .25, .5, .25, 0]), "valid").astype(np.float32); row /= row.std()
     e = d + .85 * (d - blur(d, 1.5 * s)) + .45 * (d - blur(d, 6 * s)); return np.maximum(e * (1 + rough * (.075 * row[:, None] + .10 * mid)) + rough * fine * (.030 * np.sqrt(np.maximum(d, 0)) + .055 * np.minimum(d, 1.2)), 0)
 
 
 def plate(h, w, s, k=0):
     """The film it lands on: grain, dust, a few scratches, never quite black"""
-    g = np.random.default_rng((77, k)); n = blur(g.standard_normal((h, w)).astype(np.float32), .6 * s); n /= n.std(); q = np.random.default_rng(78); c = cv2.resize(q.standard_normal((h // 90 + 2, w // 90 + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); base = np.clip(.0022 + .0009 * c + .0019 * n, 0, None); D = np.zeros((h, w), np.float32)
+    g = np.random.default_rng((77, k)); n = blur(g.standard_normal((h, w)).astype(np.float32), .6 * s); n /= n.std(); q = np.random.default_rng(78); c = cv2.resize(q.standard_normal((h // 90 + 2, w // 90 + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); base = np.clip(.0022 + .0009 * c + .0019 * n, 0, None).astype(np.float32); D = np.zeros((h, w), np.float32)
     for _ in range(34): x, y, a, l = q.uniform(0, w), q.uniform(0, h), q.normal(1.45, .25), q.exponential(120 * s) + 14 * s; b = q.normal(0, .06); t = np.linspace(-.5, .5, 24); P = np.stack([x + l * (t * np.cos(a) - b * t * t), y + l * (t * np.sin(a) + b * t * t)], 1); cv2.polylines(D, [np.round(P * 8).astype(np.int32)], False, float(q.uniform(.02, .10)), 1, cv2.LINE_AA, 3)
     for _ in range(150): cv2.circle(D, (int(q.uniform(0, w) * 8), int(q.uniform(0, h) * 8)), int(q.exponential(.8 * s) * 8 + 4), float(q.uniform(.03, .16)), -1, cv2.LINE_AA, 3)
     return base, blur(D, .5 * s)
@@ -53,7 +58,7 @@ def develop(L, roll=(0., 0.), k=0, rough=1., smear=(0., 0.)):
     over = lit(c, 5.)[..., None]; o = o * (1 - .62 * over) + pink * .62 * over
     m = lit(met, .85)[..., None]; core = lit(np.maximum(met - 1.0, 0), .55)[..., None]; steel = STEEL * (1.15 * m) + (COLD - STEEL) * core * .92 + (COLD - STEEL) * .30 * m * np.clip(1.4 * d, 0, 1)[..., None]; g = lit(gls, 1.0)[..., None]; glass = GLASS * g * .95 + (1 - GLASS) * lit(np.maximum(gls - 1.4, 0), .5)[..., None] * .55
     o = o * (1 - .97 * lit(met, 4.5)[..., None]) + steel * 1.12 + STEEL * .20 * lit(met, 6.)[..., None]; o = o * (1 - .30 * g) + glass * (1 - .72 * np.clip(o.max(2, keepdims=True) * 1.6, 0, 1))
-    own = (1 - .7 * lit(met, 3.))[..., None]; glow = .16 * blur(o.astype(np.float32), 5 * s) + .13 * blur(o.astype(np.float32), 22 * s) + .09 * blur(o.astype(np.float32), 80 * s); o = o + glow * own + .30 * blur((pink * (1 - .8 * m)).astype(np.float32), 9 * s) + .34 * blur((pink * (1 - .8 * m)).astype(np.float32), 46 * s); base, marks = plate(h, w, s, k); lum = o.max(2, keepdims=True); o = o * (1 - .5 * marks[..., None] * np.clip(lum * 3, 0, 1)) + (base[..., None] + marks[..., None] * .35) * np.array([.62, .80, 1.]) * (1 - np.clip(lum * 1.5, 0, 1)); return np.clip(o, 0, None)
+    own = (1 - .7 * lit(met, 3.))[..., None]; glow = .16 * blur(o.astype(np.float32), 5 * s) + .13 * blur(o.astype(np.float32), 22 * s) + .09 * blur(o.astype(np.float32), 80 * s); o = o + glow * own + .30 * blur((pink * (1 - .8 * m)).astype(np.float32), 9 * s) + .34 * blur((pink * (1 - .8 * m)).astype(np.float32), 46 * s); base, marks = plate(h, w, s, k); lum = o.max(2, keepdims=True); o = o * (1 - .5 * marks[..., None] * np.clip(lum * 3, 0, 1)) + (base[..., None] + marks[..., None] * .35) * np.array([.62, .80, 1.], np.float32) * (1 - np.clip(lum * 1.5, 0, 1)); return np.clip(o, 0, None)
 
 
 def show(o): o = o / (1 + np.maximum(o.max(2, keepdims=True) - .8, 0) * .5); return (np.clip(o, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)[..., ::-1]

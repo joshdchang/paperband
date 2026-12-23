@@ -1,3 +1,3 @@
 #!/bin/sh
 # Blender's own Python, a few threads, low priority:  ./blend.sh look.py ...
-cd "$(dirname "$0")" && export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=2 LD_LIBRARY_PATH="$PWD/.venv/syslib/x/usr/lib/x86_64-linux-gnu" && exec nice timeout ${LONG:-300} .venv/bin/python "$@"
+cd "$(dirname "$0")" && export MALLOC_MMAP_MAX_=0 MALLOC_TRIM_THRESHOLD_=8000000000 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=2 LD_LIBRARY_PATH="$PWD/.venv/syslib/x/usr/lib/x86_64-linux-gnu" && exec nice timeout ${LONG:-300} .venv/bin/python "$@"

@@ -10,7 +10,7 @@ S = D = None; WHO = ("his", "hers", "ours", "belt", "belt2"); COL = {}
 def start(w=1920, h=1080, samples=16, who=WHO):
     global S, D
     bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; D = bpy.data; S.render.engine = "CYCLES"; c = S.cycles; c.samples = samples; c.use_denoising = False; c.use_adaptive_sampling = False; c.transparent_max_bounces = 1024; c.max_bounces = 0; c.sample_clamp_direct = c.sample_clamp_indirect = 0; c.pixel_filter_type = "BLACKMAN_HARRIS"; c.filter_width = 1.3
-    r = S.render; r.resolution_x, r.resolution_y, r.film_transparent = w, h, True; r.image_settings.media_type = "MULTI_LAYER_IMAGE"; r.image_settings.file_format = "OPEN_EXR_MULTILAYER"; r.image_settings.color_depth = "32"; r.image_settings.exr_codec = "NONE"; r.fps = 24; S.view_settings.view_transform = "Raw"; r.threads_mode = "FIXED"; r.threads = 4; r.use_persistent_data = True
+    r = S.render; r.resolution_x, r.resolution_y, r.film_transparent = w, h, True; r.image_settings.media_type = "MULTI_LAYER_IMAGE"; r.image_settings.file_format = "OPEN_EXR_MULTILAYER"; r.image_settings.color_depth = "16"; r.image_settings.exr_codec = "RLE"; r.fps = 24; S.view_settings.view_transform = "Raw"; r.threads_mode = "FIXED"; r.threads = 4; r.use_persistent_data = True
     W = D.worlds.new("none"); W.use_nodes = True; W.node_tree.nodes["Background"].inputs[1].default_value = 0 if "Background" in W.node_tree.nodes else 0; S.world = W
     first = S.view_layers[0]; first.name = who[0]
     for n in who: COL[n] = D.collections.new(n); S.collection.children.link(COL[n])
