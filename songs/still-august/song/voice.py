@@ -10,7 +10,7 @@ from soundings.sound import band, bell, comp, db, fx, put, room, shelf, trim
 from . import water
 from .score import SCORE as s, SHEET as page, TUNE
 
-T = s.N / SR
+T = (s.N + .25) / SR
 
 
 def words(*sections):

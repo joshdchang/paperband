@@ -21,7 +21,7 @@ SING = dict(v1=-1.8, c1=2.5, v2=-1, c2=4, down=.2, c3=6)
 FADE = dict(run=1.5, under=0, v1=-1, c1=-.4, up=-1, v2=-1, c2=-1, down=-1.2, again=0, c3=(.8, 1.6), end=(0, -4))
 TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(260, -2, .8), shelf(2500, -2)), thumb=lambda y: fx(y, bell(160, -6, .8), bell(330, -3, .8), shelf(900, 6), shelf(3500, 0)), strum=lambda y: fx(y, bell(200, -7, .7), shelf(900, 7), shelf(3000, 5), shelf(7000, 4)), cello=lambda y: fx(y, bell(260, -4, .7), bell(1500, 2, .7)))
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=USUAL["yields"] | dict(thumb=8, strum=9, deep=6), hall=USUAL["hall"] | dict(lead=.17, thumb=.07, answers=.3, steel=.3, piano=.15, harmonium=.08, kick=.02), near=USUAL["near"] | dict(lead=.13, thumb=.1, kick=.05, upright=.04),
-            stops=STOPS, loud="c3", goal=-11, asis=("drums",), crew=(), throw=None, clear=dict(low=4, strums=6, water=3), sides=.2, wide_from=125, lifts=page.lifts(), wide=dict(strum=9, deep=3, answers=6, cello=3, thumb=2, piano=8, harmonium=0, steel=2))
+            stops=STOPS, loud="c3", goal=-11, asis=("drums",), crew=(), throw=None, clear=dict(low=4, strums=6, water=3), sides=.2, wide_from=125, lifts=page.lifts(), wide=dict(strum=9, deep=1, answers=6, cello=3, thumb=2, piano=8, harmonium=0, steel=2))
 
 if __name__ == "__main__":
     DESK.out(SLUG, TITLE)

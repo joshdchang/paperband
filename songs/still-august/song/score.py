@@ -14,6 +14,6 @@ mouth.SAID.update({"o": "oh", "come": "uh", "in": "ih", "still": "ih", "august":
 # name: (lowest note, as a bass plays it; [the chord, low to high]). Middle C is 60.
 CHORDS = {"Bb": (34, [50, 53, 58, 62]), "Bb/D": (38, [50, 53, 58, 65]), "Eb": (27, [51, 55, 58, 65]), "Ebm": (27, [51, 54, 58, 61]), "Gm": (31, [50, 53, 55, 58]), "F": (29, [48, 53, 57, 60]), "Fsus": (29, [48, 53, 58, 60]), "Dm": (26, [50, 53, 57, 62]),
           "Cm": (36, [51, 55, 58, 60]), "F/A": (33, [48, 53, 57, 60]), "Ab": (32, [51, 56, 60, 63]), "Gb": (30, [49, 54, 58, 61]), "C": (36, [52, 55, 58, 60]), "Eb/F": (29, [51, 55, 58, 60])}
-SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=1.55, tail=6.0)
+SHEET = Sheet(Path(__file__).with_name("song.txt"), CHORDS, lead=.95, tail=5.0)
 SCORE, TUNE = SHEET.score, SHEET.tune
 STOPS = []

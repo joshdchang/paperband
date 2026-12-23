@@ -14,7 +14,7 @@ from .score import SCORE as s, SHEET as page
 CAPO = -6
 SHAPE = {"Bb": "022100", "Bb/D": "4x2100", "Eb": "x02200", "Ebm": "x02210", "Gm": "x46600", "F": "x24442", "Fsus": "x24400", "Dm": "466444", "Cm": "244200", "F/A": "x6444x", "Ab": "x00232", "Gb": "x32010", "C": "244300", "Eb/F": "x22200"}
 LOW = {"Bb": "6", "Bb/D": "6", "Dm": "6", "Cm": "6", "C": "6", "Ab": "4"}
-T, S = s.N / SR, s.S
+T, S = (s.N + .25) / SR, s.S
 WET = [k for k in ("under", "c1", "c2", "down", "c3", "end") if k in s.form]
 
 

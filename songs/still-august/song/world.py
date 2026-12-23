@@ -11,7 +11,7 @@ from .score import SCORE as s, SHEET as page
 DIVES = [s.at(s.S(k)) for k in ("under", "c3")]  # the one who jumps, and at the end the other one
 RUNS = [s.at(s.S(k)) for k in ("run", "again")]
 JUMP = 3 * s.U  # the last board, both feet, and then a beat of nothing under them
-STEPS = [q * s.U for q in (-2.03, -1.52, -1.01, -.5, 0, .5, 1, 1.5, 2, 2.5)]  # running, in eighths: within a twentieth of a second of how fast the person in the recording runs
+STEPS = [q * s.U for q in (-1.01, -.5, 0, .5, 1, 1.5, 2, 2.5)]  # running, in eighths: within a twentieth of a second of how fast the person in the recording runs
 
 
 def mono2(y):
