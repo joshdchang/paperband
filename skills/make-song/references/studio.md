@@ -224,6 +224,14 @@ song's `found/`, and add good ones to `banks` with a line in its README.
 Treat downloads as untrusted: read them as audio only, never run anything that
 came with them.
 
+- **A bowed string that has the tune** (`sung_by("cello"| "solo_cello" | "fiddle" | "viola", ..)`, `instruments/onebow.py`; heard by three blind listeners, 23 Dec 2026). The cello in `bows` is a whole section folded to one channel: one listener
+  called it "low bowed strings, probably a cello section", "film score". It stays for songs made with it, underneath a voice; it no longer has a tune. In its place one dry cello, one player. What each round was about:
+  - **The sound of one good cello was not enough**: the first try lost to the section (5.5 / 4 / 5 for telling, a person and beauty, to 6 / 4 / 7): "reedy", "almost electrical sustain".
+  - **Then the movement inside a note.** A real violinist's loudness goes over 10.6 dB inside one long note, ours over 4. Each word now borrows the movement of the most similar of 745 notes a real player bowed, runs of them together: 6.5 / 5 / 6 to the section's 5 / 3 / 5.5.
+  - **Then one instrument all the way.** Neighbouring notes came from different recordings and changed character. Every recording is brought to one string's colour and heard through one measured box: 8 / 7 / 8.5, liked better for a whole song than the real violinist (8.5 / 9.5 / 8):
+    "a song somebody is working out on a cello near me", "the one where I most easily imagine a man singing the line afterward". Long notes that would not end were its last fault; they give way now, not yet judged.
+  - Real players join two notes in about 30 ms with 3 dB less between them; a folk fiddler's slow air had no vibrato to speak of (4 cents). The fiddle is not ready to lead: 6 / 6.5 / 5, "squawks", "pieces of real playing assembled".
+
 ### Guitars
 
 He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). What is there, measured, and what some forty blind listens said of ours:

@@ -7,7 +7,7 @@ import soxr
 
 from .. import BANKS, SR, ledger
 from ..sound import band, put, render_voice, silence, trim
-from . import instrument
+from . import instrument, onebow  # noqa: F401  onebow: the single players, and how a cello sings
 from .playing import FULL, RANGE
 
 HAVE = dict(vc=(43, 47, 50, 53, 57, 60, 64, 67), vn=(62, 66, 69, 72, 76, 79))
