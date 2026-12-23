@@ -8,13 +8,13 @@
 
 **What is withheld, and when it arrives:** the widest leap, and home. "Drive" goes up to 5, then 6, then 1', and then 2', over a chord that has gone dark (B minor over D). It never lands on 1' over the home chord until the last chorus is over.
 
-## The whole song (23 Dec 2026, 3:04)
+## The whole song (23 Dec 2026, 2:54)
 
 - **The opening** is the guitar asking and people a long way off answering, with the note that hurts, four seconds in. **The ending** is the same, close to: she says "either way" and they say "drive", and it is home. So there were people. That is all the answer there is.
 - **Chorus one:** "there's NOTHING from here to there", and the band is gone for that bar. **The last chorus:** "there's SINGING", same bar, everybody in.
-- **Second verse,** half as long: "I can smell sugar. I can smell smoke." It runs straight into the chorus. **Second chorus:** the others sing her question back; new chords under each "drive"; and its second half falls where every other one climbs.
+- **Second verse,** two things on the wind, on long notes: "I smell sugar. And smoke." It runs straight into the chorus. **Second chorus:** she holds "drive" straight through while the others ask the question; new chords under each one; and its second half falls where every other one climbs.
 - **The bridge** goes to live in the chord that was dark (D major), and it is warm: "a ring of people, dark on their backs, light on their faces". The figure goes in threes that never come out even.
-- **The last chorus:** the bass walks down under a tune that stays, and somebody sings a part above hers for the first time.
+- **The last chorus:** the bass walks down under a tune that stays, and somebody sings a part above hers for the first time. She holds the highest "drive" for two bars while everybody sings "either way" under it, and comes down onto home with them.
 - **The key is F sharp,** a fourth under where it was written. From A4 up the hum is a flute. Her highest note is A flat 4 now, her lowest F sharp 3, so the question no longer drops under 1.
 - **Two guitars:** shapes in D with a capo on the fourth fret, the figure on the thin strings; and the twelve-string in G shapes let down a half step, an octave under it.
 - **The voice** is the one chosen blind on While It Catches (its `song/voice.py`), with no EQ at the desk.
@@ -53,6 +53,10 @@ Every listener is a model that had `taste/card.md` in front of the brief. Nobody
 | v9, the whole song | maple-664 | 7.5 of 10, lift 7, "I would play this again"; best 0:34 to 0:46, the opening and the last fifteen seconds. Worst 1:53 to 2:03, the bare low hum in the bridge ("rubbery"), and 2:46 to 2:56, "finished before it actually finishes". Second chorus "rather similar to the first" | v10: "home" halved; the others hum under the bridge and the pulse is back sooner; a part above hers in the last chorus; steel down; second verse higher; the guitars' four bars begin with nobody else in |
 | v10 against v9, bridge into the last chorus | yarrow-197 | v10 first in both copies: "makes the return of the tune feel more emotionally satisfying". Too many pretty things behind her at the start of the bridge | Strings and the others wait until "faces" |
 | v10, the whole song | inlet-423 | 7.5 of 10, "I would play this again"; best 0:44 to 0:53; the ending worth waiting for; the beat carries it. "How little the tune changes once I've fallen for it"; the second verse in little stopped phrases; one trip too many at 2:35 | v11: the second verse climbs in one breath and stops early; the second half of chorus two comes all the way down, 1' to 1, and nobody answers; the last chorus two bars shorter, straight to 2' |
+| v11 against v10, second verse into chorus two | heath-269 | v10 first in both copies: the guitar answering in the verse "sounds like a second tune trying to take over" | The new verse thrown away |
+| v11, the whole song | yarrow-288 | "I'd play this again"; the first five seconds "hook me"; best 0:45 to 0:53. Worst 1:15 to 1:25: the low hum bobbing on short notes, "perilously close to a comic sound". Chorus two "very similar to the first" | v12: the verse is two things on long notes, sugar and smoke; in chorus two she holds "drive" and the others ask; bridge two bars shorter; the drums gone for half a bar before the highest note |
+| v12 against v10, the same passage | pine-778 | v12 first in both copies: "The big moments feel bigger because of what happens between them" | Kept, with the old verse's first turn: "I smell sugar" |
+| v12, the whole song | larch-264 | "I would play this again"; the second verse "lovely" now. Shiny bending guitar at 1:05 to 1:15; low bow and low hum blur in the bridge; the last chorus needs "a different emotional destination" | v13: the break is two bars and the steel is out of it; strings down under the bridge; she holds the highest "drive" for two bars while everybody sings "either way" under it, and comes home with them |
 
 ## Verdicts
 
