@@ -12,7 +12,8 @@ from functools import lru_cache
 import numpy as np
 
 from .. import BUILD, SR
-from .tape import Tape, bend, cut, endless, mono, passband, tuned
+from ..sound import passband
+from ..instruments.tape import Tape, bend, cut, endless, mono, tuned
 
 
 def shelved(f):

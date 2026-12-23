@@ -9,8 +9,9 @@ import soundfile as sf
 import soxr
 from scipy.signal import butter, fftconvolve, sosfilt
 
-from .. import BANKS, ledger
-from ..sound import SR, band, bell, both, comp, fx, put, render_voice, room, shelf
+from ... import BANKS, ledger
+from ... import SR
+from ...sound import band, bell, both, comp, fx, lowpass, put, render_voice, room
 
 
 @lru_cache(None)
@@ -32,10 +33,6 @@ def note(kind, midi, tag, take, sec=3.2):
     ratio = 2 ** ((midi - near - info["cents"] / 100) / 12)
     x = np.load(BANKS / kind / f"{k}.npy", mmap_mode="r")[: int((sec + .1) * SR * ratio)]
     return (soxr.resample(np.asarray(x), SR * ratio, SR) / info["level"] * .1).astype("f")
-
-
-def lowpass(x, hz, order=1):
-    return sosfilt(butter(order, hz, fs=SR, output="sos"), x).astype("f")
 
 
 def strings(strokes, n, seed, kind="guitar", tag="hard", tune=2.0, who=None):
@@ -60,7 +57,7 @@ def strings(strokes, n, seed, kind="guitar", tag="hard", tune=2.0, who=None):
             y = np.interp(np.arange(0, k - 1, w), np.arange(k), y).astype("f")
             u = np.arange(len(y)) / SR
             if palm:
-                y = (1 - palm) * y * .55 + palm * lowpass(y, 1900 + 900 * v) * 1.5 * np.exp(-u / (.055 + .05 * (1 - palm))).astype("f")
+                y = (1 - palm) * y * .55 + palm * lowpass(y, 1900 + 900 * v, 1) * 1.5 * np.exp(-u / (.055 + .05 * (1 - palm))).astype("f")
             f = min(len(y), 300)
             y[-f:] *= np.linspace(1, 0, f, dtype="f") ** 1.5
             b = round(a * SR)

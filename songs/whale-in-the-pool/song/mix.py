@@ -5,7 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from soundings.desk import Desk
-from soundings.sound import SR, band, bell, comp, fx, shelf
+from soundings import SR
+from soundings.sound import band, bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 

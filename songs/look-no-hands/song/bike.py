@@ -6,8 +6,9 @@ from functools import lru_cache
 
 import numpy as np
 from soundings import ledger
-from soundings.players.field import found
-from soundings.sound import SR, band, bell, fx, put, room, shelf, silence, trim
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE as s
 
 SPOKES = 36

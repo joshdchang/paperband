@@ -17,7 +17,8 @@ import soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, welch
 
 from . import BUILD, SR
-from .sound import band, bell, comp, db, fx, level, limit, put, room, shelf, trim
+from .measure import level
+from .sound import band, bell, comp, db, fx, limit, put, room, trim
 
 STEP = 480  # 10 ms
 GONE = -90  # not in this section
@@ -325,7 +326,7 @@ class Desk:
 
 def simply(score, slug, title, bus, plan, sing, fade, loud="hook", goal=-9.5, pan=None, tone=None, yields=None, throw=-17, stops=(), **more):
     """A mix for a sketch played by the ensemble: give the levels, everything else is as it usually is. The whole of a short song's mix.py."""
-    from .players.ensemble import DESK, KIT
+    from .ensemble import DESK, KIT
     d = Desk(score, dict(drums=KIT) | bus | dict(voice=dict(lead=0)), plan, sing=sing, fade=fade, tone=DESK["tone"] | (tone or {}), pan=dict(fingers=-.25, second=.45) | (pan or {}), yields=DESK["yields"] | (yields or {}), hall=DESK["hall"], near=DESK["near"],
              stops=list(stops), loud=loud, asis=("drums",), duck=dict(bass=2.5, wide=1.5, steel=1), throw=throw, goal=goal, crew=("crowd", "after"), **more)
     d.build()

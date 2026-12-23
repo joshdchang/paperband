@@ -6,7 +6,7 @@ import numpy as np
 from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import SR
-from ..dsp import trim
+from ..sound import trim
 from .throat import HZ, RATE, STEP, blur, hill
 
 

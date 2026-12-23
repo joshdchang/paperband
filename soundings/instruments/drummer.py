@@ -16,8 +16,9 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import firwin2, minimum_phase, oaconvolve
 
-from ..players.drums import NAMES, PAN, bank, group, wave
-from .bank import SR, add, db, highpass, lowpass, tilt
+from .big_kit import NAMES, PAN, bank, group, wave
+from .. import SR
+from ..sound import add, db, highpass, lowpass, tilt
 
 SMALL = dict(kick_soft="kick", snare_low="snare", hat_pedal="foot", tom="floor", rim="rim")
 MIX = dict(kick=12.5, snare=9, toms=8, hats=-7, over=-9, air=-5)  # dB: with these a plain beat has the same balance, octave by octave, as the average of the nine records, within 1 dB

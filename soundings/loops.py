@@ -18,9 +18,9 @@ import soundfile as sf
 
 from . import LINK, PAGES, ROOT, SR
 from .desk import Desk
-from .players import ensemble as p
+from . import ensemble as p
 from .sheet import Sheet
-from .sound import level
+from .measure import level
 
 HERE, OUT = ROOT / "loops", PAGES / "hum"
 

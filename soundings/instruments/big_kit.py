@@ -1,7 +1,4 @@
-"""Two recorded kits.
-
-play(...)       a big, roomy rock kit (Big Rusty Drums, Karoryfer, CC0): every piece through its own microphone plus a pair overhead
-soft_kit.play   the smaller, drier studio kit with claps, snaps, shaker, tambourine, brushes and mallets: import it from soundings.sound
+"""A big, roomy rock kit (Big Rusty Drums, Karoryfer, CC0): every piece through its own microphone plus a pair overhead.
 
 An event is (seconds, name, how hard 0-1). Harder picks a harder recorded hit, not a louder copy of the same one."""
 import json
@@ -12,6 +9,7 @@ import numpy as np
 
 from .. import BANKS, SR
 from ..sound import put
+from . import instrument
 
 HOME = BANKS / "drums"
 NAMES = dict(
@@ -46,6 +44,7 @@ def wave(key, mic):
     return np.load(HOME / f"{key}_{mic}.npy")
 
 
+@instrument("big_kit", struck=NAMES)
 def play(events, seconds, seed=0, length=None):
     """-> {"kick", "snare", "wires", "toms", "hat", "cymbals", "over"}, only the ones that were played.
     length: {name: seconds} to stop a sound early."""

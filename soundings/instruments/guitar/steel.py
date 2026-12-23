@@ -5,8 +5,9 @@ from pathlib import Path
 import numpy as np
 from scipy import signal
 
-from ..dsp import band, db
-from ..sound import SR, add1, controls, edge_env, filtered_noise, hz, modes
+from ...sound import band, db
+from ... import SR
+from ...sound import add, fade, filtered_noise, hz, modes
 
 STIFF = np.array([0.000109, 0.000072, 0.000041, 0.000032, 0.000024, 0.000018])  # how far each string's overtones run sharp
 
@@ -75,7 +76,7 @@ def voice(e, hand, rng, open_notes):
     split[:, 1] *= rng.uniform(0.19, 0.45, len(split))
     split[:, 2] *= rng.uniform(0.55, 0.87, len(split))
     split[:, 3] += rng.uniform(0.49, 2.92, len(split))
-    t = controls(n)
+    t = (np.arange((n + 95) // 96) + 0.5) * 96 / SR
     offset = [-2.32, 1.09, -1.62, 0.45, 1.65, -0.51][s] * (-1 if hand else 1)
     offset += (-1.96 if hand else 1.93) + rng.normal(0, 1.18) + 0.37 * fret
     bend = (
@@ -99,7 +100,7 @@ def voice(e, hand, rng, open_notes):
     strike[:, 3] += 1.4
     y = modes(n, np.vstack([shape, split, strike]), np.exp2(bend / 1200))
     tip = max(0.52, 1.31 - 0.83 * v) if e.down else 0.94
-    edge_env(y, tip * (0.0071 if s < 2 else 0.0027 if s < 4 else 0.00131), e.release)
+    fade(y, tip * (0.0071 if s < 2 else 0.0027 if s < 4 else 0.00131), e.release)
     # A slack winding can just touch a fret at the top of the orbit.
     if s < 4 and v > 0.44:
         k = min(n, round(0.078 * SR))
@@ -135,7 +136,7 @@ def brush(e, rng):
     signal = (
         (0.92 * bands + 0.24 * rub) * release + (0.83 * low + 0.52 * ridge) * pressure
     ) * edge
-    return edge_env(signal * rng.uniform(0.87, 1.21) * e.force**0.62, 0.009, 0.013)
+    return fade(signal * rng.uniform(0.87, 1.21) * e.force**0.62, 0.009, 0.013)
 
 
 def contact(e, rng):
@@ -161,7 +162,7 @@ def contact(e, rng):
     )
     if e.string < 4:
         sound += 0.0035 * wire * tip
-    return edge_env(
+    return fade(
         (sound + slap) * rng.uniform(0.84, 1.23) * e.force**0.85, 0.001, 0.008
     )
 
@@ -187,7 +188,7 @@ def shift(dst, move, rng):
     z = (rub + 0.91 * np.sin(phase) + 0.35 * np.sin(phase * 2)) * np.sin(
         np.pi * u / dur
     ) ** 2
-    add1(dst, t, z, 0.00204 * v * rng.uniform(0.47, 1.21))
+    add(dst, t, z, 0.00204 * v * rng.uniform(0.47, 1.21))
 
 
 @lru_cache(2)

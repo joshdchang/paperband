@@ -11,8 +11,9 @@ porch    feet up the steps, the screen door"""
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from soundings.players.field import found
-from soundings.sound import SR, band, bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, bell, comp, fx, put, room, shelf, silence, trim
 from .samples import cut, edge, horn, record, slices, stuck, through, words
 from .score import SCORE
 

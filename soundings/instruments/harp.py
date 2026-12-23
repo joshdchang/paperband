@@ -1,4 +1,4 @@
-"""A harmonica in somebody's hands: keys.play("harmonica", notes, seconds). The reeds are recordings of a Hohner Special 20 (VCSL, CC0). What makes it a harmonica is what the player can't help:
+"""A harmonica in somebody's hands: instruments.play("harmonica", notes, seconds). The reeds are recordings of a Hohner Special 20 (VCSL, CC0). What makes it a harmonica is what the player can't help:
 
   holes     ten holes, one breath out and another in. The harp is chosen to fit the tune, and each note is a hole and a direction. Notes in one breath run into each other, both reeds sounding for a moment;
             a change of direction leaves a small gap
@@ -9,10 +9,12 @@
 Timings were measured on CC0 recordings of diatonic players (cbeeching's 48 clips and harp1 to harp5, from FSD50K): a reed takes 30 to 110 ms to speak, 0 to 20 inside a breath, from 5 to 35 cents under."""
 import numpy as np
 
-from ..players.tape import passband
-from .bank import SR, add, db, index, lowpass, tail
-from .guests import STEP, bent, chords, grid, held, nearest, smooth, wander
-from .keys import RANGE
+from ..sound import passband
+from .. import SR
+from ..recordings import index
+from ..sound import add, db, fade, lowpass
+from . import instrument
+from .playing import RANGE, STEP, bent, chords, grid, held, nearest, smooth, wander
 
 BLOW = (60, 64, 67, 72, 76, 79, 84, 88, 91, 96)
 DRAW = (62, 67, 71, 74, 77, 81, 83, 86, 89, 93)
@@ -37,6 +39,7 @@ def harp(notes):
     return min(range(-7, 7), key=cost)
 
 
+@instrument("harmonica")
 def play(notes, seconds, seed=0, key=None, fat=.5, hands=1.0, drive=.5):
     """key: semitones above a C harp; without it one is picked. fat: how much of the neighbouring holes gets in. hands: how much the cupped hand does. drive: how hard the little microphone is pushed."""
     rng, n = np.random.default_rng(seed), int(seconds * SR)
@@ -103,7 +106,7 @@ def play(notes, seconds, seed=0, key=None, fat=.5, hands=1.0, drive=.5):
             cents = here - 100 * (down if is_lead else 0) - rng.uniform(6, 55) * np.exp(-np.maximum(x, 0) / rng.uniform(.02, .055)) - 25 * np.clip((x - hold + .02) / .08, 0, 1) + 3 * wander(rng, len(x), .4) + 2 * wander(rng, len(x), .05) + 5 * np.interp(x + late, u[inside], flutter) * (1 if is_lead else .4)
             level = db(RANGE * np.log10(max(.05, v)) + 20 * np.log10(np.interp(x + late, u[inside], swell)) + less + 1.6 * np.interp(x + late, u[inside], flutter) + 1.1 * wander(rng, len(x), .12) + .5 * wander(rng, len(x), .02) + here / 60)
             level *= np.clip((hold + gone - x) / gone, 0, 1) * (1 - np.exp(-(np.maximum(0, x + lead_in * (not same)) / speak) ** 1.5))
-            add(out, tail(bent(y, cents, level), .01), when + late - lead_in)
+            add(out, fade(bent(y, cents, level), 0, .01), when + late - lead_in)
         if (last is None or when - last["end"] > .16) and rng.uniform() < .7:  # the breath before
             m = int(rng.uniform(.09, .2) * SR)
             puff = passband(rng.normal(size=(m, 1)).astype("f"), 800, 4500, 1) * (np.linspace(0, 1, m) ** 2)[:, None].astype("f")
@@ -119,4 +122,4 @@ def play(notes, seconds, seed=0, key=None, fat=.5, hands=1.0, drive=.5):
     if drive:
         k = .25 * (1.02 - drive) + 1e-3
         y = (1 - drive) * y + drive * np.tanh(y / k + .22) * k - drive * np.tanh(.22) * k
-    return tail(passband(y.astype("f"), 190, 7500, 1))
+    return fade(passband(y.astype("f"), 190, 7500, 1), 0, .02)

@@ -4,8 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from soundings import moves
 from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
-from soundings.sound import SR, band, bell, fx, room, shelf
+from soundings.ensemble import DESK as USUAL, KIT
+from soundings import SR
+from soundings.sound import band, bell, fx, room, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

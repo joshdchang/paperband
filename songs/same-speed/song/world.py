@@ -5,8 +5,9 @@ theirs: the other train, right. It comes up out of step, locks for the choruses,
 tunnel: a Eurostar under the Channel."""
 import numpy as np
 
-from soundings.players.field import found
-from soundings.sound import SR, band, bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, bell, db, fx, put, room, shelf, silence, trim
 from .score import S, SCORE as s
 
 NEAR = [("2727", 71.591), ("2727", 68.072), ("2727", 63.576), ("2727", 80.174), ("2727", 60.474)]

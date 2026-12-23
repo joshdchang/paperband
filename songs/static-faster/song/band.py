@@ -6,8 +6,11 @@ import soxr
 
 from soundings import BANKS
 from soundings import ledger
-from soundings.players import acoustic, drums as rock
-from soundings.sound import SR, band, bell, comp, db, fx, keys, level, put, room, shelf, silence, soft_kit, trim
+from soundings.instruments import big_kit as rock
+from soundings.instruments.guitar import acoustic
+from soundings import SR, instruments
+from soundings.sound import band, bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.instruments import small_kit
 from .score import SCORE as s
 
 SECONDS = s.N / SR
@@ -97,10 +100,10 @@ def drums():
                 for e in range(8 if k < 7 else 6):
                     H(e / 2, "floor" if e % 4 else "tom2", .2 + .055 * (k - 4) + .06 * (e % 2 == 0))
     x = rock.play(hits, SECONDS, seed=3)
-    small = soft_kit.play(soft, SECONDS, seed=5)
+    small = small_kit.play(soft, SECONDS, seed=5)
     clap = silence(s.N)
     for t, n, v in claps:
-        put(clap, trim(soft_kit.hit(n, v, rng)[: round(.16 * SR)], .001, .1), t, -5, .2 if n == "clap_dry" else -.1)
+        put(clap, trim(small_kit.hit(n, v, rng)[: round(.16 * SR)], .001, .1), t, -5, .2 if n == "clap_dry" else -.1)
     snare = fx(x["snare"], bell(200, 2), shelf(6500, -3))
     return dict(kick=x["kick"], foot=fx(small["kick"], bell(62, 2), shelf(2500, -4)), snare=snare + db(-2) * band(clap, 180, 7000), toms=x["toms"])
 
@@ -118,7 +121,7 @@ def bass():
                 row.append((s.at(bar, q), r, s.long(bar, q, d), v))
         elif name == "home" and k == 0:
             row.append((s.at(bar), r, s.long(bar, 0, 3.8), .6))
-    y = keys("bass_electric", row, SECONDS, seed=5, who="bass")
+    y = instruments.play("bass_electric", row, SECONDS, seed=5, who="bass")
     return fx(band(y, 36, 3000), bell(75, 2, .8), bell(700, 1, .9), comp(-22, 3, 12, 120))
 
 
@@ -153,7 +156,7 @@ def lamp():
     v, h, c, o = s.S("v1"), s.S("they hum"), s.S("c3"), s.S("home")
     row = [(s.S("open") + 1, 2, 68, .34), (s.S("open") + 3, 2, 72, .34), (v + 1, 3, 72, .34), (v + 3, 2.5, 68, .34), (v + 3, 3, 73, .4), (v + 5, 3, 73, .34), (v + 7, 2.5, 72, .36), (v + 7, 3, 75, .4)]
     row += [(h + k, 0, p, .42) for k, p in ((0, 80), (2, 77), (4, 82), (6, 78))] + [(c + k, 0, p, .42) for k, p in ((0, 82), (2, 80), (4, 78), (6, 81))] + [(o + 1, 0, 80, .36), (o + 1, .5, 85, .3)]
-    y = band(keys("vibraphone", [(s.at(b, q), p, 1.8, f) for b, q, p, f in row], SECONDS, seed=2, who="lamp"), 230, 4200)
+    y = band(instruments.play("vibraphone", [(s.at(b, q), p, 1.8, f) for b, q, p, f in row], SECONDS, seed=2, who="lamp"), 230, 4200)
     return y + .7 * room(y, 2.4, 1.1, 5000)
 
 

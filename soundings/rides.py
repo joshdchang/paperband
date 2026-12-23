@@ -19,8 +19,9 @@ from scipy.interpolate import PchipInterpolator
 from scipy.signal import butter, sosfiltfilt
 
 from . import BUILD, SR
-from .dsp import strongest
-from .sound import band, comp, db, fx, level, limit, put, room, trim
+from .measure import strongest
+from .measure import level
+from .sound import band, comp, db, fx, limit, put, room, trim
 
 STEP = 48  # gains are drawn once a millisecond and joined with straight lines
 RAMP = (np.arange(STEP) / STEP).astype("f")

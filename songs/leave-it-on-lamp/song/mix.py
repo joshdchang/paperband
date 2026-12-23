@@ -5,9 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from soundings import SR
-from soundings.dsp import strongest
+from soundings.measure import strongest
 from soundings.rides import STEP, Rides, apply, draw, finish, load, open_out, power, tame, total
-from soundings.sound import band, bell, comp, db, fx, level, room, shelf, spread
+from soundings.measure import level
+from soundings.sound import band, bell, comp, db, fx, room, shelf, spread
 from . import SLUG, TITLE
 from .score import SCORE, SLAM
 

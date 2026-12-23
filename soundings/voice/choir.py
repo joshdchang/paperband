@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from .. import SR
-from ..sound import comp, db, fx, level, put, trim
+from ..measure import level
+from ..sound import comp, db, fx, put, trim
 from .throat import performance, sing
 
 

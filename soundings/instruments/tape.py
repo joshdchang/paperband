@@ -11,10 +11,11 @@ from functools import lru_cache
 
 import numpy as np
 import soxr
-from scipy.signal import butter, istft, sosfiltfilt, stft
+from scipy.signal import istft, stft
 
 from .. import BUILD, SR
-from .field import whole
+from ..sound import passband
+from ..world.field import whole
 
 
 @lru_cache(None)
@@ -29,16 +30,6 @@ def edge(x, a=.002, z=.01):
     x[:n] *= np.linspace(0, 1, n, endpoint=False)
     x[len(x) - m:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, m))
     return x
-
-
-def sos(lo=None, hi=None, order=2):
-    if lo and hi:
-        return butter(order, [lo, hi], fs=SR, btype="bandpass", output="sos")
-    return butter(order, lo or hi, fs=SR, btype="highpass" if lo else "lowpass", output="sos")
-
-
-def passband(x, lo=None, hi=None, order=2):
-    return sosfiltfilt(sos(lo, hi, order), x, axis=0).astype("f")
 
 
 def cut(name, begin, long, lo=None, hi=None, a=.002, z=.02, peak=1.0):

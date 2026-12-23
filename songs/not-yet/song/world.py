@@ -3,9 +3,8 @@ import numpy as np
 
 from soundings import ledger
 from soundings.find.cast import whole
-from soundings.players.sampler import Keys, SR, bend, drive_by, hits, pass_, place, ring, strokes, take
-from soundings.sound import bell, comp, db, fx, room, shelf, silence, trim
-from .band import doorbells
+from soundings.instruments.sampler import SR, Keys, bend, drive_by, hits, pass_, place, ring, strokes, take
+from soundings.sound import comp, db, fx, room, silence, trim
 from .score import BOUNCE, FREE, KEY, SCORE
 
 s, SECONDS = SCORE, SCORE.N / SR

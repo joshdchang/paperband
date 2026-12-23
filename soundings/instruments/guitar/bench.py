@@ -11,9 +11,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ..players import ensemble as p
-from ..score import Score
-from ..sound import SR, bell, comp, db, fx, level, room, shelf, silence
+from ... import ensemble as p
+from ...score import Score
+from ... import SR
+from ...measure import level
+from ...sound import db
 
 CAPO = 2  # shapes in D, sounding in E
 SHAPE = {"E": [(0, "xx0230"), (6, "xx0232"), (12, "xx0230")], "C#m": [(0, "x24430"), (6, "x24432")], "A": [(0, "320003"), (10, "300003"), (12, "320003")], "Am": [(0, "310003")],

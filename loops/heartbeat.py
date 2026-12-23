@@ -1,4 +1,4 @@
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 
 PLACE, TITLE, ABOUT, COLOUR = 3, "Heartbeat", "A pulse in the dark. Then enormous.", "#c98a9b"
 FORM = dict(low="low", lift="climbing", high="open", alone="alone")

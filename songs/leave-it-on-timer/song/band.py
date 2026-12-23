@@ -2,9 +2,11 @@
 import numpy as np
 
 from soundings import SR
-from soundings.band import kit
-from soundings.players import acoustic, clicks, oscillator
-from soundings.players.wall import tired
+from soundings.instruments import small_kit
+from soundings.instruments import oscillator
+from soundings.instruments.guitar import acoustic
+from soundings.world import clicks
+from soundings.instruments.guitar.wall import tired
 from soundings.sound import band, bell, db, fx, put, shelf, trim
 from .score import BARS, CHORD, SCORE
 
@@ -125,7 +127,7 @@ def drums():
             if name != "c1":
                 for q in (.5, 1.5, 2.5, 3.5):
                     hit(bar, q, "hat", .5, .004)
-    stems = kit.play(hits, N / SR, seed=31)
+    stems = small_kit.play(hits, N / SR, seed=31)
     small = np.zeros((N, 2), "f")
     makes = [clicks.switch(j % 2 == 0, np.random.default_rng(40 + j), .5) for j in range(6)]
     for j, (t, v, pan) in enumerate(ticks):

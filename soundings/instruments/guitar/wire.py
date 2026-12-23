@@ -1,30 +1,10 @@
 """A pick engages a moving string. Muting, pitch and fret pressure are continuous."""
 
-import ctypes as ct
-from functools import lru_cache
 import numpy as np
 
-from ..dsp import kernel
-from ..sound import SR
+from ... import SR
 
 STEP = 32
-
-
-@lru_cache
-def fn():
-    f = kernel().snd_wire
-    f.argtypes = [
-        ct.c_void_p,
-        ct.c_void_p,
-        ct.c_size_t,
-        ct.c_void_p,
-        ct.c_size_t,
-        ct.c_size_t,
-        ct.c_float,
-        ct.c_int,
-    ]
-    f.restype = ct.c_int
-    return f
 
 
 def pulse(period, point, v, rng, s, up, electric):

@@ -1,7 +1,10 @@
 """Five people in a garage. Two crunchy guitars out at the walls, one that plays the call, one clean, a bass with a pick, and a drummer who is having the best night of the week."""
 import numpy as np
-from soundings.players import drums as K, electric as G
-from soundings.sound import SR, band, bell, comp, fx, put, room, shelf, soft_kit
+from soundings.instruments import big_kit as K
+from soundings.instruments.guitar import electric as G
+from soundings import SR
+from soundings.sound import band, bell, comp, fx, put, room, shelf
+from soundings.instruments import small_kit
 from .score import BARS, RIFF, SCORE as s
 
 N, S, TOTAL, U, FORM, at, chord, section = s.N, s.S, s.total, s.U, s.form, s.at, s.chord, s.section
@@ -203,7 +206,7 @@ def party():
         if name == "bridge" and k >= 8: [hands(bar, q, .4 + .12 * (k - 8), 3) for q in range(4)]
         if name in ("riff", "t1", "c2", "ohs", "c3", "c4"): [H(bar, e / 2, "tambourine", .72 if e in (2, 6) else .38 if e % 2 else .3, .004) for e in range(8)]
         if name == "c1" or name == "v1" and k >= 8: [H(bar, q, "tambourine", .6, .004) for q in (1, 3)]
-    got = soft_kit.play(ev, N / SR, seed=31); z = np.zeros((N, 2), "f"); return dict(claps=fx(got.get("clap", z), comp(-26, 4, 1, 70), bell(1100, 1.5), shelf(6000, -3)), tambourine=fx(got.get("tambourine", z), comp(-36, 3, 1, 60), shelf(9000, -2)))
+    got = small_kit.play(ev, N / SR, seed=31); z = np.zeros((N, 2), "f"); return dict(claps=fx(got.get("clap", z), comp(-26, 4, 1, 70), bell(1100, 1.5), shelf(6000, -3)), tambourine=fx(got.get("tambourine", z), comp(-36, 3, 1, 60), shelf(9000, -2)))
 
 
 PLAYERS = dict(tight=lambda: rhythm(0), bright=lambda: rhythm(1), ring=ring, answer=lead, clean=clean, bass=bass, drums=drums, party=party)

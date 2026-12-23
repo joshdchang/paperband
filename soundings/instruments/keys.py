@@ -1,23 +1,18 @@
-"""Recorded pitched instruments, one call for all of them.
-
-    from soundings.band import keys
-    audio = keys.play("piano_soft", [(0.0, 60, 1.5, 0.5), (0.0, 64, 1.5, 0.4)], seconds=4)
-
-Notes are (start s, midi pitch, duration s, velocity 0-1). Returns (n, 2) float32 at
-48 kHz. `sub_synth` is the one instrument here that is not a recording.
-"""
-
+"""Recorded instruments, one recording or more a note: basses, pianos, bars and strings. `sub_synth` is the one here that is not a recording."""
 from collections import defaultdict
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import numpy as np
 
-from .bank import SR, add, db, highpass, index, loudness, lowpass, read, tail, tilt
+from .. import SR
+from ..measure import loudness
+from ..recordings import even, index, read, sustain
+from ..sound import add, db, fade, highpass, lowpass, put, tilt
+from . import instrument
+from .playing import FULL, RANGE
 
 REACH = 3  # semitones a recording may be moved
-FULL = -20.0  # dB RMS of one note at velocity 1, over its first 0.4 s
-RANGE = 28.0  # dB per decade of velocity: 0.5 -> -8 dB, 0.25 -> -17 dB
 BLEND = 0.05  # velocity either side of a layer boundary where both layers sound
 
 
@@ -38,13 +33,14 @@ class Voice:
     sustain: bool = False
     top: float = 0.0  # low-pass Hz, 0 = none
     gain: float = 0.0
+    clicks: int = 0  # the recordings under this note click: they are played from two frets up, slowed
 
     def __hash__(self):
         return id(self)
 
 
 VOICES = {
-    "bass_electric": Voice("bass_electric", 26, 72, (0.25, 0.15), edges=(0.35, 0.6, 0.82), layers=(0, 1, 2, 3), tilt=10, corner=300),
+    "bass_electric": Voice("bass_electric", 26, 72, (0.25, 0.15), edges=(0.35, 0.6, 0.82), layers=(0, 1, 2, 3), tilt=10, corner=300, clicks=30),
     "bass_upright": Voice("bass_upright", 24, 55, (0.3, 0.2), tilt=12, corner=300, layers=(0,), edges=()),
     "piano_soft": Voice("piano_soft", 24, 98, (0.5, 0.22), undamped=90, edges=(0.55,), corner=900, tilt=13),
     "piano_upright": Voice("piano_upright", 36, 98, (0.45, 0.2), undamped=90, edges=(0.55,), corner=900, tilt=9),
@@ -55,10 +51,6 @@ VOICES = {
     "strings": Voice("strings", 36, 88, (0.9, 0.6), edges=(0.55,), parts=("cello", "viola", "violin"), corner=1200, attack=0.12, sustain=True),
     "pad": Voice("strings", 36, 88, (2.2, 1.8), edges=(), layers=(0,), parts=("cello", "viola", "violin"), pan={"cello": 0.0, "viola": 0.45, "violin": -0.45}, tilt=5, corner=700, attack=0.9, sustain=True, top=1800),
 }
-ALIASES = {"piano": "piano_soft", "bass": "bass_electric", "upright_bass": "bass_upright", "electric_piano": "rhodes", "vibes": "vibraphone", "sub": "sub_synth"}
-GUESTS = ("harmonium", "accordion", "piano_felt", "tape_flutes", "tape_strings", "synth_bass", "synth_poly", "harmonica", "horns")  # guests.py plays these; horns.py and harp.py the winds
-INSTRUMENTS = sorted(VOICES) + ["sub_synth", *GUESTS]
-
 
 def loud_at(voice, velocity):
     return FULL + voice.gain + RANGE * np.log10(max(0.02, min(1.0, velocity)))
@@ -97,60 +89,6 @@ def _correction(voice, row, midi):
     return FULL + ease - row["level"]
 
 
-def _even(y):
-    """Take out 80% of a held note's slow swells after its first second, so that
-    chords stay balanced and a loop does not repeat a swell."""
-    hop = int(0.05 * SR)
-    p = np.array([np.mean(y[i : i + hop] ** 2) for i in range(0, len(y) - hop + 1, hop)])
-    if len(p) < 40:
-        return y
-    k = np.hanning(23)[1:-1]
-    e = 10 * np.log10(np.convolve(p, k, "same") / np.convolve(np.ones(len(p)), k, "same") + 1e-12)
-    ref = np.median(e[20 : max(40, int(0.75 * len(e)))])
-    t = (np.arange(len(e)) + 0.5) * 0.05
-    g = np.clip(-0.8 * (e - ref), -8, 8) * np.clip((t - 0.4) / 0.8, 0, 1)
-    dying = np.nonzero(e < ref - 9)[0]  # leave the recorded ending alone
-    dying = dying[dying > len(e) // 2]
-    if len(dying):
-        g[dying[0] :] = g[dying[0] - 1]
-    return y * db(np.interp(np.arange(len(y)) / SR, t, g)).astype("f")[:, None]
-
-
-def _sustain(y, need):
-    """Extend a held note by returning to an earlier point with a long crossfade."""
-    if len(y) >= need:
-        return y[:need]
-    hop = int(0.1 * SR)
-    m = y.mean(axis=1)
-    e = np.array([np.sqrt(np.mean(m[i : i + hop] ** 2)) for i in range(0, len(m) - hop, hop)])
-    body = np.median(e[10 : max(11, len(e) // 2)])
-    good = np.nonzero(e > body * 0.5)[0]
-    end = int(good[-1]) * hop - int(0.4 * SR)
-    fade = int(0.6 * SR)
-    seg = m[end - fade : end]
-    best = (-9.0, 0)
-    for s in range(int(1.2 * SR), max(int(1.2 * SR) + 1, end - 3 * fade), 331):
-        z = m[s - fade : s] if s >= fade else None
-        if z is None:
-            continue
-        r = float(np.dot(seg, z) / (np.linalg.norm(seg) * np.linalg.norm(z) + 1e-9))
-        lv = abs(20 * np.log10((np.linalg.norm(z) + 1e-9) / (np.linalg.norm(seg) + 1e-9)))
-        if r - 0.05 * lv > best[0]:
-            best = (r - 0.05 * lv, s, r)
-    _, start, rho = best
-    t = np.linspace(0, np.pi / 2, fade, dtype="f")
-    a, b = np.cos(t), np.sin(t)
-    norm = 1 / np.sqrt(np.maximum(0.2, 1 + 2 * rho * a * b))
-    join = (y[end - fade : end] * (a * norm)[:, None] + y[start - fade : start] * (b * norm)[:, None]).astype("f")
-    loop = np.concatenate([y[start : end - fade], join])
-    out = [y[: end - fade], join]
-    have = end
-    while have < need:
-        out.append(loop)
-        have += len(loop)
-    return np.concatenate(out)[:need]
-
-
 def _layer(voice, part, layer, midi, length, turn):
     rows = _choices(voice, part, layer, midi)
     if not rows:
@@ -181,8 +119,6 @@ def _align(a, b, midi):
 def note(name, midi, duration, velocity, turn=0):
     """(audio, seconds before the beat it should start)."""
     voice = VOICES[name]
-    if not voice.low <= midi <= voice.high:
-        raise ValueError(f"{name} covers midi {voice.low}-{voice.high}, not {midi}")
     f0 = 440 * 2 ** ((midi - 69) / 12)
     place = (midi - voice.low) / (voice.high - voice.low)
     fall = voice.release[0] + (voice.release[1] - voice.release[0]) * place
@@ -215,7 +151,7 @@ def note(name, midi, duration, velocity, turn=0):
             p = voice.pan[part]
             y = y * (np.array([np.cos((p + 1) * np.pi / 4), np.sin((p + 1) * np.pi / 4)], "f") * np.sqrt(2))
         if voice.sustain:
-            y = _sustain(_even(y), int(length * SR))
+            y = sustain(even(y), int(length * SR))
         if total is None:
             total = y.copy()
         else:
@@ -245,10 +181,11 @@ def note(name, midi, duration, velocity, turn=0):
             n = min(len(env), int(0.02 * SR))
             env[:n] = 1 + (env[:n] - 1) * np.sin(np.linspace(0, np.pi / 2, n, dtype="f")) ** 2
             total[off:] *= env[:, None]
-    return tail(total, 0.03), lead
+    return fade(total, 0, 0.03), lead
 
 
-def sub(notes, seconds):
+@instrument("sub_synth")
+def sub(notes, seconds, seed=0):
     """A synthesized sub: a sine with soft saturation, folded into 30-60 Hz. Not a recording."""
     out = np.zeros((int(round(seconds * SR)), 2), "f")
     for when, midi, duration, velocity in notes:
@@ -263,26 +200,26 @@ def sub(notes, seconds):
         y = np.tanh(1.2 * np.sin(2 * np.pi * f * t)) / np.tanh(1.2) * env
         y = y / np.sqrt(0.5) * db(FULL + RANGE * np.log10(max(0.02, velocity)))
         add(out, np.repeat(y[:, None], 2, axis=1).astype("f"), when)
-    return tail(out)
+    return fade(out, 0, .02)
 
 
-def play(instrument, notes, seconds, seed=0, **how):
-    """(n, 2) float32 at 48 kHz. Same seed, same audio. how: what only some instruments have, bellows= pedal= filter=; see guests.py."""
-    instrument = ALIASES.get(instrument, instrument)
-    if instrument in GUESTS:
-        from . import guests, harp, horns
-        if instrument in ("harmonica", "horns"):
-            return (harp if instrument == "harmonica" else horns).play(notes, seconds, seed, **how)
-        return guests.play(instrument, notes, seconds, seed, **how)
-    if instrument == "sub_synth":
-        return sub(notes, seconds)
-    if instrument not in VOICES:
-        raise KeyError(f"no instrument called {instrument!r}; choose from {INSTRUMENTS}")
-    rng = np.random.default_rng(seed)
+def play(name, notes, seconds, seed=0):
+    """Every note from the nearest recording as loud, in turn where there are several, two layers together near a border."""
+    rng, voice = np.random.default_rng(seed), VOICES[name]
     turns = defaultdict(lambda: int(rng.integers(4)))
     out = np.zeros((int(round(seconds * SR)), 2), "f")
-    for when, midi, duration, velocity in sorted(notes):
+    for when, midi, duration, velocity in sorted(n for n in notes if n[1] >= voice.clicks):
         turns[midi] += 1
-        y, lead = note(instrument, midi, duration, float(np.clip(velocity, 0.02, 1)), turns[midi])
+        y, lead = note(name, midi, duration, float(np.clip(velocity, 0.02, 1)), turns[midi])
         add(out, y, when - lead)
-    return tail(out)
+    fade(out, 0, .02)
+    slow = 2 ** (-2 / 12)
+    for i, (when, midi, duration, velocity) in enumerate(n for n in notes if n[1] < voice.clicks):
+        y = play(name, [(.02, midi + 2, duration * slow, velocity)], duration * slow + .4, seed + i)
+        k = np.arange(0, len(y) - 1, slow)
+        put(out, np.stack([np.interp(k, np.arange(len(y)), c) for c in y.T], 1).astype("f"), when - .02 / slow)
+    return out
+
+
+for name, voice in VOICES.items():
+    instrument(name, voice.low, voice.high)(partial(play, name))

@@ -18,7 +18,7 @@ from scipy.ndimage import gaussian_filter1d
 from .. import ROOT
 from . import singer, take
 from .mouth import start as begins
-from .singer import MARKS, Breath, word
+from .singer import Breath, word
 from .throat import RATE, blur
 
 KEPT = ROOT / "private" / "gestures.npz"

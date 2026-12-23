@@ -294,10 +294,10 @@ def new(args):
 
 def setup(args):
     """Build the engine and say what is missing, without fetching anything large on its own."""
-    from . import BANKS, MODELS, dsp
+    from . import BANKS, MODELS, engine
     from .person import engine as person
     subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "native", check=True, timeout=600)
-    dsp.kernel()
+    engine.library()
     print("engine: built")
     for what, there in (("ffmpeg", shutil.which("ffmpeg")), ("banks (soundings banks get)", (BANKS / "band/kick_soft/index.json").exists()), ("listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)", (MODELS / "hf").exists()), ("a singer with words (soundings sing setup, 1.5 GB)", person.here()), ("page pictures: agent-browser", shutil.which("agent-browser"))):
         print(("have     " if there else "missing  ") + what)
@@ -316,10 +316,10 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(same="soundings.check.same", guitars="soundings.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(same="soundings.check.same", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
-FIND = dict(found="soundings.players.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
+FIND = dict(found="soundings.world.field", gather="soundings.find.gather", cast="soundings.find.cast", hits="soundings.find.hits", tone="soundings.find.tone")
 
 
 def main():

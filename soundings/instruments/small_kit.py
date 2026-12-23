@@ -1,8 +1,4 @@
-"""Recorded drums.
-
-    from soundings.band import kit
-    one = kit.hit("kick_soft", 0.8, np.random.default_rng(1))       # (n, 2) float32, 48 kHz
-    stems = kit.play([(0.0, "kick_soft", .8), (0.6, "snare", .7)], seconds=4)
+"""The smaller, drier studio kit, with claps, snaps, shaker, tambourine, brushes and mallets: instruments.play("small_kit", [(0.0, "kick_soft", .8), (0.6, "snare", .7)], seconds=4)
 
 Each hit picks among the recorded takes closest in loudness to what the velocity
 asks for, never one of the last takes used, then trims the remaining difference.
@@ -13,7 +9,11 @@ from functools import lru_cache
 
 import numpy as np
 
-from .bank import SR, add, db, highpass, index, loudness, read, tail, tilt
+from .. import SR
+from ..measure import loudness
+from ..recordings import index, read
+from ..sound import add, db, fade, highpass, tilt
+from . import instrument
 
 # sound: folder, stem, microphone mix (dB, pan -1..1), semitones, low cut Hz,
 #        longest tail s, level at velocity 1 (dB RMS over the first 100 ms)
@@ -40,7 +40,6 @@ SOUNDS = {
     "mallet_muted": ("mallet", "mallet", {"main": (0, 0)}, 0, 25, 1.0, -14),
     "brush": ("brush", "brush", {"top": (0, 0), "btm": (3, 0)}, 0, 90, 1.1, -20),
 }
-ALIASES = {"hat_closed": "hat", "open_hat": "hat_open", "rimshot": "rim", "cross_stick": "rim", "floor_tom": "tom", "kick_tight": "kick"}
 CHOKES = {"hat", "hat_pedal", "hat_half", "hat_open"}  # one pair of cymbals: a new hit stops the old
 SWUNG = {"shaker", "shaker_up", "hat_pedal"}  # the sound builds up to its beat: play() starts it early
 GROUPS = sorted({s[1] for s in SOUNDS.values()})
@@ -78,7 +77,7 @@ def _mixed(name, take):
         lr = np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)], "f") * np.sqrt(2)
         total[: len(y)] += y * lr * np.float32(db(gain))
     total = highpass(total, low)
-    total = tail(total, min(0.25, longest / 4))
+    total = fade(total, 0, min(0.25, longest / 4))
     total.flags.writeable = False
     return total
 
@@ -89,9 +88,6 @@ def _mix(name, take):
 
 def hit(name, velocity, rng=None, recent=None):
     """One hit as (n, 2) float32 at 48 kHz. The stroke lands within 4 ms of the start."""
-    name = ALIASES.get(name, name)
-    if name not in SOUNDS:
-        raise KeyError(f"no drum called {name!r}; choose from {sorted(SOUNDS)}")
     rng = rng or np.random.default_rng()
     recent = _recent if recent is None else recent
     ranked, _ = takes(name)
@@ -121,27 +117,28 @@ def beat(y):
     return float(np.argmax(e > e.max() * 0.16) / SR)
 
 
+@instrument("small_kit", struck=(*SOUNDS, "stomps", "claps_all"))
 def play(events, seconds, seed=0):
-    """{group: (n, 2) float32} for events (time s, name, velocity 0-1). Same seed, same audio."""
+    """A stem for each kind of drum. "stomps" and "claps_all" are a roomful of people."""
     rng = np.random.default_rng(seed)
     recent = defaultdict(lambda: deque(maxlen=2))
     n = int(round(seconds * SR))
     stems = {}
     for name in ("stomps", "claps_all"):  # a roomful of people, in guests.py: a stem each
         if some := [(t, v) for t, k, v in events if k == name]:
-            from . import guests
-            stems[name] = guests.crowd(name, some, seconds, seed)
-    events = sorted((t, ALIASES.get(k, k), v) for t, k, v in events if k not in stems)
+            from . import crowd
+            stems[name] = crowd.crowd(name, some, seconds, seed)
+    events = sorted((t, k, v) for t, k, v in events if k not in stems)
     for i, (when, name, velocity) in enumerate(events):
         y = hit(name, velocity, rng, recent)
         if name in CHOKES:
             later = next((t for t, k, _ in events[i + 1 :] if k in CHOKES and t > when), None)
             if later is not None and (later - when) * SR < len(y):
-                y = tail(y[: int((later - when + 0.03) * SR)].copy(), 0.03)
+                y = fade(y[: int((later - when + 0.03) * SR)].copy(), 0, 0.03)
         stem = stems.setdefault(SOUNDS[name][1], np.zeros((n, 2), "f"))
         add(stem, y, when - (beat(y) if name in SWUNG else 0.0))
     for stem in stems.values():
-        tail(stem, 0.02)
+        fade(stem, 0, 0.02)
     return stems
 
 

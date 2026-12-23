@@ -5,10 +5,11 @@ the time while nothing else does: one stroke every beat and a half, which is abo
 import numpy as np
 
 from soundings import SR
-from soundings.players import railway as shed
-from soundings.players.passing import far, ride
-from soundings.players.railway import Horn, place, tapes
-from soundings.players.tape import bend, chords, edge, mono, passband
+from soundings.world import railway as shed
+from soundings.world.passing import far, ride
+from soundings.world.railway import Horn, place, tapes
+from soundings.sound import passband
+from soundings.instruments.tape import bend, chords, edge, mono
 from soundings.sound import room
 from .band import SIGNAL
 from . import reel

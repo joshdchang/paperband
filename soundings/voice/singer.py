@@ -1,13 +1,13 @@
 """The singer from Gold in the Throat, moved down a fifth. She can still only do vowels. What is new is what she does with them: quick words run together and lean
 on the one that matters, she falls into a note from above the way he does, she flips into her head voice, and when she is singing his phrase the
 line of her voice is the line of his, slowed four times, slides and shake and all."""
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.signal import resample_poly
 
 from .. import SR
-from ..dsp import trim
+from ..sound import trim
 from .mouth import SAID, VOWEL, hums, shuts, start as begins, word as bare
 from .throat import HZ, NEUTRAL, RATE, STEP, blur, hill, ramp
 

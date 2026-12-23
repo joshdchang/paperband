@@ -2,8 +2,8 @@
 import numpy as np
 
 from soundings import SR
-from soundings.band import bassist, drummer, show
-from soundings.players import ensemble
+from soundings.instruments import bassist, drummer, show
+from soundings import ensemble
 
 BEAT = [(b * 1.6 + q * .1, n, v) for b in range(6) for n, way in (("kick", "x.....x...x....."), ("snare", "....x.......x..."), ("hat", "x.x.x.x.x.x.x.x.")) for q, c in enumerate(way) if c == "x" for v in (.7,)]
 

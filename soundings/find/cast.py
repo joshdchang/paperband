@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from .. import SONG, SR
-from ..players.field import whole
+from ..world.field import whole
 
 FOUND = SONG / "found"
 warnings.filterwarnings("ignore")

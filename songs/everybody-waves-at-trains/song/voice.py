@@ -5,9 +5,10 @@ from dataclasses import replace
 import numpy as np
 
 from soundings import SR, ledger
-from soundings.players.tape import passband
+from soundings.sound import passband
 from soundings.voice import choir
-from soundings.sound import bell, comp, db, fx, level, put, room, shelf, trim
+from soundings.measure import level
+from soundings.sound import bell, comp, db, fx, put, room, trim
 from soundings.voice.manner import breathed, mean, quiet_mouth
 from soundings.voice.throat import performance
 from soundings.voice.whistle import sing

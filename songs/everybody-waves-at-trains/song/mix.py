@@ -5,8 +5,8 @@ import numpy as np
 
 from soundings import SR
 from soundings.desk import GONE, Desk  # noqa: F401
-from soundings.players.tape import passband
-from soundings.sound import bell, comp, fx, shelf
+from soundings.sound import passband
+from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 

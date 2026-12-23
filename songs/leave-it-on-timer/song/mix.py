@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 from soundings import SR
-from soundings.dsp import strongest
+from soundings.measure import strongest
 from soundings.rides import Rides, apply, finish, load, tame
 from soundings.sound import band, bell, comp, db, fx, shelf
 from . import SLUG, TITLE

@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 from soundings.desk import Desk
-from soundings.sound import SR, bell, comp, db, fx, shelf
+from soundings.sound import bell, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 

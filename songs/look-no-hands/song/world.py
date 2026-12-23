@@ -3,8 +3,9 @@
 They are where they are because they already agree with the song. The sprinkler ticks eighths at 168 on its own. 
 The train whistles F over F. Each thing is in the street first and in the band later."""
 import numpy as np
-from soundings.players.field import found
-from soundings.sound import SR, band, bell, both, fx, put, room, shelf, silence, trim
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, both, put, room, silence, trim
 from . import bike
 from .score import SCORE as s, TUNE
 

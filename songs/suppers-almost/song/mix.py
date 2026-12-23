@@ -6,7 +6,7 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
 from soundings.desk import GONE, SR, WAY, Desk, power  # noqa: F401
-from soundings.sound import band, bell, comp, fx, shelf
+from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 

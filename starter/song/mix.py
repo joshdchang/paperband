@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from soundings import moves  # noqa: F401
 from soundings.desk import Desk
-from soundings.players.ensemble import DESK as USUAL, KIT
+from soundings.ensemble import DESK as USUAL, KIT
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 

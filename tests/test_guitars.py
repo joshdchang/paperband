@@ -3,8 +3,8 @@ import numpy as np
 from scipy.signal import welch
 
 from soundings import SR
-from soundings.guitar import STANDARD, flattop
-from soundings.players import acoustic, electric
+from soundings.instruments.guitar import STANDARD, flattop
+from soundings.instruments.guitar import acoustic, electric
 from soundings.sound import band
 
 GRIP = (None, 48, 52, 55, 60, 64)

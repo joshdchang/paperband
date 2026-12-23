@@ -1,6 +1,6 @@
 """The listening page: what it says and what it looks like. soundings page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import BOUNCE, CALLS, COMING, FREE, HOW, SCORE as s
+from .score import BOUNCE, CALLS, COMING, SCORE as s
 
 IDEA = ("Every child gets called in on the same two falling notes, and doorbells ring them too. This is the answer. All of it is made from recordings of the things on that street: "
         "the sprinkler sets the speed, a screen door is the drum, a porch light is the bass. The voice is a harmonica shaped into vowels, standing in until you sing it.")

@@ -1,6 +1,6 @@
 """The listening page: what it says and what it looks like. soundings page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import HOW, SCORE as s
+from .score import SCORE as s
 
 IDEA = ("A fast song on an evening train, made entirely of recordings: freight cars for drums, a struck rail, crossing bells, a diesel's horn, boats' steam whistles. "
         "The singer is one of those whistles with the shape of a mouth put on it, a stand-in to sing over. You only hear the song in tune while you're on board.")

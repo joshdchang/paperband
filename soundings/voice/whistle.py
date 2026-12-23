@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import istft, stft
 
 from .. import SR
-from ..players.tape import endless, mono
+from ..instruments.tape import endless, mono
 from .throat import RATE, blur, hill
 
 SOURCES = dict(boat=("haunting", [(52.2, 55.2), (57.6, 60.0), (96.2, 99.6), (100.8, 104.0)], 56.86), english=("english", [(.5, 6.2), (12, 17)], 77.23))

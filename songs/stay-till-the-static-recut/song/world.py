@@ -1,8 +1,8 @@
 """Ten steps in the snow, only the weight of them: the crunch on top was heard as scraping beside the microphone, twice. Joseph Sardin's recording (bigsoundbank.com 2890, CC0) is of single slow steps, so each one can be put down by itself."""
 import numpy as np
 
-from soundings.players.field import found
-from soundings.sound import band, bell, comp, db, fx, put, room, silence, trim
+from soundings.world.field import found
+from soundings.sound import band, bell, comp, fx, put, room, silence, trim
 from .score import SCORE as s, STEPS_AT
 
 FEET = (.361, 1.506, 2.788, 3.994, 5.159, 6.396, 7.538, 8.769, 10.039)

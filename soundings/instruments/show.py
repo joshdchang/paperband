@@ -1,4 +1,4 @@
-"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.band.show FOLDER [harmonium accordion people felt tape synth drums bass harmonica horns together ...] [solo]
+"""The players in guests.py, each in a small band for twenty seconds: python -m soundings.instruments.show FOLDER [harmonium accordion people felt tape synth drums bass harmonica horns together ...] [solo]
 
 Run it before and after changing one of them. solo also writes the instrument by itself. The music is ours and belongs to no song."""
 
@@ -8,9 +8,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ..players import ensemble as p
+from .. import ensemble as p
 from ..score import Score
-from ..sound import SR, band, comp, db, fx, keys, level, limit, room, silence
+from .. import SR, instruments
+from ..measure import level
+from ..sound import band, comp, db, fx, limit, room, silence
 
 # Everything is written in D; a piece says how many frets up it is.
 SHAPE = {"D": "xx0232", "Bm": "x24432", "G": "320033", "A": "x02220", "Em": "022000", "F#m": "244222", "D/F#": "200232", "Gmaj": "320002", "Asus": "x02230"}
@@ -103,7 +105,7 @@ def harmonium():
     rows = [(0, 0, [50, 57, 62], 7.8, 0.6), (0, 0, 66, 5.9, 0.6), (1, 2, 64, 1.9, 0.6), (2, 0, [47, 54, 62], 7.8, 0.62), (2, 0, 66, 3.9, 0.62), (3, 0, 69, 3.9, 0.6), (4, 0, [43, 55, 62], 7.8, 0.72), (4, 0, 71, 5.9, 0.7), (5, 2, 69, 1.9, 0.7),
             (6, 0, [50, 57, 62, 69], 3.9, 0.75), (7, 0, [45, 57, 64], 3.9, 0.8), (7, 0, 69, 1.9, 0.8), (7, 2, 67, 1.9, 0.8),
             (8, 0, [47, 54, 62, 66], 3.9, 0.85), (8, 0, 74, 3.9, 0.85), (9, 0, [43, 55, 62, 67], 3.9, 0.92), (9, 0, 74, 2.4, 0.9), (9, 2.5, 76, 1.4, 0.9), (10, 0, [45, 57, 64, 69], 7.4, 1.0), (10, 0, 74, 3.9, 1), (11, 0, 73, 3.4, 1)]
-    solo = keys("harmonium", notes(s, up, rows), s.N / SR, 2)
+    solo = instruments.play("harmonium", notes(s, up, rows), s.N / SR, 2)
     return s, solo, dict(solo=(solo, -19, 0.12), strum=(strummed(s, up, "D...d.u...u.d.u.|D...d.u...u.d.uu", 4), -21, 0.1), bass=(low(s, up, "0:1.4 1.5:1 2.5:1.4", 4), -22, 0),
                          kit=(beat(s, dict(kick_soft="x.....o.x.......", rim="....o.......o...", shaker="o-o-o-o-o-o-o-o-"), 4), -22, 0.1))
 
@@ -117,7 +119,7 @@ def accordion():
     tune = top + [(b, q, third[m], d, 0.85 * v) for b, q, m, d, v in top]
     left = [(b, q, [m - 12 if m > 64 else m for m in dict(D=[57, 62], Bm=[59, 62], G=[55, 59], A=[57, 61])[c]], 0.35, 0.5) for b, c in enumerate(s.bars) for q in (1, 3)]
     tune += left
-    solo = keys("accordion", notes(s, up, tune), s.N / SR, 5)
+    solo = instruments.play("accordion", notes(s, up, tune), s.N / SR, 5)
     return s, solo, dict(solo=(solo, -20, 0.12), strum=(strummed(s, up, "D.d.d.u.D.d.d.u."), -21.5, 0.08), bass=(low(s, up, "0:1.8 2:1.8"), -21.5, 0),
                          kit=(beat(s, dict(kick="x...x...x...x...", snare_low="....o.......o..-", tambourine="..o...o...o...o."), 2), -20, 0.1))
 
@@ -126,7 +128,7 @@ def crowd():
     s, up = score(152, "D D D D Bm G D A Bm G A A"), 2
     solo = people(s, "x.....o.x.......|x.....o.x...o.o.", "....x.......x...")
     return s, solo, dict(solo=(solo, -22.5, 0.12), strum=(strummed(s, up, "D...d.u.D.u.d.u.|D...d.u...u.d.uu", 2), -19.5, 0.08), bass=(low(s, up, "0:1.4 1.5:0.9 3:0.9", 4), -21, 0),
-                         extra=(picked(s, up, "l.3.2.1.l.3.2.3.", 4), -22, 0.1), reeds=(keys("harmonium", notes(s, up, [(b, 0, c, 3.9, 0.7) for b, c in ((8, [47, 54, 62, 66]), (9, [43, 55, 62, 67]))] + [(10, 0, [45, 57, 61, 69], 7.6, 0.9)]), s.N / SR), -25, 0.1))
+                         extra=(picked(s, up, "l.3.2.1.l.3.2.3.", 4), -22, 0.1), reeds=(instruments.play("harmonium", notes(s, up, [(b, 0, c, 3.9, 0.7) for b, c in ((8, [47, 54, 62, 66]), (9, [43, 55, 62, 67]))] + [(10, 0, [45, 57, 61, 69], 7.6, 0.9)]), s.N / SR), -25, 0.1))
 
 
 def felt():
@@ -138,7 +140,7 @@ def felt():
         rows += [(b, 0, left[c][0], 1.4, 0.5), (b, 2 if b % 2 else 1.5, left[c][1], 1, 0.36)]
         rows += [(b, q, m, 0.9, 0.62 - 0.05 * (i % 2) + 0.08 * (m > 73)) for i, (q, m) in enumerate(way[b])]
         rows += [(b, way[b][0][0], way[b][0][1] - (4 if c in "GD" else 3), 1.2, 0.34)]
-    solo = keys("piano_felt", notes(s, up, rows), s.N / SR, 3)
+    solo = instruments.play("piano_felt", notes(s, up, rows), s.N / SR, 3)
     return s, solo, dict(solo=(solo, -19, 0.12), bass=(low(s, up, "0:2.4 2.5:1.3", 2), -22, 0), kit=(beat(s, dict(kick_soft="x.....o...o.....", rim="........o.......", shaker="o-o-o-o-o-o-o-o-"), 2, 8), -25, 0.1))
 
 
@@ -149,7 +151,7 @@ def tape():
     fl = [(b, float(q), held[b][int(i)] + 12 * (int(i) == 0 and b > 3), 0.95, 0.62 + 0.1 * (q == "0")) for b in range(8) for q, i in (x.split(":") for x in walk.split("|")[b % 2].split())] + [(8, 0, [62, 67, 71], 4, 0.6)]
     fl += [(b, 0, held[b][0], 3.7, 0.45) for b in range(8)]
     st = [(b, 0, [held[b][1], held[b][2] + 12 * 0], 3.95, 0.6) for b in range(4, 8)] + [(8, 0, [55, 62], 4, 0.6)]
-    fl, st = keys("tape_flutes", notes(s, up, fl), s.N / SR, 1), keys("tape_strings", notes(s, up, st), s.N / SR, 2)
+    fl, st = instruments.play("tape_flutes", notes(s, up, fl), s.N / SR, 1), instruments.play("tape_strings", notes(s, up, st), s.N / SR, 2)
     solo = p.side(fl * db(-19 - level(fl)), 0.15) + p.side(st * db(-27 - level(st)), -0.25)
     return s, solo, dict(solo=(solo, -19, 0.16), picks=(picked(s, up, "l.3.2.3.l.2.3.2.|l.2.3.l.3.2.3.2."), -23, 0.1), bass=(low(s, up, "0:1.4 1.5:1 2.5:1.4", 2), -21.5, 0),
                          kit=(beat(s, dict(kick_soft="x.....o.x.......", snare_low="....o.......o...", hat="o.-.o.-.o.-.o.-."), 2, 8), -21, 0.08))
@@ -160,7 +162,7 @@ def synth():
     eighths = [(b, q / 2, ROOT[c] + (12 if ROOT[c] < 30 else 0) + (12 if q in (3, 6) and b % 2 else 0), 0.42 if q % 2 else 0.5, 0.78 if q % 4 == 0 else 0.6) for b, c in enumerate(s.bars[:-1]) for q in range(8)] + [(9, 0, 31, 3.5, 0.8)]
     pads = [(0, 0, [59, 62, 66, 69], 7.8, 0.45), (2, 0, [59, 62, 67, 69], 7.8, 0.55), (4, 0, [57, 62, 66, 69], 7.8, 0.62), (6, 0, [57, 61, 64, 71], 7.8, 0.75), (8, 0, [59, 62, 66, 74], 3.9, 0.85), (9, 0, [59, 62, 67, 74], 4, 0.8)]
     knob = [(0, 0.34), (s.at(4), 0.5), (s.at(7, 3), 0.68), (s.at(8), 0.6), (s.at(10), 0.4)]
-    lo, hi = keys("synth_bass", notes(s, up, eighths), s.N / SR, 1, ), keys("synth_poly", notes(s, up, pads), s.N / SR, 2, filter=knob)
+    lo, hi = instruments.play("synth_bass", notes(s, up, eighths), s.N / SR, 1, ), instruments.play("synth_poly", notes(s, up, pads), s.N / SR, 2, filter=knob)
     solo = lo * db(-19 - level(lo)) + hi * db(-21 - level(hi))
     return s, solo, dict(solo=(solo, -18, 0.1), picks=(picked(s, up, "l.3.2.3.l.2.3.2.|l.2.3.l.3.2.3.2.", 2), -22, 0.1),
                          kit=(beat(s, dict(kick="x...x...x...x...", snare="....x.......x...", hat="o.-.o.-.o.-.o.--"), 2, 9), -20, 0.07))
@@ -174,8 +176,8 @@ def drums(kit="live"):
     tune = [(0, 0, 64, 1.4), (0, 1.5, 67, 0.9), (0, 2.5, 69, 1.4), (1, 0, 69, 0.9), (1, 1, 67, 2.4), (2, 0, 64, 1.4), (2, 1.5, 67, 0.9), (2, 2.5, 64, 1.4), (3, 0, 62, 3)]
     tune = [(b + 4 * j, q, m, d) for j in (0, 1) for b, q, m, d in tune] + [(8, 0, 72, 1.4), (8, 1.5, 69, 1), (8, 2.5, 72, 1.4), (9, 0, 74, 2.4), (9, 2.5, 71, 1.4), (10, 0, 72, 1.4), (10, 1.5, 76, 2.4), (11, 0, 79, 1.4), (11, 1.5, 76, 2.2), (12, 0, 77, 1.4), (12, 1.5, 76, 0.9), (12, 2.5, 72, 1.4), (13, 0, 74, 2.4), (13, 2.5, 71, 1.4), (14, 0, 72, 5)]
     low = [(b, q, ROOT[s.bars[b]], d, v) for b in range(15) for q, d, v in ((0, 1.4, 0.8), (1.5, 0.45, 0.6), (2, 0.9, 0.7), (3.5, 0.4, 0.6))] + [(15, 0, ROOT["D"], 4, 0.8)]
-    parts = dict(kit=(beat(s, rows, kit=kit), -17.5, 0.04), low=(p.both(keys("bass_electric", notes(s, up, low), s.N / SR, 2).mean(1)), -20, 0), strum=(strummed(s, up, "D...d.u.D.u.d.u.|D...d.u...u.d.uu"), -20.5, 0.08),
-                 tune=(keys("piano_upright", notes(s, up, [(b, q, m + 2, d, 0.68) for b, q, m, d in tune]), s.N / SR, 4), -20.5, 0.1))
+    parts = dict(kit=(beat(s, rows, kit=kit), -17.5, 0.04), low=(p.both(instruments.play("bass_electric", notes(s, up, low), s.N / SR, 2).mean(1)), -20, 0), strum=(strummed(s, up, "D...d.u.D.u.d.u.|D...d.u...u.d.uu"), -20.5, 0.08),
+                 tune=(instruments.play("piano_upright", notes(s, up, [(b, q, m + 2, d, 0.68) for b, q, m, d in tune]), s.N / SR, 4), -20.5, 0.1))
     return s, parts["kit"][0], parts
 
 
@@ -192,7 +194,7 @@ def bass(player="fingers"):
     new = dict(player=player, kick=p.feet(s, page(rows), take=2), dirt=.35) if player else dict(smooth=True, sub=.4)
     low = p.bass(s, line, **new)
     pick = [(b, q, m, 1.6, v) for b in range(14) for q, m, v in zip((.5, 1.5, 3), {"Bm": (66, 71, 74), "G": (67, 71, 74), "D": (66, 69, 74), "A": (64, 69, 73)}[s.bars[b]], (.5, .55, .6))] + [(14, 0, [62, 66, 69], 4, .6)]
-    parts = dict(low=(low, -16.5, 0), kit=(beat(s, rows, kit="live", take=2), -19.5, .05), chime=(p.chime(s, sorted(notes(s, up, pick))), -24, .15), hum=(keys("harmonium", notes(s, up, [(b, 0, {"Bm": [59, 66], "G": [59, 67], "D": [57, 66], "A": [57, 64]}[s.bars[b]], 7.9, .5) for b in range(0, 14, 2)]), s.N / SR, 2), -27, .1))
+    parts = dict(low=(low, -16.5, 0), kit=(beat(s, rows, kit="live", take=2), -19.5, .05), chime=(p.chime(s, sorted(notes(s, up, pick))), -24, .15), hum=(instruments.play("harmonium", notes(s, up, [(b, 0, {"Bm": [59, 66], "G": [59, 67], "D": [57, 66], "A": [57, 64]}[s.bars[b]], 7.9, .5) for b in range(0, 14, 2)]), s.N / SR, 2), -27, .1))
     return s, low, parts
 
 
@@ -202,7 +204,7 @@ def harmonica():
     tune = [(0, 1, 74, .9, .7), (0, 2, 71, .5, .6), (0, 2.5, 74, .5, .65), (0, 3, 79, 2.4, .9), (1, 2, 78, .5, .6), (1, 2.5, 76, 1.4, .75), (2, 0, 74, 2.8, .8), (3, 1, 69, .5, .5), (3, 1.5, 71, .5, .55), (3, 2, 74, 1.9, .7),
             (4, 0, 76, .9, .75), (4, 1, 79, 1.9, .9), (4, 3, 76, .9, .7), (5, 0, 74, 1.4, .75), (5, 1.5, 71, 2.3, .7), (6, 0, 69, .9, .6), (6, 1, 71, .5, .6), (6, 1.5, 74, 2.3, .8), (7, 1, 72, .5, .55), (7, 1.5, 71, .5, .55), (7, 2, 69, 1.9, .65),
             (8, 0, [67, 71, 74], .9, .75), (8, 1, [67, 71], .4, .5), (8, 1.5, [71, 74, 79], 1.9, .85), (9, 0, [69, 74], .9, .75), (9, 1, 72, .5, .6), (9, 1.5, 69, 1.4, .7), (9, 3, 71, .9, .7), (10, 0, [67, 71], 5, .75)]
-    solo = keys("harmonica", notes(s, up, tune), s.N / SR, 4)
+    solo = instruments.play("harmonica", notes(s, up, tune), s.N / SR, 4)
     low = p.bass(s, lambda b: [(0, up + 12 + ROOT[s.bars[b]] - 12 * (ROOT[s.bars[b]] > 36), 1.9, .75), (2, up + ROOT[s.bars[b]] + (7 if ROOT[s.bars[b]] < 36 else -5) + 12 * (ROOT[s.bars[b]] < 32), 1.9, .65)] if b < 10 else [(0, 39, 6, .7)] if b == 10 else [], player="fingers", dirt=.2)
     parts = dict(solo=(solo, -19, .16), strum=(strummed(s, up, "D...D.u.D.u.d.u."), -21, .08), low=(low, -21, 0), kit=(beat(s, [(2, 10, dict(KICK="x.......x.x.....", SNARE="....o.......o...", HAT="o.-.o.-.o.-.o.-.")), (10, 11, dict(KICK="x...............", CRASH="o..............."))], kit="live"), -23.5, .08))
     return s, solo, parts
@@ -214,11 +216,11 @@ def horns():
     row = [(0, 2.5, [50, 57, 62], .45, .75), (0, 3, [50, 57, 66], .9, .85), (1, 2.5, [50, 57, 62], .45, .7), (1, 3, [50, 57, 64], .9, .75), (2, 2.5, [50, 59, 62], .45, .75), (2, 3, [50, 59, 67], .9, .85), (3, 2, [47, 55, 62], .9, .7), (3, 3, [48, 57, 64], .9, .8),
            (4, 0, 71, 1.4, .75), (4, 1.5, 69, .5, .7), (4, 2, 66, 1.9, .75), (5, 0, 64, .9, .7), (5, 1, 66, .5, .7), (5, 1.5, 69, 2.4, .85), (6, 0, 71, 1.4, .8), (6, 1.5, 74, .5, .8), (6, 2, 76, 1.4, .95), (6, 3.5, 74, .5, .8), (7, 0, 73, .9, .8), (7, 1, 74, .5, .75), (7, 1.5, 69, 1.9, .8),
            (8, 0, [50, 57, 66], 2.4, .85), (8, 3, [50, 57, 69], .9, .85), (9, 0, [47, 59, 71], 2.4, .95), (9, 3, [47, 59, 67], .9, .8), (10, 0, [50, 57, 66], .45, .95), (10, 1, [50, 57, 66], .45, .95), (10, 2, [50, 62, 69], 4, .9)]
-    solo = keys("horns", notes(s, up, row), s.N / SR, 4)
+    solo = instruments.play("horns", notes(s, up, row), s.N / SR, 4)
     rows = [(0, 10, dict(KICK="x.....x.x.......", SNARE="....x.......x...", HAT="o.-.o.-.o.-.o.-.")), (10, 11, dict(KICK="x...x...x.......", SNARE="x...x...........", CRASH="........x.......")), (7, 8, dict(SNARE="..........x.xxxx"))]
     way = lambda b: [(0, ROOT[s.bars[b]], 1.4, .8), (1.5, ROOT[s.bars[b]], .45, .6), (2, ROOT[s.bars[b]] + 7, .9, .7), (3, ROOT[s.bars[b]] + 5, .9, .65)] if b < 10 else [(0, 38, .45, .85), (1, 38, .45, .85), (2, 38, 5, .85)] if b == 10 else []
     parts = dict(solo=(solo, -19.5, .14), low=(p.bass(s, way, player="fingers", kick=p.feet(s, page(rows))), -20, 0), kit=(beat(s, rows, kit="live"), -20, .06), strum=(strummed(s, up, "D...d.u...u.d.u."), -23, .08),
-                 keys_=(keys("piano_upright", notes(s, up, [(b, q, [62, 66, 69] if s.bars[b] == "D" else [62, 67, 71] if s.bars[b] == "G" else [62, 66, 71] if s.bars[b] == "Bm" else [61, 64, 69], .9, .55) for b in range(10) for q in (0, 1, 2, 3)]), s.N / SR, 2), -25, .1))
+                 keys_=(instruments.play("piano_upright", notes(s, up, [(b, q, [62, 66, 69] if s.bars[b] == "D" else [62, 67, 71] if s.bars[b] == "G" else [62, 66, 71] if s.bars[b] == "Bm" else [61, 64, 69], .9, .55) for b in range(10) for q in (0, 1, 2, 3)]), s.N / SR, 2), -25, .1))
     return s, solo, parts
 
 
@@ -227,7 +229,7 @@ def together():
     The tune is held back: a mouth organ tries its first four notes in the verse, everybody has it only at bar 16. One line asks and the horns answer in the hole it leaves."""
     s, up = score(148, "Bm G D A Bm G D A Bm G D A Em Em A A G D A Bm G D Em A Bm Bm G A G D A Bm G D Em A D D", tail=3.5), 0
     T = s.N / SR
-    lines = lambda name, rows, seed, **k: keys(name, notes(s, up, rows), T, seed, **k)
+    lines = lambda name, rows, seed, **k: instruments.play(name, notes(s, up, rows), T, seed, **k)
     left = dict(Bm=(47, 54), G=(43, 50), D=(50, 57), A=(45, 52), Em=(40, 47))
     air = {"Bm": [54, 59, 62], "G": [55, 59, 62], "D": [57, 62, 66], "A": [57, 61, 64], "Em": [55, 59, 64]}
     hook = [(0, 0, 71, .7), (0, .75, 74, .7), (0, 1.5, 78, .95), (0, 2.5, 76, 1.4), (1, 0, 74, 1.7), (2, 0, 73, .7), (2, .75, 74, .7), (2, 1.5, 76, .95), (2, 2.5, 73, 1.4), (3, 0, 71, 1.7),

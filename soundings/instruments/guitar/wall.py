@@ -5,8 +5,9 @@ from functools import lru_cache
 import numpy as np
 import soundfile as sf
 
-from .. import BANKS, ledger
-from ..sound import SR, band, bell, comp, fx, put, room, shelf, trim
+from ... import BANKS, ledger
+from ... import SR
+from ...sound import band, bell, comp, fx, put, room, shelf, trim
 
 
 @lru_cache(None)

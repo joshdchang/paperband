@@ -7,8 +7,9 @@ import numpy as np
 import pyloudnorm
 import soundfile as sf
 
-from soundings.dsp import SR, band, db, limit, room, trim
-from soundings.desk import GONE, STEP, Desk
+from soundings import SR
+from soundings.sound import band, db, limit, room, trim
+from soundings.desk import Desk
 from soundings.sound import bell, comp, fx, shelf
 from . import SLUG, TITLE
 from .cut import TRACKS

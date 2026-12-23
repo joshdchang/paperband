@@ -1,12 +1,12 @@
 """The pool, after closing. Everything here is a recording of the thing itself, and nearly everything has a job in the band:
 rungs are the bells, the board is the last fill, the splash is the crash cymbal, the sprinkler is the hi-hat, hands on water are the snare's shadow."""
 import numpy as np
-from scipy.signal import butter, sosfilt
 
 from soundings import ledger
-from soundings.players import whales as W
-from soundings.players.field import found
-from soundings.sound import SR, band, bell, comp, db, fx, put, room, shelf, silence, trim
+from soundings.world import whales as W
+from soundings.world.field import found
+from soundings import SR
+from soundings.sound import band, bell, fx, put, room, shelf, silence, trim
 from .score import SCORE
 
 s = SCORE

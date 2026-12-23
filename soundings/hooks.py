@@ -15,7 +15,7 @@ import soundfile as sf
 
 from . import BUILD, SR
 from .desk import Desk
-from .players import ensemble as p
+from . import ensemble as p
 from .sheet import Sheet
 from .voice import close
 from .voice.gesture import Gestures

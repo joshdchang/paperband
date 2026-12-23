@@ -1,5 +1,5 @@
 """She comes in with a guitar being hit as fast as it will go and nothing else. The door opens and everybody is there."""
-from soundings.players import ensemble as p
+from soundings import ensemble as p
 from .score import SCORE as s
 S = s.S
 SHAPE = {"Em": "022033", "C": "x32033", "G": "320033", "D": "xx0233"}

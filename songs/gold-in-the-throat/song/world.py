@@ -8,8 +8,8 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import istft, resample_poly, stft
 
 from soundings import SR
-from soundings.band import keys
-from soundings.players.field import path
+from soundings import instruments
+from soundings.world.field import path
 from soundings.rides import warp
 from soundings.sound import band, bell, fx, put, room, shelf, trim
 from .score import SCORE
@@ -185,7 +185,7 @@ def old():
     rows = low(4, (38, 45, 54, 57, 62), .46) + up(half(5, 3, .5), .6) + low(8, (47, 54, 57, 62), .5) + up(half(9.5, 5, .6), .6) + low(12, (43, 50, 59, 62), .52)
     o, w = S("out", 5) * 4, S("p2", 5) * 4  # the second time she asks for quiet, it is the piano that answers
     rows += up(half(w + .5, 5, .5), .5) + up(half(o + .5, 5, .42), .5) + low(o + 3, (45, 52, 61, 64), .32, 8)
-    y = keys.play("piano_upright", rows, N / SR, seed=5)
+    y = instruments.play("piano_upright", rows, N / SR, seed=5)
     y = warp(np.asarray(y, "f"), .7, 9)
     y = fx(band(y, 60, 5600), bell(320, -2), bell(1400, 2, .8))
     return y + .5 * room(band(y, 200, 4200), 2.4, 1.2, 3800)

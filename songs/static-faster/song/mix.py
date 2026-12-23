@@ -1,9 +1,8 @@
 """Levels, section by section, in dB against the singer. soundings mix [final]"""
-import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from soundings.desk import Desk
-from soundings.sound import bell, comp, fx, shelf
+from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, STOPS
 

@@ -5,7 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt
 from soundings import BUILD, SR
-from soundings.sound import band, bell, comp, db, fx, level, limit, put, room, shelf, trim
+from soundings.measure import level
+from soundings.sound import band, bell, comp, db, fx, limit, put, room, shelf, trim
 from . import SLUG, TITLE
 from .band import STOP
 from .score import SCORE as s

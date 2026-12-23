@@ -1,11 +1,12 @@
 """The band. Alt pop: it drives in straight eighths and leaves the strings ringing. One function per player."""
 import numpy as np
-from soundings import ledger
-from soundings.players import drums, electric
-from soundings.voice import choir
-from soundings.players.acoustic import glide, picked
-from soundings.sound import SR, band, bell, both, comp, fx, keys, put, room, shelf, silence, soft_kit
-from .score import CHORDS, HOOK, SCORE as s, TUNE
+from soundings.instruments import big_kit
+from soundings.instruments.guitar import electric
+from soundings.instruments.guitar.acoustic import glide, picked
+from soundings import SR, instruments
+from soundings.sound import band, bell, both, comp, fx, put, silence
+from soundings.instruments import small_kit
+from .score import CHORDS, HOOK, SCORE as s
 
 N = s.N
 SEC = N / SR
@@ -113,7 +114,7 @@ def kit():
                 hit(bar, beat + h, "snare", .2 + 1.1 * (u - .75))
     hit(s.S("end"), 0, "crash", .85)
     hit(s.S("end"), 0, "kick", .9)
-    a, c = drums.play(ev, SEC, seed=4, length=dict(kick=.19, snare=.2)), soft_kit.play(soft, SEC, seed=9)
+    a, c = big_kit.play(ev, SEC, seed=4, length=dict(kick=.19, snare=.2)), small_kit.play(soft, SEC, seed=9)
     z = silence(N)
     get = lambda d, *k: sum((np.asarray(d[q], "f") if np.ndim(d[q]) == 2 else both(d[q]) for q in k if q in d), z)
     fit = lambda y: np.pad(y, ((0, max(0, N - len(y))), (0, 0)))[:N]
@@ -261,7 +262,7 @@ def house():
         rows += [(s.at(h + i, 0) + .014 * n, m, 3.8 * slow, .34 if n else .4) for n, m in enumerate([low, *mid[1:3]])] + [(s.at(h + i, 2) + .01 * n, m, 1.9 * slow, .26) for n, m in enumerate(mid[1:3])]
     # somebody far off calling two notes, after "nobody's calling me in"
     rows += [(s.at(h + 3, 2.25), 74, .85 * slow, .42), (s.at(h + 3, 3), 71, 1.6 * slow, .36)]
-    return np.asarray(keys("piano_upright", rows, SEC, seed=5, who="house"), "f")
+    return np.asarray(instruments.play("piano_upright", rows, SEC, seed=5, who="house"), "f")
 
 
 def blocks():
@@ -280,7 +281,7 @@ def blocks():
         bar, beat = r + q // 2, q % 2
         low, mid = s.chord(bar)
         rows += [(s.at(bar, beat) + .004 * n, m, s.long(bar, beat, .85), .34 + .4 * q / 31) for n, m in enumerate(mid[:3])]
-    return np.asarray(keys("piano_soft", rows, SEC, seed=6, who="blocks"), "f")
+    return np.asarray(instruments.play("piano_soft", rows, SEC, seed=6, who="blocks"), "f")
 
 
 def floor():
@@ -300,7 +301,7 @@ def floor():
                     rows.append((s.at(b), m, d * 1.02, .5))
             b += n
     rows += [(s.at(s.S("end")), m, 4.5, .5) for m in (48, 55, 62, 67)]
-    return np.asarray(keys("pad", rows, SEC, seed=2, who="floor"), "f")
+    return np.asarray(instruments.play("pad", rows, SEC, seed=2, who="floor"), "f")
 
 
 PLAYERS = dict(kit=kit, bass=bass, pluck=pluck, ringr=ringr, pick=pick, spark=spark, swell=swell, house=house, blocks=blocks, floor=floor)

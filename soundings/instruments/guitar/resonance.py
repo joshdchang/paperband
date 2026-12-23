@@ -12,9 +12,11 @@ from dataclasses import replace
 import numpy as np
 from scipy import signal
 
-from ..sound import SR, add1, band, bell, comp, db, edge_env, filtered_noise, fx, hz, level, modes, put, room, shelf, trim
+from ... import SR, engine
+from ...measure import level
+from ...sound import add, band, bell, comp, db, fade, filtered_noise, fx, hz, modes, put, room, shelf, trim
 from . import steel
-from .wire import STEP, fn, pulse
+from .wire import STEP, pulse
 
 
 def balance(score):
@@ -39,9 +41,7 @@ def balance(score):
 def wire(drive, ctl, s):
     out = np.zeros_like(drive)
     dispersion = (-0.765, -0.724, -0.667, -0.576, -0.47, -0.382)[s]
-    err = fn()(drive.ctypes.data, out.ctypes.data, len(drive), ctl.ctypes.data, len(ctl), STEP, dispersion, 0)
-    if err:
-        raise ValueError(("guitar string", s, err))
+    engine.call("snd_wire", drive, out, len(drive), ctl, len(ctl), STEP, dispersion, 0)
     return out
 
 
@@ -83,7 +83,7 @@ def loop(events, grips, tuning, n, s, rng):
             loss[j : pos(e.stop)] += 54
         point = (0.171 if e.down else 0.151) + 0.018 * np.sin(e.start * 3.2) + rng.normal(0, 0.009)
         attack = pulse(SR / hz(e.note), point * 2 ** ((e.note - tuning[s]) / 12), v, rng, s, not e.down, False)
-        add1(drive, e.start - 0.00046, attack, 0.023)
+        add(drive, e.start - 0.00046, attack, 0.023)
     freq = hz(pitch)
     diff = 0.053 * (174 / freq) ** 0.64 * (1 - 0.045 * s)
     ctl = np.ascontiguousarray(np.column_stack([SR / freq, np.exp(-loss / freq), diff, np.zeros(rows)]), "f")
@@ -125,10 +125,10 @@ def render(score, grips, lifts, tuning, n, seed, *, round_pick=False, finger_pad
             ]:
                 body_hit += weight * np.cos(2 * np.pi * t * freq + hand.uniform(-2, 2)) * np.exp(-t * rate)
             amp = 0.055 * e.force**0.8 * (1 if e.down else 0.55)
-            add1(air, e.start - 0.004, body_hit * np.minimum(t / 0.003, 1), amp)
+            add(air, e.start - 0.004, body_hit * np.minimum(t / 0.003, 1), amp)
             if not finger_pad:
                 hiss = steel.brush(e, hand)
-                add1(air, e.start - len(hiss) / SR * 0.51, hiss, friction * 0.0028 * min(1.0, e.force / 0.53) ** 0.45)
+                add(air, e.start - len(hiss) / SR * 0.51, hiss, friction * 0.0028 * min(1.0, e.force / 0.53) ** 0.45)
         last = e.start
         # The pick rotates through a sweep. Its angle, shared across
         # courses, changes the high modes much more than the low ones.
@@ -148,19 +148,19 @@ def render(score, grips, lifts, tuning, n, seed, *, round_pick=False, finger_pad
             pick_comb = np.sin(np.pi * point * k)
             amp = 0.019 * e.force * pick_comb / k**0.94
             amp *= np.interp(f, [150, 500, 1400, 3200, 7900, 11800], [0.05, 0.39, 0.67, 1, 0.74, 0.15])
-            fade = 1.85 + 0.00071 * f + 16 * e.mute
-            played = np.c_[f * 0.9992, amp, fade, -np.pi * k * point + rake.uniform(-0.5, 0.5, len(k))]
+            dies = 1.85 + 0.00071 * f + 16 * e.mute
+            played = np.c_[f * 0.9992, amp, dies, -np.pi * k * point + rake.uniform(-0.5, 0.5, len(k))]
             edge = modes(len(tone), played)
-            tone += edge_env(edge, 0.012, e.release) * (0.57 if round_pick else 1.0)
+            tone += fade(edge, 0.012, e.release) * (0.57 if round_pick else 1.0)
         bright = band(tone, 1150, 12300, 1)
         if finger_pad:
             tone += bright * (db(np.clip(1.9 * tilt - 1.8, -5, 1)) - 1)
             tone *= 1.0 - 0.71 * np.exp(-t / 0.006)
         else:
             tone += bright * (db(np.clip(3.3 * tilt, -6, 4)) - 1)
-        add1(top[e.string], e.start, tone)
+        add(top[e.string], e.start, tone)
         if not finger_pad:
-            add1(air, e.start - 0.007, steel.contact(e, pick), click * 0.9 * min(1.0, e.force / 0.42) ** 0.26)
+            add(air, e.start - 0.007, steel.contact(e, pick), click * 0.9 * min(1.0, e.force / 0.42) ** 0.26)
     shifts = np.zeros(n, "f")
     starts = np.sort([e.start for e in events])
     for change in lifts:
@@ -180,9 +180,9 @@ def render(score, grips, lifts, tuning, n, seed, *, round_pick=False, finger_pad
                 2 * np.pi / SR * (590 + 1180 * np.sin(z * np.pi) ** 0.8) * (1 + rake.normal(0, 0.091, len(z)))
             )
             wire_rub = np.sin(sweep) + 0.37 * np.sin(2 * sweep) + 0.7 * filtered_noise(rake, len(z), 700, 3950)
-            add1(shifts, t - 0.016, wire_rub * np.sin(np.pi * z) ** 2, 0.0019 * min(1.6, movement) * press)
+            add(shifts, t - 0.016, wire_rub * np.sin(np.pi * z) ** 2, 0.0019 * min(1.6, movement) * press)
             knock = filtered_noise(rake, len(z), 83, 319) * np.sin(np.pi * z) ** 1.6
-            add1(shifts, t - 0.021, knock, 0.008 * press)
+            add(shifts, t - 0.021, knock, 0.008 * press)
     air += 0.44 * shifts
     for s in range(6):
         travelling, ctl = loop([e for e in events if e.string == s], grips, tuning, n, s, hand)

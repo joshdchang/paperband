@@ -4,7 +4,8 @@ from dataclasses import replace
 import numpy as np
 
 from .. import ledger
-from ..sound import band, bell, comp, db, fx, level, put, shelf, trim
+from ..measure import level
+from ..sound import band, bell, comp, db, fx, put, trim
 from . import hum, singer
 from .throat import RATE, blur
 

@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import resample_poly
 
 from .. import SR
-from ..dsp import trim
+from ..sound import trim
 from .mouth import SAID, VOWEL, hums, shuts, start, word
 
 RATE, HZ = 400, 24000

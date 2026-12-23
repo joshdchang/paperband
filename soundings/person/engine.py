@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .. import BUILD, ROOT, SR, VOICES, ledger
+from .. import BUILD, SR, VOICES, ledger
 from . import Example, Singer, as_written, words
 
 MAC = sys.platform == "darwin"
@@ -449,7 +449,7 @@ def apart(sung):
 
 def loudness(y):
     """How loud he is while he is singing, in the mixer's own measure."""
-    from ..sound import level
+    from ..measure import level
     if len(y) < SR // 2:
         y = np.pad(y, (0, SR // 2 - len(y)))
     return level(np.stack([y, y], 1).astype("f"))

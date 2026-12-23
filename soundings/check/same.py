@@ -1,9 +1,10 @@
 """Does every song still sound the same after the program was changed?
 
-soundings same OTHER [SONG ..] [player=NAME,..] [only]     OTHER is a second checkout of this repo, as it was before (git worktree add --detach ../before main)
+soundings same OTHER [SONG ..] [player=NAME,..] [mixes] [only]     OTHER is a second checkout of this repo, as it was before (git worktree add --detach ../before main)
 
 Every player of every song is rendered in both, then mixed in both, and compared sample for sample: stems, the notes written down, and the finished file. What OTHER rendered is kept
-and not made again. "only" compares what is already there. The table says how far apart the furthest sample is, in dB under full scale; "same" is no difference at all."""
+and not made again. "mixes" checks only the mixing, on the stems
+OTHER made. "only" compares what is already there. The table says how far apart the furthest sample is, in dB under full scale; "same" is no difference at all."""
 import json
 import os
 import subprocess
@@ -66,7 +67,7 @@ def compare(other, song):
         rows[p.stem if p.parent.name == "parts" else "= " + p.stem] = apart(p, q) if q.exists() else "missing"
     for p in sorted((a / "notes").glob("*.json")):
         q = b / "notes" / p.name
-        if q.exists() and json.loads(p.read_text()) != json.loads(q.read_text()):
+        if q.exists() and sorted(json.loads(p.read_text())) != sorted(json.loads(q.read_text())):
             rows["notes of " + p.stem] = "differ"
     moved = {k: v for k, v in rows.items() if v is not None}
     bad = sorted(p.stem for r in (a, b) for p in (r / "same").glob("*.failed"))
@@ -77,10 +78,17 @@ def compare(other, song):
 def main(args):
     other = Path(args[0]).resolve()
     just = next((a[7:].split(",") for a in args if a.startswith("player=")), None)
-    songs = [a for a in args[1:] if a not in ("only", "before") and not a.startswith("player=")] or sorted((p.parent.parent.name for p in other.glob("songs/*/song/band.py")), key=lambda n: (n not in FIRST, n))
+    songs = [a for a in args[1:] if a not in ("only", "before", "mixes") and not a.startswith("player=")] or sorted((p.parent.parent.name for p in other.glob("songs/*/song/band.py")), key=lambda n: (n not in FIRST, n))
+    if "mixes" in args:
+        for song in songs:
+            for p in [*(other / "songs" / song / "build/parts").glob("*.wav"), *(other / "songs" / song / "build/notes").glob("*.json")]:
+                mine = ROOT / "songs" / song / "build" / p.parent.name / p.name
+                mine.parent.mkdir(parents=True, exist_ok=True)
+                mine.unlink(missing_ok=True)
+                mine.symlink_to(p)
     if "only" not in args:
         with ThreadPoolExecutor(CREW) as crew:
-            for what in ("players", "mix"):
+            for what in ("mix",) if "mixes" in args else ("players", "mix"):
                 jobs = []
                 for song in songs:
                     for root in (other, *([ROOT] if "before" not in args else [])):

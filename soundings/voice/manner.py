@@ -10,7 +10,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 
 from .. import SR
-from ..players.tape import mono, passband
+from ..sound import passband
+from ..instruments.tape import mono
 from .throat import RATE, ramp
 
 

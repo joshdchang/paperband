@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from .. import SR
-from ..players.field import whole
+from ..world.field import whole
 for q in sys.argv[1:]:
     name, a, b = q.split(":")
     x = whole(name)[int(float(a) * SR): int(float(b) * SR)].mean(1)

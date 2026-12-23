@@ -14,7 +14,6 @@ kind: "pop" is the big one, wide, bright, plate and echoes. "folk" is a man at e
 full: 0 is a verse, dry and close, nobody else there; 1 is a chorus with everything open. In between, the layers and the plate come in by degrees.
 
 What each step is for, and what was measured on the records he loves, is in person.md under "Takes and finish"."""
-import sys
 from pathlib import Path
 
 import numpy as np

@@ -11,7 +11,8 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import butter, resample_poly, sosfilt
 
 from .. import SR
-from ..sound import band, bell, comp, db, fx, level, put, room, shelf, trim
+from ..measure import level
+from ..sound import band, bell, comp, db, fx, put, room, shelf, trim
 
 RATE = 400
 HZ = 16000

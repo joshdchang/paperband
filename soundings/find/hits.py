@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 from .. import SR
-from ..players.field import whole
+from ..world.field import whole
 
 STEP = 96  # 2 ms
 

@@ -14,9 +14,9 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 from .. import SR, ledger
-from ..find.cast import moments, pitch
+from ..find.cast import pitch
 from ..sound import db, render_voice, trim
-from .field import whole
+from ..world.field import whole
 
 HZ = lambda m: 440 * 2 ** ((np.asarray(m, "d") - 69) / 12)
 

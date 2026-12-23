@@ -1,4 +1,4 @@
-"""A trumpet, a horn and a trombone in one small room: keys.play("horns", notes, seconds). A chord is shared out between them; a single line is played by two.
+"""A trumpet, a horn and a trombone in one small room: instruments.play("horns", notes, seconds). A chord is shared out between them; a single line is played by two.
 
 Joining one recording a note never sounded like breath, and a horn built from its overtones was as smooth as an organ (3 out of 10, both). So each player here takes one recording (VSCO 2 Community
 Edition, CC0) for as long as the breath lasts, and the lips move it: the notes of a phrase are bends of one real held note, with its grain and its wobble going on underneath. What the lips, the tongue
@@ -6,9 +6,12 @@ and the slide do was measured on CC0 recordings of a trombonist: a note is enter
 of a second and then drops three semitones while it dies."""
 import numpy as np
 
-from ..dsp import room
-from .bank import SR, add, db, highpass, index, lowpass, tail
-from .guests import STEP, bent, chords, held, smooth, wander
+from ..sound import room
+from .. import SR
+from ..recordings import index
+from ..sound import add, db, fade, highpass, lowpass
+from . import instrument
+from .playing import STEP, bent, chords, held, smooth, wander
 
 SEATS = dict(trombone=(34, 65, -.3), horn=(39, 74, .02), trumpet=(54, 86, .32))
 SLIDE = dict(trombone=.055, horn=.03, trumpet=.018)  # seconds from one note to the next without a tongue
@@ -90,13 +93,14 @@ def player(part, line, seconds, rng, fall=.3):
         bright = smooth(np.clip(.12 + 1.05 * slow[at], 0, 1.25), len(y))[:, 0]
         dark = lowpass(y, 1000, 1)
         y = dark + (y - dark) * bright
-        add(out, tail(bent(np.stack([y, y], 1), 100 * (pitch[at] - middle), level[at]), .01)[:, 0], start - lead)
+        add(out, fade(bent(np.stack([y, y], 1), 100 * (pitch[at] - middle), level[at]), 0, .01)[:, 0], start - lead)
     n = int(seconds * SR)
     x = np.arange(n) / STEP
     puff = lowpass(highpass(rng.normal(0, 1, n).astype("f"), 700), 5200, 1)
     return out[:n] + (puff * np.interp(x, np.arange(m), (noise * .7 + air) * air * db(-45))).astype("f")
 
 
+@instrument("horns", 34, 86)
 def play(notes, seconds, seed=0, fall=.3):
     rng, out = np.random.default_rng(seed), np.zeros((int(seconds * SR), 2), "f")
     lines = {k: [] for k in SEATS}
@@ -120,4 +124,4 @@ def play(notes, seconds, seed=0, fall=.3):
             line = [(a[0], a[1], min(a[2], b[0] - a[0]), a[3]) for a, b in zip(line, line[1:] + [(1e9,)])]
             y, pan = player(part, line, seconds, rng, fall), SEATS[part][2]
             out += y[:, None] * np.sqrt([1 - pan, 1 + pan]).astype("f") * np.float32(dict(trombone=.9, horn=.8, trumpet=.8)[part])
-    return tail(out + .3 * room(out, .8, .6, 4200))
+    return fade(out + .3 * room(out, .8, .6, 4200), 0, .02)

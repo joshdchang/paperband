@@ -14,8 +14,11 @@ from functools import lru_cache
 
 import numpy as np
 
-from .bank import SR, add, db, highpass, index, lowpass, read
-from .guests import STEP, bent, wander
+from .. import SR
+from ..recordings import index, read
+from ..sound import add, db, highpass, lowpass
+from . import instrument
+from .playing import STEP, bent, wander
 
 OPEN = (28, 33, 38, 43)
 GRAIN = -10  # dB: with this the top of the note stands to the bottom as it does on a CC0 recording of a bassist playing alone
@@ -73,7 +76,7 @@ def fingered(row, speed, seconds):
 
 
 def picked(midi, v, take, seconds):
-    from ..players.electric import note
+    from .guitar.electric import note
     y = note("bass", midi, "ff" if v > .8 else "f" if v > .42 else "p", take, seconds)
     return y * .7, 0.
 
@@ -128,6 +131,7 @@ def voice(n, rng, touch, after, used):
     return out, pre
 
 
+@instrument("bass_played", 26, 72)
 def play(notes, seconds, seed=0, touch="fingers", kick=(), slides=.12, ghosts=.3, lock=.7):
     """The string as the pickup hears it, (n,). kick: the seconds the foot comes down (ensemble.feet). slides, ghosts: how much this player does of each. lock: how closely the foot is followed."""
     rng, n = np.random.default_rng(seed), round(seconds * SR)

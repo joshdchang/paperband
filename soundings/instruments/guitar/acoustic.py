@@ -21,11 +21,13 @@ import numpy as np
 import soundfile as sf
 from scipy.interpolate import PchipInterpolator
 
-from .. import BANKS, ledger
+from ... import BANKS, ledger
 from ..guitar import STANDARD, Pluck, flattop, resonance
 from ..guitar.flattop import Touch
 from ..guitar.hand import Hand, Planned, force
-from ..sound import SR, band, bell, both, comp, db, fx, level, put, render_voice, room, shelf, trim
+from ... import SR
+from ...measure import level
+from ...sound import band, bell, both, comp, db, fx, put, render_voice, room, shelf, trim
 
 
 @lru_cache(None)

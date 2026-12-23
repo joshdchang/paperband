@@ -8,10 +8,11 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from .. import BANKS, ledger
-from ..sound import SR, band, bell, both, comp, db, fx, keys, put, room, shelf, silence, soft_kit, trim
-from ..band import bassist, drummer
-from . import acoustic, drums as big_kit, electric
+from . import BANKS, ledger
+from . import SR, instruments
+from .sound import band, bell, both, comp, db, fx, put, room, shelf, silence, trim
+from .instruments import bassist, big_kit, drummer, small_kit
+from .instruments.guitar import acoustic, electric
 
 
 def secs(s):
@@ -110,7 +111,7 @@ def bass(s, play, seed=8, dirt=.3, sub=0.0, smooth=False, player=None, **hand):
         y = y + (sub * under(s, st) if sub else 0)
         return both(y.astype("f"))
     if smooth:
-        di = keys("bass_electric", [(t, p[0], d, min(1, v)) for t, p, v, d, *_ in st], secs(s), seed=seed, who="bass").mean(1)[: s.N]
+        di = instruments.play("bass_electric", [(t, p[0], d, min(1, v)) for t, p, v, d, *_ in st], secs(s), seed=seed, who="bass").mean(1)[: s.N]
         low, top = band(di, 32, 5000, 2), 0
     else:
         di = electric.strings(st, s.N, seed, "bass", "f", 1.0, who="bass")
@@ -173,7 +174,7 @@ def bowed(s, row, name="vc", low=75, high=4800, wet=.55, lift=1.0, grow=None):
 
 def vibes(s, row, seed=2, high=5200):
     """A soft vibraphone: [(bar, beat, midi, 0-1)]"""
-    y = band(keys("vibraphone", [(s.at(b, q), p, 1.8, f) for b, q, p, f in row], secs(s), seed=seed, who="vibes"), 230, high)
+    y = band(instruments.play("vibraphone", [(s.at(b, q), p, 1.8, f) for b, q, p, f in row], secs(s), seed=seed, who="vibes"), 230, high)
     return y + .7 * room(y, 2.2, 1.1, 5400)
 
 
@@ -181,12 +182,12 @@ def piano(s, row, seed=1, name="piano_soft"):
     """[(bar, beat, midi, beats, 0-1)]"""
     rng = np.random.default_rng(seed)
     n = [(s.at(b, q) + rng.normal(0, .003), p, s.long(b, q, d), v * rng.uniform(.94, 1.05)) for b, q, p, d, v in row]
-    return fx(keys(name, n, secs(s), seed=seed, who="piano"), bell(300, -3), bell(2600, 2.5), shelf(6000, 1.5))
+    return fx(instruments.play(name, n, secs(s), seed=seed, who="piano"), bell(300, -3), bell(2600, 2.5), shelf(6000, 1.5))
 
 
 def strings(s, row, seed=3):
     """A section of them, held: [(bar, beat, midi, beats, 0-1)]"""
-    return fx(keys("strings", [(s.at(b, q), p, s.long(b, q, d), v) for b, q, p, d, v in row], secs(s), seed=seed, who="strings"), bell(300, -2))
+    return fx(instruments.play("strings", [(s.at(b, q), p, s.long(b, q, d), v) for b, q, p, d, v in row], secs(s), seed=seed, who="strings"), bell(300, -2))
 
 
 # drums
@@ -206,8 +207,8 @@ def drums(s, play, seed=5, length=None, kit="big", **drummer):
     kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, note, tone, long and room."""
     ev, small = asked(s, play, seed)
     if kit == "live":
-        return one_drummer(s, ev, soft_kit.play(small, secs(s), seed=31), seed, **drummer)
-    big, little = big_kit.play(ev, secs(s), seed, length or {}), soft_kit.play(small, secs(s), seed=31)
+        return one_drummer(s, ev, small_kit.play(small, secs(s), seed=31), seed, **drummer)
+    big, little = big_kit.play(ev, secs(s), seed, length or {}), small_kit.play(small, secs(s), seed=31)
 
     def z(got, k):
         return got[k][: s.N] if k in got else silence(s.N)

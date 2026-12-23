@@ -2,9 +2,12 @@
 import numpy as np
 
 from soundings import SR
-from soundings.band import keys, kit
-from soundings.players import acoustic, clicks, oscillator
-from soundings.players.wall import tired
+from soundings import instruments
+from soundings.instruments import small_kit
+from soundings.instruments import oscillator
+from soundings.instruments.guitar import acoustic
+from soundings.world import clicks
+from soundings.instruments.guitar.wall import tired
 from soundings.sound import band, bell, comp, db, fx, put, room, shelf
 from .score import BARS, CHORD, RIFF, RIFF4, SCORE, SLAM, SOAR
 
@@ -229,7 +232,7 @@ def room_players():
             for beat, note, d in RIFF[k % 4] if sec == "post" else RIFF4[k]:
                 g.append((at(S(sec, k), beat), note + 12, d * U, .3))
     sec = N / SR
-    return dict(piano=keys.play("piano_soft", p, sec, seed=3), strings=keys.play("strings", s, sec, seed=4), pad=keys.play("pad", pad, sec, seed=6), bells=keys.play("glockenspiel", g, sec, seed=8))
+    return dict(piano=instruments.play("piano_soft", p, sec, seed=3), strings=instruments.play("strings", s, sec, seed=4), pad=instruments.play("pad", pad, sec, seed=6), bells=instruments.play("glockenspiel", g, sec, seed=8))
 
 
 def broad():
@@ -244,7 +247,7 @@ def broad():
             for n in (low + 12, low + 24 if low < 36 else low + 12, *mid[:3], mid[1] + 12):
                 rows.append((at(S(sec, k)) - .06, n, 4.05 * U + .1, force))
     rows = sorted(set(rows))
-    left, right = (keys.play("strings", rows, N / SR, seed=s).mean(1) for s in (71, 172))
+    left, right = (instruments.play("strings", rows, N / SR, seed=s).mean(1) for s in (71, 172))
     d = round(.013 * SR)
     right = np.concatenate([np.zeros(d, "f"), right[:-d]])
     return fx(band(np.stack([left + .12 * right, right + .12 * left], 1), 110, 7500), bell(480, -1.5), comp(-24, 2, 30, 200))
@@ -321,7 +324,7 @@ def bass_finger():
             r += 12 if r < 33 else 0
             for q, d, v in [(j / 2, .46, .7 if j % 2 == 0 else .52) for j in range(8)] if name in ("c3", "c4") else [(j, .8, .62) for j in range(4)] if name == "post" else [(0, 1.7, .62), (1.75, .7, .5), (2.5, 1.45, .58)]:
                 rows.append((at(S(name, k), q, True) + .004, r, d * U, v))
-    return fx(keys.play("bass_electric", rows, N / SR, seed=2), bell(220, -2), bell(900, 2), comp(-24, 3, 18, 120))
+    return fx(instruments.play("bass_electric", rows, N / SR, seed=2), bell(220, -2), bell(900, 2), comp(-24, 3, 18, 120))
 
 
 def drums():
@@ -419,7 +422,7 @@ def drums():
             if k == 7:
                 hit(bar, 0, "mallet", .8)
                 hit(bar, 0, "kick_soft", .9)
-    stems = kit.play(hits, N / SR, seed=31)
+    stems = small_kit.play(hits, N / SR, seed=31)
     small = np.zeros((N, 2), "f")
     makes = [clicks.switch(j % 2 == 0, np.random.default_rng(40 + j), .5) for j in range(6)]
     for j, (t, v, pan) in enumerate(ticks):

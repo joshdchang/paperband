@@ -2,8 +2,11 @@
 import numpy as np
 
 from soundings import SR
-from soundings.band import keys, kit
-from soundings.players import acoustic, clicks, oscillator
+from soundings import instruments
+from soundings.instruments import small_kit
+from soundings.instruments import oscillator
+from soundings.instruments.guitar import acoustic
+from soundings.world import clicks
 from soundings.sound import band, bell, comp, fx, put
 from soundings.voice import carrier
 from .score import BARS, DOWN, FIG, FIG2, ROOT, SCORE, SHAPES
@@ -134,8 +137,8 @@ def bass():
             elif k == 9:
                 for q in range(4):
                     note(i, q / 2, r, .42, .66, q == 0)
-    a = keys.play("bass_electric", main, N / SR, seed=5)
-    b = keys.play("sub_synth", sub, N / SR, seed=5)
+    a = instruments.play("bass_electric", main, N / SR, seed=5)
+    b = instruments.play("sub_synth", sub, N / SR, seed=5)
     a = fx(band(a, 36, 5200), bell(250, -2.0), bell(820, 2.2), comp(-22, 3.0, 20, 130))
     return dict(bass=np.tanh(a * 3) / 3, sub=b)
 
@@ -239,7 +242,7 @@ def drums():
                     hit(i, q / 4, "snare", .56 + .04 * q)
                 hit(i, 0, "kick", .8)
                 hit(i, 1.5, "kick", .85)
-    return kit.play(hits, N / SR, seed=31)
+    return small_kit.play(hits, N / SR, seed=31)
 
 
 def sprinkler():
@@ -341,8 +344,8 @@ def orchestra():
     # Last bar of the room: one low piano note under the two guitar strings.
     key(S("out", 5), 0, [43, 55], 8, .3)
     sec = N / SR
-    return dict(strings=keys.play("strings", s, sec, seed=17), piano=keys.play("piano_soft", p, sec, seed=18),
-                bells=keys.play("glockenspiel", g, sec, seed=19))
+    return dict(strings=instruments.play("strings", s, sec, seed=17), piano=instruments.play("piano_soft", p, sec, seed=18),
+                bells=instruments.play("glockenspiel", g, sec, seed=19))
 
 
 # --- the far-off guitar

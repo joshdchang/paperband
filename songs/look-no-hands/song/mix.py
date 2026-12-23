@@ -3,7 +3,8 @@ import sys
 
 import numpy as np
 from soundings.desk import Desk
-from soundings.sound import SR, band, bell, comp, fx, room, shelf
+from soundings import SR
+from soundings.sound import band, bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 

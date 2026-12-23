@@ -6,8 +6,9 @@ import pyloudnorm
 from scipy.signal import resample_poly
 
 from soundings import SR, screen
-from soundings.dsp import auto, strongest
-from soundings.players import clicks
+from soundings.measure import strongest
+from soundings.sound import auto
+from soundings.world import clicks
 from soundings.rides import Rides, export, load, tame, total, warp
 from soundings.sound import band, bell, comp, db, fx, limit, put, room, shelf, spread, trim
 from . import SLUG, TITLE

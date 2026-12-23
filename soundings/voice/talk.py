@@ -5,8 +5,8 @@ import numpy as np
 from scipy.signal import istft, stft
 
 from .. import SR
-from ..players.sampler import longer
-from ..sound import put, render_voice, trim
+from ..instruments.sampler import longer
+from ..sound import render_voice, trim
 from .throat import RATE, blur, hill
 
 WIN, HOP = 2048, 480

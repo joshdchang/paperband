@@ -13,14 +13,13 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-import ctypes as c
 
 import numpy as np
 from scipy import signal
 
 from . import STANDARD
-from ..dsp import kernel
-from ..sound import SR, band, filtered_noise
+from ... import SR, engine
+from ...sound import band, filtered_noise
 
 MODES, ROW = 128, 4
 MASS = np.array([10.6, 6.8, 3.9, 2.15, 1.02, .573]) * .648e-3  # kg, an ordinary light set
@@ -48,13 +47,6 @@ class Touch:
 def body():
     with np.load(Path(__file__).with_name("body.npz")) as f:
         return f["air"], f["give"] * .18  # steel strings stand on a stiffer top: with the whole of it a string would die seven times faster than they do
-
-
-@lru_cache(None)
-def engine():
-    f = kernel().snd_string
-    f.argtypes, f.restype = [c.c_size_t, c.c_void_p, c.c_size_t, c.c_void_p, c.c_void_p, c.c_size_t, c.c_double, c.c_double, c.c_void_p, c.c_void_p], c.c_int
-    return f
 
 
 def modes(s, midi, open_, damp, worn, odd):
@@ -86,9 +78,7 @@ def bend(n, s, spans, touches, base, open_, worn, rng):
     what = np.array(what, float).reshape(-1, 12)
     out = np.zeros((n, 3), "f")
     base = None if base is None else np.ascontiguousarray(base, "f")
-    err = engine()(n, at.ctypes.data, len(at), table.ctypes.data, what.ctypes.data, len(what), MASS[s] / 2, STRETCH[s], None if base is None else base.ctypes.data, out.ctypes.data)
-    if err:
-        raise ValueError(("string", s, err))
+    engine.call("snd_string", n, at, len(at), table, what, len(what), MASS[s] / 2, STRETCH[s], base, out)
     return out
 
 

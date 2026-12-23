@@ -10,7 +10,7 @@ import soundfile as sf
 
 from soundings import BUILD
 from soundings.desk import GONE, Desk  # noqa: F401
-from soundings.sound import band, bell, comp, db, fx, shelf
+from soundings.sound import band, bell, db, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE, TUNE
 
