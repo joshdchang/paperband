@@ -38,7 +38,7 @@ def lets_go(w, d, last):
     return (.8, .35) if last else (.97, .06)
 
 
-def steel(rows, seed=6, bright=.95, bar=.13):
+def steel(rows, seed=6, bright=.8, bar=.11, reach=.35, hide=.55):
     """The hand talks: it leans on the big word, barely catches the small ones, and some of those it doesn't pick at all but slides to, on the string that is already sounding. A big word may ring on through
     what comes next. The high one of a line is reached for, once."""
     lanes, rng = [[], []], np.random.default_rng(seed)
@@ -55,8 +55,8 @@ def steel(rows, seed=6, bright=.95, bar=.13):
                 on[2] = at + d * part - on[0]
             else:
                 path = [(0, p)]
-                if k and d > .6 and i and not reached and rng.random() < (.6 if p == tops else .25):  # from under, and never twice the same way
-                    path, reached = [(0, p - rng.choice([1, 1, 2]) * rng.uniform(.6, 1)), (rng.uniform(.03, .16), p)], True
+                if k and d > .6 and i and not reached and rng.random() < (reach if p == tops else reach * .3):  # from under, and never twice the same way
+                    path, reached = [(0, p - rng.uniform(.5, 1)), (rng.uniform(.03, .16), p)], True
                 if d > .9 and not last and rng.random() < .3:  # one is let die early
                     part *= .7
                 rings = .3 if last else .25 if k and d > .5 and i + 1 < len(r) and abs(r[i + 1][1] - p) in (3, 4, 5, 7, 8, 9) else 0
@@ -67,7 +67,7 @@ def steel(rows, seed=6, bright=.95, bar=.13):
     for lane in lanes:
         for one_, after in zip(lane, lane[1:]):
             one_[2] = min(one_[2], after[0] - one_[0] - .02)
-    return pedalsteel.play(s.N, [[tuple(q) for q in lane] for lane in lanes], seed, who="lead", rock=bar, slow=.2, hide=.4, bright=bright, drive=.25, scoop=1.0, treble=1, cone=3400, wet=.3, far=.15, loose=.8)
+    return pedalsteel.play(s.N, [[tuple(q) for q in lane] for lane in lanes], seed, who="lead", rock=bar, slow=.2, hide=hide, bright=bright, drive=.25, scoop=1.0, treble=1, cone=3400, wet=.3, far=.15, loose=.8)
 
 
 def struck(rows, name="piano_felt", by=0, soft=1.0, seed=6, **how):
@@ -103,7 +103,7 @@ def has(who, rows):
     if who == "steel":
         return even(one(steel(rows)), rows)
     if who == "low steel":  # the same player, close, with the thumb and not the pick
-        return even(one(steel(rows, 15, .62, .1)), rows)
+        return even(one(steel(rows, 15, .55, .07, 0, .72)), rows)
     raise ValueError(who)
 
 

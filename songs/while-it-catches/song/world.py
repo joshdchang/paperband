@@ -34,7 +34,7 @@ def flame(midi, long, far, seed, hard=.6):
     y *= np.clip(1 + .22 * flicker, .3, 2)
     catch = np.zeros(n)
     w = cut("186374", 1.27, 2.3, rng.uniform(-1, 4), (.02, .5))
-    w = fx(band(w[:, None], 90, 3500), shelf(500, 6))[:, 0]
+    w = fx(band(w[:, None], 200, 3500), shelf(500, 5))[:, 0]
     m = min(n, len(w))
     catch[:m] = w[:m]
     y = (y * .2 + catch / (np.abs(catch).max() + 1e-9) * .75 * (1 - .3 * far)) * (.45 + .9 * hard) * (1 - .55 * far)
@@ -47,7 +47,7 @@ def match():
     out = silence(s.N)
     x = cut("415155", .6, 2.4, 0, (.01, .5))[:, None].repeat(2, 1)
     x = x + .12 * room(x, .5, 1., 6000)[:len(x)]
-    put(out, x / np.abs(x).max() * .5, s.at(0) - 1.24, 1, .06)
+    put(out, x / np.abs(x).max() * .5, s.at(0) - 1.24, -2, .06)
     return out
 
 
@@ -59,9 +59,9 @@ def fires():
         far = min(1, .12 * j) if e.bar < first else (.35, .6, .15, .5)[j % 4]
         pan = (-.35, .4, -.6, .65, -.8, .85, -.9, .95)[j % 8]
         midi = page.pitch(e, 52)
-        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -10, pan)
+        put(out, flame(midi, e.beats * s.U, far, 40 + j, e.hard or .6), s.at(e.bar, e.beat) - .035, -13, pan)
     far = room(band(out, 220, 6000), 2.2, 1.2, 4500)
-    return out + .55 * far
+    return out + .3 * far
 
 
 PLAYERS = dict(match=match, fires=fires)
