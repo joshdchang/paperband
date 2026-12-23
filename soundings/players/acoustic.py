@@ -48,7 +48,7 @@ def steel(string, layer, midi):
 
 def strum(score, hands, play, seed=0, capo=0, who="strum", loud=None, body="cut", **air):
     """play(bar) -> [(sixteenth, how hard 0-1, "D" full down / "d" short down / "u" up, rings?)] or None for a bar of nothing.
-    "u3" and "u4" say how many strings an upstroke catches; plain "u" decides by how hard it is. "x" is the hand coming down on all of them.
+    "b" is the bass string alone and "b3" the lowest three (body="wood" only); "u3" and "u4" say how many strings an upstroke catches; plain "u" decides by how hard it is. "x" is the hand coming down on all of them.
     Strings ring until they are struck again or the hand comes down. loud: (from, to) in seconds, where the level is set; the whole song if left out.
     body: "cut" stops and starts each string by itself; "wood" is one whole guitar under a hand learned from other guitarists, and takes what swept() takes."""
     if body != "cut":
@@ -150,7 +150,7 @@ def swept(score, hands, play, seed, capo, who, loud, loose=.65, squeeze=1.7, swa
                 continue
             shape = [x for q, x in shapes if q <= six][-1]
             have = [s for s, c in enumerate(shape) if c != "x"]
-            have = have if way == "D" else have[-4:] if way == "d" else have[-int(way[1:] or (4 if f > .5 else 3)):]
+            have = have[:int(way[1:] or 1)] if way[0] == "b" else have if way == "D" else have[-4:] if way == "d" else have[-int(way[1:] or (4 if f > .5 else 3)):]
             plan.append(Planned(t, six / 4, bar, "up" if way[0] == "u" else "down", tuple(have), "riff", len(have) < 4 or way == "D" and six == 0))
             how.append((tuple(None if c == "x" else p + int(c) for p, c in zip(tuning, shape)), f, rings, score.long(bar, six / 4, 1)))
     if not plan:
