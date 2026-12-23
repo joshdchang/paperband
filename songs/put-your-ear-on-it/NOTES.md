@@ -107,6 +107,7 @@ Real words, 23 Dec, before dawn (`soundings/voice/worded.py`): a made-up man sin
 - "It hardly cleared its throat" is "It hardly raised its voice". The throat was "broat" in a new take and with a longer note; "raised its voice" was understood at once, 8.5 to play again against 7.5 with the throat and 6.5 for the delivered one.
 - "Holding" at 1:37, "a tiny high squeak": the end of the take. The go is cut a third of a second after its last note, and a thin whistle hung on till the cut. It fades now, "-ing" is a third below and not a fifth, and nobody hears the squeak. The last "holding" had the same cut, in hiss.
 - Breaths: in verse two, the second chorus and before "it can't tell", some smaller and some not there (`HUSH` in voice.py).
+- The new one (v5) whole, a fresh listener, nothing beside it: would play it again. Best 2:13 to 2:23, "that sustained 'holding' disappearing into the deep sound is the emotional payoff". The line that stays: "You're holding your breath / that's its job". Worst 0:17 to 0:23, his first lines, "oddly assembled, pinched… the guitar had convinced me I was somewhere real, and the voice briefly broke that spell"; then 2:06 to 2:13, "crowded", one voice coming forward "very abruptly" on the last "put your ear on it", and close breaths from 1:59. Not changed after this.
 - The desk was set for a flute. Without its corrections, and with the plucks giving way more, the choruses are as bright as records above 1 kHz for the first time.
 
 ## Sounds used
