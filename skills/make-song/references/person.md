@@ -107,6 +107,34 @@ he sings through his nose, and hide `m4p` among the clips: a listener who doesn'
 **The young man singing at ease, 22 Dec 2026** (`ember-845`, bare voices, the chorus line held and an octave under the page; the hidden pair tied; `m4p` last, "quite nasal", "a slightly pinched, singing-lesson quality"). First `Z76`, the two young men in turn, straight tone: "warm and fairly open", "natural, understated singing, believable on a record",
 "best balance of warmth, melody and ease"; `m7` alone just behind; the breathy, clipped `m6b` "almost speaking", "insufficient lift for a chorus", which is what Josh said of him. Still wrong with the best: "lights hangs there at almost the same intensity throughout. I'd like a little more breath and movement within that note, as if he's singing the words to somebody".
 
+## Takes and finish
+
+`takes.py` picks and joins, `desk.py` finishes. Eleven blind listens on 22 Dec 2026, the clip he called sappy hidden in seven of them; it came last in all seven.
+
+```python
+heard = takes.hear_all([wavs], start, lines)          # or takes.hear(sung, sung.piece.lines) for what engine.takes gives
+takes.ask([wavs], words="...")                        # one blind listener ranks takes of a line: about three minutes. Any other question: ask(wavs, "...")
+v = desk.Vocal(SCORE.N, SCORE.U, kind="folk")         # or "pop"
+v.section(lines, heard, dict(up=[..], up2=[..]), full=1, order=[names, best first], want={(8, 8): name})   # full=.1 and no layers is a verse
+v.save("build/parts")                                 # lead.wav is the WHOLE vocal in stereo: silence for the song's doubles, throw=None, no hall and near on lead, no TONE["lead"]
+```
+
+- **Nothing measured chooses a take; a listener does.** Six takes of two lines, two listeners each, nine measurements fixed beforehand (clear words, pitch, brightness, evenness, lateness ...). The listeners agreed on the best take of one line and the
+  worst of the other (.37 and .77 over all six). No measurement can be trusted for it: the one that pointed the same way both times was how little of the line is voiced, and nine tries on six takes will find one of those by chance.
+- **Faults can be measured.** A reader that writes down only the letters it hears (wav2vec2, Apache 2.0) finds a swallowed "the" that Whisper fills in by itself; a word is called wrong when both miss it. It found the loose "ts" both first listeners heard (105 ms of nothing before it;
+  `mend` pulls it in). It also called one word wrong in a take two listeners put first and second, so a listener's first choice is believed over it. A word wrong in every take is the line's fault: change the line, don't sing more.
+- **Joins in the gaps can't be found.** Seven in one verse, and nobody could point to one. Joined and finished came first, finished second, joined third (tied with its hidden copy), one raw take last.
+- **His takes are 20 to 30 cents sharp on average** (three men, one chorus). Tuning leaves 5 to 9, and his bends and shake stay.
+- **The finish turned "demo" into "closest to a finished record"** on the same take. What does it: words evened by hand first (a line that steps back is brought up as a line), three gentle compressions, a little warmth, s's softened twice.
+- **Air over 12 kHz doesn't matter.** None, some and 8 dB more were the same clip to a listener.
+- **Copies of him are not people.** Harmonies borrowed from his own doubles: "several copies of the same mouth", "hollow". Two other men singing the harmony softly, and no doubles, came first; with two doubles and an octave added, second; the copies came behind him alone. So `up` and `up2`
+  should be sung by two different men on `desk.harmony(...)`. The preference is slight ("I could easily be responding to a very small difference").
+- **On the records** (split, so roughly): a chorus voice is 3 to 6 dB over the band from 500 Hz to 4 kHz and at or under it in all; quiet verses 8 to 12. Verses are nearly mono, big choruses very wide. `desk.over` lays a voice at that level.
+- **Not settled:** folk and pop kinds could not be told apart with borrowed layers. LAST
+
+**What he said of that one, 22 Dec 2026:** "he sounds bored and like he is trying too hard". Both at once is what an exercise sounds like, and every example we have is one: a trained singer going up and down a chord. The nearest he has come to liking a man is the breathy `m6b` ("much better"), whose faults were the holes and the thinness, not the manner.
+So: the quiet manner with the words held; strength that comes and goes inside a line, never evened out; less tuning; and the way Josh himself moves when he hums, which is the only singing we have by somebody who means it. Ask a listener "does he mean it, is he bored, is he trying?" and hide `h1N-Z76` among the clips.
+
 ## Who makes what
 
 | Part | Files | What it has to do |
