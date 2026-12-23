@@ -1,0 +1,57 @@
+{
+ "title": "Stay Till the Static",
+ "colour": "#ffd27a",
+ "band": "~/Downloads/Stay-Till-the-Static/Full/Instrumental.wav",
+ "guide": "~/Music/Soundings/build/static/full/print/Tracks/Guide.wav",
+ "tune": "~/Downloads/Stay-Till-the-Static/Full/Score.json",
+ "first": 0.35,
+ "bar": 2.142857142857143,
+ "beats": 2,
+ "parts": [
+  [
+   "Verse",
+   0,
+   8
+  ],
+  [
+   "Stay",
+   8,
+   14
+  ],
+  [
+   "New name",
+   14,
+   17
+  ],
+  [
+   "Ten steps",
+   17,
+   25
+  ],
+  [
+   "Lights",
+   25,
+   27
+  ],
+  [
+   "Stay again",
+   27,
+   33
+  ],
+  [
+   "The radio’s off",
+   33,
+   37
+  ],
+  [
+   "Three",
+   37,
+   42
+  ],
+  [
+   "The last time",
+   42,
+   48
+  ]
+ ]
+}

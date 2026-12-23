@@ -47,27 +47,14 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 #go b{display:block;font-size:20px;font-weight:600;color:var(--bright)}
 #go span{color:var(--dim);font-size:15px}
 #go:disabled{opacity:.45;cursor:default}
-#words{min-height:4.7em;margin:22px 0 22px;font:600 clamp(27px,7.4vw,40px)/1.24 Baskerville,'Libre Baskerville','Hoefler Text',Georgia,serif;color:#66727a}
-#words p{margin:0 0 .3em;max-width:none;transition:color .3s}
-#words .next{font-size:.72em;color:#5a666e}
-#words span{transition:color .12s}
-#words .sung{color:var(--bright)}
-.take .you{margin-top:10px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <h1>Hum over this</h1>
-<div id="song" hidden>
-<p>Put the headphones on and sing it the way you’d sing it to one person. The band starts from the top when you press record, with two bars before you come in, and keeps going round. Half singing, mumbling and wrong notes are all fine.</p>
-<div id="words" aria-live="off"></div>
-<label><input type="checkbox" id="along" checked><span>Let him sing it softly with me</span></label>
-</div>
-<div id="hums">
 <p>Put headphones on. Play whichever one pulls at you, and when something wants to come out, let it. No words, no plan. Wrong notes are fine, and so is saying nothing for a while.</p>
 <p class="dim">Your recording stays on Kraken and is never in a song. The software only takes how you did it: when, how hard, how it bends. Then its own voice sings it back to you.</p>
-</div>
 <div id="loops"></div>
 <label><input type="checkbox" id="phones" checked><span>I’m wearing headphones</span></label>
 <p class="dim" id="mic" role="status"></p>
@@ -76,10 +63,11 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 <div id="way" aria-hidden="true"></div>
 <button id="go"><i></i><div><b>Start humming</b><span>It keeps going round. Come in whenever you like.</span></div></button>
 </div></div>
+<script src="tape.js"></script>
 <script>
 'use strict'
 const $ = id => document.getElementById(id), sound = {}
-let ctx, loops = [], now, playing, mic, tape, ready, shown
+let ctx, loops = [], now, playing, tape
 
 const say = (b, s) => { $('go').querySelector('b').textContent = b; $('go').querySelector('span').textContent = s }
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -87,17 +75,12 @@ const where = () => ((ctx.currentTime - playing.from) % now.seconds + now.second
 
 function stopLoop() {
   if (!playing) return
-  for (const { node, gain } of [playing, playing.guide]) if (node) {
-    gain.gain.setTargetAtTime(0, ctx.currentTime, .05)
-    node.stop(ctx.currentTime + .4)
-  }
+  const { node, gain } = playing
+  gain.gain.setTargetAtTime(0, ctx.currentTime, .05)
+  node.stop(ctx.currentTime + .4)
   playing = null
-  shown = null
   document.querySelectorAll('.loop').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false') })
 }
-
-const along = () => $('along').checked ? ($('phones').checked ? .5 : .2) : 0
-const rest = () => now?.lines ? say('Record', 'From the top. Go again as many times as you like.') : say('Start humming', 'It keeps going round. Come in whenever you like.')
 
 async function play(loop) {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' })
@@ -118,10 +101,7 @@ async function play(loop) {
     say('Loading…', 'A few seconds, the first time')
     $('go').disabled = true
     try {
-      const get = async n => ctx.decodeAudioData(await (await fetch(`hum/${n}.flac`)).arrayBuffer())
-      const [band, him] = await Promise.all([get(loop.name), loop.lines && get(loop.name + '-guide')])
-      sound[loop.name] = band
-      sound[loop.name + '-guide'] = him
+      sound[loop.name] = await ctx.decodeAudioData(await (await fetch(`hum/${loop.name}.flac`)).arrayBuffer())
     } catch (e) {
       say('That one didn’t load', 'Tap it again to retry')
       row.classList.remove('on')
@@ -130,87 +110,51 @@ async function play(loop) {
     $('go').disabled = false
   }
   if (now !== loop || playing) return
+  const node = ctx.createBufferSource(), gain = ctx.createGain()
+  node.buffer = sound[loop.name]
+  node.loop = true
+  gain.gain.value = $('phones').checked ? .8 : .35
+  node.connect(gain).connect(ctx.destination)
   const from = ctx.currentTime + .06
-  const turn = (sound, loud) => {
-    const node = ctx.createBufferSource(), gain = ctx.createGain()
-    node.buffer = sound
-    node.loop = true
-    gain.gain.value = loud
-    node.connect(gain).connect(ctx.destination)
-    node.start(from)
-    return { node, gain }
-  }
-  playing = { ...turn(sound[loop.name], $('phones').checked ? .8 : .35), from, guide: loop.lines ? turn(sound[loop.name + '-guide'], along()) : {} }
-  rest()
-}
-
-// a phone or laptop turns wireless headphones into a telephone if it uses their microphone, so use its own when there is one
-async function openMic() {
-  const ask = more => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !$('phones').checked, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...more } })
-  let stream = await ask({})
-  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput')
-  const using = stream.getAudioTracks()[0].label
-  const own = all.find(d => /built-?in|macbook|iphone|ipad|internal/i.test(d.label))
-  if (own && /airpod|bluetooth|buds|beats|headset|hands-?free|wh-|wf-/i.test(using)) {
-    stream.getTracks().forEach(t => t.stop())
-    stream = await ask({ deviceId: { exact: own.deviceId } })
-  }
-  $('mic').textContent = `Microphone: ${stream.getAudioTracks()[0].label || 'on'}`
-  return stream
+  node.start(from)
+  playing = { node, gain, from }
+  say('Start humming', 'It keeps going round. Come in whenever you like.')
 }
 
 async function start() {
-  if (!navigator.mediaDevices?.getUserMedia) { $('mic').textContent = 'This browser won’t share its microphone. Open the page in Safari or Chrome.'; return }
   $('go').disabled = true
   try {
-    const stream = await openMic()
-    ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' })
     await ctx.resume()
-    if (!ready) {
-      const code = 'class Tape extends AudioWorkletProcessor{constructor(){super();this.x=new Float32Array(4096);this.i=0;this.port.onmessage=()=>{this.done=1}}process(q){const a=q[0][0];if(!a)return !this.done;if(!this.i)this.t=currentTime;this.x.set(a,this.i);this.i+=a.length;if(this.i>=4096||this.done){this.port.postMessage([this.t,this.x.slice(0,this.i),!!this.done]);this.i=0}return !this.done}}registerProcessor("tape",Tape)'
-      await ctx.audioWorklet.addModule('data:text/javascript;base64,' + btoa(code))
-      ready = true
-    }
-    if (now.lines) stopLoop()
     if (!playing) await play(now)
-    const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, 'tape', { channelCount: 1, channelCountMode: 'explicit' }), mute = ctx.createGain()
-    mute.gain.value = 0
-    src.connect(node).connect(mute).connect(ctx.destination)
-    tape = { stream, src, node, mute, parts: [], count: 0, rate: ctx.sampleRate, loop: now, phones: $('phones').checked, late: (ctx.outputLatency || 0) + (ctx.baseLatency || 0) }
-    node.port.onmessage = ({ data: [t, x, last] }) => {
-      if (!tape || tape.node !== node) return
-      if (!tape.count) tape.at = ((t - playing.from) % now.seconds + now.seconds) % now.seconds
-      tape.parts.push(Int16Array.from(x, v => Math.max(-1, Math.min(1, v)) * 32767))
-      tape.count += x.length
+    const t = { parts: [], count: 0, top: 0, loop: now, phones: $('phones').checked }
+    const mic = await openTape(ctx, t.phones, (at, x, last) => {
+      if (last) return finish(t)
+      if (!t.count) t.at = ((at - playing.from) % now.seconds + now.seconds) % now.seconds
+      t.parts.push(pcm(x))
+      t.count += x.length
       let top = 0
       for (const v of x) top = Math.max(top, Math.abs(v))
-      tape.top = Math.max(tape.top || 0, top)
+      t.top = Math.max(t.top, top)
       $('go').style.setProperty('--loud', Math.min(1.5, .9 + Math.sqrt(top)))
-      say('Stop', clock(tape.count / tape.rate))
-      if (last) finish()
-    }
+      say('Stop', clock(t.count / t.rate))
+    })
+    tape = Object.assign(t, { rate: mic.rate, late: mic.late, stop: mic.stop })
+    $('mic').textContent = `Microphone: ${mic.label}`
     $('go').classList.add('on')
     say('Stop', '0:00')
-  } catch (e) {
-    $('mic').textContent = e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page, then tap again.' : `The microphone didn’t open: ${e.message}`
-  }
+  } catch (e) { $('mic').textContent = micTrouble(e) }
   $('go').disabled = false
 }
 
-function finish() {
-  const t = tape
+function finish(t) {
   tape = null
-  t.src.disconnect(); t.node.disconnect(); t.mute.disconnect()
-  t.stream.getTracks().forEach(k => k.stop())
+  $('go').disabled = false
   $('go').classList.remove('on')
   $('go').style.removeProperty('--loud')
   stopLoop()
-  rest()
+  say('Start humming', 'Go again, as many times as you like.')
   if (t.count < t.rate * 1.5) { $('mic').textContent = 'That was too short to keep.'; return }
-  const head = new DataView(new ArrayBuffer(44)), text = (o, s) => [...s].forEach((c, i) => head.setUint8(o + i, c.charCodeAt(0)))
-  text(0, 'RIFF'); head.setUint32(4, 36 + t.count * 2, true); text(8, 'WAVEfmt '); head.setUint32(16, 16, true); head.setUint32(20, 65537, true)
-  head.setUint32(24, t.rate, true); head.setUint32(28, t.rate * 2, true); head.setUint32(32, 1048578, true); text(36, 'data'); head.setUint32(40, t.count * 2, true)
-  send(t, new Blob([head, ...t.parts], { type: 'audio/wav' }))
+  send(t, wav(t.parts, t.rate))
 }
 
 async function send(t, blob) {
@@ -226,15 +170,7 @@ async function send(t, blob) {
     if (!got.ok) throw Error(await got.text())
     const { take } = await got.json()
     try { localStorage.setItem('hum', JSON.stringify([[take, t.loop.title, clock(t.count / t.rate)], ...JSON.parse(localStorage.getItem('hum') || '[]')].slice(0, 40))) } catch {}
-    if (t.loop.lines) {
-      p.textContent = `Got it. He’ll sing it the way you did.${t.top > .985 ? ' It was too loud for the microphone in places: a bit further away next time.' : ''}`
-      const you = document.createElement('audio')
-      you.className = 'you'
-      you.controls = true
-      you.src = URL.createObjectURL(blob)
-      you.onplay = () => { if (!tape) stopLoop() }
-      box.append(you)
-    } else follow(box, take)
+    follow(box, take)
   } catch (e) {
     p.textContent = `It didn’t arrive (${e.message}). It’s still here in this tab. `
     const again = document.createElement('button')
@@ -266,28 +202,13 @@ async function follow(box, take) {
   }
 }
 
-$('go').onclick = () => tape ? ($('go').disabled = true, tape.node.port.postMessage(0), setTimeout(() => { $('go').disabled = false; if (tape) finish() }, 400)) : start()
-$('phones').onchange = $('along').onchange = () => {
-  if (!playing) return
-  playing.gain.gain.setTargetAtTime($('phones').checked ? .8 : .35, ctx.currentTime, .05)
-  playing.guide.gain?.gain.setTargetAtTime(along(), ctx.currentTime, .05)
-}
-
-function words(t) {  // the line he is on and the one after it, each word lit as it comes
-  const L = now.lines, i = Math.max(0, L.findIndex(l => t < l.end + .25))
-  const late = t > L.at(-1).end + .25, k = late ? 0 : i
-  if (shown !== k) {
-    shown = k
-    $('words').innerHTML = [L[k], L[(k + 1) % L.length]].map((l, j) => `<p class="${j ? 'next' : ''}">${l.words.map(([, w]) => `<span>${w}</span>`).join(' ')}</p>`).join('')
-  }
-  ;[...$('words').firstChild.children].forEach((d, j) => d.classList.toggle('sung', !late && t >= L[k].words[j][0] - .04))
-}
+$('go').onclick = () => tape ? ($('go').disabled = true, tape.stop()) : start()
+$('phones').onchange = () => { if (playing) playing.gain.gain.setTargetAtTime($('phones').checked ? .8 : .35, ctx.currentTime, .05) }
 addEventListener('beforeunload', e => { if (tape) e.preventDefault() })
 
 ;(function draw() {
   if (playing && now) {
     const t = where()
-    if (now.lines) words(t)
     ;[...$('way').children].forEach((d, i) => {
       const a = now.form[i][1], z = (now.form[i + 1] || [0, now.seconds])[1]
       d.style.setProperty('--p', Math.max(0, Math.min(100, 100 * (t - a) / (z - a))) + '%')
@@ -299,20 +220,7 @@ addEventListener('beforeunload', e => { if (tape) e.preventDefault() })
 
 fetch('hum/loops.json').then(r => r.json()).then(list => {
   loops = list
-  const song = list.find(l => l.lines && l.name === location.hash.slice(1))
-  if (song) {
-    now = song
-    $('song').hidden = false
-    for (const id of ['hums', 'loops']) $(id).hidden = true
-    document.title = document.querySelector('h1').textContent = song.title
-    document.documentElement.style.setProperty('--on', song.colour)
-    $('bar').hidden = false
-    rest()
-    ctx = null
-    words(0)
-  }
-  for (const l of list) {
-    if (l.lines && l !== song) continue
+  for (const l of list.filter(l => l.form)) {
     const b = document.createElement('button')
     b.className = 'loop'
     b.dataset.name = l.name

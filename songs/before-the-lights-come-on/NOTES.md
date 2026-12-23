@@ -45,6 +45,14 @@ performs the tune. A page for him to hum on was made the same evening; he had hu
 | Four records he sent for the voice (Forrest Nolan "thank you i guess", West 22nd "Time Machine", Quarters "Blue Copper", Elias Hix "Something You Keep Around") | 22 Dec 2026 | "here are some helpful audio references, I don't want you to copy any individual singer, but looking deeply at the patterns and structures of the audio they produce can help you find a triangulation that will get us much closer to a sound that is incredibly compelling"; of the last one, "I love the guitar here at 2:35-3:05 ish it's soo good. also I love the accoustic guitar throughout. make sure the software he have is capable of this fidelity"; and "i bought headphones also… so i can sing more easily" | What all four share and we did not is in person.md, "Four records he sent" |
 | A test: verse, "one match" and first chorus by the raw man (two talkers, `full3`), the song up three semitones, acoustic band with the new guitars, hardly tuned | 22 Dec 2026 | not heard yet | |
 
+## Given up, 22 Dec 2026
+
+After trying to sing it twice (89 s and 62 s) on the singing page: "I find it really hard to sing when I'm hearing the song for the first time. Is there a way we can make this more structured?"
+Then: "Also this song sucks. Very hard to sing when the song is like "Booty Cheeks." It's like monotonous nothingness." And of the made-up man: "Also your voice still sounds quite robotic. It doesn't sound as full and resonant as the real voices."
+
+The page never went wrong and the tune did: the verse sits on one note (3) for most of its length and the hook is two notes said four times. It passed every check and a hook contest here.
+He moved to the song he already loves: "Maybe let's try recording a different song, like static."
+
 ## Sounds used
 
 | Sound | Source | Licence |

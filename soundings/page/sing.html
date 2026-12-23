@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sing it</title>
+<base href="/soundings/">
+<style>
+:root{--ground:#12161a;--line:#2a3238;--text:#d9dcd8;--dim:#8d979a;--bright:#fff6e6;--on:#e8a15b;--serif:Baskerville,'Libre Baskerville','Hoefler Text',Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--ground);color-scheme:dark}
+body{margin:0 auto;max-width:640px;padding:36px 22px 170px;color:var(--text);font:17px/1.55 'Gill Sans','Gill Sans Nova',Optima,'Segoe UI','Liberation Sans',sans-serif}
+h1{margin:0 0 12px;color:var(--bright);font:600 clamp(32px,8.4vw,48px)/1.04 var(--serif);letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:34em}
+.dim{color:var(--dim);font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,label:focus-within{outline:2px solid var(--on);outline-offset:4px;border-radius:8px}
+#stage{margin:22px 0 14px;padding:16px 0 10px;border-top:3px solid var(--line);transition:border-color .2s}
+#stage.you{border-color:var(--on)}
+#turn{display:flex;align-items:baseline;justify-content:space-between;min-height:40px;font-size:24px;font-weight:600;color:var(--dim)}
+#stage.listen #turn,#stage.you #turn{color:var(--bright)}
+#stage.you #turn b{color:var(--on)}
+#turn b{font-weight:600}
+#count{font-size:34px;line-height:1;color:var(--on);font-variant-numeric:tabular-nums}
+#tune{display:block;width:100%;overflow:visible}
+#tune rect{fill:#3b464e;transition:fill .1s}
+#tune text{fill:#7d888e;font:600 21px var(--serif);transition:fill .1s}
+#tune .sung rect{fill:var(--on)}
+#tune .sung text{fill:var(--bright)}
+.listen #tune .sung rect{fill:#aab6bb}
+#tune line{stroke:var(--bright);stroke-width:1.5;opacity:.55}
+label{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}
+input{width:20px;height:20px;accent-color:var(--on);flex:none}
+#sheet{margin-top:26px}
+#sheet h2{margin:22px 0 4px;font-size:15px;font-weight:400;color:var(--dim)}
+.unit{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;padding:9px 0;min-height:44px;font:600 20px/1.3 var(--serif);color:var(--text);border-top:1px solid var(--line)}
+.unit em{font:400 15px/1.2 'Gill Sans','Gill Sans Nova',Optima,'Segoe UI','Liberation Sans',sans-serif;color:var(--dim)}
+.unit.now{color:var(--on)}
+.unit.kept em{color:var(--on)}
+#bar{position:fixed;inset:auto 0 0;background:#171c21;border-top:1px solid var(--line);padding:14px 22px calc(16px + env(safe-area-inset-bottom))}
+#bar>div{display:flex;gap:16px;align-items:center;max-width:596px;margin:0 auto}
+#go{display:flex;align-items:center;gap:16px;min-height:62px;flex:1}
+#go i{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--text);display:grid;place-items:center;position:relative}
+#go i:before{content:"";position:absolute;inset:-3px;border-radius:50%;background:#e4573d;opacity:.35;transform:scale(var(--loud,0))}
+#go i:after{content:"";width:40px;height:40px;border-radius:50%;background:#e4573d;transition:all .16s;position:relative}
+#go.on{flex:none}
+#go.on i:after{width:22px;height:22px;border-radius:5px}
+#go b{display:block;font-size:20px;font-weight:600;color:var(--bright)}
+#go span{color:var(--dim);font-size:15px}
+#go.on div{display:none}
+#go:disabled{opacity:.45;cursor:default}
+#next{flex:1;min-height:58px;border-radius:29px;background:var(--on);color:#1a130b;text-align:center;font-size:20px;font-weight:600}
+#back{flex:none;min-height:58px;padding:0 8px;color:var(--dim)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Sing it</h1>
+<p>One line at a time. You hear it, then you sing it back, and it keeps taking turns until you tap <b>Next line</b>. Everything is kept and the best try of each line gets used, so get it wrong as often as you like.</p>
+<div id="stage">
+<div id="turn"><b>First line</b><span id="count" aria-hidden="true"></span></div>
+<svg id="tune" role="img"></svg>
+</div>
+<label><input type="checkbox" id="along" checked><span>Keep humming it quietly on my turn</span></label>
+<label><input type="checkbox" id="phones" checked><span>I’m wearing headphones</span></label>
+<p class="dim" id="mic" role="status"></p>
+<div id="sheet"></div>
+<div id="bar"><div>
+<button id="go" disabled><i></i><div><b>Loading…</b><span>A few seconds, the first time</span></div></button>
+<button id="back" hidden>Back</button>
+<button id="next" hidden>Next line</button>
+</div></div>
+<script src="tape.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id), name = location.hash.slice(1), NS = 'http://www.w3.org/2000/svg'
+const say = (b, s) => { $('go').querySelector('b').textContent = b; $('go').querySelector('span').textContent = s }
+const EDGE = .04
+let ctx, song, units = [], band, guide, files, k = 0, turns = null, tape, blocks = [], waiting = 0
+
+const loud = () => ({ band: $('phones').checked ? .75 : .32, him: $('phones').checked ? .95 : .5, along: $('along').checked ? ($('phones').checked ? .3 : .12) : 0 })
+
+// ---- the tune of a line, drawn: left to right is time, up and down is the note
+function draw(unit) {
+  const W = $('tune').parentElement.clientWidth, rowH = 118, up = 4.6, rows = unit.lines
+  $('tune').replaceChildren()
+  $('tune').setAttribute('viewBox', `0 0 ${W} ${rowH * rows.length}`)
+  $('tune').setAttribute('aria-label', rows.map(plain).join(' '))
+  const make = (tag, at, to) => { const e = document.createElementNS(NS, tag); for (const q in at) e.setAttribute(q, at[q]); to.append(e); return e }
+  const longest = Math.max(...rows.map(r => r.at(-1)[0] + r.at(-1)[2] - r[0][0]))
+  rows.forEach((row, j) => {
+    const zero = row[0][0], scale = (W - 34) / Math.max(longest, 1.8), foot = rowH * j + 74
+    let edge = 0
+    row.forEach(([t, m, d, w], i) => {
+      const g = make('g', { 'data-t': t }, $('tune')), y = foot - (m - song.low) * up
+      const x = Math.max((t - zero) * scale, edge)
+      make('rect', { x, y: y - 3, width: Math.max(5, (t + d - zero) * scale - x - 2), height: 6, rx: 3 }, g)
+      const s = make('text', { x, y: y + 24 }, g)
+      s.textContent = w
+      edge = x + s.getComputedTextLength() + (w.endsWith('-') ? 1 : 6)
+    })
+    unit.over = Math.max(unit.over || 0, edge - W)
+  })
+  if (unit.over > 0) for (const s of document.querySelectorAll('#tune text')) s.style.fontSize = '17px'
+  unit.over = 0
+}
+const plain = row => row.map(([, , , w]) => w.endsWith('-') ? w.slice(0, -1) : w + ' ').join('').trim()
+
+function show(i, now) {
+  k = i
+  draw(units[k])
+  units.forEach((u, j) => u.row.classList.toggle('now', now && j === k))
+  if (!now) { $('stage').className = ''; $('turn').firstChild.textContent = k ? 'Next up' : 'First line'; $('count').textContent = '' }
+}
+
+// ---- him, you, him, you: planned ahead on the band's own clock
+function piece(sound, unit, at, gain) {
+  const node = ctx.createBufferSource(), g = ctx.createGain()
+  node.buffer = sound
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(gain, at + EDGE)
+  g.gain.setValueAtTime(gain, at + unit.len - EDGE)
+  g.gain.linearRampToValueAtTime(0, at + unit.len + EDGE)
+  node.connect(g).connect(ctx.destination)
+  node.start(at, unit.from, unit.len + EDGE)
+  return { node, g }
+}
+function plan() {
+  if (!turns) return
+  const u = units[k]
+  while (turns.at(-1).at < ctx.currentTime + 1.2) add(turns.at(-1).at + u.len, turns.at(-1).you ? 0 : 1)
+}
+function add(at, you) {
+  const u = units[k], v = loud()
+  turns.push({ at, you, sounds: [piece(band, u, at, v.band), piece(guide, u, at, you ? v.along : v.him)] })
+}
+function hush() {
+  for (const t of turns || []) for (const { node, g } of t.sounds) {
+    g.gain.cancelScheduledValues(ctx.currentTime)
+    g.gain.setTargetAtTime(0, ctx.currentTime, .03)
+    try { node.stop(ctx.currentTime + .25) } catch {}
+  }
+  turns = null
+}
+function begin(i) {
+  show(i, true)
+  blocks = []
+  turns = []
+  add(ctx.currentTime + .25, 0)
+  $('back').hidden = i === 0
+  $('next').textContent = i === units.length - 1 ? 'Finish' : 'Next line'
+  const box = $('stage').getBoundingClientRect()
+  if (box.top < 0 || box.bottom > innerHeight - 110) scrollTo({ top: scrollY + box.top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+}
+
+// ---- what was sung on this line goes off by itself while the next one starts
+function keep() {
+  const now = ctx.currentTime, u = units[k], first = blocks[0]?.t
+  const sung = (turns || []).filter(t => t.you && t.at + .55 * u.len < now && t.at + .2 > (first ?? Infinity))
+  hush()
+  const mine = blocks
+  blocks = []
+  const top = Math.max(0, ...mine.map(b => b.top))
+  if (!sung.length || !mine.length) return
+  if (top < .004) { $('mic').textContent = 'I’m not getting any sound from the microphone. Is it the right one?'; return }
+  if (top > .985) $('mic').textContent = 'That was too loud for the microphone in places. A bit further away next time.'
+  send(u, wav(mine.map(b => b.x), tape.rate), { unit: units.indexOf(u), turns: sung.map(t => [+(t.at - first).toFixed(4), +u.from.toFixed(4), +u.len.toFixed(4)]) }, sung.length)
+}
+async function send(u, blob, about, tries) {
+  const tell = s => { u.row.querySelector('em').textContent = s }
+  const late = tape.late
+  waiting++
+  if (!u.kept) tell('Sending…')
+  for (;;) {
+    try {
+      const got = await fetch('sing/take', { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Loop': song.name, 'X-Late': late.toFixed(4), 'X-Headphones': $('phones').checked ? '1' : '0', 'X-Turns': JSON.stringify(about) }, body: blob })
+      if (got.ok) break
+      if (got.status < 500) { tell('That one didn’t save'); waiting--; return }
+    } catch {}
+    tell('Waiting for the connection…')
+    await new Promise(r => setTimeout(r, 4000))
+  }
+  waiting--
+  u.kept = (u.kept || 0) + tries
+  u.row.classList.add('kept')
+  tell(u.kept === 1 ? '1 try' : `${u.kept} tries`)
+  try { localStorage.setItem('sung-' + song.name, JSON.stringify(units.map(q => q.kept || 0))) } catch {}
+}
+
+async function start(i) {
+  $('go').disabled = true
+  $('mic').textContent = ''
+  try {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' })
+    await ctx.resume()
+    if (!band) {
+      say('Loading…', 'A few seconds, the first time')
+      const [a, b] = await files
+      ;[band, guide] = await Promise.all([ctx.decodeAudioData(a), ctx.decodeAudioData(b)])
+    }
+    tape = await openTape(ctx, $('phones').checked, (t, x, last) => {
+      if (last) { $('go').style.removeProperty('--loud'); return }
+      let top = 0
+      for (const v of x) top = Math.max(top, Math.abs(v))
+      if (turns) blocks.push({ t, x: pcm(x), top })
+      $('go').style.setProperty('--loud', Math.min(1.5, .9 + Math.sqrt(top)))
+    })
+    $('mic').textContent = `Microphone: ${tape.label}`
+    $('go').classList.add('on')
+    $('go').setAttribute('aria-label', 'Stop')
+    $('next').hidden = false
+    begin(i)
+    $('next').focus({ preventScroll: true })
+  } catch (e) {
+    $('mic').textContent = micTrouble(e)
+    rest()
+  }
+  $('go').disabled = false
+}
+function rest() {
+  $('go').classList.remove('on')
+  $('go').removeAttribute('aria-label')
+  $('next').hidden = $('back').hidden = true
+  const done = units.filter(u => u.kept).length
+  say(done || k ? 'Carry on' : 'Start', done || k ? `From “${plain(units[k].lines[0])}”` : 'You hear the first line, then it’s your turn')
+}
+function stop(at = k) {
+  keep()
+  tape.stop()
+  show(at, false)
+  rest()
+}
+function go(i) {
+  keep()
+  if (i < units.length) return begin(i)
+  tape.stop()
+  show(0, false)
+  rest()
+  $('turn').firstChild.textContent = 'That’s the whole song. Thank you.'
+}
+
+$('go').onclick = () => tape && turns ? stop() : start(k)
+$('next').onclick = () => go(k + 1)
+$('back').onclick = () => go(k - 1)
+addEventListener('keydown', e => { if (turns && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' && k)) { e.preventDefault(); go(k + (e.key === 'ArrowRight' ? 1 : -1)) } })
+$('phones').onchange = $('along').onchange = () => {
+  const v = loud(), now = ctx?.currentTime
+  for (const t of turns || []) t.sounds.forEach(({ g }, i) => {
+    const want = i ? (t.you ? v.along : v.him) : v.band, end = t.at + units[k].len
+    if (end - EDGE < now) return
+    g.gain.cancelScheduledValues(now)
+    g.gain.setValueAtTime(t.at > now ? 0 : g.gain.value, Math.max(now, t.at))
+    g.gain.linearRampToValueAtTime(want, Math.max(now, t.at) + EDGE)
+    g.gain.setValueAtTime(want, Math.max(end - EDGE, Math.max(now, t.at) + EDGE))
+    g.gain.linearRampToValueAtTime(0, end + EDGE)
+  })
+}
+addEventListener('beforeunload', e => { if (turns || waiting) e.preventDefault() })
+addEventListener('resize', () => song && draw(units[k]))
+setInterval(plan, 150)
+
+;(function tick() {
+  if (turns?.length) {
+    plan()
+    const heard = ctx.currentTime - tape.late, u = units[k], now = turns.filter(t => t.at <= heard).at(-1)
+    if (now) {
+      const t = u.from + heard - now.at, first = u.lines[0][0][0], left = Math.ceil((first - t) / song.beat - .15)
+      $('stage').className = now.you ? 'you' : 'listen'
+      $('turn').firstChild.textContent = now.you ? 'Your turn' : 'Listen'
+      $('count').textContent = now.you && left > 0 && left < 4 ? left : ''
+      for (const g of $('tune').children) g.classList.toggle('sung', t >= +g.dataset.t - .03)
+    }
+  }
+  requestAnimationFrame(tick)
+})()
+
+fetch('hum/loops.json').then(r => r.json()).then(list => {
+  song = list.find(l => l.parts && l.name === name) || list.find(l => l.parts)
+  if (!song) throw Error('no songs')
+  document.title = document.querySelector('h1').textContent = song.title
+  document.documentElement.style.setProperty('--on', song.colour)
+  let before = []
+  try { before = JSON.parse(localStorage.getItem('sung-' + song.name)) || [] } catch {}
+  for (const [part, some] of song.parts) {
+    const h = document.createElement('h2')
+    h.textContent = part
+    $('sheet').append(h)
+    for (const u of some) {
+      const b = document.createElement('button'), i = units.length
+      b.className = 'unit'
+      b.innerHTML = '<span></span><em></em>'
+      b.firstChild.textContent = u.lines.map(plain).join(' ')
+      b.onclick = () => { if (turns) go(i); else { show(i, false); rest(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) } }
+      u.row = b
+      u.kept = before[i] || 0
+      if (u.kept) { b.classList.add('kept'); b.lastChild.textContent = u.kept === 1 ? '1 try' : `${u.kept} tries` }
+      units.push(u)
+      $('sheet').append(b)
+    }
+  }
+  const next = units.findIndex(u => !u.kept)
+  show(next > 0 && units.some(u => u.kept) ? next : 0, false)
+  files = Promise.all([song.name, song.name + '-guide'].map(async n => { const r = await fetch(`hum/${n}.flac`); if (!r.ok) throw Error(r.status); return r.arrayBuffer() }))
+  files.catch(() => { $('mic').textContent = 'The band didn’t load. Reload the page.' })
+  $('go').disabled = false
+  rest()
+}).catch(() => { $('mic').textContent = 'The song didn’t load. Reload the page.' })
+</script>
+</body>
+</html>

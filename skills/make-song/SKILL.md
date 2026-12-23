@@ -141,6 +141,11 @@ band a slow climb was heard as "mwah-WAAH", so steps wider than a tone and a bit
 and strength are kept. `soundings gestures` measures
 again when he has hummed more.
 
+**To have him sing a song, teach it a line at a time.** `soundings -s SONG loops over BAND.wav GUIDE.wav` puts it at
+<https://kraken.tail922cf9.ts.net/soundings/sing>: he hears a line, sings it back, and it takes turns until he taps Next line.
+The whole passage at once was "really hard to sing when I'm hearing the song for the first time". `person/follow.py` reads
+what he sang (`tries`). Trying to sing a song is also the hardest test of its tune: that is when he called one "monotonous nothingness".
+
 **With no hum, hold a contest for the hook before anything else.** Write ten or more in
 `song/hooks.txt`, different in kind and not ten versions of one. `soundings hooks`
 sings them all over the same small band (`his` for his gestures; the file starts with a `scene` line, who is

@@ -1,7 +1,8 @@
 """Loops to hum over: a band playing one page round and round with nobody singing. What he hums over one becomes a song (voice/take.py).
 
 soundings loops [NAME ...]     play and mix loops/NAME.txt, and put it on the humming page
-soundings -s SONG loops over FROM TO BAND.wav GUIDE.wav      a passage of a song to sing over, its words lit as they come: /hum#SONG. Both files are the whole song long; the guide is somebody singing it, played softly
+soundings -s SONG loops over BAND.wav GUIDE.wav [FROM TO]     a song, or a passage of it, on the singing page a line at a time: /sing#SONG
+soundings loops known loops/SONG.sing.json                    the same for a song from before the shared program
 
 A loop is a page like a song's (sheet.py), and beside it a small file that says who its players are: NAME.py with CHORDS, a function players(s, page), a dict of levels, and PLACE, where it stands on the humming page.
 It is played twice and the second time round is kept, so whatever rings over the end is already there at the beginning."""
@@ -78,44 +79,61 @@ def make(name, crew):
     return dict(name=name, place=own.PLACE, title=own.TITLE, about=own.ABOUT, key=page.tonic, bpm=s.bpm, seconds=len(y) / SR, form=form, colour=own.COLOUR)
 
 
-def over(first, last, band, guide):
-    """A passage of the song in hand, with nobody on the band. It goes round; two bars of what comes before it are kept in front, to get ready in."""
+def over(band, guide, first=None, last=None):
+    """The song in hand on the singing page, or a passage of it. Both files are the whole song long: the band with nobody singing, and somebody singing it."""
     from song import SLUG, TITLE, score
     from song.page import NAMES
 
     from .person.words import group
-    s, page, name = score.SCORE, score.SHEET, SLUG
-    a, z = s.at(s.S(first) - 2), s.at(s.S(last) + s.form[last][1])
-    turn = lambda f: _round(sf.read(f, dtype="float32", always_2d=True, start=round(a * SR), stop=round(z * SR))[0])
-    OUT.mkdir(parents=True, exist_ok=True)
-    for end, f in (("", band), ("-guide", guide)):
-        y = turn(f)
-        sf.write(OUT / f"{name}{end}.flac", y, SR, subtype="PCM_16")
-    lines, keys = [], list(s.form)
-    for sec, row in score.TUNE:
-        if keys.index(first) <= keys.index(sec) <= keys.index(last):
-            if lines and row[0][0] - a - lines[-1]["end"] < .45 and row[-1][0] + row[-1][2] - a - lines[-1]["words"][0][0] < 5 and lines[-1]["in"] == sec:
-                lines[-1]["words"] += _said(row, a, group)
-                lines[-1]["end"] = round(row[-1][0] + row[-1][2] - a, 3)
-            else:
-                lines.append(dict({"in": sec}, end=round(row[-1][0] + row[-1][2] - a, 3), words=_said(row, a, group)))
-    form = [[" ", 0]] + [[NAMES[k], round(s.at(s.S(k)) - a, 2)] for k in keys[keys.index(first): keys.index(last) + 1]]
-    return dict(name=name, place=0, title=TITLE, about="Sing this one.", key=page.tonic, bpm=s.bpm, seconds=round((z - a) * SR) / SR, form=form, colour="#e8a15b", start=round(a, 4), lines=lines)
+    s, keys = score.SCORE, list(score.SCORE.form)
+    keys = keys[keys.index(first or keys[0]): keys.index(last or keys[-1]) + 1]
+    parts = [[NAMES[k], [r for sec, r in score.TUNE if sec == k]] for k in keys]
+    lines = [s.at(b) for b in range(s.total + 1)]
+    return _song(SLUG, TITLE, [(n, [_said(r, group) for r in rows]) for n, rows in parts if rows], band, guide, lines, s.at(1) - s.at(0), 2 if s.meter(0) == 6 else s.meter(0))
 
 
-def _said(row, a, group):
-    """[[when, the whole word]]: the page's pieces put back together."""
+def known(path):
+    """A song from before the shared program: loops/NAME.sing.json says where its band, its singer and its tune are."""
+    a = json.loads(Path(path).read_text())
+    where = lambda f: str(Path(f).expanduser())
+    lines = [[[round(t, 3), p, round(d, 3), w.replace("’", "'")] for t, p, d, w in row] for row in json.loads(Path(where(a["tune"])).read_text())]
+    return _song(Path(path).name.split(".")[0], a["title"], [(n, lines[i:j]) for n, i, j in a["parts"]], where(a["band"]), where(a["guide"]), np.arange(a["first"], lines[-1][-1][0] + 9, a["bar"]), a["bar"], a["beats"], a["colour"])
+
+
+def _said(row, group):
+    """[[when, note, how long, syllable]], the pieces of a longer word ending in a hyphen."""
     plain = lambda w: {"ohn": "on", "i": "I"}.get(w.lower().strip("-"), w.lower().strip("-"))
-    return [[round(row[i][0] - a, 3), plain("".join(r[3] for r in row[i:j]))] for i, j in group([r[3] for r in row])]
+    inside = {k for i, j in group([r[3] for r in row]) for k in range(i, j - 1)}
+    return [[round(r[0], 3), r[1], round(r[2], 3), plain(r[3]) + "-" * (k in inside)] for k, r in enumerate(row)]
 
 
-def _round(y):
-    n = 960
-    up = np.linspace(0, 1, n, dtype="f")[:, None]
-    y = y.copy()
-    y[:n] *= up
-    y[-n:] *= 1 - up
-    return y
+def _song(name, title, parts, band, guide, bars, bar, beats, colour="#e8a15b", most=5.6, ready=1.1):
+    """What the singing page is given. A turn is one line, or two short ones that are one thought, and it is whole bars long so that the band never trips where it goes round.
+    bars: when every bar begins. most: seconds of singing in a turn. ready: seconds of band before the first word, at least."""
+    out = []
+    for part, rows in parts:
+        turns = []
+        for row in rows:
+            if turns and row[-1][0] + row[-1][2] - turns[-1][0][0][0] < most:
+                turns[-1].append(row)
+            else:
+                turns.append([row])
+        out.append([part, []])
+        for lines in turns:
+            a = max([t for t in bars if t <= lines[0][0][0] - ready], default=0)
+            z = min(t for t in bars if t >= lines[-1][-1][0] + lines[-1][-1][2] + .3)
+            out[-1][1].append({"from": round(float(a), 4), "len": round(float(z - a), 4), "lines": lines})
+    OUT.mkdir(parents=True, exist_ok=True)
+    y, g = (sf.read(f, dtype="float32", always_2d=True) for f in (band, guide))
+    assert y[1] == g[1] == SR, "both files have to be at 48 kHz"
+    g = g[0].mean(1)
+    sung = np.concatenate([np.arange(round(n[0] * SR), round((n[0] + n[2]) * SR)) for _, turns in out for u in turns for row in u["lines"] for n in row])
+    g *= 10 ** ((level(y[0][sung]) + 1 - level(np.stack([g[sung]] * 2, 1))) / 20)  # over the whole song the singer is a little louder than the band; the page turns them down from there
+    top = max(1, np.abs(g).max() / .97)
+    sf.write(OUT / f"{name}.flac", y[0] / top, SR, subtype="PCM_16")
+    sf.write(OUT / f"{name}-guide.flac", g / top, SR, subtype="PCM_16")
+    notes = [n[1] for _, turns in out for u in turns for row in u["lines"] for n in row]
+    return dict(name=name, place=0, title=title, colour=colour, beat=bar / beats, low=min(notes), high=max(notes), seconds=len(y[0]) / SR, parts=out)
 
 
 def d_load(d, y, k):
@@ -127,11 +145,11 @@ def d_load(d, y, k):
 
 
 def main(names):
-    if names[:1] == ["over"]:
-        about = over(*names[1:])
+    if names[:1] in (["over"], ["known"]):
+        about = (over if names[0] == "over" else known)(*names[1:])
         (HERE / "build" / f"{about['name']}.about.json").write_text(json.dumps(about))
         _list()
-        return print(f"{LINK}/hum#{about['name']}")
+        return print(f"{LINK}/sing#{about['name']}")
     every = [f.stem for f in sorted(HERE.glob("*.txt"))]
     with ProcessPoolExecutor(4) as crew:
         for name in names or every:

@@ -1,5 +1,6 @@
 """Somebody sings the song once, and the man who doesn't exist sings it the way they did.
 
+    for lines, takes in tries(paths, about):       everything recorded on the singing page, line by line
     f = Followed(take, lines)      take: takes.Take of a person singing these lines, on the song's clock. lines: the page's, as_written
     f.lines                        the same words and notes, landing when theirs did, held as long, bending as they bent. For engine.takes
     f.carry(y, start)              what the engine sang, as loud and as hard from moment to moment as they were
@@ -46,7 +47,9 @@ class Followed:
         self.how = self.how or {}
         self.heard = hear(self.take, self.page)
         p, e = pitch(self.take.y), loud(self.take.y, 5)
-        self.p, self.e = p, e[: len(p)]
+        size = min(len(p), len(e))
+        p, e = p[:size], e[:size]
+        self.p, self.e = p, e
         said, k = self.heard.said, 0
         vowels = []
         for line in self.page:
@@ -57,6 +60,7 @@ class Followed:
         sure = np.array([s.clear > .02 for s in said])
         self.sure = float(sure.mean())
         self.late = float(np.median(off[sure] if sure.sum() > 3 else off)) - .015 if self.late is None else self.late
+        self.first = float(np.median([q.start - q.note.start for q in said])) - self.late  # where a reader puts the start of a word against where the vowel is
         own = np.where(sure & (np.abs(off - self.late) < .4), off - self.late, .015)  # a word nobody could find lands where the page has it
         clock = self.take.start - self.late + np.arange(len(p)) / GRID
         at = [clock[(clock >= s.note.start) & (clock < s.note.end)] for s in said]
@@ -112,30 +116,37 @@ class Followed:
         gain = gaussian_filter1d(np.clip(much * _filled(gain), -16, 9), 5)
         x = self.take.y
         ring = lambda z: _power(z, 1800, 5000, .03) - _power(z, 120, 1000, .03)
-        a, b = ring(y)[:n], np.interp(t, self.clock[: len(ring(x))], ring(x)[: len(self.clock)])
+        theirs = ring(x)
+        size = min(len(theirs), len(self.clock))
+        a, b = ring(y)[:n], np.interp(t, self.clock[:size], theirs[:size])
         edge = np.where(both, (b - np.median(b[both])) - (a - np.median(a[both])), np.nan)
         edge = gaussian_filter1d(np.clip(bright * _filled(edge), -8, 8), 8)
         hi = sosfiltfilt(butter(2, 1700, fs=SR, btype="highpass", output="sos"), y)
         return ((y + hi * (10 ** (up(edge) / 20) - 1)) * 10 ** (up(gain) / 20)).astype("f")
 
 
-def passes(path, about, page):
-    """A recording from the singing page (page/hum.html), which goes round and round: [Take for each time round], on the song's clock. about: that passage in loops.json."""
+def lines_of(about, down=12):
+    """The lines of a song on the singing page, as the engine and the reader want them, an octave under where the guide hums unless told otherwise."""
+    from . import as_written
+    return as_written([(part, [(t, m, d, w.strip("-,.").lower().replace("i'", "I'"), d > .35) for t, m, d, w in row]) for part, some in about["parts"] for u in some for row in u["lines"]], down)
+
+
+def tries(paths, about, page=None):
+    """What came from the singing page (page/sing.html), which has him sing a line several times and says when each try began: [(the page's lines, [Take, ...]), ...] in the song's order.
+    about: the song in loops.json. page: the lines wanted, if not all of them."""
     import json
     from pathlib import Path
 
     from .takes import Take
-    note = json.loads(Path(path).with_suffix(".json").read_text())
-    whole, long, out = Take.read(path, 0), about["seconds"], []
-    first, last = min(l.start for l in page) - .4, max(l.end for l in page) + .6
-    t = note["at"] - note["late"]  # seconds into the passage when the recording began
-    turn = 0
-    while True:
-        zero = turn * long - t  # when this time round began, in the recording
-        a, z = zero + first - about["start"], zero + last - about["start"]
-        if a > len(whole.y) / SR - 2:
-            return out
-        i, j = max(0, round(a * SR)), min(len(whole.y), round(z * SR))
-        if j - i > .5 * (z - a) * SR and np.abs(whole.y[i:j]).max() > .003:
-            out.append(Take(f"{Path(path).stem}-{turn + 1}", whole.y[i:j], about["start"] - zero + i / SR))
-        turn += 1
+    page = page or lines_of(about)
+    units, found = [u for _, some in about["parts"] for u in some], {}
+    for path in map(Path, sorted(paths, key=str)):
+        note = json.loads(path.with_suffix(".json").read_text())
+        u = units[note["unit"]]
+        lines = [l for l in page if u["lines"][0][0][0] - .05 <= l.notes[0].start <= u["lines"][-1][0][0] + .05]
+        whole = Take.read(path, 0).y
+        for i, (at, where, long) in enumerate(note["turns"]):  # what he sings on the song's clock arrives late by what the phone adds; Followed finds the rest
+            a, z = round((at + note["late"]) * SR), round((at + note["late"] + long) * SR)
+            if lines and np.abs(whole[a:z]).max(initial=0) > .003:
+                found.setdefault(note["unit"], (lines, []))[1].append(Take(f"{path.stem}-{i + 1}", whole[a:z], where))
+    return [found[k] for k in sorted(found)]
