@@ -25,6 +25,7 @@ whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 | --- | --- |
 | `soundings/` | The program. A song is one page (`sheet`) that says what everybody does under each word; `desk` mixes it and `moves` does what happens once. Between them are `players/`, `voice/`, `band/` and `guitar/`. `check/` measures, `listen/` prepares blind tests, `taste/` knows what he likes, `video/` draws, `page/` publishes |
 | `songs/` | One folder a song: `song/` is its words, tune, players and levels, `NOTES.md` is what was asked for and what he said |
+| `albums/` | Which songs play one after the other on one page |
 | `starter/` | What `soundings new` copies |
 | `skills/` | How to use all this to make something good: `make-song` and `make-music-video` |
 | `banks/` | The recorded instruments (fetched, not in git), where each came from and its licence |
@@ -33,6 +34,6 @@ whole song in `song/song.txt`. `songs/running-out-of-land` is the one to read.
 | `archive/` | The first engine and the sessions before this one. Kept to look at, not to build on |
 
 Listening pages are built into `site/` and served by `soundings serve`; on Kraken they are at
-<https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only.
+<https://kraken.tail922cf9.ts.net/soundings/>, for the tailnet only. `soundings album albums/NAME.json` puts several finished songs on one page.
 
 Reference songs are measured, never sampled, and never stored here. The voice is never a recording of a real singer.

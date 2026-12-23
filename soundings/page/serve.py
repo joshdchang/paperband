@@ -1,5 +1,6 @@
 """Serve the listening pages and the humming page, and nothing else in this folder: soundings serve [port].
 
+album/          the sound of a page with several songs on it (album.py)
 hum/            the page somebody hums into (hum.html), its loops, and what the program sang back
 sing            the page a song is sung on, a line at a time (sing.html): /soundings/sing#song
 POST hum/take   one recording, kept in private/takes. It is measured (voice/take.py) and never leaves this machine or goes into a song
@@ -48,11 +49,18 @@ class Pages(BaseHTTPRequestHandler):
         if name in OWN:
             return self.send(200, Path(__file__).with_name(OWN[name]).read_bytes(), KINDS[Path(OWN[name]).suffix])
         folder, _, leaf = name.rpartition("/")
-        page = {"": PAGES, "hum": LOOPS, "hum/answers": OUT}.get(folder)
+        page = {"": PAGES, "album": PAGES / "album", "hum": LOOPS, "hum/answers": OUT}.get(folder)
         page = page and page / leaf
-        if not page or page.suffix not in (KINDS if folder else (".html",)) or page.parent not in (PAGES, LOOPS, OUT) or not page.is_file():
+        if not page or page.suffix not in (KINDS if folder else (".html",)) or page.parent not in (PAGES, PAGES / "album", LOOPS, OUT) or not page.is_file():
             return self.send(404, b"no such page")
-        self.send(200, page.read_bytes(), KINDS[page.suffix])
+        body, part = page.read_bytes(), re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if not part or part[0] == "bytes=-" or not body:
+            return self.send(200, body, KINDS[page.suffix])
+        first = int(part[1]) if part[1] else max(0, len(body) - int(part[2]))  # an iPhone plays nothing it can't ask for in pieces
+        last = min(int(part[2]) if part[1] and part[2] else len(body) - 1, len(body) - 1)
+        if first > last:
+            return self.send(416, b"", KINDS[page.suffix], {"Content-Range": f"bytes */{len(body)}"})
+        self.send(206, body[first: last + 1], KINDS[page.suffix], {"Content-Range": f"bytes {first}-{last}/{len(body)}"})
 
     def do_POST(self):  # noqa: N802
         if self.where() not in ("hum/take", "sing/take"):
@@ -90,11 +98,14 @@ class Pages(BaseHTTPRequestHandler):
             threading.Thread(target=sing_back, args=(name,), daemon=True).start()
         self.send(201, json.dumps(dict(take=name, bytes=size)).encode(), "application/json")
 
-    def send(self, code, body, kind="text/html; charset=utf-8"):
+    def send(self, code, body, kind="text/html; charset=utf-8", more=()):
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("Accept-Ranges", "bytes")
+        for k, v in dict(more).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
