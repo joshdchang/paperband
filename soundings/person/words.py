@@ -26,6 +26,7 @@ SHUT = set("P T K F S SH CH TH HH".split())  # the voice stops while these are m
 TOGETHER = {"th", "ch", "sh", "ph", "gh", "wh", "ck"}  # two letters, one sound: a page never cuts between them
 LITTLE = set("a i o am an as at be by do go he hi if in is it me my no of oh on or so to up us we ah ow".split())  # the only words this short; the lists of common words are full of initials
 WEAK = set("a and as at but can for from had has have her his in is it of or some than that the them to was were with your".split())
+LAWYERS = {a + b for a in ("here", "there", "where") for b in ("in", "by", "of", "on", "to", "at", "with", "upon", "under", "from")}  # nobody sings "herein", and everybody sings "here in"
 # Where the dictionary's first answer is the wrong word for a song. Everything else takes its first, which is also what the model was taught.
 RATHER = {"wind": "W IH1 N D", "live": "L IH1 V", "lead": "L IY1 D", "read": "R IY1 D", "tears": "T IH1 R Z", "tear": "T EH1 R", "close": "K L OW1 Z", "use": "Y UW1 Z", "wound": "W UW1 N D", "was": "W AH0 Z", "a": "AH0",
           "our": "AW1 ER0", "does": "D AH1 Z", "bow": "B OW1", "row": "R OW1", "either": "IY1 DH ER0", "been": "B IH1 N", "because": "B IH0 K AO1 Z", "just": "JH AH1 S T", "winds": "W IH1 N D Z"}
@@ -86,7 +87,7 @@ def _pack(chunks):
 
 
 def common(w):
-    if len(w) <= 2 and w not in LITTLE:
+    if len(w) <= 2 and w not in LITTLE or w in LAWYERS:
         return 3
     return book().get(w, (4,))[0]
 
@@ -160,7 +161,7 @@ def _ended(w):
         tries = [s] + ([s + "e"] if end[0] in "ei'" and end not in ("'s", "'") else []) + ([s[:-1]] if len(s) > 3 and s[-1] == s[-2] and end[0] in "ei" else []) + ([s[:-1] + "y"] if s[-1] == "i" else [])
         for t in tries:
             got = stem(t)
-            if not got or (end not in ("'s", "s'", "'") and common(t) > 2):
+            if not got or (end not in ("'s", "s'", "'") and common(t) > 2 and len(t) < 6):
                 continue
             out = []
             for way in got[:3]:
@@ -318,7 +319,7 @@ def _price(bits, told=False):
     whole, n = "".join(bits), len(bits)
     if n == 1:
         easy = HUM.fullmatch(whole) or re.search(r"([a-z])\1\1", whole) or len(whole) > 2 and _ended(whole)
-        return {1: 1., 2: 1.4, 3: 3.5}.get(common(whole), 2. if easy else 6.)
+        return min({1: 1., 2: 1.4, 3: 3.5}.get(common(whole), 6.), 2. if easy else 9.)
     if told:
         return .5
     lone = [common(b) for b in bits]

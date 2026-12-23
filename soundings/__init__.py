@@ -8,6 +8,7 @@ SR = 48_000
 ROOT = Path(__file__).resolve().parents[1]
 BANKS = Path(os.environ.get("SOUNDINGS_BANKS", ROOT / "banks"))      # recorded instruments and places; `soundings banks get` fetches them
 MODELS = Path(os.environ.get("SOUNDINGS_MODELS", ROOT / "models"))   # listening and splitting models; never committed
+VOICES = Path(os.environ.get("SOUNDINGS_VOICES", Path.home() / ".cache/soundings-voices"))  # the singer with words: his model, its engine, and every take he has sung; `soundings sing setup` fills it
 PAGES = Path(os.environ.get("SOUNDINGS_PAGES", ROOT / "site"))       # listening pages, served at LINK
 LINK = os.environ.get("SOUNDINGS_LINK", "https://kraken.tail922cf9.ts.net/soundings")
 DOWNLOADS = Path(os.environ.get("SOUNDINGS_DOWNLOADS", Path.home() / "Downloads"))

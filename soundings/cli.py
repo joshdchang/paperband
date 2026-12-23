@@ -24,6 +24,7 @@ hum first
 
 write
   read [SECTION [2-4]] ..        the song's page as it plays: her words over her notes over every player, all in the same columns
+  sing [SECTION ..] [who= steps=] sung with its words by a man who doesn't exist, kept in build/sung; sing words | check | setup
   hooks [FILE] [ask]             every hook in song/hooks.txt sung over the same small band, beside the numbers of ones he loves; ask makes the blind test
   score                          check words, breath, range, stress and chords before any sound
   render ["a b" c]               render players (a quoted group shares one process); no names renders everybody
@@ -124,7 +125,7 @@ def render(s, groups):
         groups = subprocess.run([*PY, "soundings.parts"], cwd=s.home, env=s.env, capture_output=True, text=True, timeout=60).stdout.split()
     crew = int(os.environ.get("SOUNDINGS_CREW", 5))
     with ThreadPoolExecutor(crew) as pool:
-        bad = list(pool.map(lambda g: s.run("soundings.parts", *g.split(), timeout=600, out=f"render-{g.split()[0]}"), groups))
+        bad = list(pool.map(lambda g: s.run("soundings.parts", *g.split(), timeout=3600, out=f"render-{g.split()[0]}"), groups))
     for g in groups:
         s.tail(f"render-{g.split()[0]}", 12)
     return max(bad, default=0)
@@ -291,10 +292,11 @@ def new(args):
 def setup(args):
     """Build the engine and say what is missing, without fetching anything large on its own."""
     from . import BANKS, MODELS, dsp
+    from .person import engine as person
     subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "native", check=True, timeout=600)
     dsp.kernel()
     print("engine: built")
-    for what, there in (("ffmpeg", shutil.which("ffmpeg")), ("banks (soundings banks get)", (BANKS / "band/kick_soft/index.json").exists()), ("listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)", (MODELS / "hf").exists()), ("page pictures: agent-browser", shutil.which("agent-browser"))):
+    for what, there in (("ffmpeg", shutil.which("ffmpeg")), ("banks (soundings banks get)", (BANKS / "band/kick_soft/index.json").exists()), ("listening model (uv sync --extra listen, then soundings ears once with HF_HUB_OFFLINE=0)", (MODELS / "hf").exists()), ("a singer with words (soundings sing setup, 1.5 GB)", person.here()), ("page pictures: agent-browser", shutil.which("agent-browser"))):
         print(("have     " if there else "missing  ") + what)
     return 0
 
@@ -328,6 +330,8 @@ def main():
         return 0
     if what in ALONE:
         return ALONE[what](rest)
+    if what == "sing" and rest[:1] == ["setup"]:
+        return subprocess.run([*PY, "soundings.person.engine", "setup"]).returncode
     home = song_home(name, film=what == "film")
     if what in MACHINE:
         env = os.environ | (dict(SOUNDINGS_SONG=str(home), PYTHONPATH=str(home)) if home else {})
@@ -347,6 +351,8 @@ def main():
         return s.run(FIND[what], *(rest or ["look"] if what == "found" else rest), timeout=900)
     if what in ("read", "hooks"):
         return s.run("soundings.sheet" if what == "read" else "soundings.hooks", *rest)
+    if what == "sing":
+        return s.run("soundings.person.engine", *rest, timeout=6 * 3600)  # he takes about eight times as long as the song, and waits his turn
     if what in ("blind", "audition", "point"):
         return s.run("soundings.listen.blind", what, *rest)
     if what in ("ears", "name", "names", "blame"):
