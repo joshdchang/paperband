@@ -88,12 +88,12 @@ shot(24, 0, "pull_sitter", eye("sitter", (760, 660), 1500, tilt=12, turn=-5), wh
 shot(25, 0, "pull_violin", eye("violin", "face", 1300, dy=60, tilt=12, turn=6), who={"violin": 36}, tug={"violin": tug(0, 1.1, 1.)})
 shot(26, 0, "row", dict(at=(2880, 560), wide=5100, tilt=16, turn=-6, roll=0, sharp=0, open_=.12), dict(at=(2980, 560), wide=4700, tilt=16, turn=-3, roll=0, sharp=0, open_=.12), tug={"swing": tug(0, 1.2, .2), "kite": tug(beat, 1.2, .2), "phone": tug(2 * beat, 1.2, .2), "all": idle}, who={"swing": 50, "kite": 60, "phone": 50})
 back_ = ["violin", "sitter", "phone", "kite", "swing", "dog", "fisher"]
-for i, w in enumerate(back_): shot(27 + i // 4, i % 4, "back_" + w, eye(w, "hand" if i % 2 else "face", (900, 620, 820, 560)[i % 4], k=60, tilt=20 + 8 * (i % 2), turn=(-1) ** i * 12, open_=.35), who={w: 60}, tug={w: tug(0, 1.2, .3)})
+for i, w in enumerate(back_): shot(27 + i // 4, i % 4, "back_" + w, eye(w, "hand" if i % 2 or w == "fisher" else "face", (900, 620, 820, 560)[i % 4], k=60, tilt=20 + 8 * (i % 2), turn=(-1) ** i * 12, open_=.35), who={w: 60}, tug={w: tug(0, 1.2, .3)})
 shot(28, 3, "back_hole", eye("fisher", "hole", 260, tilt=52, turn=-12, open_=.5), who={"fisher": 70}, tug={"fisher": tug(0, 1.3, .3)})
 whole = lambda wide=6000, **k: dict(dict(at=(2880, 1620), wide=wide, tilt=9, turn=0, roll=0, sharp=0, open_=.08), **k)
 billow = lambda amount=1., speed=1.: (lambda t, k, e, h, th: dict(swell=lambda x, y: amount * (90 * np.sin(x / 760 - t * 3.1 * speed + y / 1500) + 46 * np.sin(x / 390 + y / 520 - t * 4.7 * speed))))
 beats = [i * beat for i in range(8)]
-shot(29, 0, "all1", whole(6050, turn=3), whole(5500, turn=1), who={w: 60 + 5 * i for i, w in enumerate(CAST)}, tug={w: many(beats[i % 2::2], .8) for i, w in enumerate(ORDER)}, more=billow(.7), fine=1.35)
+shot(29, 0, "all1", whole(6050, turn=3), whole(5500, turn=1), who=dict({w: 60 + 5 * i for i, w in enumerate(CAST)}, cat=36), tug={w: many(beats[i % 2::2], .8) for i, w in enumerate(ORDER)}, more=billow(.7), fine=1.35)
 # ---- except him
 shot(31, 0, "in", whole(5200), eye("man", wide=2050, tilt=9), ease=lambda x: smooth(x) ** 1.4, who={"man": 0}, fine=1.2, rate={})
 shot(32, 0, "man1", eye("man", wide=1960, tilt=10, turn=-4), eye("man", wide=1900, tilt=10, turn=-3), who={"man": 14})

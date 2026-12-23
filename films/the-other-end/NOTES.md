@@ -43,3 +43,6 @@ Free clips from Mixkit, each page read as free for commercial use on 23 Dec 2026
 - The red thread works best when it already belongs to the thing: a swing's rope, a kite's string, a violin's string.
 - Whatever is true of the quilt is true in every shot of it: when it is turned over, the marks of the ones who are gone and his own back have to be there in the next shots of the back too.
 - Look at the finished drawings in order (`contact.py`), and compare each with the ones either side: a pose that jumps when the unpicking starts does not show in any single still.
+
+## Versions
+- First full cut, 23 Dec 2026: 2:59, 99 shots, 2,138 drawings, to "While It Catches". He asked: "Okay make the full cut. Make sure the thread is super realistic." and "and nicely stylized". Checked in stills and by measurement only: nobody has watched it play yet.
