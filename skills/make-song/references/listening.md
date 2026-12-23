@@ -87,6 +87,8 @@ On the eight of 23 Dec 2026 each had already been through its own listens. Side 
 a gap and one small sound, and six had the same singer: "the pitch curves beautifully, but the sound stays remarkably unchanged through the curves". None of that is audible
 in one song. Two things won: **a question asked out loud and answered wrong** (two knocks, a wait, a different knock back), and **something violent beside something gentle with no
 reason given**. What came last each time was a striking first sound followed by an agreeable band, which "settles the question quite quickly".
+A second listener, two hours and a round of changes later, put the same song first at both ends "by a considerable margin", and said of the rest what one song at a time never showed: the same smooth hum "arrives after an extraordinarily individual opening", and "those worlds start to sound much more alike".
+Both listeners put Stay Till the Static last or nearly last at both ends ("very assured, very familiar"). It is the song Josh loves most. So this finds which of ours are alike and which has nothing to say for itself; it doesn't find what he will love.
 
 ## 3. How to read what it says
 
