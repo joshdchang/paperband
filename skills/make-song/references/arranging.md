@@ -146,6 +146,28 @@ in the mix, and keep the guitars clean and out of 1 to 4 kHz while she sings (`y
 hardest recordings, and the grain of bows over 3 kHz. Under a singer use
 `ring(..., drive=2, cab="warm", push=1, bite=.15, touch="soft")` and `bass(..., smooth=True)`.
 
+### Guitars somebody will notice
+
+He loves the guitars of a finished record, so where they stand was measured in four he sent (14 stretches of 25 s, her stem against everything that is not voice, drums or bass: mostly guitars, some keys), and in four of ours.
+dB against her whole level while she sings, by band:
+
+| | 125–250 | 250–500 | 500–1k | 1–2k | 2–3.5k | 3.5–5k |
+| --- | --- | --- | --- | --- | --- | --- |
+| Records (middle of 14) | −13 | −9 | −9 | −13 | −17 | −29 |
+| One House, first chorus | −18 | −9 | −13 | −17 | −20 | −35 |
+| The Shape of a Deer, second chorus | −21 | −13 | −9 | −12 | −14 | −27 |
+| Before the Lights, second hook | −11 | −12 | −15 | −20 | −27 | −28 |
+| Stay Till the Static, last chorus | −10 | −12 | −18 | −23 | −30 | −33 |
+
+- **Loudness is not what does it.** Guitars 5 dB louder, with body, as the records have them: once "fuller and more present", then five listens (One House, Deer) in which nobody could tell. 10 dB louder: the singer is buried.
+  Stay Till the Static has them lowest of all. There are 5 dB free and nothing to win with them.
+- **Room is what does it.** In the passages of those records where nobody sings (7 to 33 s of it), the guitars have 250 Hz to 2 kHz nearly to themselves: in six of seven, 5 to 21 dB over drums and bass at 250 Hz to 1 kHz, and up to 7 dB louder
+  than while she sang, with nothing else louder. Ours, in the same places: One House 0 to 4 dB over the rest, Deer 5 under it. It was never the drums. It was the bells in one and the four singers in the other, ringing at 250 to 1000 Hz.
+- Four bars after a chorus with nobody singing, the bells and drums down 9 dB, a body on the guitars: chosen over the song as it was ("the guitar comes through beautifully, with distinct picked notes that overlap
+  and ring out"). With the singer out of both, it still won: the other had "a low, fuzzy ringing underneath the guitar" that "makes the individual notes harder to appreciate" (there bass and kick were only 3 dB down, and that is enough).
+- It needs a part worth hearing alone. The same thing done to Deer (the four singers down 10 dB for four bars, the palm-muted eighths left standing) was liked a little less than the song as it was: "a touch more exposed and dry".
+- So: **give the guitars four to eight bars that are theirs**, with notes that ring into each other, and ask of those bars who else rings between 250 Hz and 2 kHz. Whoever it is steps back 9 dB, over a second, not at once (at once was heard as "abrupt").
+
 ## Mixing
 
 Everything is set against the voice, per section (`PLAN` in `song/mix.py`).
