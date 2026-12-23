@@ -36,7 +36,7 @@ def words(who, **k):
 
 def lead():
     """The one who milks: a man who doesn't exist, an octave under the page. The second time round, the first "was it loud" is only asked."""
-    return words("tenor")
+    return words("tenor", seeds=dict(v2=3, open=3))  # of three takes of each, the ones where he stays one person when the tune falls an octave
 
 
 def hummed():
