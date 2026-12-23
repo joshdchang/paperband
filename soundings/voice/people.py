@@ -282,8 +282,8 @@ def crowd(n=12, seed=2, banks=None):
 
 
 SQUARE = crew((  # tenors in front of you, trebles to the left, altos across, basses to the right, as if you stood in the middle
-    ("tenor", "tenor", 1.0, -.1, .1, 1), ("tenor", "tenor", 1.07, .15, .35, 0), ("tenor", "treble", 1.06, .02, .3, -1), ("tenor", "uncle", .93, -.3, .55, -1),
+    ("tenor", "tenor", 1.0, -.1, .1, 1), ("tenor", "high", 1.0, .15, .35, 0), ("tenor", "rough", 1.0, .02, .3, -1), ("tenor", "uncle", .97, -.3, .55, -1),
     ("bass", "deep", .97, .75, .25, 1), ("bass", "uncle", 1.04, .95, .4, 1), ("bass", "deep", 1.06, .6, .5, 0),
-    ("treble", "treble", 1.0, -.75, .25, 0), ("treble", "treble", .94, -.95, .5, -1), ("treble", "tenor", .97, -.6, .4, -1),
-    ("alto", "treble", 1.09, .35, .6, 0), ("alto", "treble", 1.03, -.35, .7, -1)))
+    ("treble", "treble", 1.0, -.75, .25, 0), ("treble", "girl", 1.0, -.95, .5, -1), ("treble", "gran", .96, -.6, .4, -1),
+    ("alto", "alto", 1.0, .35, .6, 0), ("alto", "gran", 1.03, -.35, .7, -1)))
 CORNER = crew((("bass", "deep", 1.0, .35, 0, 1.5), ("baritone", "uncle", 1.0, .12, .05, -1.5), ("tenor", "tenor", 1.0, -.15, .05, -1), ("high", "tenor", .93, -.4, .05, 0)))
