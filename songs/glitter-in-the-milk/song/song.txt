@@ -3,7 +3,7 @@
 # The row of machines is the sequencer: eight pulsators, a sixteenth apart, one pulse each two beats (68 a minute, what real ones do). The steel leans into the tune before anybody sings it,
 # because it is what the dancer came in humming: the last record of the night. She only asks for it in the breakdown.
 # "Was it loud?" she asks twice, says why she is asking, and the third time she can't: the steel asks it, then the one who hums, then everybody, and she only gets the last word out. At the end the machines are
-# off for the first time in the song, and the steel asks it once more, in the quiet. A bottle set down is the answer. It is empty.
+# off for the first time in the song, and the steel asks it once more, in the quiet. Nobody answers. The door is opened: it is morning.
 bpm 137
 key C
 form row 4, lean 4, floor 4, v1 8, pre1 4, c1 8, go 4, v2 8, pre2 4, c2 8
@@ -23,28 +23,28 @@ words    you
 
 == v1 1-4
 chords   C|C/E|F|C
-sing     5-3.5-6.5-3.2---|........3-2.5-..|3.6-5.3.1'-.6-..|........2-3.5-3-
+sing     5--3-5-6-5--3-2-|----..3-2-5---..|3-6-5-3-1'-.6--.|....2-3-5---3---
 words    SMELL like OTH er PEO ple's SMOKE SHUT the DOOR you're LET ting the DARK IN THOSE are NOT BOOTS
 kick     8...8...8...8...|%|%|%
 bass     ..r-..r-..r-..r-|%|%|%
 fingers  l.231.3.4.231.2.|l.231.3.l.231.3.|l.231.3.4...l.2.|l.231.3.4.231.2.
 == v1 5-8
 chords   Am|F|Dm|G
-sing     ......6-.5......|1'-.....5.6-3-..|..2.4-3.4-2.6---|5.............5-
-words    HOLD this NO with BOTH HANDS she WON'T let DOWN for STRAN gers it's
+sing     ....6---5---....|1'-...5-6-3---2-|4---3---2-6-----|5---..........5-
+words    HOLD this NO with BOTH HANDS she WON'T GIVE to STRAN gers it's
 kick     8...8...8...8...|8...............|8...8...8...8...|8...8...8...8...
 bass     ..r-..r-..r-..r-|..r-............|..r-..r-..r-..r-|..r-..r-..r-..r-
 fingers  l.231.3.4.231.2.|l...........4.2.|l.231.3.4.231.2.|l.231.3.l.231.3.
 
-# The title goes up into the question.
+# The title goes up into the question. Nobody plays while it is said: two bars with only the machines in them, so that it can be heard, and so that the chorus has somewhere to come from.
 == pre1 1-4
 chords   F|C|Dm|G
-sing     3'----2'1'----6-|5-------......3-|5-6-5-3-1'------|----........5-6-
+sing     3'----2'1'----6-|5-------......3-|5---6--5-3-1'---|------......5-6-
 words    STILL last NIGHT on YOU there's GLIT ter in the MILK was it
-kick     8...8...8...8...|%|8...8...8...8...|8...8...........
-bass     ..r-..r-..r-..r-|%|%|..r-..r-........
-fingers  l.231.3.4.231.2.|l.231.3.l.231.3.|l.231.3.4.231.2.|l.231.3.........
-strum    H---------------|H---------------|D...d...D...d...|D.d.D.d.D-......
+kick     8...8...8...8...|8...8...8.......|8...............|................
+bass     ..r-..r-..r-..r-|..r-..r-........|..r-............|................
+fingers  l.231.3.4.231.2.|l.231.3.l.......|l...............|................
+strum    H---------------|H---------------|H---------------|................
 
 == c1 1-8
 chords   Am|F|C|G|Am|C/E|F|G
@@ -66,7 +66,7 @@ words    that
 
 == v2 1-4
 chords   C|C/E|F|C
-sing     5-3.6-.5.3.2-...|........3.2.5-..|..3.5.6---......|................
+sing     5--3-6---5-3-2--|---..3-2-5--3-5-|6-----..........|................
 words    STAMP'S come OFF on my HAND does it MEAN i was THERE
 kick     8...8...8...8...|%|%|8...8...8.......
 bass     ..r-..r-..r-..r-|%|%|%
@@ -135,15 +135,19 @@ tamb     3.7.2.7.3.7.2.7.|%|%|%|%|%|%|3.7.2.7.3.......
 sing     ................|................|................|................|................|................|................|..............5-
 words    it's
 
+# And once more at the top of it: the whole floor stops for the title and comes back on LOUD.
 == c4 1-8 like c1 1-8
 chords   F|C|Dm|G|Am|F|Fm|C
-sing     3'----2'1'----6-|5-------......3-|5-6-5-3-1'------|----........5-6-|1'------....5-6-|2'------........|................|................
+kick     9...9...9...9...|9...9...9.......|9...............|................|9...9...9...9...|%|%|9...9...9.......
+clap     ....7.......7...|....7...........|................|................|....7.......7...|%|%|....7...........
+bass     ..r-..r-..r-..r-|..r-..r-........|..r-............|................|..r-..r-..r-..r-|%|%|..r-..r-..r-....
+sing     3'----2'1'----6-|5-------......3-|5---6--5-3-1'---|------......5-6-|1'------....5-6-|2'------........|................|................
 words    STILL last NIGHT on YOU there's GLIT ter in the MILK was it LOUD was it LOUD
-tamb     3.7.2.7.3.7.2.7.|%|%|%|%|%|3.5.2.5.3.5.2.5.|3.4.2.3.2.......
-strum    D...d.u.D...d.u.|%|%|%|%|%|D---------------|................
+tamb     3.7.2.7.3.7.2.7.|3.7.2.7.3.......|................|................|3.7.2.7.3.7.2.7.|%|3.5.2.5.3.5.2.5.|3.4.2.3.2.......
+strum    D...d.u.D...d.u.|%|D---------------|................|D...d.u.D...d.u.|%|D---------------|................
 
 # The machines go off, furthest first, coming back towards you. The steel asks it once more, for her; the pump stops under it. It has been there since the first second, so what is left is the first
-# silence in the song, and an empty bottle put down in it.
+# silence in the song. Then the big door is rolled open, letting the light in, and that is all the answer there is.
 
 == off 1-7
 chords   C|C|C|C|C|C|C

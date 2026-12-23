@@ -1,7 +1,7 @@
 """Who sings. The one who milks, close and dry and rather low: she talks to somebody a yard away, over machines, without stopping work. She only opens up when she asks.
 
 The other one never says a word. They hum: only in the breakdown, because she asks for it, and again under the last chorus."""
-from soundings.voice import close
+from soundings.voice import close, worded
 
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -14,8 +14,29 @@ HOW = {k: v for k, v in _ALL.items() if any(q == k for q, _ in TUNE)}
 HARD = dict(v1=(.8, .72, .78, .66, .7, .95, .74, .8, .6), pre1=(.68, .8), ask=(.6, .5), hum=(.5, .45), open=(.6,), off=(.5, .36))
 
 
+DRY = dict(v1=.62, v2=.62, ask=.7, hum=.7, open=.8, bed=.7, off=.6)  # how much of the last note of a line is held where somebody is talking with their forehead on a cow
+TOUCH = {(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}
+
+
+def said():
+    """The page from somebody half awake: a line is let go of, falling, as soon as it has been said. From the title on the notes are held as written."""
+    out = []
+    for k, r in TUNE:
+        *before, (t, p, d, w, v, *more) = r
+        if k in DRY and d > .3:
+            d, w = max(.3, d * DRY[k]), w + "_"
+        out.append((k, [*before, (t, p, d, w, v, *more)]))
+    return out
+
+
+def words(who, **k):
+    """Somebody made up, with the words, on the same line."""
+    return worded.lead(s, said(), HOW, vary=.5, reach=.03, touch=TOUCH, who=who, **k)
+
+
 def lead():
-    return close.lead(s, TUNE, HOW, vary=.3, reach=.012, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
+    """The hum: the version to sing over."""
+    return close.lead(s, TUNE, HOW, vary=.3, reach=.012, touch=TOUCH)
 
 
 def hummer():

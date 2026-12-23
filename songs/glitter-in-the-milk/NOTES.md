@@ -8,7 +8,7 @@ Two people, ten minutes, one barn. The one who sings is milking. She never got t
 
 **References and what was measured in them:** no commercial recording was used or measured for this one. What is here comes from reading (below), and from the rate of the real machine.
 
-**What is withheld, and when it arrives:** the last "was it loud?". In the first chorus she leaves it out and the steel asks it. In the second the one who was there hums it. In the last bars the steel asks it for her, in a barn going silent, and one empty bottle put down answers.
+**What is withheld, and when it arrives:** the last "was it loud?". In the first chorus she leaves it out and the steel asks it. In the second the one who was there hums it. In the last bars the steel asks it for her, in a barn going silent, and what answers is how quiet it is: the door she had shut because it was letting the dark in is rolled open, and it is letting the light in.
 
 ## World A: a barn at half past four
 
@@ -34,7 +34,7 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 - C, 137. One page of music for both worlds; there is no "country bit" and "trance bit".
 - The synthesiser plays only what the machines play, and opens over three minutes.
 - No cow, no rooster, no hay, no dialect.
-- She hands over the full bottle at "Drink that". The empty one, put down on concrete, is the last sound.
+- "Drink that" is the last thing she says. No bottle is heard: three different ones were tried as the last sound and each was a joke (turn three).
 
 - "Whose coat is that" went, because One House to the Left owns that line; "Those are not boots" is what somebody in a barn says to dancing shoes. "Put your ear on her side" became "Lay your head on her side", which is how people milk.
 - The machines are switched off, one at a time, while she asks what was playing, and on again behind the two of them.
@@ -44,6 +44,9 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 - The steel fills the holes she leaves and is never under a word.
 - She is dry until "still last night on you": notes clipped, hit straight. From there she holds them.
 - The last question belongs to the steel, as it does in every chorus: she has stopped asking.
+
+- Turn three. The end is a door and a bird a long way off, and it stops while the door is still open. "Letting the dark in" at the start is what it answers.
+- The title is said, not sung over: GLIT .44 s, "in the" .22 each, MILK 1.2 s, across a bar and a half, and everybody but the machines and the pump leaves for it, all three times. "She won't let down for strangers" is now "She won't give to strangers": six notes, with air before it. The verses are respaced as things said over a shoulder.
 
 ## The hook
 
@@ -74,6 +77,7 @@ The pulsator is the off-beat hat. The row of stalls is the arpeggio: eight pitch
 | Both ends, with the hummed ending and the old start hidden | amber-985 | The new ending over the old: "If I had to choose one unchanged, I'd choose B"; "Preserve: the answering notes … and the way they lead into the long final harmony". But the bottle is "surprisingly small and blunt. I initially wondered whether something had accidentally clicked in the room". The start still heard as steps that speed up; yes at 7 s | The bottle heavier, its glass heard for a tenth of a second more. Three machines going from the first two seconds so that nothing thickens slowly; a breath before the lock, and the lock 3 dB louder than the muddle before it |
 | Both ends as they are now, the start against amber's | willow-161 | The end: "the withdrawal of the big arrangement into the physical clattering and the quiet final chord … I'd keep the little clink, too"; it "made me smile", "somebody putting something down after the performance". The new start: "restless and accidental at first", then "a brief separation" and "a more definite rapid rolling rhythm takes over": "the change into a purposeful rhythm is consequently more surprising". Slightly prefers the old start, whose steps are easier to picture; yes to both | Nothing. The new start stays: the old one is River in a Drawer's. |
 | A new pedal steel against the first, not told which: alone beside a real one, the start twice, the landing, the ending | quartz-671, yarrow-316, osier-171, heath-519, birch-747 | The new one in all four places in the mix (75 to 80 of 100 sure at the start, "moderate" at the landing and the end). For a person playing: 6 against 4, twice. "Much less abrasive. There's a pleasing rounded middle"; "sounds more like someone shaping a phrase". Alone 4 to 5 against 3; a free recording of a real one in the same listen got 8. The old one "stands out more", "a more immediately striking melody" | The first was measured to be bright to 6000 Hz and held level; real ones stop at 3500 and fall. The hand now lies on a string before it picks it again, and no two grips are alike. The tone alone, without the hand, lost to the old one in the mix (larch-346, 80 of 100 sure). 1.5 dB down in the breakdown, where it stood in front of her first words |
+| The new ending against the old, not told which | vale-823 | The new one: "Something opens or moves, and suddenly I'm aware of the world outside … The song finishes and life is still going on." "A gentle loneliness to it. I like that very much." "Something unexpectedly tender about the world carrying on after all that activity." The old: "the better joke", "a cartoon finishing cue". Against the new: the machines running down are "very close and very prominent" over the first quiet chord; the door "slightly ominous" until the birds. The hum on the title before it "almost comic little honk", 3 of 10 | The machines 5 dB further down as they stop, the door 2 dB |
 
 What is still weak: the stand-in voice where it is alone (person-like 3 to 5 of 10 with every listener), and the steel's phrasing: its slides are still "too smoothly shaped" beside a real player's, 5 of 10 alone where a real one had 8. 
 

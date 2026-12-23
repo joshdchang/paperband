@@ -10,7 +10,7 @@ from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
 BUS = dict(drums=KIT | dict(shakes=5, kick=5, clap=-2, thump=11, over=-14, hats=-90, air=-6, snare=-90), low=dict(between=0), sequence=dict(row=0, beam=0), wash=dict(pad=0), sky=dict(saws=0), glitter=dict(sparks=0), runner=dict(fingers=0), across=dict(twelve=0), strums=dict(strum=0), crying=dict(steel=0),
-           after=dict(joiners=0), other=dict(hummer=0), glass=dict(bottle=0), voice=dict(lead=0), barn=dict(door=0, stalls=0, pump=0), roll=dict(hurry=0))
+           after=dict(joiners=0), other=dict(hummer=0), yard=dict(morning=0), voice=dict(lead=0), barn=dict(door=0, stalls=0, pump=0), roll=dict(hurry=0))
 # (start, end) moves through the section. A section left out is silent on that bus.
 PLAN = dict(
     drums=dict(floor=6, v1=3, pre1=4, c1=7, go=7, v2=3, pre2=4, c2=7.5, rise=(-5, 4), c3=8.5, sky=8, c4=8),
@@ -26,7 +26,7 @@ PLAN = dict(
     crying=dict(lean=(0, 1.5), floor=1.5, v1=-5, pre1=-2, c1=1, go=3, v2=-3, pre2=-2, c2=1, ask=-6, open=-.5, rise=(-3, 1), c3=2, sky=5, off=-1),
     after=dict(c1=-6, c2=-6, c3=-3, c4=-2),
     other=dict(c2=1, hum=1, rise=-2),
-    glass=dict(off=-8),
+    yard=dict(off=-9),
     barn=dict(row=(-3, -2), lean=(-6, -11), floor=-11, v1=-10, pre1=-8, c1=-9, go=-8, v2=-9, pre2=-9, c2=-9, ask=(-13, -18), hum=-17, open=-20, rise=(-14, -11), bed=-16, c3=-7, sky=-6, c4=(-8, -3), off=(-4, -5)))
 SING = dict(v1=3.2, pre1=2.6, c1=5, v2=2.4, pre2=3, c2=5.5, ask=0, hum=-3, open=2, bed=2, c3=6, sky=6, c4=6, off=-1.5)
 FADE = dict(row=-1, lean=-.5, off=(-1, -2))
@@ -37,13 +37,16 @@ PAN = dict(fingers=-.25, twelve=.45)
 
 def treat(x, d):
     """Her ear, or yours, is on the flank of a cow: everything outside goes away and what is left is what she hears."""
-    for k in ("pre1", "pre2"):  # "was it", and nothing behind it but the machines: the chorus needs somewhere to come from
+    for k in ("pre1", "pre2", "c4"):  # the title, and nothing behind it but the machines: it has to be heard, and the chorus needs somewhere to come from
         if k in d.score.form:
-            a, z = s.at(s.S(k, 3), 2), s.at(s.S(k, 4))
-            gone = d.fader([a - .04, a + .1, z - .03, z], [1, .08, .08, 1])
-            for stem in ("row", "fingers", "strum", "steel", "between"):
+            a, z = s.at(s.S(k, 2)), s.at(s.S(k, 4))
+            gone = d.fader([a + .1, a + .9, z - .03, z], [1, .08, .08, 1])
+            for stem in ("row", "fingers", "strum", "between", "pad", "saws", "sparks"):
                 if stem in x:
                     x[stem] = x[stem] * gone
+    if "off" in d.score.form:  # the machines run down behind the last chords, not in front of them
+        a = s.at(s.S("off"))
+        x["stalls"] = x["stalls"] * d.fader([a, a + 2.5], [1, .55])
     # the steel is told from a horn by what is between 1800 and 5000 Hz: its pick, its bar. Whoever else is there moves over while it plays
     if "steel" in x:
         here = d.follow(np.sqrt((x["steel"][: len(x["steel"]) // 480 * 480].reshape(-1, 480, 2) ** 2).mean((1, 2))), .15)
