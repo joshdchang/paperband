@@ -7,7 +7,8 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | Who | Alone | In the band | What gave it away | 
 | --- | --- | --- | --- |
 | **Piano** (`piano_felt` for the verse and the end, `piano_open` for the chorus) | 7 for a person playing, where a real pianist's recording got 8 | 8 telling, 7 a person, 8.5 beauty; against "The blended singer 2" from the chorus on 7.5 / 7 / 8 to 7 / 4 / 5.5 | Low notes alone are taken for a mellow guitar; last notes ring too evenly; the ending is "put away" more than said |
-| **Synth** (`synth`, a tune and its octave through one valve and one loudspeaker) | not asked | 8 telling, 6 a person, 8 beauty before its last changes; with them, against "The blended singer 2" from the chorus on, 7.5 / 6 / 8 to 6 / 5 / 6 | The held last note is still too smooth; low down "a little woolly", "a faint lounge quality" once the band is gone |
+| **Synth** (`synth`, a tune and its octave through one valve and one loudspeaker) | not asked | Just before its last changes 8 / 6 / 8 from one listener; the version after that beat "The blended singer 2" from the chorus on, 7.5 / 6 / 8 to 6 / 5 / 6. The last one, where no two held notes have one shape, was put over it both times by a stricter listener, 7.5 / 4.5 / 7.5 to 6.5 / 4 / 7 | "I hear very little physical contact with the instrument itself"; "a slight lounge quality"; the last held note |
+| **Wurlitzer** (`wurlitzer`, at the pitch on the page) | 3 for a person playing, before its reeds were measured again | 7 / 6 / 7.5; the reeds that swing and die like a real one's could not be told from the ones before in a band | Taken for a clean electric guitar; long notes "electrically fixed in place" |
 | **Piano 2**: the tune nearer the middle, a little more top, softer hammers, notes more joined | not asked | A listener could not tell it from the first: 7 / 6 / 7.5 for both | The fronts of the loud notes are too alike |
 
 ## What he said
