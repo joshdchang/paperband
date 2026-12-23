@@ -4,8 +4,10 @@ The best try of every line is kept (or the best pieces of several), the room's h
 and the tries that were not used stand behind him where the song opens up: they are the only real doubles there are. It goes over the song's own band.
 The recording is his. It stays in private/, is never sent to a listener, never teaches a voice and never goes into git; what is made here goes to him and nobody else.
 
-A song says how it wants to be sung in loops/SONG.sing.json:  "full": {part: 0 to 1}, "clear": {part: dB he is over the band}, "hum": {part: dB the page's hum is under him}"""
+A song says how it wants to be sung in loops/SONG.sing.json:  "full": {part: 0 to 1}, "clear": {part: dB he is over the band}, "put right": 0 to 1, how far his notes are moved to the page, "hum": {part: dB the page's hum is under him}"""
+import hashlib
 import json
+import pickle
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -21,7 +23,7 @@ from .. import PAGES, ROOT, SR
 from ..sound import comp, db, fx
 from . import change, desk
 from .follow import lines_of, tries
-from .takes import Take, dB, hear, loud, pitch
+from .takes import KEPT, Take, dB, hear, loud, pitch
 
 TAKES, OUT = ROOT / "private" / "takes", ROOT / "private" / "sung"
 GRID = 200
@@ -78,7 +80,13 @@ def _late(job):
 
 
 def _hear(job):
-    return hear(*job)
+    """hear(), once for every try: he sings another line and only that one is read."""
+    take, lines = job
+    k = KEPT / (hashlib.sha1(take.y.tobytes() + repr((round(take.start, 3), lines)).encode()).hexdigest()[:24] + ".his")
+    if not k.exists():
+        KEPT.mkdir(parents=True, exist_ok=True)
+        k.write_bytes(pickle.dumps(hear(take, lines)))
+    return pickle.loads(k.read_bytes())
 
 
 def nearer(h, much=.6, least=.045):
@@ -106,6 +114,18 @@ def _lines(h):
     for s in h.said:
         by.setdefault(s.line, []).append(s.note)
     return [Line("", j, tuple(n)) for j, n in by.items()]
+
+
+def his_tune(h, scale, far=1.4):
+    """Where he plainly sang another note, that is the note now: the nearest one the song has. Dragging it back to the page is heard, and he may have meant it."""
+    said = []
+    for s in h.said:
+        by = 0
+        if np.isfinite(s.off) and abs(s.off) > far:
+            by = min((k for k in range(-9, 10) if (s.note.pitch + k) % 12 in scale), key=lambda k: abs(k - s.off))
+        said.append(replace(s, note=replace(s.note, pitch=s.note.pitch + by), off=s.off - by) if by else s)
+    moved = {i for i, (a, b) in enumerate(zip(h.said, said)) if a.note.pitch != b.note.pitch}
+    return replace(h, said=said, wrong=[w for w in h.wrong if not (w[0] in moved and w[2].startswith("off its note"))])
 
 
 def liked(h):
@@ -152,18 +172,20 @@ def sing(name, takes=None, about=None, how=None, out=None, crew=4, say=print):
         for (t, _), (late, fit) in zip(jobs, own):  # his own entry is believed when it is near the others of that recording: early or late is only when he pressed on, and is taken off
             near = float(np.median(sittings.get(t.name.rsplit("-", 1)[0], [usual])))
             lates.append(late if fit > .45 and abs(late - near) < .35 else near)
-        say(f"{len(jobs)} tries at {len(have)} turns; {1000 * min(lates):.0f} to {1000 * max(lates):.0f} ms late, taken off; {octave:+d} semitones from where the page puts him")
+        say(f"{len(jobs)} tries at {len(have)} turns; {" ".join(f"{a:.2f}" for a in lates)} s late, taken off; {octave:+d} semitones from where the page puts him")
         heard = list(pool.map(_hear, [(Take(t.name, t.y, t.start - late), _up(ls, o)) for (t, ls), o, late in zip(jobs, octaves, lates)]))
     by = {}
     for (_, lines), o, h in zip(jobs, octaves, heard):
         by.setdefault(lines[0].notes[0].start, []).append((h, o))
     x, _ = sf.read(PAGES / "hum" / f"{name}.flac", dtype="float32", always_2d=True)
     hum, _ = sf.read(PAGES / "hum" / f"{name}-guide.flac", dtype="float32", always_2d=True)
-    v, parts, report = desk.Vocal(len(x), about["beat"], kind="folk", strength=how.get("tune", .5), say=lambda *_: None), [], []
+    scale = {int(n[1]) % 12 for _, some in about["parts"] for u in some for row in u["lines"] for n in row}
+    v, parts, report = desk.Vocal(len(x), about["beat"], kind="folk", strength=how.get("put right", .5), say=lambda *_: None), [], []
+    v.how = v.how | dict(ride=how.get("ride", .45))  # somebody who has just learned the line leans on words by accident, and a singer doesn't
     for first in sorted(by):
         tried = by[first]
         some = [h for h, o in tried if o == octave] or [h for h, _ in tried]
-        some = [nearer(h) for h in sorted(some, key=liked, reverse=True)[:4]]
+        some = [nearer(his_tune(h, scale)) for h in sorted(some, key=liked, reverse=True)[:4]]
         part = part_of[first]
         full = how.get("full", {}).get(part, .1)
         behind = some[1:3] if full >= .25 else []

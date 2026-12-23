@@ -190,11 +190,10 @@ function begin(i) {
   if (box.top < 0 || box.bottom > innerHeight - 110) scrollTo({ top: scrollY + box.top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
 }
 
-// ---- how late his ears are. Wireless headphones play a third of a second or more after the browser thinks they do, and few browsers say so: his own singing does
-const known = 'ears-' + (navigator.userAgent.match(/iPhone|iPad|Android/)?.[0] || 'computer')
-let lags = [], lag = null
-try { lag = JSON.parse(localStorage.getItem(known)) } catch {}
-const ears = () => lag !== null && $('phones').checked ? Math.max(0, lag - .08) : Math.max(tape?.late || 0, $('phones').checked ? .45 : .05)
+// ---- how late his ears are. Wireless headphones play a good third of a second after the browser thinks they do, and few browsers say so. The picture waits by a fixed amount and never by
+// what is measured from his singing: he follows the picture, so the two of them chased each other from half a second to nearly a whole one
+const ears = () => $('phones').checked ? Math.max(tape?.late || 0, .4) : tape?.late || .03
+let lags = [], lag = null  // only for cutting the recording in the right place
 function listenFor(turn) {  // the shift that puts his voice best over the notes he was given
   const u = units[k], step = .02, from = blocks[0]?.t, rate = tape.rate, n = Math.round((lasts(u, 1) + 1) / step), loudness = new Float32Array(n)
   for (const b of blocks) for (let i = 0; i < b.x.length; i += 8) {
@@ -219,7 +218,6 @@ function listenFor(turn) {  // the shift that puts his voice best over the notes
   if (best[0] < .35) return
   lags = [...lags, best[1]].slice(-7)
   lag = [...lags].sort((a, b) => a - b)[lags.length >> 1]
-  try { localStorage.setItem(known, JSON.stringify(lag)) } catch {}
 }
 
 // ---- what was sung on this line goes off by itself while the next one starts
