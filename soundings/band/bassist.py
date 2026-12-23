@@ -28,8 +28,9 @@ def hands(notes, rng, kick=(), slides=.12, ghosts=.3, lock=.7):
     """[dict(t, hard, dead, path [(seconds in, midi, seconds the move takes)], end, on (string))]. notes: [(seconds, midi, seconds long, 0-1)], one at a time."""
     notes, kick, out, place = sorted(notes), np.array(kick if len(kick) else [-9.]), [], 3.
     gaps = [b[0] - a[0] for a, b in zip(notes, notes[1:])]
-    pulse = np.median(gaps) if gaps else .3
+    pulse, dig = np.median(gaps) if gaps else .3, 0.
     for i, (t, midi, long, hard) in enumerate(notes):
+        dig = .6 * dig + rng.normal(0, .075)  # how deep the fingers are in the strings wanders
         near = kick[np.argmin(np.abs(kick - t))]
         when = t + rng.normal(0, .005)
         if abs(near - t) < .045:  # listening to the foot: just behind it
@@ -58,7 +59,10 @@ def hands(notes, rng, kick=(), slides=.12, ghosts=.3, lock=.7):
             out.append(dict(t=when - max(.085, pulse / 2 * (1 if pulse / 2 < .2 else .5)) + rng.normal(0, .006), hard=rng.uniform(.25, .5), dead=True, path=[(0., OPEN[on] + rng.uniform(2, 7), 0.)], end=when, on=on))
             if last:
                 last["end"] = min(last["end"], out[-1]["t"])
-        out.append(dict(t=when, hard=float(np.clip(hard * rng.uniform(.9, 1.08), .05, 1)), dead=False, path=path, end=end, on=on))
+        out.append(dict(t=when, hard=float(np.clip(hard * rng.uniform(.9, 1.08) * np.exp(dig), .05, 1)), dead=False, path=path, end=end, on=on))
+    for a, b in zip(out, out[1:]):  # joined on the page is not always joined: a finger lets go early now and then
+        if not a["dead"] and a["end"] >= b["t"] - .03 and b["t"] - a["t"] < .8 and rng.uniform() < .4:
+            a["end"] -= rng.uniform(.03, .22) * (b["t"] - a["t"])
     return out
 
 

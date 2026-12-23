@@ -250,7 +250,8 @@ The lesson under all of it: a tone made of sines is found out at once, however w
 ## Round three (23 Dec 2026): a synthesiser, the held note, the snare
 
 **`synth.py`**, asked "a cheap preset or a loved machine?" (0 to 10): chord figure 8, then 7.5; off-beat bass 8, 8; wide pad 8, 8; sequenced bass 7, 7 ("early Depeche Mode"); string machine 6, 7.5; the leads 5 and 6, then 6 and 7 once
-the vibrato only came to notes that last. The high pluck got 5.5 and was made rounder after that.
+the vibrato only came to notes that last. The high pluck got 5.5, was made rounder, and now gets **8, 8** ("that satisfying little bwup"). `glass` alone with a beat 7, 7 beside a new one with more
+grain, **8** ("makes me want to hear the hook again"): that is `singing`, added so that a song using `glass` doesn't move, with its top closed a little as the listener asked. `sub` alone 7, `warm` 8.
 
 **`hold.py`**. Sixteen partials of 252 real held notes were followed for half an hour in all. Each moves by 1 to 6 dB, and neighbours have nothing to do with each other: that is what a loop, a filter or a tremolo never does. In real
 phrases half of all notes are loudest in their first tenth and leak away; ours all swelled in the middle. Slow phrases alone, old then new, blind:
@@ -264,8 +265,8 @@ phrases half of all notes are loudest in their first tenth and leak away; ours a
 | Harmonium | 8, 7; 7, 6 | 8, 7; 8, 6 | Worse, so it is as it was: its recordings are long and move already |
 | `strings` | 5, 4; 6, 6 | 5, 7; 6, 6 | "Watery", then no difference: left as it was |
 
-**The live kit's snare, and three drum parts.** Two recordings of the snare used to be laid whole on each other, so its note cancelled on one stroke and doubled on the next (4 to 6 dB from stroke to stroke, now 2 to 3), and soft
-strokes were a different drum. Now only the rim's crack is added, and a quiet stroke has the shape of a loud one, quieter. Where the left hand lands wanders instead of jumping. Parts in `grooves.py`, 0 a machine to 10 a person, one listener each time:
+**The live kit's snare, and three drum parts.** A quiet stroke used to be a different drum: across six bands its tone was 3.7 dB from a loud one's, now 2.3. Loud strokes were all as loud as each other, because the drummer's hands
+in his hard takes had hit the top of what his pads could tell; they now differ as in the takes where the pads could (about 8% in strength, brighter and longer the harder). Where the left hand lands wanders instead of jumping. Parts in `grooves.py`, 0 a machine to 10 a person, one listener each time:
 
 | | Snare | Hats, cymbals | Kick |
 | --- | --- | --- | --- |
@@ -273,5 +274,9 @@ strokes were a different drum. Now only the rim's crack is added, and a quiet st
 | motorik | 5, 6, 6, then 4 | 5, 5, 5, then 5 | 5, 6, 6, then 4 |
 | chopped | 4, 5, 5, then 4 | 6, 4, 5, then 4 | not marked, 5, 6, then 5 |
 
-"Everything tumbling forward" (headlong); "the one I'd most happily nod along to" (motorik). Not there yet: every listener still hears "switching between recorded hits" somewhere. One listener's number moves by two or three from the next one's on much the same sound, so these say where it stands, not that it got better. Old and new snare side by side on the same page, blind: old 7, new **8**, old again 7, and the listener said the two old ones were the same.
-Still wrong: soft strokes in a row have "a remarkably uniform, papery attack".
+"Everything tumbling forward" (headlong); "the one I'd most happily nod along to" (motorik). Not there yet: every listener still hears "switching between recorded hits" somewhere. One listener's number moves by two or three from the next one's on much the same sound, so these say where it stands, not that it got better. Old and new snare side by side on the same page, blind, one of them there twice, is the fairer test: 7, 7 against **8**; then, once the loud strokes differed, 5 against **7, 7**. Each listener found the twin.
+Making every stroke's first bite different as well was a step too far (5 against 7, 7: "switching between recorded hits") and is not in.
+Recordings of real drummers got 6 to 8 and 4 to 6 from these listeners, so 7 or 8 is about as far as they can tell us anything. Still wrong: soft strokes in a row have "a remarkably uniform, papery attack".
+
+**The band together**, half a minute of `show.together`, the last round's against this one's, one of them there twice: before the loud strokes differed the old one won, 6 against 5.5, 5.5; then 5 against **6, 6**, and 6, 6 against **7** once the bass, the
+piano's hands and the tambourine's arm wandered too. "They give the performance extra movement." First thing to fix, every time: the snare, "the repeated acoustic fingerprint of the drum". Then the tambourine's even subdivision and the horns arriving as one.

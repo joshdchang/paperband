@@ -11,6 +11,7 @@ import soxr
 from .. import BANKS, ledger
 from ..sound import SR, band, bell, both, comp, db, fx, keys, put, room, shelf, silence, soft_kit, trim
 from ..band import bassist, drummer
+from ..band.drummer import shaken
 from . import acoustic, drums as big_kit, electric
 
 
@@ -207,7 +208,7 @@ def drums(s, play, seed=5, length=None, kit="big", **drummer):
     kit="live": for every new song. The same page played by one person in one room: band/drummer.py says what was measured, and takes loose, ghosts, own and push for the hands, note, tone, long and room for the kit."""
     ev, small = asked(s, play, seed)
     if kit == "live":
-        return one_drummer(s, ev, soft_kit.play(small, secs(s), seed=31), seed, **drummer)
+        return one_drummer(s, ev, soft_kit.play(shaken(small, seed), secs(s), seed=31), seed, **drummer)
     big, little = big_kit.play(ev, secs(s), seed, length or {}), soft_kit.play(small, secs(s), seed=31)
 
     def z(got, k):
