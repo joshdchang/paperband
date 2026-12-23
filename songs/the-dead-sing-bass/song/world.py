@@ -5,7 +5,7 @@ import soxr
 
 from soundings import SR
 from soundings.sound import band, put, room, silence, trim
-from .score import FOUND, SCORE as s
+from .score import FOUND, SCORE as s, SHEET as page
 
 
 def cut(name, a, z, lo=60, hi=12000):
@@ -19,7 +19,7 @@ def chair():
     out = silence(s.N)
     y = cut("c188204", 24.97, 25.95, 70, 10000)  # dragged into its place and put down, one recording, nothing cut inside it
     put(out, y / np.abs(y).max() * .42, .0, 0, .55)
-    sit = s.at(s.S("gap"), 3.5)
+    sit = s.at(s.S("gap"), .9)
     y = cut("R17-41-Wooden-Chair", 3.7, 5.2, 90, 9000)  # and at the end it takes somebody's weight
     put(out, y / np.abs(y).max() * .3, sit, 0, .55)
     return out + .7 * room(out, .95, .62, 6200)[: s.N]
@@ -38,6 +38,18 @@ def breath():
             z = np.interp(k, np.arange(len(y)), y[:, 0]).astype("f")
             z = trim(z * np.linspace(.2, 1, len(z), dtype="f") ** 1.3, .08, .05)
             put(out, z, when + rng.uniform(-.05, .06), 20 * np.log10(g * rng.uniform(.5, 1.1)), np.clip(pan + rng.uniform(-.4, .4), -.9, .9))
+    for name, pan in (("treble", -.6), ("tenor", .1), ("dead", .4)):  # and before every line somebody has waited to sing, each side by itself, somebody late
+        last = -9
+        for row in page.sings(name, 56):
+            t = row[0][0]
+            if t - last > .9:
+                for i in range(3):
+                    r = rng.uniform(.8, 1.3) * (.82 if name == "dead" else 1)
+                    k = np.arange(0, len(y) - 1, r * 1.5)
+                    z = np.interp(k, np.arange(len(y)), y[:, 0]).astype("f")
+                    z = trim(z * np.linspace(.15, 1, len(z), dtype="f") ** 1.4, .05, .04)
+                    put(out, z, t - len(z) / SR - rng.uniform(.02, .12), 20 * np.log10((.075 if i == 0 else .03) * rng.uniform(.7, 1.2)), np.clip(pan + rng.uniform(-.3, .3), -.9, .9))
+            last = row[-1][0] + row[-1][2]
     return out + .5 * room(out, .95, .62, 6200)[: s.N]
 
 

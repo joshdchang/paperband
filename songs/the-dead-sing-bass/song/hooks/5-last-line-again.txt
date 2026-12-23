@@ -1,0 +1,46 @@
+scene One person in a square of singers is singing to somebody in the row of chairs that is empty: the bass side. She wants them to come in on time. In the last line she sends the note up, waits, and sings the empty side's part herself; then something low answers.
+bpm 170
+key Ab
+form lowcall 9, three 9, threelow 9, same 9, stairs 9, back 9
+
+# the winner; her 'teeth' is her first 'in', an octave down
+== lowcall 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|3'--2'1'6'------|............3-3-|6-----------....|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|3---2-1-6-------|............3-3-|6-----------....|................
+
+# threes against the feet
+== three 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|..3'-1'-2'-6'---|----........3-3-|6-----------....|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|..3--1--2--6----|----........3-3-|6-----------....|..3-1-2-6-------
+
+# threes, and the low half as well
+== threelow 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|..3'-1'-2'-6'---|--....3--3--6---|--------........|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|..3--1--2--6----|--....3--3--6---|--------........|..3-1-2-6-------
+
+# one note, then the leap
+== same 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|..3'-3'-1'-6'---|----........3-3-|6-----------....|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|..3--3--1--6----|----........3-3-|6-----------....|..3-3-1-6-------
+
+# stairs
+== stairs 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|3'-2'-1'-6'-----|............3-3-|6-----------....|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|3--2--1--6------|............3-3-|6-----------....|3-2-1-6---------
+
+# leans back over the bar
+== back 1-9
+chords   F5|F5|Eb|Ab|F5|F5|F5|F5|F5
+sing     ................|3'--6'------....|..............5'|6'--5'3'--1'2'--|1'6---------....|3'--1'-2'-6'----|----......5-3-6-|------..........|................
+words    come IN the DEAD come IN from UN der NEATH I'VE got your NOTE in my TEETH
+bass     ................|6-----------....|3---6---------6-|1---5---6-------|6-----------....|3---1--2--6-----|----......5-3-6-|------..........|3---1-2-6-------

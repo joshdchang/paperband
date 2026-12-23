@@ -53,6 +53,12 @@ def dead():
     return fx(y + wet, bell(180, 3, .8))
 
 
+def early():
+    """One man, on the right, who can't wait. He is why she says it."""
+    y, wet = side(s, page.sings("early", 56), seats(here(("uncle",)) or "deep", 1, .5, 0, seed=41, size=1.03, down=(-12,), loose=.5), name="early", bright=5, scoop=1.4, walls=-9)
+    return y + wet
+
+
 def lows():
     """The sub's own tune, sung an octave over it by people you can't quite find. It is hardly there at first and more there every chorus."""
     rows, now, end = [], [], None
@@ -100,7 +106,7 @@ def brk():
 def cellar():
     """The same break, played by whoever is under the floor: the boards keep the top of it, and it comes up through the whole room."""
     y = breakbeat.chop(s, page, "under", breakbeat.source(PLAYED))
-    y = band(y, 45, 330)
+    y = band(y, 45, 650)
     return fx(y * 2.2 + 1.5 * room(y, .9, .5, 1000)[: s.N], bell(70, 4, .9), comp(-26, 3, 6, 120))
 
 
@@ -116,4 +122,4 @@ def below():
     return floor.below(s, hits("below"))
 
 
-PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, dead=dead, cellar=cellar, stab=stab, brk=brk, sub=sub, feet=feet, below=below)
+PLAYERS = dict(square=square, keyer=keyer, bass_side=bass_side, lows=lows, dead=dead, early=early, cellar=cellar, stab=stab, brk=brk, sub=sub, feet=feet, below=below)

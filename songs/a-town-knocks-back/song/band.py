@@ -7,7 +7,8 @@ from soundings.world.field import found
 from soundings.world.foley import cut
 from soundings import instruments
 from soundings.sound import band, bell, comp, fx, put, room, silence, trim
-from soundings.voice import hum as hums, singer, whisper as w
+from soundings.voice import hum as hums, people, singer, whisper as w
+from . import voice
 from .score import SCORE as s, SHEET as page
 
 CAPO = 1  # only for the hook contest: nobody plays a guitar in this song
@@ -116,7 +117,7 @@ def several(rows, who, wide=.9, clear=.7, edge=.12):
         a, z = max(0, cluster[0][0][0] - .4), cluster[-1][-1][0] + 1.4
         for seed, pan, late, size, down in who:
             part = [[(t, p + down, d * .9, w, k) for t, p, d, w, k in r] for r in cluster]
-            y = hums.sing(singer.performance(part, a, z - a, seed, late, loose=1.6, gentle=.3, vary=.2, reach=.03), seed, size=size, wide=wide, clear=clear, edge=edge, air=.3)
+            y = hums.sing(singer.performance(part, a, z - a, seed, late, loose=1.6, gentle=.3, vary=.2, reach=.03), seed, size=size, wide=wide, clear=clear, edge=edge, air=0)
             put(out, np.stack([y, y], 1) / (y.std() + 1e-9) * .05, a, 0, pan)
     return out / np.sqrt(len(who))
 
@@ -168,10 +169,8 @@ def feet():
 
 
 def crowd():
-    """The town sings the only part of the name it caught."""
-    rng = np.random.default_rng(8)  # to be sung by voice/people.py's crowd as soon as all of banks/people is there
-    who = [(300 + i, float(p), float(rng.normal(.012, .022)), float(rng.uniform(.88, 1.18)), -12) for i, p in enumerate(rng.permutation(np.linspace(-1, 1, 10)))]
-    return several(page.sings("crowd"), who, wide=1.1, clear=1.0, edge=.25)
+    """The town sings the only part of the name it caught: sixteen made-up people, on open syllables, each in the octave they can reach."""
+    return people.sing(s.N, dict(all=voice.outloud(page.sings("crowd"))), people.crowd(16, seed=5), room="crowd", wet=-12, seed=8)
 
 
 def other():

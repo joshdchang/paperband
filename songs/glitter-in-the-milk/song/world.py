@@ -67,7 +67,7 @@ def hurry():
 
 def pump():
     """It starts with the switch and it stops in the last bars, and what it does to the ear when it stops is the point of it."""
-    cut = s.at(S("off") + 4) if "off" in s.form else s.N / SR - 1
+    cut = s.at(S("off") + 3, 2) if "off" in s.form else s.N / SR - 1
     return milking.pump(s, path("fridge"), s.at(0, 0), cut, note=36, up=2.0, down=2.6, rev=REV)
 
 
@@ -77,7 +77,7 @@ def bottle():
         return silence(s.N)
     b = S("off")
     plank = (milking.mono(str(path("knocks"))), WOOD)
-    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 7, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75)
+    return milking.glass(s, [(s.at(b, 3), 79, .95, -16, .1), (s.at(b + 6, 2), 96, 0, -12, .1)], path("milkbottles"), (2.51, 1.375), plank, wet=1.0, soft=.75)
 
 
 PLAYERS = dict(hurry=hurry, bottle=bottle, door=door, stalls=stalls, pump=pump)

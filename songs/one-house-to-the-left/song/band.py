@@ -8,9 +8,9 @@ from .method import ME, YOU, hunt
 from .score import SCORE as s, SHEET as page
 
 HUNT = hunt()[1:]
-BELLS = {1: 69, 2: 67, 3: 65, 4: 64, 5: 62, 6: 60}  # A G F E D C: what hangs in the tower
+BELLS = {1: 64, 2: 62, 3: 60, 4: 59, 5: 57, 6: 55}  # E D C B A G: what hangs in the tower
 #        1   2   3   4   5   6      the same six ropes, tied to other notes
-NOTES = {"F": (81, 79, 76, 72, 69, 65), "F/A": (81, 77, 76, 72, 69, 65), "Bb": (81, 77, 74, 72, 69, 65), "Dm": (81, 77, 76, 74, 69, 65), "C": (79, 76, 74, 72, 67, 64), "Gm": (81, 77, 74, 70, 67, 65)}
+NOTES = {"C": (76, 74, 71, 67, 64, 60), "C/E": (76, 72, 71, 67, 64, 60), "F": (76, 72, 69, 67, 64, 60), "Am": (76, 72, 71, 69, 64, 60), "G": (74, 71, 69, 67, 62, 59)}
 LEFT = (1, 3, 6)
 STRING = {1: 5, 3: 4, 6: 3, 2: 5, 4: 4, 5: 3}
 
@@ -80,7 +80,7 @@ def bedroom():
     for i, k in enumerate((1, 2, 3, 0, 5, 6)):  # and at the very end, with a house missing from the row: the one between them
         if k:
             out.append((*where(s.S("last"), 6 + i), BELLS[k], 4.5 if k == 6 else 3., .62 - .04 * i))
-    return [(s.at(a, q), m, d, v, {69: 5, 67: 5, 65: 4, 64: 4, 62: 3, 60: 3}[m] if m not in (67, 64, 60) else {67: 4, 64: 3, 60: 2}[m], "pick") for a, q, m, d, v in out]
+    return [(s.at(a, q), m, d, v, {64: 5, 62: 4, 60: 4, 59: 3, 57: 3, 55: 2}[m], "pick") for a, q, m, d, v in out]
 
 
 def dodge():
@@ -92,7 +92,7 @@ def dodge():
         for i, k in enumerate(ROWS[row]):
             if k in (ME, YOU):
                 b, q = where(s.S("dodge") + 3 * line, i + 6 * half)
-                (left if k == ME else right).append((s.at(b, q), {ME: 77, YOU: 74}[k], 2.4, .7, 4, "pick"))
+                (left if k == ME else right).append((s.at(b, q), {ME: 72, YOU: 69}[k], 2.4, .7, 4, "pick"))
     return left, right
 
 
@@ -105,9 +105,9 @@ def right():
 
 
 # What the band has to say once the two of them have gone by each other: one tune, on one guitar, in octaves. (beat of the line, note, beats)
-AFTER = (((0, 77, 1.5), (1.5, 76, .5), (2, 74, 1.5), (3.5, 72, 1.5), (5, 74, 1), (6, 77, 2), (8, 81, 1.5), (9.5, 79, .5), (10, 77, 2)),
-         ((0, 81, 1.5), (1.5, 79, .5), (2, 77, 1.5), (3.5, 74, 1.5), (5, 76, 1), (6, 77, 1), (7, 79, 1), (8, 76, 2), (10, 72, 2)),
-         ((0, 74, 1.5), (1.5, 77, 1.5), (3, 81, 1), (4, 84, 2), (6, 81, 1), (7, 77, 1), (8, 79, 4.5)))
+AFTER = (((0, 72, 1.5), (1.5, 71, .5), (2, 69, 1.5), (3.5, 67, 1.5), (5, 69, 1), (6, 72, 2), (8, 76, 1.5), (9.5, 74, .5), (10, 72, 2)),
+         ((0, 76, 1.5), (1.5, 74, .5), (2, 72, 1.5), (3.5, 69, 1.5), (5, 71, 1), (6, 72, 1), (7, 74, 1), (8, 71, 2), (10, 67, 2)),
+         ((0, 69, 1.5), (1.5, 72, 1.5), (3, 76, 1), (4, 79, 2), (6, 76, 1), (7, 72, 1), (8, 74, 4.5)))
 
 
 def tune():
@@ -122,7 +122,7 @@ def tune():
     return p.side(clean.tapped(s.N, notes, 21, "tune", drive=7), .12)
 
 
-RING = {"F": [41, 48, 53, 57, 60, 67], "F/A": [45, 53, 57, 60, 65, 67], "Bb": [46, 53, 58, 62, 65, 69], "Dm": [50, 57, 62, 65, 69, 76], "C": [48, 55, 60, 62, 67, 72], "Gm": [43, 50, 58, 62, 65, 69]}
+RING = {"C": [48, 55, 60, 64, 67, 72], "C/E": [40, 48, 55, 60, 64, 67], "F": [41, 48, 53, 57, 60, 67], "Am": [45, 52, 57, 60, 64, 71], "G": [43, 50, 55, 57, 62, 67]}
 
 
 def ring():

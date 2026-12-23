@@ -24,7 +24,7 @@ from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = Path(os.environ.get("SQUARE_PEOPLE", VOICES / "people" / "raw"))  # another folder, to try other people
-CUSHION, VERSION = .5, 4  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 5  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -107,9 +107,9 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1.):
     out = []
     for i in range(n):
         first = i == 0 and n > 2
-        mouth = tuple((float(f * rng.uniform(.75, 1.3)), float(rng.uniform(-6, 6))) for f in (480, 1100, 2600))
-        late = float(np.clip(rng.normal(.006, .026), -.04, .06)) * loose
-        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .1) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first))
+        mouth = tuple((float(f * rng.uniform(.75, 1.3)), float(rng.uniform(-8, 8))) for f in (480, 1100, 2600))
+        late = float(np.clip(rng.normal(.008, .034), -.05, .085)) * loose
+        out.append(Seat((who[i % len(who)],), size * (1 + (.05 if first else .14) * build[i]), rng.normal(-3, 13) * loose, .035 if first else late, float(np.clip(pan + wide * spread[i], -.95, .95)), 0. if first else float(rng.uniform(.15, 1)), down[i % len(down)], seed * 100 + i, 1.75 if first else float(rng.uniform(.55, 1.1)), mouth, first))
     return out
 
 
@@ -166,7 +166,7 @@ def _line(job):
         for t, p, d, syl, lean in row:
             p = p + seat.down
             u = last = choose(units, seat.who, syl.strip(".,!?"), p, last, rng)
-            long, wait, odd = d * rng.uniform(.74, 1.04), 0., rng.random()
+            long, wait, odd = d * rng.uniform(.62, 1.12), 0., rng.random()
             if seat.front:
                 long = d * 1.06
             elif d > .6 and odd < .28:  # out of breath
@@ -174,7 +174,7 @@ def _line(job):
             elif d > .6 and odd < .4:  # was still breathing, and comes in on the same vowel after the others
                 wait = d * rng.uniform(.15, .35)
                 long -= wait
-            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size, seat.cents)
+            y = sung(u, p, long, rng, 1.1 if seat.front and not lean == 0 else scoop * rng.uniform(.6, 1.8) if rng.random() < .5 else .12, seat.size * rng.uniform(.96, 1.04), seat.cents)
             if seat.mouth:
                 y = fx(np.repeat(y[:, None], 2, 1).astype("f"), *(bell(f, g, 1.1) for f, g in seat.mouth))[:, 0]
             when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .011) - u.on + .006 * seat.far + wait

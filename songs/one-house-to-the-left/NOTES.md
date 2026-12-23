@@ -22,7 +22,7 @@ A permutation. Six bells ringing changes: each may only swap with a neighbour. A
   the end of the road, end of the fourth lead. That is the heart of the song, 1:55 to 2:06. The walls she counts before it (three, two, one) are the real distances in rows 43 to 46.
 - **Home is not next door.** In rounds 3 and 5 have one bell between them. So when the pattern comes home: "that's all / there's one house between us".
 - **The guitars ring plain hunt at twice the speed,** twelve rows, home every third line, so there is a riff that returns under a course that doesn't. Three bells to each guitar, as a handbell ringer has two: hers is on the left, the other's on the right.
-- **The bells are in C and the band is in F:** one place to the left on the circle of fifths. The tower and the street don't agree where home is.
+- **The bells are in G and the band is in C** (they were in C and F until the song came down a fourth)**:** one place to the left on the circle of fifths. The tower and the street don't agree where home is.
 - The order "Don't unpack" says stay ready, don't settle in with those people. In the one place they are side by side it is "Unpack."
 
 ## The two worlds, read tonight
@@ -58,5 +58,16 @@ notes again with the fourth one missing: the house between them.
 "I would be particularly sorry to lose the last solitary little call". Second to Stay Till the Static, 70% sure, and for one reason: the voice, "a whistling cartoon character, an owl", every leap the same. The second chorus "substantially the same" as the first; by the last one "I felt I'd heard the main idea enough".
 
 **slate-974, five voices, one chorus alone.** An octave down and by the rules (`singer.py`) first: "the strongest impression of a person making the sound". An octave down with his borrowed gestures second. The first one, high, last: "like a flute or a synthesized whistle". The hidden pair could not be told apart.
-So the stand-in now sings where whoever sings it really will: C3 to F4. The page is still written an octave up.
+For one version the stand-in sang an octave under the page.
 Changed with it: the second chorus has two backbeats to a bar; the last begins with only her and the tower, and the band falls back in a line later; the guitars get out of the way of a word.
+
+**yarrow-660, third whole version (voice an octave down).** The passing solo "is probably the most exciting playing in either song. I wanted more of this"; "the opening absolutely got my attention"; the pause before the second chorus "makes the return feel much bigger"; "this one was easier to sing back". Second again, 8 in 10 sure: the voice was "a muted trombone",
+"a comic groan" wherever the band withdrew, and the ending with it "almost a caricature of sadness". The first blow of the bells too hard. The second verse drifted.
+Measured against Stay Till the Static, whose lead every listener believed sooner: that one lives between F3 and C#5, middle note C#4, is mostly hum (2.9 parts to 1), and leaps more than a third 11 times in 100. So: the whole song a fourth lower (G3 to C5), the voice made the way that one is, no scoops or falls put on;
+the iron of the bells at .6; the second verse starts without a drummer. The bells are bigger for it and the guitars less fierce.
+
+**thistle-955, fourth whole version (a fourth lower, mostly hum).** The voice is now "very similar to the voice in" Stay Till the Static. "The opening caught me immediately. There's something genuinely ominous about it." Best, the heart into the last chorus, 2:04 to 2:13: "the moment I most wanted to hear again"; "the last big return feels earned".
+The ending: "strange and rather moving. It sounds as though the person has gone away and something in the room is still singing." Leave alone: "the frightening opening, the first big lift, the interruption before the last return, and the long, lonely ringing ending". Still second, moderately sure: "the one I'm more likely to find myself humming later",
+the other "the one I'd choose to put on again now". Bad: the chugging bass at 1:45, "wak-wak-wak… a cartoon quality"; the passing before its tune, 1:05 to 1:17, "I was waiting for the song to move on"; note after note entered the same way; the bright edge of the guitar answers.
+
+**Next:** the bass under "two walls" on long notes or gone; a new thing in the first half of the passing; note entries that differ; the guitars' edge.

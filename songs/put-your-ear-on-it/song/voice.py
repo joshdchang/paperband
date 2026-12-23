@@ -10,18 +10,18 @@ from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
 HOW = dict(v1=(.36, 1.0, 1.35, .2, .004), pre1=(.4, 1.0, 1.25, .2, .002), h1=(.56, 1.0, 1.0, .24, 0), v2=(.42, 1.0, 1.25, .2, .002), h2=(.6, 1.0, .9, .26, 0), bridge=(.32, 1.0, 1.5, .2, .01), h3=(.64, 1.0, .85, .28, 0), end=(.3, 1.0, 1.6, .2, .008))
-HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(1, .8, 1, .85, .9, .7), v2=(.85, .75, .8, .8), h2=(1, .85, 1.02, .9, .95, .75), bridge=(.62, .56, .6, .58, .68), h3=(1.05, .9, 1.06, .95, 1, .85), end=(.55, .42))
+HARD = dict(v1=(.72, .6, .75, .72, .66, .72, .68, .55), pre1=(.72, .8), h1=(.86, .7, .84, .72, .9, .8, .58), v2=(.85, .75, .8, .8), h2=(1, .84, 1.02, .9, 1.02, .9, .7), bridge=(.62, .56, .6, .58, .68), h3=(.6, .52, .64, .6, 1.06, .95, 1.08, 1, 1.08, 1), end=(.55, .42))
 
 
 class Person(Gestures):
     """His movements, and on top of them the thing a listener missed (it was "a flute" to five of them): no two notes begin alike. Straight in, scooped from under, leaned on, or out of a breath;
     a long one thins or blooms, not both; the shake comes in the last third and only sometimes; a little word is let go of early."""
 
-    WAYS = dict(straight=.34, scoop=.26, lean=.22, breath=.18)
+    WAYS = dict(straight=.52, scoop=.1, lean=.24, breath=.14)
 
     def perform(self, lines, begin, seconds, seed, late=0.0, **rules):
-        b = super().perform(lines, begin, seconds, seed, late, **rules | dict(mouth=1.3))  # the vowels have to be told apart
-        rng = np.random.default_rng(seed + 77)
+        b = super().perform(lines, begin, seconds, seed + int(begin), late, **rules | dict(mouth=1.3, much=.55))  # the vowels have to be told apart
+        rng = np.random.default_rng(seed + 77 + int(begin))
         t = np.arange(len(b.pitch)) / RATE + begin - late
         f, e, lips, shape, airy = b.pitch.copy(), b.force.copy(), b.lips.copy(), b.shape.copy(), b.airy.copy()
         up = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
@@ -60,9 +60,9 @@ class Person(Gestures):
                         e *= 1 - on * .62 * up((x - .15) / .85)
                         shape *= (1 - (on * .14 * up((x - .2) / .8) * (1 - up((x - 1) / .1))))[:, None] ** np.array([1, .4, 0])
                         airy = np.maximum(airy, on * .7 * up((x - .5) / .5) * (u < d + .2))
-                    if d > .8 and rng.random() < .45:
+                    if d > .8 and rng.random() < .3:
                         f += on * up((x - .66) / .16) * up((d + .03 - u) / .1) * rng.uniform(.12, .24) * np.sin(2 * np.pi * (rng.uniform(4.5, 5.2) * u + rng.uniform(.1, .5) * np.maximum(u - .6 * d, 0) ** 2 + .12 * np.sin(2.1 * u + j)))
-                if end and rng.random() < .45:
+                if end and rng.random() < .18:
                     f -= near * rng.uniform(.8, 2) * up((u - d + .1) / .16)
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 

@@ -64,6 +64,13 @@ The two ends, 23 Dec, fresh listeners each time with a hidden duplicate (always 
 - With all that done, the opening beat the version with clean falls ("its effects leave more room for the music"; the clean ones "feel cartoonish"). The two last steps were noticed but "break the quiet quite abruptly", and one listener preferred the quieter ending: they are 7 dB lower since. Nobody has heard that yet.
 - Every listener says the voice alone in the ending is "more like a flute or a synthesized hum than a person". That is the stand-in. Still the weakest thing.
 
+Turn two, 23 Dec. The whole song, one fresh listener: would play it again "for the guitar, the rising call and the unexpectedly affecting quiet ending"; the first entrance of the machine is "exciting. It feels like setting off somewhere"; best stretch the bridge, "a real sense of longing". Worst: the first crack, "a descending, wobbling science-fiction ray-gun… almost slapstick".
+- Measured then with the listening model: that crack was "a laser gun in a video game" 99 to 1. Every version with a long fall in it is (91 or more, however dull it is made); inside about 100 metres it is a drum. So the physics is right and the song can't use it bare. The long fall now lives only in the tuned drums; a lone crack is `ice.rift`: splinters of real ice going past, the sheet dropping, the shore. Laser 0 to 3 afterwards.
+- Added breaths before lines: "pasted in", four listeners. Out.
+- All three choruses had been sung with the same movements. Now every section draws its own.
+- The last chorus was sixteen bars, two alike ("I'd heard enough of that pattern"). Now twelve: the two of them quiet over a heartbeat, then everything with EAR as high as LIE, then the turn.
+- Snare "a short blast of tearing paper": shorter, heavier, softer, and nearly gone from verse two.
+
 ## Sounds used
 
 | Sound | Source | Licence |
