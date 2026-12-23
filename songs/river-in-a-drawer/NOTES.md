@@ -49,6 +49,13 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 9. **Whole song** (one listener). The end "genuinely moved me. It feels like somebody left behind after all that activity". Still "comic and cute in places": "the ridiculous speed of the clattering", the huff, the bass bend "almost cartoonish", the thigh slaps "a comic sound effect demonstrating itself", the last rolls "almost motor-like", the hum "rubbery".
 10. **Voice, blind against turn one's, which was there twice.** The new low hum lost, clearly: "more like a muted horn". Measured, it was about ten dB short of records from 500 Hz up. Low is not the same as dull.
    Changed: low throats swell under the first hands; the hands stop at eleven a second instead of twenty-four and are not tuned; no huff; the bass slides a half step instead of an octave; a heart instead of thighs; a brighter mouth that opens more, and steps between notes instead of slides; no rolls at the end.
+11. **Voice again, four versions, blind.** The brighter, stepping one lost ("saxophone-like") to turn one's sliding one ("a lovely expressive quality").
+12. **Whole song** (another listener). Verse two now "a change of feeling... rather lonely". The end "unexpectedly moving. The little voice coming back alone feels vulnerable". Bad: 0:37 "a small cartoon animal complaining through its nose"; claps "made me flinch"; from 1:52 "I started anticipating each repetition".
+13. **Three finishes of turn one's voice at the new low pitch, and the dark hum of round nine, blind.** The three could not be told apart and beat the dark hum: "I hear a person behind the phrasing, but I don't quite hear a person making the sound". The clearer of the three is used.
+   Changed: deep men an octave under the high "miss"; the sister takes the rule in chorus three; one bar of the last chorus belongs to the men and the hands; the hardest claps rounded off; earlier choruses held back so the last one arrives.
+14. **Whole song** (another listener). "The sudden absence of the knocks and that enormous low note made me lean in"; the end "the strongest feeling in the song for me". Not "childish" any more, but "a rubbery, almost cartoon trombone quality to the lead"; the bridge wandered; the last chorus cluttered. The bridge lost a bar and got a new second line and a heart; the last bars lost table and grain.
+15. **How she gets from note to note, three ways, blind.** No difference heard at all. So it is not the movement.
+16. **The tone itself, three ways, blind.** A mouth of its own for every word, and breath inside the note in puffs from the throat, beat the even tone, fairly confidently, at both strengths: "suggests someone humming", "a convincing singing gesture". Measured, the voice is within 2 dB of the records' range up to 8 kHz for the first time. This is the voice now.
 
 ## Sounds used
 
@@ -56,4 +63,6 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 | --- | --- | --- |
 | All the hands | banks/guests/people (FSD50K clips 399666, 394768, 428892 and Body Percussion), played by `soundings/players/hands.py` | CC0 |
 | Fetched for this song | found/SOURCES.json | CC0 |
+| Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `soundings/voice/people.py` | see banks/README.md |
+| Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
 | Bass and kick | ours, `soundings/players/trapdoor.py` | ours |

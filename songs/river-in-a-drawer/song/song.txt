@@ -5,7 +5,7 @@
 # bass: a note where it is struck; "bend" is where it slides to without being struck again. 2 is home, G#: she sings low. Chords are named as they would be in C, and sound six semitones lower.
 bpm 88
 key F#
-form open 2, fall 1, v1 8, c1 8, v2 7, c2 8, who 8, v3 8, c3 8, c4 8, miss 3
+form open 2, fall 1, v1 8, c1 8, v2 7, c2 8, who 7, v3 8, c3 8, c4 8, miss 3
 
 # Before anything, low throats, swelling, under the hands: it is not a playground. They stop when the hands do.
 == open 1-2
@@ -98,25 +98,25 @@ words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM
 crowd    ................|6---5-3-........|4'..4-3---1-2---|----............
 crowd:   MISS me ~ MISS! you HAVE to SWIM
 
-# Nobody plays but the backs of their hands. Then for the first time the other one answers.
+# Nobody plays but the backs of their hands. Then for the first time the other one answers, and a heart starts under it before anybody has moved.
 == who 1-4
 chords   Dm|Dm|Bb|Am
-sing     6-5-3-2-4---3---|6-5-3-2-5---7b--|4-6---4-1'--....|7b6-5-3-------..
+sing     6-5-3-2-4---3---|2-2-3-5-1'--7b--|4-6---4-1'--....|7b6-5-3-------..
 words    SAY it with your HANDS SHUT_ / SAY it with your MOUTH FULL_ / my HAND / your HAND NOTH ing be TWEEN
 hands    ....K.......K...|....K.......K.K.|....K.......K...|....K...........
 bass     2---------------|................|7b,-------------|6,--------------
 bend     ................|................|................|................
 door     5...............|................|................|................
-== who 5-8
-chords   Bb|Bb|Dm|Dm
-sing     2'--6-1'--......|4-5-6-1'2'----..|................|..............2-
+== who 5-7
+chords   Bb|Bb|Dm
+sing     2'--6-1'--......|4-5-6-1'2'----..|..............2-
 words    WHO'S it NOW WHO was it THEN ~ i
-other    ............6,--|--..............|....6-------5-4-|----............
+other    ............6,--|--..............|..6-------5-4-..
 other:   YOU ME ~ ~
-hands    ................|................|................|....O.O.OROLOROL
-bass     7b,-------------|----........----|2---------------|3b--------------
-bend     ................|................|................|......2.........
-door     8...............|................|................|9...............
+hands    ................|................|......O.OROLOROL
+bass     7b,-------------|----........----|3b--------------
+bend     ................|................|......2.........
+door     3.......3.......|3...3...3.3.3.3.|9...............
 
 # Straight now, too quick for anything else. They take a line each. Both of them have a sister.
 == v3 1-4
