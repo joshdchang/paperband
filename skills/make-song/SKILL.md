@@ -134,7 +134,7 @@ lift, build the hook on those, and keep how he placed and bent them: that is the
 rules have never got right. Choosing among his takes is your job, not his. The recording is
 only measured. It never goes into a song, to a listener or into git.
 
-**Hummed or not, let her move the way he does:** `close.lead(..., gestures=Gestures())`, from
+**Hummed or not, let her move the way he does:** `sung_by(..., gestures=Gestures)`, from
 `soundings/voice/gesture.py`. For every note of any tune it finds a moment in his takes most like
 it and does what he did there. Two listeners told it from the rules without being asked and both
 preferred it, which nothing done to the voice before had managed. His slides are the exception: over a
@@ -240,14 +240,17 @@ Read [arranging.md](references/arranging.md) and [studio.md](references/studio.m
   where they breathe. A pattern looped unchanged is the fastest way to boring.
 - Hits land on the grid; feel comes from a few milliseconds and from strength.
 
-**The voice** is a stand-in that hums the vowels so he can sing over it. Aim for
-pretty and clear. The nearly human version was "uncanny". Use `voice.close`, the hum he
-likes with a mouth. A brighter singer with clearer consonants was built for fast songs and lost
-to it in four blind comparisons out of four. The older `choir` reads as a buzzy horn. A clear, high voice with no body under it
-is "grating": keep the soft hum and its low shadow leading, and let the open
-mouth only say which vowel. Never use a recording of a real singer: he has ruled
-it out. Letting an instrument or other voices join as she lets go of a line was
-rated highest of anything tried.
+**The voice** is a stand-in, and never a recording of a real singer: he has ruled it out.
+Who has the lead is one word in `voice.py`, `sung_by(WHO, ...)`: somebody who doesn't exist
+singing the words, the words said near a whisper, or a hum with a mouth for the vowels. Blind,
+the sung words were taken for a person far more often than the hum on every song they were
+tried on (numbers in `references/person.md`); try a man and a woman on the passage that lies
+highest. Keep the hum beside them as `hummed`, for him to sing over: `soundings mix hum`.
+For the hum, aim for pretty and clear. A brighter singer with clearer consonants lost to it in
+four blind comparisons out of four, and the older `choir` reads as a buzzy horn. A clear, high
+voice with no body under it is "grating": keep the soft hum and its low shadow leading, and let
+the open mouth only say which vowel. Letting an instrument or other voices join as she lets go
+of a line was rated highest of anything tried.
 
 ## 7. Be the one who says no
 

@@ -65,13 +65,13 @@ def words(row, says=None, sounds=None):
 
 
 def told(row, who="af_nicole", speed=.7, says=None, sounds=None, down=0, most=None, mouthed=None):
-    """A line, said whole by somebody -> the mouth, when each word is, the notes, and [(from, to)] where a word on several notes is asked for more than a mouth can hold. Only the words that are leaned on are held to
+    """A line, said whole by somebody -> the mouth, when each word is, the notes, and [(from, to)] where a word is carried on to two more notes or further, which is more than a mouth can hold. Only the words that are leaned on are held to
     the beat: nailed down one by one they were "individually packaged". most: seconds no word on one note is stretched past; the room has the rest. mouthed: a function that changes the letters of the line."""
     when, firm, over, W = [], [], [], words(row, says, sounds)
     for a, z, *_ in W:
         t, long = row[a][0], row[z - 1][0] + row[z - 1][2] * .92 - row[a][0]
-        tied = mouth.word(row[z - 1][3]) == "~"
-        if tied and long > .9:
+        carried_on = sum(mouth.word(q[3]) == "~" for q in row[a:z])
+        if carried_on > 1 and long > .9:
             over.append((t, t + long))
         elif most and z == a + 1:
             long = min(long, most)

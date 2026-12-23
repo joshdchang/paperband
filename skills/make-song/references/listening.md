@@ -69,7 +69,7 @@ twice. If the listener puts those two far apart, or describes them differently,
 its ranking is a guess and you learned nothing. Make the versions properly
 different: small changes come back as "the same".
 
-For an instrument, `python -m soundings.listen.blind players a.wav b.wav ..` sends different short pieces and asks of every
+For an instrument, `soundings players a.wav b.wav ..` sends different short pieces and asks of every
 instrument in them: what is it, is a person playing it, what gives it away? Read a score beside the ones it gives the rest of the
 band in the same clip (our guitar gets 6 or 7, the drums 3 to 5), and send the bare recording too: it tells you whether the fault
 is in the recording or in the player.
@@ -80,7 +80,7 @@ only about overall level.
 ## Several songs side by side
 
 A listener with one song hears whether it works. Only one with all of them hears that two are the same trick. When songs are made
-together, or before a new one joins the old, `python -m soundings.listen.blind ends a.mp3 b.mp3 ...` sends the first and last 24 seconds of each
+together, or before a new one joins the old, `soundings ends a.mp3 b.mp3 ...` sends the first and last 24 seconds of each
 and asks which stops you, which you'd skip, which two do the same thing, and whether the voice is the same person every time.
 
 On the eight of 23 Dec 2026 each had already been through its own listens. Side by side three of them sped up into the music, two ended on a big finish,
