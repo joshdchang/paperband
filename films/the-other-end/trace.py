@@ -51,7 +51,11 @@ CLIPS = {
                 72: [(747, 200, 1), (933, 287, 1), (720, 347, 1), (667, 333, 0), (540, 330, 0), (850, 620, 0), (1000, 450, 0)],
             }
         },
-        tie={0: (855, 535), 32: (883, 533), 72: (744, 650), 92: (740, 593)},
+        tie={0: (855, 535), 22: (870, 535), 27: (875, 528), 32: (885, 535), 37: (883, 548), 42: (912, 555), 47: (928, 575), 52: (907, 590), 57: (862, 618), 62: (880, 622),
+             67: (848, 628), 72: (780, 592), 77: (772, 570), 82: (783, 565), 87: (765, 555), 92: (752, 575), 95: (762, 578)},
+        smooth=True,
+        others=8,
+        crumbs=1500,
     ),
     "swing": dict(
         id=8715,
@@ -101,7 +105,7 @@ CLIPS = {
         crop={0: (0.61, 0.34, 0.36), 8: (0.517, 0.34, 0.36), 16: (0.407, 0.34, 0.36), 24: (0.3, 0.34, 0.36), 32: (0.186, 0.34, 0.36), 40: (0.057, 0.34, 0.36)},
         matte="sam",
         animal=True,
-        tie={0: (440, 260), 16: (350, 260), 40: (320, 215)},
+        tie={0: (440, 260), 16: (350, 260), 24: (360, 200), 27: (355, 190), 32: (355, 180), 40: (320, 215)},
         clicks={
             "who": {
                 0: [(280, 260, 1), (440, 280, 1), (700, 320, 1), (350, 510, 1), (1060, 270, 1), (870, 560, 1), (1070, 130, 1), (1200, 300, 0), (700, 560, 0)],
@@ -141,7 +145,10 @@ CLIPS = {
     "violin": dict(
         id=657,
         long=10,
-        tie={0: (712, 440), 32: (690, 455), 36: None, 46: None, 48: (685, 490), 64: (700, 500), 80: (668, 532), 112: (675, 505), 119: (675, 505)},
+        tie={0: (715, 440), 6: (675, 445), 12: (695, 442), 18: (682, 450), 24: (678, 448), 30: (690, 455), 36: (658, 450), 42: (678, 480), 48: (680, 488), 54: (688, 482),
+             60: (688, 490), 66: (698, 485), 72: (658, 487), 84: (665, 525), 90: (643, 545), 96: (655, 560), 102: (665, 560), 108: (655, 555), 114: (690, 480)},
+        smooth=True,
+        wood=True,
         clicks={
             8: {0: [(600, 500, 1), (850, 590, 1), (960, 450, 1), (1130, 560, 1), (1030, 600, 0), (560, 260, 0), (400, 600, 0)], 24: [(520, 520, 1), (900, 470, 1), (1040, 530, 1), (1185, 575, 1), (850, 600, 0), (400, 500, 0)]},
         },
@@ -554,6 +561,21 @@ def seams(a, lab):
     return a, lab
 
 
+def crumbs(a, lab, least):
+    """Bits of figure that belong to nothing, swept away."""
+    import cv2
+    import numpy as np
+
+    for t in range(len(a)):
+        _, c, st, _ = cv2.connectedComponentsWithStats((lab[t] > 0).astype(np.uint8), connectivity=8)
+        few = st[:, 4] < least
+        few[0] = False
+        loose = cv2.dilate(few[c].astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        loose &= few[c] | (lab[t] == 0)
+        a[t][loose] = lab[t][loose] = 0
+    return a, lab
+
+
 def solid(a, lab):
     """For a figure with no gaps in it: whatever shows through the middle (the shine on a phone) is filled."""
     import cv2
@@ -683,7 +705,22 @@ def bow(f, a, lab, at):
 FLAT = [(38, 34, 30), (40, 70, 120), (150, 190, 240), (110, 150, 215), (170, 110, 50), (90, 60, 130), (40, 200, 230), (60, 160, 60), (60, 60, 230), (200, 200, 90)]
 
 
-def tie(f, how, pose, hand=None, lab=None):
+def wood(f, lab):
+    """What the clothes model calls a black top but is red-brown, beside the thing held, is the violin."""
+    import cv2
+    import numpy as np
+
+    for t, im in enumerate(f):
+        c = cv2.GaussianBlur(im, (0, 0), 2).astype(np.float32)
+        near = cv2.dilate((lab[t] == 8).astype(np.uint8), np.ones((61, 61), np.uint8)) > 0
+        red = cv2.GaussianBlur(((c[..., 2] > 1.45 * c[..., 0] + 12) & near).astype(np.float32), (0, 0), 3) > 0.5
+        lab[t][red & (lab[t] == 4)] = 8
+        shut = cv2.morphologyEx((lab[t] == 8).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+        lab[t][(shut > 0) & (lab[t] == 4)] = 8  # the slivers left beside the bow
+    return lab
+
+
+def tie(f, how, pose, hand=None, lab=None, smooth=False):
     """Where the thread is held, x y seen for every picture. how is a pose point (15 left wrist, 16 right, 19 and 20 the fingers; several are averaged),
     or {picture: (x, y)} read off a grid, followed between by the movement of the picture; None ends or begins a stretch where it can't be seen."""
     import cv2
@@ -704,6 +741,13 @@ def tie(f, how, pose, hand=None, lab=None):
         j = list(np.atleast_1d(how))
         out[:, :2], out[:, 2] = pose[:, j, :2].mean(1), pose[:, j, 2].min(1) > 0.4
         out[(out[:, 1] >= H - 4) | (out[:, 2] == 0)] = np.nan, np.nan, 0
+        return out
+    if smooth:  # something keeps crossing it, so it can't be followed: a curve through the places read off by eye
+        from scipy.interpolate import PchipInterpolator
+
+        at = sorted(how)
+        out[:, :2] = PchipInterpolator(at, [how[t] for t in at])(np.clip(np.arange(len(f)), at[0], at[-1]))
+        out[:, 2] = 1
         return out
     g, keys = [cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) for im in f], sorted(how)
 
@@ -802,9 +846,13 @@ def trace(name):
         lab = feet(lab, pose)
     if 8 in clicked and not c.get("bow"):
         a, lab = seams(a, lab)
+    if c.get("crumbs"):
+        a, lab = crumbs(a, lab, c["crumbs"])
     if c.get("solid"):
         a, lab = solid(a, lab)
-    end = tie(f, c.get("tie"), pose, hand, lab)
+    if c.get("wood"):
+        lab = wood(f, lab)
+    end = tie(f, c.get("tie"), pose, hand, lab, c.get("smooth"))
     if c.get("bow"):
         a, lab = bow(f, a, lab, end)
     a8 = (np.clip(a, 0, 1) * 255).astype(np.uint8)
@@ -827,7 +875,7 @@ def again(name):
     import numpy as np
 
     f, load = pictures(CLIPS[name]), lambda k: np.load(PLATES / f"{name}_{k}.npy") if (PLATES / f"{name}_{k}.npy").exists() else None  # noqa: E731
-    end = tie(f, CLIPS[name].get("tie"), load("pose"), load("fingers"), load("lab"))
+    end = tie(f, CLIPS[name].get("tie"), load("pose"), load("fingers"), load("lab"), CLIPS[name].get("smooth"))
     np.save(PLATES / f"{name}_hand.npy", end)
     sheet(name, f, load("a"), load("lab"), load("pose"), load("fingers"), end)
 
