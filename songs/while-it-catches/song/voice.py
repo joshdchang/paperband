@@ -1,8 +1,9 @@
 """Who sings: nobody. Instruments have her line until Josh does, and they play the words and not only the notes (Josh, 23 Dec 2026: "use the real instruments to substitute for the voice, in a really refined
 great way such that it does not sound too orchestral and i can sub out later for my own voice recording").
 
-What is said to one person is said by a piano with a cloth on its strings, low, under the fingers; what is said to everybody, by a steel. Four blind listeners cast them: a bow was a brass band to one and a film to
-another, and the steel by itself in a verse was "slightly comic". When everything is lit, everybody who can pick a string has the tune, and the steel answers.
+What is said to one person is said by a piano with a cloth on its strings, low, under the fingers. What is said to everybody is said on a wooden guitar, picked, with a steel under it that nobody should notice, holding
+the vowel on. Blind listeners cast them: a bow was a brass band to one and a film to another; a steel by itself is a man taking a country solo, and is kept for the end, when everybody who can pick a string has the tune and
+she answers over them.
 What makes it speech: a word is started, not slid into, and one that begins on a T or a K is always picked, where a soft one may be slid to. Big words are come to late, small ones hurry after. A word that ends on
 a T is over; one that ends open is let go of. A line that comes back is never bent in the same place."""
 import numpy as np
@@ -13,7 +14,7 @@ from soundings.sound import silence
 from soundings.voice.mouth import word
 from .score import SCORE as s, SHEET as page, TUNE
 
-CAST = dict(v1="felt", pre="felt", c1="steel", v2="felt", c2="steel", dawn="felt", c3="steel", out="felt")
+CAST = dict(v1="felt", pre="felt", c1="wood", v2="felt", c2="wood", dawn="felt", c3="wood", out="felt")
 HARD = tuple("ptkbdgcq")
 ONE_WORD = {("weath", "er"), ("pri", "cots"), ("min", "ute"), ("buck", "et"), ("catch", "es"), ("match", "es"), ("ly", "ing"), ("to", "night")}
 
@@ -76,7 +77,9 @@ def struck(rows, name="piano_felt", by=0, soft=1.0, seed=6, **how):
     for r in rows:
         for i, (at, p, d, w, k) in enumerate(r):
             part, last = lets_go(word(w), d, i == len(r) - 1)[0], i == len(r) - 1
-            hard = rng.uniform(.62, .9) if k else rng.uniform(.26, .52)
+            hard = rng.uniform(.66, 1) if k else rng.uniform(.16, .46)
+            if not k and d < .4 and rng.random() < .35:  # swallowed
+                part *= .55
             over = .4 if last else .3 if k and d > .4 and abs(r[i + 1][1] - p) in (3, 4, 5, 7, 8, 9) else .06
             out.append((at, p + by, d * part + over, hard * soft))
     return instruments.play(name, out, s.N / SR, seed=seed, who="lead", **how)[: s.N]
@@ -103,8 +106,8 @@ def has(who, rows):
         return silence(s.N)
     if who == "felt":
         return even(one(even(struck(rows, close=.7), rows) + .3 * even(struck(rows, by=12, soft=.7, seed=8, close=.35), rows)), rows)
-    if who in ("wood", "cloth"):  # one voice made of two: fingers start the word, and a bar holds the vowel on, underneath
-        front = struck(rows, "guitar", seed=5) if who == "wood" else struck(rows, close=.7)
+    if who == "wood":  # one voice made of two: fingers start the word, and a bar holds the vowel on, underneath
+        front = struck(rows, "guitar", seed=5)
         held = [[q for q in r if q[2] > .45] for r in rows]
         under = steel([r for r in held if r], bright=.6, bar=.1, reach=.3, hide=.92)
         return even(one(even(front, rows) + .55 * even(under, rows)), rows)
@@ -116,10 +119,12 @@ def has(who, rows):
 def lead():
     out = silence(s.N)
     lines = chosen([r for _, r in TUNE])
-    small = s.at(s.S("c2") + 4) - 1  # until the band comes in she is still talking to one person
+    small, over = s.at(s.S("c2") + 4) - 1, s.at(s.S("c3") + 8) - .5  # until the band comes in she is still talking to one person; and once the valley has the tune, she is a steel
     for section, who in CAST.items():
         mine = [r for (k, _), r in zip(TUNE, lines) if k == section]
-        out += has("felt", [r for r in mine if r[0][0] < small]) + has(who, [r for r in mine if r[0][0] >= small]) if section == "c2" else has(who, mine)
+        soft = [r for r in mine if section == "c2" and r[0][0] < small]
+        bare = [r for r in mine if section == "c3" and r[0][0] > over]
+        out += has(who, [r for r in mine if r not in soft and r not in bare]) + has("felt", soft) + has("steel", bare)
     return out
 
 

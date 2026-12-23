@@ -17,7 +17,7 @@ PLAN = dict(
     bows=dict(open=-6, v1=-9, pre=(-8, -5), c1=(-9, -11), go=-7, v2=-9, c2=(-10, -8), dawn=(-10, -6), c3=(-8, -7), out=-6),
     ground=dict(pre=(-14, -10), c1=(-15, -17), go=-12, c2=-16, dawn=(-14, -10), c3=(-14, -15), out=-10),
     scene=dict(open=0, pre=-9, c1=-8, v2=-7, c2=-8, dawn=-9, c3=-8, out=-4))
-SING = dict(v1=3, pre=3.5, c1=2.5, v2=1.5, c2=2.5, dawn=2.5, c3=3, out=5.5)
+SING = dict(v1=2.5, pre=3.5, c1=5.5, v2=1.5, c2=5.5, dawn=2.5, c3=5.5, out=4.5)
 FADE = dict(open=-3, v1=-4.5, pre=(-4, -2), c1=(-3, -2), go=(-2.5, -4), v2=-4.5, c2=(-2.5, 0), dawn=(-6, -.5), c3=0, out=(-1, -5))
 TONE = USUAL["tone"] | dict(lead=lambda y: y, figure=lambda y: fx(y, bell(210, -3), shelf(1300, 4), shelf(5000, 3)), twelve=lambda y: fx(y, bell(230, -4), shelf(1500, 2), shelf(5000, 1)), mando=lambda y: fx(y, bell(3200, -4, .8), shelf(5500, -4)), banjo=lambda y: fx(y, bell(900, -2), shelf(4000, -4)),
                             strum=lambda y: fx(y, bell(220, -5), shelf(1500, 3), shelf(4500, 5)), fiddle=lambda y: fx(y, bell(400, -3), shelf(1000, 4)), keys=lambda y: fx(y, bell(300, -3), shelf(1000, 5)), reeds=lambda y: fx(band(y, 110, 3500), bell(420, -3)), glow=lambda y: band(y, 180, 4500))
