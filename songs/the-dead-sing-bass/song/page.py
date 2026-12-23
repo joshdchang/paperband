@@ -30,4 +30,4 @@ def _hits(name):
     return [round(s.at(e.bar, e.beat), 2) for e in SHEET.events(name)]
 
 
-CUE = dict(under=_hits("under"), treble=_notes("treble", 56), alto=_notes("alto", 56), tenor=_notes("tenor", 56), basses=sorted(_notes("basses", 44) + _notes("dead", 44)), sub=_notes("sub", 32), feet=_hits("feet"), below=_hits("below"), brk=_hits("brk"), stab=_hits("stab"), sit=round(s.at(s.S("gap"), 3.9), 2), end=round(s.at(s.total), 2))
+CUE = dict(under=_hits("under"), treble=_notes("treble", 56), alto=_notes("alto", 56), tenor=_notes("tenor", 56), basses=sorted(_notes("basses", 44) + _notes("dead", 44) + _notes("early", 44)), sub=_notes("sub", 32), feet=_hits("feet"), below=_hits("below"), brk=_hits("brk"), stab=_hits("stab"), sit=round(s.at(s.S("gap"), 1.3), 2), end=round(s.at(s.total), 2))
