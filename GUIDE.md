@@ -222,7 +222,7 @@ quick.
 | `%` | the bar before again. `%2`: the one before that |
 | `== wide 5-8 like wide 1-4` | the same again, except the rows written here |
 | `figure!` | a second row under a player: how hard, 1 to 9, in the same columns |
-| `strum~` | that player up or down in the mix, in dB, bar by bar: `0|-3|%|0` |
+| `strum~` | that player up or down in the mix, in dB, bar by bar: `0\|-3\|%\|0` |
 | `figure.2` | a second line for the same player, at the same time |
 
 Some players have their own letters:
