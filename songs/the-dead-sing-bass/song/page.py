@@ -15,7 +15,7 @@ TEXT = dict(
     floor=["Who's that keep-ing time un-der the floor?", "Who's that keep-ing time un-der the floor?", "I put my foot down", "and some-bo-dy put it back."],
     window=["No-bo-dy at the win-dow.", "No-bo-dy at the stove.", "Don't get up,", "I'll get the door."],
     c3=["Come in,", "the dead sing bass.", *CHORUS[3:5], "You kept the low one warm.", *CHORUS[6:]],
-    out=["Come in,", "the dead sing bass.", "Come in,", "the dead sing", "Come in,", "the dead"])
+    out=["Come in,", "the dead sing", "Come in,", "the dead"])
 MOMENTS = [("open", 0, 0, "Somebody puts a chair down on the right. Nobody sits on it."), ("square", 1, 0, "A hole the size of an answer. Only their feet are in it."), ("square", 3, 0, "Now something else is in it, and it fits between their feet."),
            ("c1", 3, 0, "The low note. The floor has been humming it, too quietly to hear, since the chair."), ("c1", 9, 0, "It says her two notes back to her."), ("floor", 9, 2, "She puts one foot down. The answer comes from underneath."),
            ("c3", 0, 0, "This time it asks and she comes in."), ("dead", 0, 0, "The living have stopped."), ("last", 0, 0, "The side nobody has heard. The hole after it is yours.")]

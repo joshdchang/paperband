@@ -6,7 +6,7 @@ The throats are voice/people's (made-up people, one syllable at a time: nobody i
 note. One swells while his neighbour thins out, one goes sharp and finds his way back, one opens his mouth as another closes his. In a blind test of eight squares the ones where the held part was one steady thing were
 "brass with a choir setting", however different the throats were.
 
-The first on a bench is somebody you can follow: nearer, a little late, holding on longest. One is always early. The rest run out of breath and come back. Straight notes, no vibrato, nobody blending."""
+The first on a bench is somebody you can follow: nearer, a little late, holding on longest. One is always early, and one is still on the note when the others have stopped. The rest run out of breath and come back. Straight notes, no vibrato, nobody blending."""
 import hashlib
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -19,7 +19,7 @@ from .. import BUILD, SR, ledger
 from ..sound import band, bell, comp, db, fx, put, room, silence
 from ..voice import people as folk
 
-CUSHION, VERSION = .5, 21  # seconds kept round a line; change the number when a line would come out differently
+CUSHION, VERSION = .5, 22  # seconds kept round a line; change the number when a line would come out differently
 
 
 @dataclass
@@ -34,6 +34,7 @@ class Seat:
     seed: int
     hard: float  # dB
     front: bool = False  # the one you can follow
+    hangs: bool = False  # still on it when everybody else has stopped
     roam: float = 1.  # how much of his own he makes of a held note
 
 
@@ -47,7 +48,7 @@ def seats(who, n, pan=0., wide=.35, seed=1, size=1., down=(0,), loose=1., roam=2
         first = i == 0 and n > 2
         late = float(np.clip(rng.normal(.008, .03), -.045, .08)) * loose
         out.append(Seat(who[i % len(who)], size * (1 + (.0 if first else .075) * build[i]), float(rng.normal(-3, 10)) * loose, .03 if first else -.09 * loose if i == 3 else late, float(np.clip(pan + wide * spread[i], -.95, .95)),
-                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 3.5 if first else float(rng.uniform(-3.5, 1)), first, roam * float(rng.uniform(.6, 1.5))))
+                        0. if first else float(rng.uniform(.1, .8)), down[i % len(down)], seed * 100 + i, 3.5 if first else float(rng.uniform(-3.5, 1)), first, i == 4, roam * float(rng.uniform(.6, 1.5))))
     return out
 
 
@@ -85,6 +86,8 @@ def _line(job):
             long, wait, odd = d * rng.uniform(.6, 1.12), 0., rng.random()
             if seat.front:
                 long = d + min(.2, .2 * d)
+            elif seat.hangs and lean:
+                long = d + rng.uniform(.12, .32)
             elif d > .6 and odd < .28:  # out of breath
                 long = d * rng.uniform(.45, .7)
             elif d > .6 and odd < .4:  # was still breathing, and comes in after the others

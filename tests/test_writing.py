@@ -99,7 +99,7 @@ def test_the_records_are_numbers_only():
 
 
 def test_the_starter_is_a_song(tmp_path):
-    shutil.copytree(ROOT / "starter/song", tmp_path / "song")
+    shutil.copytree(ROOT / "starter/song", tmp_path / "song", ignore=shutil.ignore_patterns("__pycache__"))  # as `soundings new` does
     for p in (tmp_path / "song").rglob("*"):
         if p.is_file():
             p.write_text(p.read_text().replace("@TITLE@", "Try").replace("@SLUG@", "try"))

@@ -47,8 +47,8 @@ def person(name, rows, seed=841, mouth=1.05, wet=0):
     for j, r in enumerate(rows):
         hard[(t >= r[0][0] - .12) & (t < r[-1][0] + r[-1][2] + .15)] = HARD[name][j % len(HARD[name])]
     b = replace(b, force=b.force * blur(hard, .05))
-    y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=.7)
-    h = hum.close(b, low=chest, wide=.55, clear=.18, edge=.05, air=.4)
+    y = singer.sing(b, 341, bright=bright, open_=wide, dark=1.15, fat=.3, air=0)
+    h = hum.close(b, low=chest, wide=.55, clear=.18, edge=.05, air=0)
     n = min(len(y), len(h))
     lips = np.interp(np.arange(n) / SR, np.arange(len(b.lips)) / RATE, blur(b.lips, .03)).astype("f")[:, None]
     y, h = y[:n], h[:n]
