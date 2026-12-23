@@ -13,6 +13,8 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | **Organ** (`organ`): chords under the chorus while the piano has the tune, and once with the tune itself | The chords, 5 for a real player as an organ, in a listen where a real cabinet's recording got 4 | With the tune, an octave up: 7.5 / 6 / 8. The chorus with this last setting has not been heard by anyone yet | Taken for a mellow guitar when it leads; its bright end "wears on my ears" (taken down since) |
 | **Piano 2**: the tune nearer the middle, a little more top, softer hammers, notes more joined | not asked | A listener could not tell it from the first: 7 / 6 / 7.5 for both | The fronts of the loud notes are too alike |
 | **Flute** (`flute`, a low wooden one, an octave over the page) | 8.5 telling, 8 a person, 8.5 beauty; first of four | 9 / 7 / 9; first of four, before the trumpet, the clarinet and its own earlier version | The band should do the growing in the chorus: its highest notes come a little forward and thin; long notes are too well controlled |
+| **Trumpet** (`trumpet`, a felt over the bell, an octave over the page) | not asked since it was changed; 7 / 6.5 / 6.5 before | 8.5 telling, 7 a person, 8.5 beauty when the felt went on, first of four; with more air, a second listener: 8 / 6 / 7.5 against 7 / 5 / 7 without | "Slightly lounge", its beginnings are still alike, the last high phrase comes forward |
+| **Saxophone** (`saxophone`, tenor and alto at a whisper, at the pitch on the page) | not asked | 8.5 / 7.5 / 8.5, first of four; another listener 7.5 / 5.5 / 8, first of four. Three listeners out of four took it for a cello | The run of little low notes before the chorus stops being words; "rounded, repeated" beginnings |
 
 ## What he said
 
@@ -30,3 +32,7 @@ Read as: less polished in the playing (one person who means it, no two words ali
 | The first `told` | 6 | 6.5 | "a little too stately", "a hint of several strings playing together", "more aware of the beautiful sound being made than of somebody having something to say" |
 
 Both asked for the same thing next: not more effects, but which word matters. "Let two or three of them almost disappear into one another, then let one arrive with real weight." Both heard a scratch before the first note (the mixer; mended) and a wobble in the verse that is overdone. The clips were 29 s: the end of the chorus and the ending have not been judged.
+
+## Somebody blowing inside `told`
+
+Four holders of the words, each heard twice by one listener: a saxophone 8 / 6.5 / 8.5, a flute and a trumpet 7.5 / 6 / 8 each, the steel it has now 7 / 5 / 7.5 ("harder, more metallic", "one note at a time"). `how="blown"`, and `"blown_open"` for the big part; nothing that was there has changed.

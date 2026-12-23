@@ -313,6 +313,10 @@ The same tune, seven blind listens on 23 Dec 2026. `sung_by("flute", s, TUNE)`; 
 - **Loud is brighter, not only louder**, overtone by overtone, from the same note played soft, plain and loud. What is left over once the overtones are taken out is 29 to 40 dB down: breath is a little, close to the note, never a hiss over the top.
 - **A low flute is the best singer of them**: alto flute mostly, some of the bass one's body, 9 / 7 / 9 in the band. Rounder won over airier: with more air and less body it was "hollow and windy".
 - **Easing off above, leaning in below.** Played evenly, high notes are whistles and low ones vanish. He blows softer above the middle of the tune's range and harder under it.
+- **A trumpet wants a felt over it and must never be blown to where it rings.** Take 4 dB off at 1200 Hz and 9 at 3000 and let loud be only a little brighter: 8.5 / 7 / 8.5, where the open one had 7 / 6 / 6.5 ("a hotel lounge", "announcing").
+  An octave lower it is "a slightly comic trombone"; all horn, "a keyboard". Air before and round the note helped a little more.
+- **A saxophone at a whisper isn't jazz**: at the pitch on the page, soft, with a twentieth of a semitone of vibrato and no scoops, most listeners hear a cello and think of a man singing (8.5 / 7.5 / 8.5). It is also the best holder of the words inside `told` (`how="blown"`).
+- **A held note may swell and sink further on a reed than seems polite; on a flute the same is "a wobble somebody applied".** `Player.moves`.
 - **Four ways to leave a line, and never the same one twice running.** The same puff of air after each line was the first thing every listener named. Vibrato is a tenth of a semitone at most, late, and not on every long note.
 
 ## 3. Speed

@@ -30,6 +30,8 @@ class Tube:
     whisper: tuple = ((90, -30), (300, -9), (900, 0), (2200, -3), (4500, -14), (9000, -34), (16000, -60))  # what that breath sounds like
     much: float = 1.3  # how much of the real trembling
     rises: float = 30.  # dB for ten times as hard
+    heard: float = 0.  # 0-1: how far notes are matched by how loud an ear finds them and not by their power. A low note of the same power is hardly there, a high one pierces
+    wide: int = 0  # semitones either side whose colours are mixed into a note's: a good player hides the seams a reed has between its registers
 
 
 @dataclass
@@ -66,7 +68,7 @@ def notes(name):
 
 
 @lru_cache(None)
-def table(name):
+def table(name, wide=0):
     """(lowest note, dB [soft plain loud, note, overtone]), each row's power adding up to one, evened a little between neighbours."""
     rows = notes(name)
     lo, hi, K = min(r["midi"] for r in rows), max(r["midi"] for r in rows), max(len(r["mean"]) for r in rows)
@@ -85,7 +87,17 @@ def table(name):
             out[d] = out[1] if not np.isnan(out[1]).all() else out[2] - 3 * np.log2(np.arange(1, K + 1))
     pad = np.pad(out, ((0, 0), (2, 2), (0, 0)), "edge")
     out = np.einsum("j,djmk->dmk", np.array([.12, .22, .32, .22, .12]), np.stack([pad[:, i: i + hi - lo + 1] for i in range(5)], 1))
+    if wide:
+        k = np.hanning(2 * wide + 3)[1:-1]
+        pad = np.pad(out, ((0, 0), (wide, wide), (0, 0)), "edge")
+        out = sum(w * pad[:, i: i + hi - lo + 1] for i, w in enumerate(k / k.sum()))
     return lo, out - 10 * np.log10((10 ** (out / 10)).sum(-1, keepdims=True))
+
+
+def ear(hz):
+    """dB: what an ear makes of each Hz at the loudness of a voice in a room (A weighting)."""
+    q = np.asarray(hz, float) ** 2
+    return 20 * np.log10(12194 ** 2 * q ** 2 / ((q + 20.6 ** 2) * np.sqrt((q + 107.7 ** 2) * (q + 737.9 ** 2)) * (q + 12194 ** 2)) + 1e-9) + 2
 
 
 def colour(tube, pitch, wind, parts):
@@ -94,7 +106,7 @@ def colour(tube, pitch, wind, parts):
     f = 440 * 2 ** ((pitch - 69) / 12)
     out, whole = np.zeros((len(pitch), parts)), sum(w for _, w in tube.made)
     for name, w in tube.made:
-        lo, t = table(name)
+        lo, t = table(name, tube.wide)
         K = min(parts, t.shape[2])
         m = np.clip(pitch - lo, 0, t.shape[1] - 1.001)
         i, d = m.astype(int), np.clip(c, 0, 1.999).astype(int)
@@ -110,7 +122,11 @@ def colour(tube, pitch, wind, parts):
         x, y = np.array(tube.front, float).T
         out += np.interp(np.log2(hz), np.log2(x), y)
     out -= .22 * np.clip(pitch - 72, 0, 14)[:, None] * np.log2(np.arange(1, parts + 1))  # and rounder
-    return np.where(hz > 15000, -120, out)
+    out = np.where(hz > 15000, -120, out)
+    if tube.heard:
+        loud = 10 * np.log10((10 ** ((out + ear(hz)) / 10)).sum(1, keepdims=True)) + 5
+        out -= tube.heard * np.clip(loud, -14, 6)
+    return out
 
 
 def wander(rng, shape, moments):

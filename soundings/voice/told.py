@@ -18,9 +18,12 @@ from ..sound import comp, fx, silence
 # How loud each of them is in the one voice. octave: semitones from the page. slides: how many times in a line the holder slides into a word instead of saying it; more than once is a trick people hear.
 # Asked of two listeners who had to say who they would follow for three minutes, five ways of the same verse and chorus, each twice: this blend first both times (7 of 10), steel alone, a felt piano for the start and
 # a cello alone behind it ("film score"), an electric played with a slide last ("a saxophone", "an animal").
-BASE = dict(start="clean_guitar", hold="steel", begin=.75, vowel=.8, body=.5, size=.4, octave=0, body_octave=0, slides=1, breath=.12, wide=.2, seed=6)
+BASE = dict(start="clean_guitar", hold="steel", begin=.75, vowel=.8, body=.5, size=.4, octave=0, body_octave=0, hold_octave=0, slides=1, breath=.12, wide=.2, seed=6)
 WAYS = dict(low=dict(start="piano_felt", begin=1.0, vowel=.6, body=.4, size=.1, octave=-12),  # near and quiet: a verse. With more cello than that, or the string louder than the piano, a third listener heard "a slightly comic brassiness"
             open=dict(body_octave=-12),  # over a whole band: a chorus. The cello stays an octave under
+            # somebody blowing holds the words. A fifth listener, four holders, each twice, put the saxophone first (8 / 6.5 / 8.5 for telling, a person, beauty), a flute or a trumpet next (7.5 / 6 / 8; hold_octave=12),
+            # and the steel last (7 / 5 / 7.5: "metallic", "one note at a time")
+            blown=dict(hold="saxophone", body=.7, size=.12), blown_open=dict(hold="saxophone", body_octave=-12),
             keys=dict(start="piano_felt", begin=1.0, vowel=0, body=0, size=0, octave=-12))  # a piano with a cloth over its strings, by itself, for the stillest place
 
 
@@ -97,8 +100,10 @@ def vowel(s, lines, way):
                 row.append([t, [(0, m)], d, v])
     if way["hold"] == "steel":
         return pedalsteel.play(s.N, [row], way["seed"], rock=.14, slow=.2, hide=.95, bright=.9, drive=.3, scoop=1.0, treble=.5, cone=3200, wet=.2, far=.12, loose=.5, hold=9)
-    notes = [(t + u, m, (path[j + 1][0] if j + 1 < len(path) else d) - u, v, "slide" if j else "") for t, path, d, v in row for j, (u, m) in enumerate(path)]
-    return instruments.play(way["hold"], notes, s.N / SR, seed=way["seed"], who="lead")
+    one = instruments.find(way["hold"])
+    hidden = dict(hide=.8) if "hide" in one.settings else {}  # something struck has already said the word
+    notes = [(t + u, m + way["hold_octave"], (path[j + 1][0] if j + 1 < len(path) else d) - u, v, "slide" if j and "slide" in one.ways else "") for t, path, d, v in row for j, (u, m) in enumerate(path)]
+    return instruments.play(way["hold"], notes, s.N / SR, seed=way["seed"], who="lead", **hidden)
 
 
 def person(s, lines, way):
