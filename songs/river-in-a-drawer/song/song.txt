@@ -42,6 +42,8 @@ door     8.....5.........|8.....5.........|8...............|................
 
 # The hands answer her: one, and three. She asks who it is.
 == c1 1-4
+choir    ................|................|..4'--2'1'--6---|................
+choir:   MISS ~ ~ me
 chords   F|C|Bb|F
 sing     6---5-3-....2-3-|1'--6-5-....5-1'|..4'--2'1'--6---|2'--6-1'--......
 words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
@@ -130,24 +132,26 @@ door     9.....7...7.....|9.....7...7.....|9.....7...7.....|9.....7...7.....
 spoon    ..5...5...5...5.|%|%|%
 == v3 5-8
 chords   F|C|Bb|Dm
-sing     1'6-7-5---4-....|1'7-6-4-----..3-|4-5-6-2'------5-|4---3-1-2---1-2-
-words    ONE for the TEA spoon ONE for the SHOE / i PUT up my HAND and YOUR hand GOES THROUGH / don't you
-other    ................|................|..............3-|2---1-7,6,------
-other:   and YOUR hand GOES THROUGH
+sing     1'6-7-5---4-....|1'7-6-4-----..3-|4-5-6-2'------5-|4---3-1-2-------
+words    ONE for the TEA spoon ONE for the SHOE / i PUT up my HAND and YOUR hand GOES THROUGH
+other    ................|................|..............3-|2---1-7,6,..6,7,
+other:   and YOUR hand GOES THROUGH don't you
 hands    T.O.R.O.B.O.L.O.|T.O.R.O.B.O.L.O.|T.O.R.O.B.......|A.......A.......
 bass     4-....4-4---4-..|1-....1-1---1-..|7b,-------------|2---............
 bend     ................|................|................|................
 door     9.....7...7.....|9.....7...7.....|9...............|................
 spoon    ..5...5...5...5.|%|................|................
 
+# She is winning: the rule is hers now, a third lower, and the first one only gets the end of it.
 == c3 1-4 like c1 1-4
 table    ..5...5...5...5.|%|%|%
 many     6.......6.......|%|%|%
-words    MISS me ~ don't you MISS me ~ don't you MISS ~ ~ me WHO'S it NOW
-crowd    6---5-3-........|1'--6-5-........|..4'--2'1'--6---|................
-crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
-other    ................|................|................|............6,--
-other:   YOU
+sing     ................|............5-1'|..4'--2'1'--6---|2'--6-1'--......
+words    don't you MISS ~ ~ me WHO'S it NOW
+crowd    ................|................|..4'--2'1'--6---|................
+crowd:   MISS ~ ~ me
+other    4---3-1-....7,1-|6---4-3-........|................|............6,--
+other:   MISS me ~ don't you MISS me ~ YOU
 == c3 5-8 like c2 5-8
 hands    T.O.R.O.L.O.....|B.....O.B.RLB...|B.........O.....|....O.O.OROLOROL
 bass     1-----..1-------|4-----..4---4-..|7b,...1---------|3b--------------
@@ -159,7 +163,11 @@ words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM /
 other    ........5---....|................|................|................
 other:   ME
 # The last time round nobody waits for anybody.
-== c4 1-4 like c3 1-4
+== c4 1-4 like c1 1-4
+other    ................|................|................|............6,--
+other:   YOU
+crowd    6---5-3-........|1'--6-5-........|..4'--2'1'--6---|................
+crowd:   MISS me ~ MISS me ~ MISS ~ ~ me
 hands    B.O.R.O.B.RLB.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.RLB.O.
 door     9.....7...8...6.|9.....7...8...6.|9.....7...8...6.|9.....7...8...6.
 bass     4-------4---..44|1-------1---1-11|7b,-----7b,-7b,-|4-------4---4-44
@@ -170,11 +178,11 @@ choir    6-------5---3---|1'------6---5---|..4'--2'1'--6---|2'--6-1'--------
 choir:   MISS me ~ MISS me ~ MISS ~ ~ me WHO'S it NOW
 == c4 5-8 like c3 5-8
 chords   C|F|Bb|Bb
-sing     4-5-6-1'2'--1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------..5---1'--
-words    WHO was it THEN ~ / don't you MISS me ~ if you MISS! you HAVE to SWIM / don't YOU
-hands    B.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.O.L.O.
-bass     1-------1---1-11|4-------4---4-44|7b,-..1-------1-|7b,---7b,-5-5-6-
-door     9.....7...8...6.|9.....7...8...6.|9...8.....8...6.|9...7...8...8.8.
+sing     ............1-2-|6---5-3-....5-1'|4'..4-3---1-2---|------..5---1'--
+words    don't you MISS me ~ if you MISS! you HAVE to SWIM / don't YOU
+hands    T.O.R.O.L.O.B.O.|B.O.L.O.B.RLB.O.|B.O.R.O.B.O.L.O.|B.O.R.O.B.O.L.O.
+bass     ................|4-------4---4-44|7b,-..1-------1-|7b,---7b,-5-5-6-
+door     ................|9.....7...8...6.|9...8.....8...6.|9...7...8...8.8.
 crowd    ................|6---5-3-........|4'..4-3---1-2---|------..5---1'--
 crowd:   MISS me ~ MISS! you HAVE to SWIM don't YOU
 table    ....6.......6...|%|%|6...6...6.6.6.6.

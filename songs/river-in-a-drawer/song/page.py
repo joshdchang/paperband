@@ -13,7 +13,7 @@ TEXT = dict(
     c2=["Don't you", *RULE[2:]],
     who=["Say it with your hands shut.", "Say it with your mouth full.", "My hand,", "your hand,", "noth-ing be-tween.", "Who's it now?", "Who was it then?"],
     v3=["I had a sis-ter and my sis-ter had one too,", "One for the tea-spoon,", "one for the shoe,", "I put up my hand and your hand goes through."],
-    c3=RULE, c4=[*RULE, "Don't you"], miss=["Don't you", "miss me."])
+    c3=RULE[2:], c4=[*RULE[:4], *RULE[5:], "Don't you"], miss=["Don't you", "miss me."])
 MOMENTS = [("open", 0, 0, "Two pairs of hands and nothing else. Each clap comes a little sooner than the last, until it can't."), ("fall", 0, 0, "The floor goes, and the game starts again, slowly."), ("c1", 2, 0, "The hands meet on the word. Her voice is late for them."),
            ("who", 4, 3, "Her sister says her first word."), ("miss", 0, 0, "The word is missing. Then she asks once more, and no hand comes.")]
 LOOK = dict(ground="#0b0d10", line="#2a3036", dim="#8b949b", text="#d9dcd8", bright="#ffffff", light="#d8b98a", title="'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")

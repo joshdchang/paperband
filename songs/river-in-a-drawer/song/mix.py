@@ -21,9 +21,9 @@ PLAN = dict(
     small=dict(c1=-13, c2=-12, v3=-13, c3=-11, c4=-10),
     teeth=dict(v2=-9),
     sister=dict(who=-1, v3=1, c3=0, c4=0),
-    crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), v2=(-7, -4), c4=(3, 5)), wood=dict(c3=-6, c4=(-3, -1)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1, 2.5)))
+    crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), c1=-3, v2=(-7, -4), c2=-1, c3=1, c4=(3, 5)), wood=dict(c3=-6, c4=(-3, -1)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1, 2.5)))
 SING = dict(v1=2.5, c1=5, v2=3, c2=6, who=1, v3=5, c3=7.5, c4=10.5, miss=-1)
-FADE = dict(open=-1, v1=-1, c3=.4, c4=.8)
+FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)
 
 
 def treat(x, d):
@@ -38,7 +38,7 @@ def treat(x, d):
 
 HALL = dict(lead=.05, other=.06, crowd=.25, choir=.3, clap=.03, many=.1)
 NEAR = dict(lead=.1, other=.1, crowd=.15, clap=.06, own=.06, spoon=.1, choir=.12, table=.1, many=.1)
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=dict(lead=lambda y: fx(y, bell(260, -1.5, .7), bell(1250, -1, .9), bell(3000, 2.5, .7), shelf(5000, 4)), other=lambda y: fx(y, bell(1700, 1, .7), shelf(5000, -1)),
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=dict(lead=lambda y: fx(y, bell(260, -1.5, .7), bell(1050, 3.5, .8), bell(3000, 2.5, .7), shelf(4800, 6)), other=lambda y: fx(y, bell(1700, 1, .7), shelf(5000, -1)),
             choir=lambda y: fx(y, bell(300, -3, .7), bell(2200, 2.5, .7)), crowd=lambda y: fx(y, bell(330, -3.5, .7), bell(2600, 2))), yields=dict(grain=5, crowd=3, choir=3, clap=4, own=4, many=5, table=3), hall=HALL, near=NEAR, stops=STOPS, loud="c4", asis=("hands", "door", "air"), crew=("sister", "crowd", "choir"), treat=treat, throw=None,
             duck=dict(floor=4, grain=2), clear=dict(grain=5, crowd=2, choir=2), sides=.3, wide_from=140, wide=dict(grain=5, crowd=6, choir=6, own=2), goal=-10)
 
