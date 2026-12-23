@@ -120,6 +120,7 @@ used in `NOTES.md`.
 | **A stairwell**, and a bass man in it with his mouth nearly shut, cut out of notes really held, never the same stretch twice. A hard d and a bright vowel are heard as a novelty song | `stairwell.stairs(y, wet)`, `stairwell.doom(s, breaths, held)`; `stairwell.part` has the singing engine say syllables; `nonsense.part` makes them from nothing in seconds, for drafts only (heard as a cartoon) | made-up people; VCTK credit as in `banks/README.md` |
 | **A whisper whose words are understood**, with no voice in it | `voice/whisper.py`: `say("nˈɑk twˈIs", .85)`; `python -m soundings.voice.whisper` fetches the model | ours, over Kokoro (Apache 2.0) |
 | **A pedal steel** that people name as one (metal picks, a bar, pedals that pull one string while the others stay, a foot, a spring). Tune on the top string far harder than the chord under it; one string alone on the way up to a note | `instruments/guitar/pedalsteel.py`: `play(n, strings, seed)`, rows as in `ensemble.steel` | ours |
+| **A piano that sings the tune** (a felt one near you for a verse, the same hand on an upright with its lid open for a chorus) | `sung_by(dict(verse="piano_felt", lift="piano_open"), s, TUNE, HOW)`; chords and accompaniment `instruments.play("piano_open", notes, seconds)`, 33 to 96, `bright=`, `near=` | CC0 (`soundings banks get piano_open guests`) |
 | **A tape keyboard**: flutes (55–91), strings (43–88). Eight seconds a key, then nothing. Played twice, one to each side, as such keys stand on Feels Like and Watch | `instruments.play("tape_flutes", ...)`, `instruments.play("tape_strings", ..., wide=.85, pedal=[(0, .5)])` | CC0, tape ours |
 | **A synthesiser** (`soundings/instruments/synth.py`, which lists every setting). Wide and bright, big trance: `glitter` chords, `beam` lead, `pluck`, `offbeat` bass. Cold, 1981: `sequence` bass, `glass` lead, `singing`, a lead with more grain for the tune itself, `machine`, a plain string machine. `warm` poly, `growl` bass, and `sub`, long and sliding | `instruments.play("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])`; any setting turned for once, `res=.6, glide=.2`. A patch that plays one note at a time slides between notes that touch. By the clock, from `soundings.instruments.synth`: `steps(s, "x.xx.x..")` for `gate=` and for `arp(chords, steps, "0213", 2)`, `offbeats`, `echo`, `breathe(sound, kicks)` | ours |
 | **A break of our own**: two bars played by the live kit at 138, dirtied, sped up and cut on the page (`brk 0---4-0-4---a-c-`: a character is a place in what was played) | `breakbeat.chop(s, page, "brk", breakbeat.source(PATTERN))`; `heard()` says where the big strokes ended up, for a clean kick and snare under them | ours, from the live kit |
@@ -264,6 +265,21 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
 - `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
+
+### Keys that carry the tune
+
+One tune with words, over the same band (`songs/the-same-tune`), some ten blind listens on 23 Dec 2026. Measured and heard by a listening model, not by us.
+
+- **Sing it where he will sing it.** A piano, a Wurlitzer: at the pitch on the page they were liked best every time (8 / 7 / 8.5 for telling, a person, beauty), "more like a melody waiting for a man's voice". An octave
+  up is easier to follow and heard as another instrument walking in, "glassy", "a sentimental piano soundtrack". A long leaned word may have the octave over it, much softer.
+- **A verse and its chorus are one player.** Felt below, the lid open above, and the step in brightness between them small: with 16 dB more over 2 kHz the chorus "jumps forward". The band gets big; the tune stays small.
+- **What the hand does, from 55 quiet pieces by great players** (GiantMIDI): from one note to the next 6 of 127 in the middle, 18 at times; a falling step 2 to 3 softer, a rising one 1 to 3 louder; the tune 11 or 12 over
+  whatever is struck with it. `piano.said` has it, with what a piano must know besides: a note just after a long one is weighed against what is left of it; a consonant is a gap and a vowel an overlap; half a pedal.
+- **Nobody says a thing twice the same way.** A line that begins like an earlier one is begun nearly to oneself, a little late. Every listener asked for more of this before anything else.
+- **One recording for soft and another for loud is two instruments.** Both are laid wave on wave and the weight decides how much of each.
+- **A key let go has a pitch in it.** Picked at random, the release noise was "little high chirps" after every note. It is now that key's own.
+- A Knight upright beat a Yamaha grand and a Steinway for this (8 / 7 / 8, 7 / 6 / 7, 5 / 4 / 5): wood, and nobody's concert hall.
+- Beside a real pianist's recording (public domain, another piece) it got 7 for "a person playing" and the real one 8. Low down a felt piano alone is still taken for a mellow guitar.
 
 ## 3. Speed
 

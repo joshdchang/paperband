@@ -19,6 +19,7 @@ Recorded sounds shared by every song. `make-song` songs read them from here. Do 
 | `acoustic` | A steel guitar: six strings, each note alone at three strengths (`NM_note.ogg`: string, strength, pitch), plus strums, muted strokes, grip noises and rakes | Notes: Meta Steel Guitar, in Meta Open Sound. Strum and slaps: deadrobotmusic, Freesound 610011 and 570837. Chords, grips and rakes: eqavox, Freesound 683953. Mutes: Karoryfer Shinyguitar, D. Smolken | CC0, `acoustic/LICENSE`; every note's origin is in `acoustic/Source-map.txt` |
 | `band` | A band, one folder an instrument: basses, pianos, a Rhodes, mallets, strings, kicks, snares, hats, hands. Each folder's own README names its source | See the table below | CC0, except `rhodes` and `groove_midi` (CC BY 4.0) |
 | `guests` | Players who are not in the usual band: harmonium, button accordion, a worn piano from the inside, a flute, three brass players, a harmonica, people stamping and clapping. One folder each, whose README names its source | See "What is in `guests`" below | CC0 |
+| `piano_open` | An upright piano with its lid open: 20 keys at three strengths, 16 seconds of each. Played by `soundings/instruments/piano.py` | The Knight upright in VCSL, https://github.com/sgossner/VCSL, Versilian Studios; read on its page 23 Dec 2026 | CC0 |
 | `bows` | Cello and violin sections, held notes, folded to mono | VSCO 2 Community Edition, Versilian Studios | CC0 |
 | `edge` | Electric guitar for amplifiers: 14 notes from E2 to F sharp 5, two strengths, two takes, and hand noises | Karoryfer Emilyguitar | CC0, `edge/LICENSE` |
 | `electric` | A clean electric guitar, eleven notes from C3 to F sharp 5, two takes | Karoryfer Shinyguitar, D. Smolken | CC0 |
@@ -116,3 +117,10 @@ Looked for and left out, 23 Dec 2026:
 Measured and never heard, all CC0 from FSD50K: 95 harmonica clips (cbeeching 116869 to 116955 and others), 12 falls and a vibrato by an old trombone (374733 to 375075), a bass riff (104616), five accordions
 (255223, 328870, 368497, 402416, 424598), two drum loops (431873, 242590), 34 saxophone notes (13402 to 13483, 46686 to 46798)
 and 20 clips of flutes, bowed strings and reeds (639, 17599, 88492, 118612 to 429671), and two accordion reels from the USC Red Library (R05-34, R17-06). They told us how a breath, a slide or a pair of reeds behaves, and the bass, harmonica and drum clips stood beside ours in blind listening.
+
+## What the piano's hand and the Wurlitzer are measured from
+
+No sound of either is in a song or in a bank. Licences read on the sources' own pages, 23 Dec 2026; both ask for credit where credits are given.
+
+- **How a great player weighs a tune** (`soundings/instruments/piano.py`): numbers from 55 quiet pieces in GiantMIDI-Piano, ByteDance, https://github.com/bytedance/GiantMIDI-Piano, CC BY 4.0.
+- **The Wurlitzer** (`soundings/instruments/wurlitzer.py`): its reeds are fitted to the overtones of a real EP200 in Greg Sullivan E-Pianos, https://github.com/sfzinstruments/GregSullivan.E-Pianos, CC BY 3.0. Credit: Greg Sullivan.

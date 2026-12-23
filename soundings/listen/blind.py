@@ -5,6 +5,7 @@ soundings ends a.mp3 b.mp3 ...                     only how each song begins and
 soundings audition FROM LONG a.wav b.wav ...       the same passage of several versions, evened in loudness, each one hidden twice
 soundings audition playing FROM LONG a.wav ...     the same, with nobody singing: is it a person playing, is it robotic, scratchy, resonant?
 soundings audition singing FROM LONG a.wav ...     the same, with a man singing alone: is it crinkly, digital, chopped, and is it a person?
+soundings audition telling FROM LONG a.wav ...    the same, for an instrument that has the tune in place of a singer: is somebody telling you something, is it a person, is it a film score?
 soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
 soundings players a.wav b.wav ...                  different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
 soundings flaws FROM TO a.wav                      one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
@@ -114,6 +115,20 @@ Listen once through each before you compare. Then for each one, in plain words a
 6. Anything metallic, watery, crinkly, robotic or blurred, 0 (none) to 10? Is he a real person, 0 to 10?
 
 Then rank them by which you would put on the record, saying how sure you are of each step, and name any that sound the same to you. Last: what would you still change about the best one, largest first, and exactly where?
+
+Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
+"""
+TELLING = "{card}\n\n" + LISTEN + """They are versions of the same tune, carried by an instrument where a singer would be. The tune was written with words and nobody sings them; one day a man will. Some versions may be identical.
+
+Listen once through each before you compare. Then for each one, in plain words and with times:
+1. What carries the tune? Name the instrument.
+2. Is somebody telling you something with it, 0 (notes in a row) to 10 (I nearly caught the words)? Where most, and where does it go dead?
+3. Is a person playing a real instrument, 0 (certainly a machine, a keyboard or samples) to 10? What gives it away? Point at moments.
+4. Is it a song somebody plays near you, or a film score, a lounge, a demo, a toy? Say which.
+5. How beautiful is it, 0 to 10? Anything harsh, dull, thin, synthetic, too loud or odd, with times.
+
+Then rank them from the one you would most want to hear for a whole song to the least, saying how sure you are of each step, and name any that sound the same to you. Last: what would you change about the best one, largest first,
+and exactly where?
 
 Say it when you are unsure. If two things sound the same to you, say so; there may be no difference.
 """
@@ -252,6 +267,8 @@ TWICE = "each version is there twice, as late the second time as it was early th
 
 def audition(a, long, paths, brief=None):
     assert len(paths) > 1, "give at least two versions"
+    if float(long) > LONG:
+        print(f"a clip is {LONG} seconds at most, so they hear {float(a):g} to {float(a) + LONG:g}; ask about the rest separately")
     a, long, d = float(a), min(float(long), LONG), place()
     key = []
     for letter, i in zip("abcdefghijklmnopqrstuvwxyz", there_and_back(len(paths))):
@@ -331,6 +348,6 @@ def point(word, a, long, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    asks = dict(playing=PLAYING, singing=SINGING, finished=FINISHED, let_out=LET_OUT)
+    asks = dict(playing=PLAYING, singing=SINGING, telling=TELLING.replace("{card}", (ROOT / "taste/card.md").read_text()), finished=FINISHED, let_out=LET_OUT)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), ends=lambda: ends(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
          flaws=lambda: flaws(*rest), point=lambda: point(*rest))[what]()

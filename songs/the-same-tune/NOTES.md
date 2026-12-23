@@ -6,6 +6,7 @@ One tune with words, sung by each instrument in turn over the same small band, a
 
 | Who | Alone | In the band | What gave it away | 
 | --- | --- | --- | --- |
+| **Piano** (`piano_felt` for the verse and the end, `piano_open` for the chorus) | 7 for a person playing, where a real pianist's recording got 8 | 8 telling, 7 a person, 8.5 beauty; against "The blended singer 2" from the chorus on 7.5 / 7 / 8 to 7 / 4 / 5.5 | Low notes alone are taken for a mellow guitar; last notes ring too evenly; the ending is "put away" more than said |
 
 ## What he said
 

@@ -59,6 +59,11 @@
   "sha256": "2c41ce0e4f5d7f588ca70ecfb3e917eb5196eccddfa9dbdc4f34fcac2d562256",
   "size": 19236903
  },
+ "piano_open": {
+  "files": 62,
+  "sha256": "8a98c214cb44bd5568068040f6f01c3fe1b5d377de3772b69b5482727750a12f",
+  "size": 86808749
+ },
  "records": {
   "files": 3,
   "sha256": "601f41150e928e83ad5de6b5c2bc0c1e254bd5ea5d7a9bc172674c62bf3b804b",

@@ -26,6 +26,7 @@ from . import instrument
 from .. import SR
 from ..sound import add, db, fade, highpass, lowpass
 from .playing import STEP, drawn, wander
+from .sings import sings
 
 FAST, HOP = 2 * SR, 32  # everything that bends runs at twice the rate; hands and envelopes move 3000 times a second
 TICK = HOP / FAST
@@ -436,3 +437,10 @@ def play(notes, seconds, seed=0, patch="warm", knob=None, gate=None, **turned):
     if p.low:
         out = highpass(out, p.low)
     return fade(chorus(warm(out, p.warm), p.after, seed).astype("f"), 0, .02)
+
+
+@sings("synth", up=12)
+def lead(lines, seconds, seed=0, **how):
+    """The tune, sung: breath, mouth and hand are in breathing.py, which says what can be told."""
+    from .breathing import singing
+    return singing(lines, seconds, seed, **how)
