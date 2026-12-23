@@ -18,98 +18,90 @@ def registers():
         return p["level"] * 0.25, p["decay"] * 0.05, p["tuning"].astype(float)
 
 
-def voice(e, hand, rng, open_notes):
-    n = round((e.stop - e.start) * SR)
-    m = e.note
-    fund = hz(m)
-    s = e.string
-    v = e.force
-    fret = m - open_notes[s]
+# This guitar's top, and a register with one wound string more than the notes it was measured from: where the first four overtones of each string stand, dB.
+FIRST, SECOND = (-28.9, -27.9, -23.5, -21.0, -22.3, -27.6), (-30.3, -33.2, -37.5, -40, -43.2, -42)
+THIRD, FOURTH = (-33, -39, -45, -50, -47, -48), (-39, -42, -46, -49, -49, -47)  # at least
+SPRUCE = ((100, 220, 350, 445, 630, 915, 1390, 1800, 2580, 3750, 5240, 8410, 13700), (-2.6, .3, -1, -3.1, -.8, 3.9, 5.45, 4.31, 6.28, 9.05, 10.56, 9.62, 3.6))
+PICK = ((60, 150, 300, 630, 1050, 1850, 3300, 5300, 7200, 11000, 17000), (-1, .36, 0, -1.1, .1, 1.3, .2, -1.4, -3.4, -8, -14))
+
+
+def ladder(e, hand, rng, fret):
+    """Every overtone of one note, a row each: (Hz, how strong, how fast it dies, where it starts). And which overtone each one is."""
+    s, v, fund = e.string, e.force, hz(e.note)
     k = np.arange(1, min(85, int(15000 / fund) + 1))
     levels, rates, tuning = registers()
-    stiff = STIFF[s] * 2 ** (fret / 10.9) * (0.94 if hand == 1 else 1.04)
-    f = k * fund * np.sqrt(1 + stiff * (k**2 - 1))
-    # Stiffness raises the high modes above the harmonic-series bound.
-    # Reserve pitch headroom before passing the rows to the native kernel.
-    k, f = k[f < 21000], f[f < 21000]
+    stiff = STIFF[s] * 2 ** (fret / 10.9) * (.94 if hand == 1 else 1.04)
+    f = k * fund * np.sqrt(1 + stiff * (k ** 2 - 1))
+    k, f = k[f < 21000], f[f < 21000]  # a stiff string runs sharp, and the note may still be bent up from here
     r = len(k)
-    detune = tuning[s, :r] * np.minimum(0.32, k * 0.04)
-    f *= np.exp2((np.clip(detune, -6, 6) + rng.normal(0, 0.74, r)) / 1200)
+    detune = tuning[s, :r] * np.minimum(.32, k * .04)
+    f *= np.exp2((np.clip(detune, -6, 6) + rng.normal(0, .74, r)) / 1200)
     lv = levels[s, :r].copy()
-    # Resonance of a different spruce top. The new register includes an
-    # additional wound course below the five-string calibration.
-    lv[0] = [-28.9, -27.9, -23.5, -21.0, -22.3, -27.6][s]
-    lv[1] = [-30.3, -33.2, -37.5, -40, -43.2, -42][s]
-    lv[2] = max(lv[2], [-33, -39, -45, -50, -47, -48][s])
-    lv[3] = max(lv[3], [-39, -42, -46, -49, -49, -47][s])
-    lv += np.interp(
-        f,
-        [100, 220, 350, 445, 630, 915, 1390, 1800, 2580, 3750, 5240, 8410, 13700],
-        [-2.6, 0.3, -1, -3.1, -0.8, 3.9, 5.45, 4.31, 6.28, 9.05, 10.56, 9.62, 3.6],
-    )
-    # The distance of the pick from the bridge leaves a moving comb of
-    # missing harmonics, especially at high partials on upstrokes.
-    pluck = (0.173 if hand else 0.211) * 2 ** (fret / 12) * rng.uniform(0.91, 1.12)
-    interference = 0.48 + 0.78 * np.abs(np.sin(np.pi * k * pluck))
-    interference[:2] = 1.0
-    lv += np.interp(
-        f,
-        [60, 150, 300, 630, 1050, 1850, 3300, 5300, 7200, 11000, 17000],
-        [-1, 0.36, 0, -1.1, 0.1, 1.3, 0.2, -1.4, -3.4, -8, -14],
-    )
-    lv += np.interp(f, [250, 1500, 6500], [0, 1, 1.7]) * (
-        (v - 0.75) * 2.4 + (hand - 0.5) * 1.23
-    )
-    lv += rng.normal(0, 0.91, r)
-    decay = rates[s, :r].copy() * rng.uniform(0.87, 1.09, r)
-    decay *= np.interp(f, [300, 1000, 4700, 10200], [1.0, 1.02, 0.97, 1.12])
-    decay[0] = rng.uniform(1.85, 2.35) + 0.36 * (s == 3) + 1.58 * (s < 2)
-    decay += e.mute * (8.0 + 0.00094 * f)
-    phase = -np.pi * k * pluck + rng.normal(0, 0.38, r) + np.pi * (not e.down)
+    lv[0], lv[1], lv[2], lv[3] = FIRST[s], SECOND[s], max(lv[2], THIRD[s]), max(lv[3], FOURTH[s])
+    lv += np.interp(f, *SPRUCE)
+    # how far the pick is from the bridge leaves out every so many overtones, most of all high up and on upstrokes
+    pluck = (.173 if hand else .211) * 2 ** (fret / 12) * rng.uniform(.91, 1.12)
+    missing = .48 + .78 * np.abs(np.sin(np.pi * k * pluck))
+    missing[:2] = 1.
+    lv += np.interp(f, *PICK)
+    lv += np.interp(f, [250, 1500, 6500], [0, 1, 1.7]) * ((v - .75) * 2.4 + (hand - .5) * 1.23)
+    lv += rng.normal(0, .91, r)
+    decay = rates[s, :r].copy() * rng.uniform(.87, 1.09, r)
+    decay *= np.interp(f, [300, 1000, 4700, 10200], [1., 1.02, .97, 1.12])
+    decay[0] = rng.uniform(1.85, 2.35) + .36 * (s == 3) + 1.58 * (s < 2)
+    decay += e.mute * (8. + .00094 * f)
+    phase = -np.pi * k * pluck + rng.normal(0, .38, r) + np.pi * (not e.down)
     if e.legato:
-        lv -= np.interp(f, [200, 1800, 5700, 9400], [0.6, 2.3, 6.5, 9.7])
-    amp = db(lv) * interference * np.exp(0.073 * decay)
-    shape = np.column_stack((f, amp, decay, phase))
-    # Energy left in the perpendicular plane detunes slowly as it rings.
-    split = shape[f < 3850].copy()
-    split[:, 0] *= rng.choice([-1.0, 1.0]) * rng.uniform(0.00082, 0.0022) + 1
-    split[:, 1] *= rng.uniform(0.19, 0.45, len(split))
-    split[:, 2] *= rng.uniform(0.55, 0.87, len(split))
-    split[:, 3] += rng.uniform(0.49, 2.92, len(split))
-    t = (np.arange((n + 95) // 96) + 0.5) * 96 / SR
-    offset = [-2.32, 1.09, -1.62, 0.45, 1.65, -0.51][s] * (-1 if hand else 1)
-    offset += (-1.96 if hand else 1.93) + rng.normal(0, 1.18) + 0.37 * fret
-    bend = (
-        offset
-        + v * rng.uniform(11, 29) * np.exp(-t / 0.035)
-        + v * 3.3 * np.exp(-t / 0.14)
-    )
+        lv -= np.interp(f, [200, 1800, 5700, 9400], [.6, 2.3, 6.5, 9.7])
+    return np.column_stack((f, db(lv) * missing * np.exp(.073 * decay), decay, phase)), k
+
+
+def sideways(rows, rng):
+    """The same string moving the other way across, a hair out of tune: the two beat slowly against each other as it rings."""
+    out = rows[rows[:, 0] < 3850].copy()
+    out[:, 0] *= rng.choice([-1., 1.]) * rng.uniform(.00082, .0022) + 1
+    out[:, 1] *= rng.uniform(.19, .45, len(out))
+    out[:, 2] *= rng.uniform(.55, .87, len(out))
+    out[:, 3] += rng.uniform(.49, 2.92, len(out))
+    return out
+
+
+def pulled(e, hand, rng, fret, t):
+    """Cents from the note at each moment: a string struck hard starts sharp, a hammered one arrives from the fret before, and no finger is still."""
+    offset = (-2.32, 1.09, -1.62, .45, 1.65, -.51)[e.string] * (-1 if hand else 1)
+    offset += (-1.96 if hand else 1.93) + rng.normal(0, 1.18) + .37 * fret
+    bend = offset + e.force * rng.uniform(11, 29) * np.exp(-t / .035) + e.force * 3.3 * np.exp(-t / .14)
     if e.legato:
-        bend += (-54.0 if e.down else 47.0) * np.exp(-t / 0.022)
-    bend += (
-        np.minimum(1, t * 3.7)
-        * rng.uniform(1.1, 3.7)
-        * np.sin(t * 22.43 + rng.uniform(-3, 3))
-    )
-    # A shorter, bright family of longitudinal modes carries the upper
-    # edge on the attack. It vanishes before the note rings out.
-    strike = shape[(f > 910) & (f < 11000)].copy()
-    strike[:, 0] *= 1 + 0.006 * np.sin(k[: len(strike)] * 1.37 + phase[0])
-    strike[:, 1] *= 0.94 * (0.47 + v**2 * (1.85 if e.down else 1.12))
-    strike[:, 2] += 12.0 + 17.0 * v
-    strike[:, 3] += 1.4
-    y = modes(n, np.vstack([shape, split, strike]), np.exp2(bend / 1200))
-    tip = max(0.52, 1.31 - 0.83 * v) if e.down else 0.94
-    fade(y, tip * (0.0071 if s < 2 else 0.0027 if s < 4 else 0.00131), e.release)
-    # A slack winding can just touch a fret at the top of the orbit.
-    if s < 4 and v > 0.44:
-        k = min(n, round(0.078 * SR))
-        loud = max(abs(y[:k]).max(), 0.001)
-        pressure = np.maximum(
-            0.0, y[:k] / loud - 0.61 + 0.19 * v - np.arange(k) * 3 / SR
-        )
-        y[:k] += loud * 0.75 * band(pressure, 1380, 7790)
-    return y * v**1.13
+        bend += (-54. if e.down else 47.) * np.exp(-t / .022)
+    bend += np.minimum(1, t * 3.7) * rng.uniform(1.1, 3.7) * np.sin(t * 22.43 + rng.uniform(-3, 3))
+    return bend
+
+
+def edge(rows, k, e):
+    """What is only there while it is struck: short, bright, and gone before the note rings."""
+    out = rows[(rows[:, 0] > 910) & (rows[:, 0] < 11000)].copy()
+    out[:, 0] *= 1 + .006 * np.sin(k[: len(out)] * 1.37 + rows[0, 3])
+    out[:, 1] *= .94 * (.47 + e.force ** 2 * (1.85 if e.down else 1.12))
+    out[:, 2] += 12. + 17. * e.force
+    out[:, 3] += 1.4
+    return out
+
+
+def voice(e, hand, rng, open_notes):
+    """One note of one string."""
+    n, s, v, fret = round((e.stop - e.start) * SR), e.string, e.force, e.note - open_notes[e.string]
+    rows, k = ladder(e, hand, rng, fret)
+    other = sideways(rows, rng)
+    bend = pulled(e, hand, rng, fret, (np.arange((n + 95) // 96) + .5) * 96 / SR)
+    y = modes(n, np.vstack([rows, other, edge(rows, k, e)]), np.exp2(bend / 1200))
+    tip = max(.52, 1.31 - .83 * v) if e.down else .94
+    fade(y, tip * (.0071 if s < 2 else .0027 if s < 4 else .00131), e.release)
+    if s < 4 and v > .44:  # a slack wound string may just touch a fret where it swings furthest
+        k = min(n, round(.078 * SR))
+        loud = max(abs(y[:k]).max(), .001)
+        pressure = np.maximum(0., y[:k] / loud - .61 + .19 * v - np.arange(k) * 3 / SR)
+        y[:k] += loud * .75 * band(pressure, 1380, 7790)
+    return y * v ** 1.13
 
 
 def brush(e, rng):

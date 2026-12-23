@@ -214,6 +214,42 @@ class Tip(NamedTuple):
 TIPS = Tip(.215, .00046, .0055, .95, .022), Tip(.19, .00032, .0035, .5, .013), Tip(.175, .00026, .003, .42, .012), Tip(.155, .00022, .0028, .6, .011)
 
 
+def arches(t, m, v, tune):
+    """The tune in phrases, cut where it waits longest or turns back up from its lowest, about every two bars: (how far each stroke is up the swell of its phrase, how much the time waits there)."""
+    gap, cuts = np.diff(t[tune], append=t[-1] + 2), [0]
+    for i in range(1, len(tune)):
+        if t[tune[i]] - t[tune[cuts[-1]]] > 2.6 and (gap[i - 1] >= np.percentile(gap, 65) or t[tune[i]] - t[tune[cuts[-1]]] > 6.5):
+            cuts.append(i)
+    swell, hold = np.zeros(len(t)), np.zeros(len(t))
+    for a, b in zip(cuts, [*cuts[1:], len(tune)]):
+        own = tune[a:b]
+        peak = own[np.argmax(m[own] + 4 * v[own] / v[own].max())]
+        begin, end = t[own[0]], t[tune[b]] if b < len(tune) else t[-1] + .1
+        inside = (t >= begin - .01) & (t < end)
+        up = np.clip((t - begin) / max(.3, t[peak] - begin), 0, 1)
+        fall = np.clip((t - t[peak]) / max(.5, end - t[peak]), 0, 1)
+        swell[inside] = (np.where(t <= t[peak], up ** 1.3, 1 - .95 * fall ** .8) - .45)[inside]
+        # on towards the top, wait on it, give the time back while it falls, and linger at the end
+        shape = np.where(t < t[peak], -.35 * np.sin(np.pi * up) ** 2, np.exp(-(t - t[peak]) / .7) + .8 * np.clip(fall - .7, 0, 1) / .3)
+        hold[inside] = shape[inside]
+        hold[peak] = 1
+    return swell, hold
+
+
+def drifting(strokes, t, m, top, tune, lead, sway, rng):
+    """Seconds each stroke is away from where it was meant. Five real players alone (CC0) were 12 to 15 % off from one gap to the next, and did not make it up on the next note: nobody aims at a grid. So a gap is
+    stretched or cut for its own reasons, a jump across the strings, a leap in the tune, what follows a leaned note, and the time that builds up is only gathered in slowly."""
+    free, drift, owed = min(1., .6 + 4 * sway), np.zeros(len(t)), 0.
+    for i in range(1, len(t)):
+        gap = t[i] - t[i - 1]
+        if gap > .05:
+            far = abs(strokes[i][1] - strokes[i - 1][1]) / 5
+            leap = min(1, abs(m[i] - m[tune[tune < i][-1]]) / 9) if top[i] and (tune < i).any() else 0
+            owed = owed * np.exp(-gap / .9) + min(gap, .45) * free * (.05 * (far - .4) + .09 * leap + .04 * (lead[i - 1] > 1.2) + rng.normal(0, .085))
+        drift[i] = owed  # what is pinched together stays together
+    return drift
+
+
 def phrased(strokes, rng, life=1.0, sway=0.0, hears=()):
     """Somebody means it. Every departure has a reason in the music, and strokes come back as (seconds, string, midi, down?, force 0-1, how much it leads -1..1).
 
@@ -232,25 +268,7 @@ def phrased(strokes, rng, life=1.0, sway=0.0, hears=()):
     tune = np.flatnonzero(top)
     lead, late = np.where(top, 1., np.where(low, .35, -.6)), np.zeros(len(t))
     if len(tune):
-        # Phrases: cut where the tune waits longest or turns back up from its lowest, about every two bars.
-        gap = np.diff(t[tune], append=t[-1] + 2)
-        cuts = [0]
-        for i in range(1, len(tune)):
-            if t[tune[i]] - t[tune[cuts[-1]]] > 2.6 and (gap[i - 1] >= np.percentile(gap, 65) or t[tune[i]] - t[tune[cuts[-1]]] > 6.5):
-                cuts.append(i)
-        swell, hold = np.zeros(len(t)), np.zeros(len(t))
-        for a, b in zip(cuts, [*cuts[1:], len(tune)]):
-            own = tune[a:b]
-            peak = own[np.argmax(m[own] + 4 * v[own] / v[own].max())]
-            begin, end = t[own[0]], t[tune[b]] if b < len(tune) else t[-1] + .1
-            inside = (t >= begin - .01) & (t < end)
-            up = np.clip((t - begin) / max(.3, t[peak] - begin), 0, 1)
-            fall = np.clip((t - t[peak]) / max(.5, end - t[peak]), 0, 1)
-            swell[inside] = (np.where(t <= t[peak], up ** 1.3, 1 - .95 * fall ** .8) - .45)[inside]
-            # on towards the top, wait on it, give the time back while it falls, and linger at the end
-            shape = np.where(t < t[peak], -.35 * np.sin(np.pi * up) ** 2, np.exp(-(t - t[peak]) / .7) + .8 * np.clip(fall - .7, 0, 1) / .3)
-            hold[inside] = shape[inside]
-            hold[peak] = 1
+        swell, hold = arches(t, m, v, tune)
         height = np.zeros(len(t))
         height[tune] = np.clip((m[tune] - np.median(m[tune])) / 6, -1, 1)
         # Under the tune: out of the way after it has spoken, back up before it speaks again.
@@ -280,18 +298,7 @@ def phrased(strokes, rng, life=1.0, sway=0.0, hears=()):
             for k in range(a + 1, b):
                 u = np.clip((t[k] - t[a]) / (t[b] - t[a]), 0, 1)
                 late[k] += (t[b] - t[a]) * (u - u ** (1 + min(.35, 2 * sway) * (1 if m[b] > m[a] else -.8)))
-    # Five real players alone (CC0) were 12 to 15 % off from one gap to the next, and did not make it up on the next note: nobody aims at a grid. So a gap is stretched or
-    # cut for its own reasons, a jump across the strings, a leap in the tune, what follows a leaned note, and the time that builds up is only gathered in slowly.
-    free = min(1., .6 + 4 * sway)
-    drift, owed, i = np.zeros(len(t)), 0., 1
-    while i < len(t):
-        gap = t[i] - t[i - 1]
-        if gap > .05:
-            far = abs(strokes[i][1] - strokes[i - 1][1]) / 5
-            leap = min(1, abs(m[i] - m[tune[tune < i][-1]]) / 9) if top[i] and (tune < i).any() else 0
-            owed = owed * np.exp(-gap / .9) + min(gap, .45) * free * (.05 * (far - .4) + .09 * leap + .04 * (lead[i - 1] > 1.2) + rng.normal(0, .085))
-        drift[i] = owed  # what is pinched together stays together
-        i += 1
+    drift = drifting(strokes, t, m, top, tune, lead, sway, rng)
     return sorted((max(0., r[0] + life * (late[i] + drift[i]) + rng.normal(0, .0015)), *r[1:4], v[i] * (1 + life * (g[i] * np.exp(rng.normal(0, .1)) - 1)), float(lead[i])) for i, r in enumerate(strokes))
 
 

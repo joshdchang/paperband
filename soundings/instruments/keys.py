@@ -116,71 +116,68 @@ def _align(a, b, midi):
     return b
 
 
-def note(name, midi, duration, velocity, turn=0):
-    """(audio, seconds before the beat it should start)."""
-    voice = VOICES[name]
-    f0 = 440 * 2 ** ((midi - 69) / 12)
-    place = (midi - voice.low) / (voice.high - voice.low)
-    fall = voice.release[0] + (voice.release[1] - voice.release[0]) * place
-    damped = midi < voice.undamped
-    length = duration + fall * 1.2 + 0.05 if damped else 9.0
-    zone = int(np.searchsorted(voice.edges, velocity, side="right"))
-    mix = [(zone, 1.0)]
+def struck(name, part, midi, length, velocity, turn):
+    """(One part of an instrument as recorded, seconds before it speaks), from the layer that was played about this hard, or two of them near a border."""
+    voice, mix = VOICES[name], None
     for k, edge in enumerate(voice.edges):
         if abs(velocity - edge) < BLEND:
             w = (velocity - edge + BLEND) / (2 * BLEND)
             mix = [(k, 1 - w), (k + 1, w)]
-    total = None
-    parts = _parts(voice, midi)
-    lead = 0.0
-    for part in parts:
-        heard = []
-        for z, w in mix:
-            got = _layer(voice, part, voice.layers[z], midi, length, turn)
-            if got is None:  # this layer has no recording close enough: use its neighbour
-                got = next((g for l in voice.layers if (g := _layer(voice, part, l, midi, length, turn))), None)
-            if got is None:
-                raise ValueError(f"{name}: no recording within {REACH} semitones of {midi}")
-            heard.append((got, w))
-        (y, lead), w = heard[0]
-        if len(heard) == 2:
-            y2 = _align(y, heard[1][0][0], midi)
-            n = min(len(y), len(y2))
-            y = y[:n] * np.float32(w) + y2[:n] * np.float32(heard[1][1])
+    heard = []
+    for z, w in mix or [(int(np.searchsorted(voice.edges, velocity, side="right")), 1.0)]:
+        got = _layer(voice, part, voice.layers[z], midi, length, turn)
+        if got is None:  # this layer has no recording close enough: use its neighbour
+            got = next((g for l in voice.layers if (g := _layer(voice, part, l, midi, length, turn))), None)
+        if got is None:
+            raise ValueError(f"{name}: no recording within {REACH} semitones of {midi}")
+        heard.append((got, w))
+    (y, lead), w = heard[0]
+    if len(heard) == 2:
+        y2 = _align(y, heard[1][0][0], midi)
+        n = min(len(y), len(y2))
+        y = y[:n] * np.float32(w) + y2[:n] * np.float32(heard[1][1])
+    return y, lead
+
+
+def let_go(y, at, fall):
+    """In place: from sample `at` on it dies away, 60 dB in `fall` seconds. Dampers and stopped bows take a few ms to act, so the corner is round."""
+    if at < len(y):
+        env = db(-60 * (np.arange(len(y) - at, dtype="f") / SR) / fall).astype("f")
+        n = min(len(env), int(0.02 * SR))
+        env[:n] = 1 + (env[:n] - 1) * np.sin(np.linspace(0, np.pi / 2, n, dtype="f")) ** 2
+        y[at:] *= env[:, None]
+
+
+def note(name, midi, duration, velocity, turn=0):
+    """(audio, seconds before the beat it should start)."""
+    voice = VOICES[name]
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    fall = voice.release[0] + (voice.release[1] - voice.release[0]) * ((midi - voice.low) / (voice.high - voice.low))
+    damped = midi < voice.undamped
+    length = duration + fall * 1.2 + 0.05 if damped else 9.0
+    total, lead = None, 0.0
+    for part in _parts(voice, midi):
+        y, lead = struck(name, part, midi, length, velocity, turn)
         if voice.pan:
             p = voice.pan[part]
             y = y * (np.array([np.cos((p + 1) * np.pi / 4), np.sin((p + 1) * np.pi / 4)], "f") * np.sqrt(2))
         if voice.sustain:
             y = sustain(even(y), int(length * SR))
-        if total is None:
-            total = y.copy()
-        else:
-            n = min(len(total), len(y))
-            total = total[:n] + y[:n]
-    # Room rumble and handling noise below the note.
-    total = highpass(total, max(24.0, min(0.6 * f0, 180.0)))
+        n = len(y) if total is None else min(len(total), len(y))
+        total = y.copy() if total is None else total[:n] + y[:n]
+    total = highpass(total, max(24.0, min(0.6 * f0, 180.0)))  # the room's rumble and hands on the instrument
     total = tilt(total, voice.tilt * (velocity - 0.5), max(1.5 * f0, min(voice.corner, 4 * f0)))
     if voice.top:
         total = lowpass(total, max(voice.top * (0.6 + velocity), 1.6 * f0))
-    # Exact level: measured where the note speaks, not assumed.
-    at = (1.0, 1.5) if voice.sustain else (lead, 0.4)
-    if voice.sustain and len(total) < 2.2 * SR:
-        at = (min(0.5, 0.4 * len(total) / SR), 0.5 * len(total) / SR)
-    ease = -3.0 * max(0.0, (midi - 72) / 12)
-    fix = loud_at(voice, velocity) + ease - loudness(total, *at)
+    # as loud as it was asked for, measured where the note speaks
+    at = (lead, 0.4) if not voice.sustain else (1.0, 1.5) if len(total) >= 2.2 * SR else (min(0.5, 0.4 * len(total) / SR), 0.5 * len(total) / SR)
+    fix = loud_at(voice, velocity) - 3.0 * max(0.0, (midi - 72) / 12) - loudness(total, *at)
     total *= np.float32(db(np.clip(fix, -40, 40)))
     if voice.attack:
         n = min(len(total), int(voice.attack * SR))
         total[:n] *= (np.sin(np.linspace(0, np.pi / 2, n, dtype="f")) ** 2)[:, None]
     if damped:
-        off = int((lead + duration) * SR)
-        if off < len(total):
-            t = np.arange(len(total) - off, dtype="f") / SR
-            env = db(-60 * t / fall).astype("f")
-            # Dampers and stopped bows take a few ms to act: round the corner off.
-            n = min(len(env), int(0.02 * SR))
-            env[:n] = 1 + (env[:n] - 1) * np.sin(np.linspace(0, np.pi / 2, n, dtype="f")) ** 2
-            total[off:] *= env[:, None]
+        let_go(total, int((lead + duration) * SR), fall)
     return fade(total, 0, 0.03), lead
 
 
