@@ -18,7 +18,7 @@ def chord(book, bar):
     return [m + (k[-1] == "^") + (.5 if page.up(bar) == .5 else 0) for m in book[k.rstrip("^")]]
 
 
-def hands(name, book, seed, deep, wet, dry, side, drive, only=None, long=.26, tag="soft", cab="chime", bite=.4):
+def hands(name, book, seed, deep, wet, dry, side, drive, only=None, long=.26, tag="soft", cab="chime", bite=.4, keep=False):
     """One guitarist: what the page says, and the arm: a sag after every stroke, on top of what the van does to everybody."""
     how, rows, leans = dict(D=.9, d=.5, U=.8, u=.45, H=.95), [], []
     for e in page.events(name):
@@ -28,6 +28,9 @@ def hands(name, book, seed, deep, wet, dry, side, drive, only=None, long=.26, ta
         rows.append((s.at(e.bar, e.beat), chord(book, e.bar), v, s.long(e.bar, e.beat, max(e.beats, .5) if e.what in "dDuU" else e.beats) * 1.05, e.what in "DdH"))
         if e.what in "DH":
             leans.append((s.at(e.bar, e.beat), v))
+        if keep and e.what == "H":  # the hand doesn't stop: one big stroke let ring sounds bowed
+            for i in range(1, int(e.beats * 2)):
+                rows.append((s.at(e.bar, e.beat + i / 2), chord(book, e.bar)[(2 if i % 2 else 0):], v * (.62 if i % 2 == 0 else .48), s.U * 1.1, i % 2 == 0))
     a = arm.lean(s, leans, seed, deep) + road.lean(arm.STEP)[: s.N // arm.STEP + 2]
     y = arm.guitar(s, rows, a, seed, side, drive, cab, wet, dry, long, tag, bite=bite)
     if S0 in {round(r[0], 3) for r in rows}:  # the first chord, backwards into itself, still a semitone up
@@ -46,8 +49,8 @@ def wall():
 
 
 def wide():
-    """On the right, one stroke a bar, nearly all of it backwards."""
-    return hands("wall.2", RIGHT, 23, .7, .6, .75, .8, 8, long=.34, bite=.45)
+    """On the right, one big stroke a bar and the hand still going under it."""
+    return hands("wall.2", RIGHT, 23, .6, .36, .95, .8, 6, long=.3, bite=.5, keep=True)
 
 
 def shine():

@@ -56,7 +56,7 @@ def chime():
     x = play(rows, t[0], t[-1] - t[0])
     out += van.drive(x, t, p, s.N, near=3.2, power=.72, hidden=corner, wet=.4)
     now = np.arange(s.N) / SR
-    out *= (10 ** (np.interp(now, [road.T, road.T + .5, s.at(S('pass', 4)), s.at(S('v1', 2))], [0, 5, 5, 0]) / 20)).astype('f')[:, None]  # it stays with the band until she sings
+    out *= (10 ** (np.interp(now, [road.T, road.T + .5, s.at(S('pass', 4)), s.at(S('v1', 2))], [0, 7, 5, 0]) / 20)).astype('f')[:, None]  # it stays with the band until she sings
     # the other side of the block
     t, p = road.away()
     rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("after", "after")]
@@ -149,7 +149,7 @@ def tyres():
 
 def brake():
     out = silence(s.N)
-    y = found("200974", .25, .9, peak=.45)
+    y = found("200974", .25, .9, peak=.24)
     put(out, y, s.at(S("stop", 2), 2) - .04, 0, -.1)
     return out + .3 * room(out, .7, .6, 3000)
 

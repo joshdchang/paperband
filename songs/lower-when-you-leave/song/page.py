@@ -1,15 +1,33 @@
-"""The listening page: what it says and what it looks like. soundings page builds and hosts it."""
+"""The listening page: a street in the snow at night, and one lit window going round the block. soundings page builds and hosts it."""
 from . import SLUG, TITLE  # noqa: F401
-from .score import SCORE
+from . import road
+from .score import SCORE as s
 
-IDEA = "One or two sentences: what the song is, and that the voice is a stand-in humming the vowels."
-NAMES = dict(open="Opening", verse="Verse", lift="Lift", end="End")  # section: what to call it on the bar at the bottom
-# The words as a person reads them, one string per breath, in the order she sings them. "gar-den" marks the syllables of one word.
+IDEA = "An ice-cream van goes round and round the block at night in the snow with nobody driving, and somebody on the kerb can only tell if it is coming or going by its tune: anything that passes you at 34 kilometres an hour sounds a semitone lower when it leaves. The voice is a stand-in that hums the vowels, so sing it over the top."
+NAMES = dict(come="Coming", **{"pass": "Going by"}, v1="A pound says", c1="Left and left", after="Round the back", v2="What do you want for it", c2="Left and left", wheel="Lower", bridge="The half", back="Streets away", c3="Here you are", bet="The bet", stop="What it plays")
+LEFTS = ["You left and left and left and left", "and here you are.", "You sound low-er when you leave."]
+TURN = ["Low-er when you leave.", "Low-er when you leave.", "You sound low-er, low-er when you leave."]
 TEXT = dict(
-    verse=["This is where the words go.", "Say it like you'd say it.", "Leave some room to breathe,", "and then stop."],
-    lift=["Hold the long ones.", "Let the short ones run.", "Hold the long ones.", "Let it go."])
-MOMENTS = [("lift", 0, 0, "Say what to listen for here.")]  # (section, bar, beat, one plain sentence)
-# Colours and type belong to this song, not to the last one.
-LOOK = dict(ground="#101418", line="#2f3942", dim="#9aa7b0", text="#dfe6ea", bright="#ffffff", light="#ffffff", title="Georgia, 'Times New Roman', serif", body="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif")
-# Anything the picture needs from the music, in seconds. song/scene.js gets it as `cue`.
-CUE = dict(lift=SCORE.at(SCORE.S("lift")))
+    v1=["I've dug you a space", "with a spoon.", "No-bod-y's driv-ing,", "it knows the way.", "A pound says you stop.", "Two says you", "won't."],
+    c1=LEFTS + LEFTS[:2] + ["You sound low-er.", "Leave."],
+    v2=["What do you want for it?", "What did you have?", "One glove and the door key,", "the plug from the bath.", "The snow came in,", "sat on the stairs.", "It won't say whose it is."],
+    c2=LEFTS + LEFTS[:2] + TURN[2:],
+    wheel=TURN + TURN[:2],
+    bridge=["It on-ly knows the one tune.", "I've on-ly heard the half.", "Go round a-gain,", "go round a-gain.", "I'll move the kerb."],
+    c3=LEFTS + LEFTS[:2] + TURN[2:] + TURN + TURN[:2],
+    bet=["A pound says you stop.", "Two says you", "won't."],
+    stop=["Is that how you sound?"])
+MOMENTS = [
+    ("come", 0, 0, "It is already playing when you notice it, a few streets off and a semitone sharp of everything that comes after."),
+    ("pass", 0, 0, "It goes by your face. The tune falls a semitone into the band's key, which is what sound does at 34 kilometres an hour, and everybody falls with it."),
+    ("v1", 4, 0, "The bet. Remember it."),
+    ("c1", 0, 0, "Four lefts is once round the block."),
+    ("back", 0, 0, "Streets away, in the wrong key. That means it is coming."),
+    ("c3", 0, 0, "So this one is a semitone higher."),
+    ("bet", 1, 0, "Everybody stops to see who wins."),
+    ("stop", 0, 0, "What it really plays is halfway between the two keys. Nobody on a kerb ever hears that."),
+    ("stop", 5, 0, "The engine is off and the horn is dead. This is the thing itself, a small steel comb, as far as the last word but one."),
+]
+LOOK = dict(ground="#0d1320", line="#26324a", dim="#8694ad", text="#dbe3ee", bright="#ffffff", light="#ffd27a", title="'Avenir Next','Futura','Century Gothic','Liberation Sans',sans-serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")
+_go = lambda n, b=0, q=0: round(s.at(s.S(n, b), q), 2)
+CUE = dict(passed=round(road.BY, 2), back=_go("back"), near=_go("c3"), stop=round(road.STOP, 2), off=_go("stop", 4, 2), out=_go("stop", 10))

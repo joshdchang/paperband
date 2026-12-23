@@ -50,3 +50,18 @@ A sound going by at speed v falls by (c+v)/(c-v). For that to be a semitone in a
 - **The pass is one drawing of a street** (`song/road.py`): the tune, the engine, the tyres and the fall in pitch come from the same van at 34 km/h, and the band's arms follow the same curve. Before it passes the band has not played a note in the van's key.
 - **The ending: it stops.** Everybody bet, everybody holds; it brakes, and the pitch sags to the note in the crack between the two keys, with the band leaning after it. Handbrake. "Is that how you sound." The engine goes off, the horn dies with it, and the little
   steel comb plays on by itself as far as "you sound lower when you". The last note doesn't come. It never winds down like a dying toy.
+
+## What listeners who can hear said (they didn't know what it was)
+
+- **First opening** (heard twice, not told; it couldn't tell the two apart): the band's entrance 8 of 10, "a genuine little jolt of pleasure. The change in apparent size is enormous." It took the guitars for "a broad sweep of strings", wanted the van's tune to stay audible over
+  the first chord, and thought the climbing voice "a synthesised woodwind". Ending 7: "a tune that had seemed quite playful" turns lonely when she answers it; the last bells too clean, "a nursery mobile".
+- So: a fuzz box beside each amplifier, more of the hand and less of the backwards room; the little comb got its teeth, its governor and its tin; the van stays with the band until she sings.
+- **Second**, against the first: the new opening by a little, 65% sure; ending 8: "The thing that sounded like a vehicle approaching from far away eventually becomes a tiny tune in an empty room. That's the most memorable idea in all three clips." Still
+  "bowed" guitars, a handbrake that announces itself, and an upward turn in her last line with "a slight cartoon quality".
+- So: the second guitarist's hand never stops, the handbrake is half as loud, and "is that how you sound" is low and ends in the air.
+- **Third**: it could not tell this opening from the second (8 for both), so strumming harder didn't make the guitars guitars: "brass", "bowed strings or electric guitars". The ending 9: "Suddenly that grand, emotional sound belongs to something ordinary again", and "the feeling
+  of standing somewhere after somebody has gone". It would try the last music box one phrase shorter.
+
+## Still weak after turn one
+
+- The wall is taken for strings or brass. The voice, high up, is taken for a reed or a horn.
