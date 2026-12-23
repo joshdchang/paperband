@@ -25,7 +25,7 @@ def test_each_way_of_playing_is_another_sound(name):
     one = instruments.find(name)
     key = (one.low + one.high) // 2
     chord = (0, 5, 9) if name == "electric_guitar" else (0,)  # which way a pick goes is only heard on a chord
-    plain, *others = (instruments.play(name, [(.1, key, .8, .6), *((1., key + 2 + up, .8, .6, how) for up in chord)], 2.2, 3) for how in ("", *one.ways))
+    plain, *others = (instruments.play(name, [(.1, key, .95, .6), *((1., key + 2 + up, .8, .6, how) for up in chord)], 2.2, 3) for how in ("", *one.ways))
     assert all(np.abs(y - plain).max() > .01 * np.abs(plain).max() for y in others)
 
 

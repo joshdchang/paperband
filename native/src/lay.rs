@@ -50,16 +50,16 @@ pub unsafe extern "C" fn snd_lay(dst: *mut f32, src: *const u8, frames: usize, c
     0
 }
 
-/// Straight lines between points `step` samples apart; the last one is held.
+/// Straight lines between points `step` samples apart; the last one is held. Only the `count` stretches from point `first` on are written.
 /// # Safety
-/// x holds n f64; dst holds n * step f32.
+/// x holds n f64; dst holds count * step f32.
 #[no_mangle]
-pub unsafe extern "C" fn snd_stretch(x: *const f64, n: usize, step: usize, dst: *mut f32) -> i32 {
-    if x.is_null() || dst.is_null() || n == 0 || step == 0 || n > isize::MAX as usize / 16 / step {
+pub unsafe extern "C" fn snd_stretch(x: *const f64, n: usize, first: usize, count: usize, step: usize, dst: *mut f32) -> i32 {
+    if x.is_null() || dst.is_null() || step == 0 || n > isize::MAX as usize / 16 / step || first > n || count > n - first {
         return -1;
     }
-    let (x, out) = unsafe { (slice::from_raw_parts(x, n), slice::from_raw_parts_mut(dst, n * step)) };
-    for (j, part) in out.chunks_exact_mut(step).enumerate() {
+    let (x, out) = unsafe { (slice::from_raw_parts(x, n), slice::from_raw_parts_mut(dst, count * step)) };
+    for (j, part) in (first..).zip(out.chunks_exact_mut(step)) {
         let here = x[j];
         let slope = x.get(j + 1).map_or(0., |next| next - here);
         for (i, y) in part.iter_mut().enumerate() {

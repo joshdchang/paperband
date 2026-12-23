@@ -181,29 +181,31 @@ def hill(x, c, w):
     return w * w / (w * w + (x - c) ** 2)
 
 
-def fine(x, step=STEP):
-    """A control, RATE times a second, as one value for every sample: straight lines, `step` samples apart."""
+def fine(x, step=STEP, first=0, out=None):
+    """A control, RATE times a second, as one value for every sample: straight lines, `step` samples apart. out: only as much as fits in it, from point `first` on."""
     x = np.ascontiguousarray(x, "d")
-    out = np.empty(len(x) * step, "f")
-    engine.call("snd_stretch", x, len(x), step, out)
+    out = np.empty((len(x) - first) * step, "f") if out is None else out
+    engine.call("snd_stretch", x, len(x), first, len(out) // step, step, out)
     return out
 
 
-def overtones(phase, parts, breath, bulge=None, block=4800):
+def overtones(phase, parts, breath, bulge=None, block=80):
     """A voice from its overtones. parts: (how loud, how far round it starts) for the 1st, 2nd, ..., both as controls. breath: the control everything is
     multiplied by afterwards: where it is nothing, nothing is worked out. bulge: how far the pulse leans at each sample, more for the higher ones."""
-    y, room, step = np.zeros(len(phase), "f"), np.empty(block), len(phase) // len(breath)
-    sounding = [slice(i, min(len(y), i + block)) for i in range(0, len(y), block) if breath[i // step: (i + block) // step + 2].any()]  # in pieces that stay in the cache
+    y, step = np.zeros(len(phase), "f"), len(phase) // len(breath)
+    angle, how_loud, how_far = np.empty(block * step), np.empty(block * step, "f"), np.empty(block * step, "f")
+    sounding = [i for i in range(0, len(breath), block) if breath[i: i + block + 1].any()]  # in pieces that stay in the cache
     for k, (loud, turn) in enumerate(parts, 1):
-        loud, turn = (fine(x, step) for x in (loud, turn))
-        for at in sounding:
-            if not loud[at].any():
+        for i in sounding:
+            if not loud[i: i + block + 1].any():
                 continue  # too high to be heard here
-            a = np.multiply(k, phase[at], out=room[: at.stop - at.start])
-            a += turn[at]
+            at = slice(i * step, min(i + block, len(breath)) * step)
+            size = at.stop - at.start
+            a = np.multiply(k, phase[at], out=angle[:size])
+            a += fine(turn, step, i, how_far[:size])
             if bulge is not None:
                 a += .04 * k * bulge[at]
-            y[at] += np.multiply(loud[at], np.sin(a, out=a), out=a)
+            y[at] += np.multiply(fine(loud, step, i, how_loud[:size]), np.sin(a, out=a), out=a)
     return y
 
 
