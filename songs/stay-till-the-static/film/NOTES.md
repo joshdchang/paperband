@@ -6,7 +6,7 @@ Five films share this folder. `soundings -s stay-till-the-static film ...` works
 
 | File | Film | Timed to |
 | --- | --- | --- |
-| `film.py` | The Cut 4: The Cut 3 with one new shot, `let_out` (1:13). Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut-4.mp4`. He hasn't said what he thinks of it yet | the recut song (`song.json`, `env.npz`; its sound is in `songs/stay-till-the-static-recut/build/print/`) |
+| `film.py` | The Cut 5: The Cut 4 with a longer tunnel and a shorter square of gold. Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut-5.mp4`. He hasn't said what he thinks of it yet | the recut song (`song.json`, `env.npz`; its sound is in `songs/stay-till-the-static-recut/build/print/`) |
 | `cut.py` | The Cut, 128 hard cuts, before the lit places. Delivered 22 Dec 2026 as `Stay-Till-the-Static-The-Cut.mp4` | the recut song |
 | `first.py` | Film 1: pencil, static and crayon | the first song (`first/`) |
 | `wordless.py` | Film 1 without any lettering | the first song |
@@ -36,6 +36,13 @@ places are also in `versions/v1/`, on the machine it was drawn on.
 "We try to fake him, like getting out of the car. Just think of something stylistically different to do in the scene." So: no man and no 3D place. Straight down
 on the red edge of the car, the door swings, its light opens on black snow like a fan, and his shadow, the traced walk, gets up in it. It cuts to his dad, a black
 shape in a gold window. The Cut 3 is in `versions/v2/`, on the machine it was drawn on.
+
+## What he said about The Cut 4, and what The Cut 5 does
+
+Of the parked car with the square of light (2:16): "it lingers on this too long. and I wished it linger in the tunnel on the budge a bit longer" (the bridge).
+The tunnel (1:54) runs two bars in one shot instead of one bar and a half-bar return. The parked car went from 6.2 seconds to 2.3, on "leaves a square of
+gold" only; "now the radio's off" is the dial going out (`radio_off`), "and the light overhead" is her in the dark until it comes on (`overhead`). The Cut 4 is in
+`versions/v3/`, on the machine it was drawn on.
 
 **What he asked for in The Cut 2:** "how can we make some of the other designed shots way better produced...", and "the school theme is kinda weird like
 the circles and the lights and such it kinda lingers on that for a while idk". So: no school buildings and no circle. What is left is an empty swing

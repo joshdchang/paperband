@@ -102,10 +102,6 @@ def school_big(t,l,o=0):
     w=w_school(t,min(l,1.)); y=H*.60-150; s=full([(400,y-66),(1520,y-66),(1520,y+66),(400,y+66)]); w.door=NO; w.wx=[('blue',s*(_gx<400+1120*ez((l+o-.25)/1.5)),1.)]; return w     # the new name is only paint
 def school_back(t,l):
     w=w_school(t,l+1.9*BAR); y=H*.60-150; w.wx=[('blue',full([(400,y-66),(1520,y-66),(1520,y+66),(400,y+66)]),1.)]+list(w.wx); return w
-def let_out(t,l):
-    c=Cam((-2.5,1.9,-8.0),(.9,1.25,0),1500); d=ez((l-.1)/.6); g,wn,_=hill(None,c,1.0*d); q=max(0,l-.75); (p,),(z,)=c([(1.1,0,-2.2-.45*q)]); s=1.75*c.f/z; fc,f,bd=walker(p[0]-.8*s*q,p[1],s,q+.9,True) if l>.75 else (Z(),Z(),Z())
-    cr=canvas(); car(cr,c,(0,0,0),0,1.0*d); m=solid(cr,11); dw=SC.doorway(c,(0,0,0),0,1.0*d) if d>.1 else Z(); G=np.where(m>.5,np.clip(cr,.1,1)*.72,(1-g)*.8)
-    return World(1,np.maximum(G*(1-bd),fc),NO,wx=[('yellow',dw*(1-bd),1.),('red',f,1.)],sn=snowfall(t,200,(2,5)))
 def dad(t,l):
     x=1230+70*np.sin(l*.9-.6); wn=full([(640,130),(1690,90),(1700,930),(650,950)]); fr=(line([(1165,110),(1175,940)],20)+line([(645,520),(1695,500)],16)).clip(0,1); a=np.linspace(0,2*np.pi,40)
     g,m=plate(134,.1+.12*l,1.,.5,.5); hx,hy=SC.head(m); s=sstep(.35,.65,blur(cv2.warpAffine(m,np.float32([[.8,0,x-.8*hx],[0,.8,440-.8*hy]]),(W,H),borderMode=cv2.BORDER_REPLICATE),2))*wn; fc,f,_=walker(560-215*l,1050,350,.3+l*.8,True)
@@ -221,6 +217,14 @@ def walk2(t,l):
 def ppt(eye,at,lens,p):
     """where a point of a set lands on the picture"""
     e,a,p=(np.array(v,float) for v in (eye,at,p)); f=a-e; f/=np.linalg.norm(f); r_=np.cross(f,(0,0,1.)); r_/=np.linalg.norm(r_); u=np.cross(r_,f); d=p-e; z=d@f; k=1920*lens/36/z; return 960+k*(d@r_),540-k*(d@u),k
+def radio_off(t,l):
+    """now the radio's off: the dial goes out, and its needle a moment after"""
+    w=dialw(9.,l); d=1-ez((l-1.08)/.30); n=1-ez((l-1.30)/.42); w.g=w.g*d; w.bg=[(c,m*d,p) for c,m,p in w.bg]; w.ln=[(c,m*n) for c,m in w.ln]; return w
+def overhead(t,l):
+    """and the light overhead: she is in the dark until it comes on above her"""
+    on=ez((l-.30)/.17); g,a=plate(2390,13+l*.6,1.12,.44,.40); r_=np.hypot((_gx-960)*.80,_gy+40); f=np.clip(1.22-r_/900,0,1)*on; h=halo(a,8)
+    top=np.clip(a-np.roll(a,26,0),0,1)*sstep(760,560,_gy)
+    return World(1,g*a*(.22+.78*on),NO,bg=[('orange',np.clip(f*2.6,0,1)*h,.95),('yellow',np.clip((f-.42)*3.2,0,1)*h,.97)],wx=[('yellow',a*sstep(790,820,_gy)*on,.96),('yellow',top*on,.9)])
 def let_out(t,l):
     """you let me out: straight down on the edge of the car. The door swings, its light opens on the snow like a fan, and his shadow gets up in it and walks"""
     th=np.deg2rad(-7.); ax=np.array([np.cos(th),np.sin(th)]); up=np.array([np.sin(th),-np.cos(th)]); o=np.array([960.,905.]); at=lambda u,v:o+u*ax+v*up                 # u along the car, v out from it
@@ -315,10 +319,10 @@ T+=[(b(37)+k*STEP,pic(w,(1.,1.03))) for k,w in enumerate(ST)]
 T+=[(b(37)+10*STEP,pic(lit('far',add=watching),(1.,1.03))),(86.5,pic(lit('front'),(1.,1.04))),(b(41)-.1,pic(beam(0),(1.,1.04))),(b(42),pic(beam(1),(1.,1.04))),(b(43)-.1,pic(beam(2),(1.,1.04))),(b(44),pic(beam(3),(1.,1.25))),
  (b(45),pic(clasp('blue',4.6),(1.,1.08),(880,640))),(b(46),pic(DANCE,(1.,1.05),off=.8)),(b(47),pic(HOLD_,(1.,1.06),(860,440))),(b(48),pic(ARMS,(1.,1.06),L=(0,.2))),(b(49),pic(BACK,(1.,1.05))),(b(49)+HB,pic(clasp('red',7,1.7,.46,.47))),(b(50),pic(DANCE2,(1.,1.05))),(b(50)+HB,halves(pic(HER,(1.25,1.3),(1184,420),off=2),pic(HIM_,(1.25,1.3),(740,470)),960)),
  (b(51),pic(hum,(1.,1.05))),(b(52),pic(later(hum,BAR),(1.7,1.8),(1080,700),L=(0,.6))),
- (b(53),pic(lit('tunnel'),(1.,1.04))),(b(54),pic(dialcar())),(b(54)+HB,pic(HER_,(1.5,1.55),(760,400),off=.5)),(b(55),pic(lit('tunnel',2.2),(1.25,1.35),(1000,480))),(b(55)+HB,pic(MIR,(1.6,1.7),(1180,380))),(b(56),pic(lit('run',4.45),(1.,1.03))),(b(57),pic(BACK2,(1.,1.05))),(b(57)+HB,pic(dialcar())),(b(58),pic(PALM2,(1.,1.05))),(b(58)+HB,pic(HOLD_,(1.,1.05),(860,440),off=1.6))]
+ (b(53),pic(lit('tunnel'),(1.,1.10),(1000,500))),(b(55),pic(dialcar())),(b(55)+HB,pic(HER_,(1.5,1.55),(760,400),off=.5)),(b(56),pic(lit('run',4.45),(1.,1.03))),(b(57),pic(BACK2,(1.,1.05))),(b(57)+HB,pic(dialcar())),(b(58),pic(PALM2,(1.,1.05))),(b(58)+HB,pic(HOLD_,(1.,1.05),(860,440),off=1.6))]
 RUN=[(HOLD2,(1.,1.),(960,540)),(beam(1),(1.,1.),(960,540)),(clasp('orange',6,1.5,.46,.47),(1.,1.),(960,540)),(MIR,(2.2,2.2),(900,380)),(ARMS2,(1.,1.),(960,540)),(palm,(1.2,1.2),(960,560))]
 T+=[(b(59)+k*2*E8,pic(w,z,a,off=1.)) for k,(w,z,a) in enumerate(RUN[:3])]+[(b(60)+k*E8,pic(w,z,a,off=1.6)) for k,(w,z,a) in enumerate(RUN[3:])]+[(b(60)+HB,pic(BACK,(1.2,1.25),(960,440),L=(.35,1.02)))]
-T+=[(b(61)-.15,pic(lit('goldwide'),(1.,1.04),(1000,600))),(137.15,pic(lit('goldstep',add=through),(1.,1.02))),(b(65)-.02,pic(lit('one1',snow=(120,(2,5))),(1.,1.03))),(b(66)-.02,pic(lit('one2',snow=(120,(2,5))),(1.,1.03))),(b(67)-.02,pic(lit('one3',snow=(120,(2,5))),(1.,1.03))),(145.28,pic(window,(1.,1.06),(1000,430))),(148.0,pic(turned)),
+T+=[(b(61)-.15,pic(radio_off,(1.25,1.3),(960,500))),(132.88,pic(overhead,(1.,1.04),(960,300))),(134.84,pic(lit('goldwide',2.75),(1.,1.03),(1000,600))),(137.15,pic(lit('goldstep',add=through),(1.,1.02))),(b(65)-.02,pic(lit('one1',snow=(120,(2,5))),(1.,1.03))),(b(66)-.02,pic(lit('one2',snow=(120,(2,5))),(1.,1.03))),(b(67)-.02,pic(lit('one3',snow=(120,(2,5))),(1.,1.03))),(145.28,pic(window,(1.,1.06),(1000,430))),(148.0,pic(turned)),
  (b(70),pic(WALK,(1.,1.08),(960,480))),(b(71),pic(HOLD2,(1.,1.06),(860,440))),(b(72),pic(clasp('yellow',4.6),(1.,1.08),(880,640))),(b(72)+HB,pic(DANCE,(1.,1.05),off=1.)),(b(73),pic(ARMS2,(1.,1.06))),(b(73)+HB,pic(PALM,(1.,1.05),off=1.5)),
  (b(74),pic(HOLD_,(1.2,1.25),(860,440),off=2.2)),(b(74)+HB,pic(BACK,(1.,1.05),off=2.)),(b(75),pic(DANCE2,(1.,1.05))),(b(75)+HB,pic(clasp('red',7,1.7,.46,.47),(1.,1.06))),(b(76),pic(hum,(1.,1.05))),(b(77),pic(filled,(1.,1.06),(960,420)))]
 Q=lambda w,z=1.,at=(960,540),off=1.:pic(w,(z,z*1.02),at,off=off)

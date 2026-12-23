@@ -188,7 +188,7 @@ def tunnel():
         V=[(rr*math.cos(q),y+4+dy,rr*.92*math.sin(q)+.4) for dy in (-.18,.18) for rr in (R*.965,) for q in a]; mesh('rib',V,[(j,j+1,k+j+1,k+j) for j in range(k-1)],mat('rb',.9))
     for i in range(50): box('d',(0,-18+i*4,.012),(.13,1.8,.01),mat('da',.9))
     E,W=sedan(12000.,tail=9.,snow=False); l=D.lights.new('b','AREA'); l.energy=160; l.color=(0,0,1); l.size=4; o=D.objects.new('b',l); COL.objects.link(o); o.visible_camera=False; sky(.02,.006)
-    @shot(3.3)
+    @shot(4.5)
     def f(t): y=8+17*t; x=1.7+.25*math.sin(t*2); put(E,W,x,y,.02,math.pi/2-.05*math.cos(t*2),0,y); o.location=(0,y-7,4.4); o.rotation_euler=(.6,0,0); look((-.6+.5*math.sin(t*1.3),y-7.6-.3*t,1.7),(.9,y+3,1.5),24,.05*math.sin(t*1.5))
     return f
 def sidecar():

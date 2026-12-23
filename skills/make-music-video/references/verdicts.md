@@ -74,6 +74,11 @@ the scene."** General: **if there is no footage of an action, don't fake it. Tel
 a shadow, a light, what is left behind. Now the door's light opens on the snow, seen from above,
 and his shadow walks in it.
 
+On "The Cut 4", of a parked car beside a square of light, held six seconds over four lines of the song:
+**"it lingers on this too long. and I wished it linger in the tunnel on the [bridge] a bit longer"**.
+General: **a still place earns about two seconds, a picture that is moving somewhere can hold four.**
+Three lines about three things want three pictures, not one that waits for all of them.
+
 ## What this says about his taste
 
 **Up:** cuts that land on the beat, people big enough to feel, mood, darkness with one hot colour in it, hand-made texture, an idea you
