@@ -99,6 +99,9 @@ he sings through his nose, and hide `m4p` among the clips: a listener who doesn'
 **The young man, 22 Dec 2026** (`quartz-765`, a quiet folk line; the hidden pair tied, and it called `m4p` "quite nasal", "35 to 45", "theatrical, trained-sounding", as Josh did, so it can be believed). First `m7` breathy: "24 to 29, warm, low, slightly rough around the edges, cool, intimate, convincing songwriter". Second `m6` breathy:
 "23 to 28, clean, young, direct". "Could easily be the same man", so he is made from those two.
 
+**The young man singing at ease, 22 Dec 2026** (`ember-845`, bare voices, the chorus line held and an octave under the page; the hidden pair tied; `m4p` last, "quite nasal", "a slightly pinched, singing-lesson quality"). First `Z76`, the two young men in turn, straight tone: "warm and fairly open", "natural, understated singing, believable on a record",
+"best balance of warmth, melody and ease"; `m7` alone just behind; the breathy, clipped `m6b` "almost speaking", "insufficient lift for a chorus", which is what Josh said of him. Still wrong with the best: "lights hangs there at almost the same intensity throughout. I'd like a little more breath and movement within that note, as if he's singing the words to somebody".
+
 ## Who makes what
 
 | Part | Files | What it has to do |
