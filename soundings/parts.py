@@ -44,9 +44,14 @@ def stem(part, y, n):
     return f"{part:10s} peak {abs(y).max():6.3f}  average {20 * np.log10(y.std() + 1e-9):6.1f} dB"
 
 
+def listening(name, process):
+    """Where that process writes down what a player used."""
+    return BUILD / f"made/{name}.{process}.log"
+
+
 def play(name, who, n):
     """One player from beginning to end, in a process of its own. NAME.unfinished stays if it fails, and the mix says so instead of using the last stem it made."""
-    began, log, unfinished = time.time(), BUILD / f"made/{name}.log", BUILD / f"parts/{name}.unfinished"
+    began, log, unfinished = time.time(), listening(name, os.getpid()), BUILD / f"parts/{name}.unfinished"
     unfinished.touch()
     made.listen(log)
     ledger.clear()
@@ -55,7 +60,7 @@ def play(name, who, n):
     ledger.save(name)
     says = [stem(part, y, n) for part, y in got.items()]
     log.with_suffix(".stems").write_text("\n".join(got))
-    unfinished.unlink()
+    unfinished.unlink(missing_ok=True)  # somebody else may be rendering the same player
     print("\n".join(f"{row}  {time.time() - began:4.0f} s" for row in says), flush=True)
 
 
@@ -90,7 +95,7 @@ def render(names, fresh=False):
             busy[child] = name, time.time()
         child, code, used = os.wait4(-1, 0)
         name, began = busy.pop(child)
-        log = BUILD / f"made/{name}.log"
+        log = listening(name, child)
         if code:
             failed.append(name)
         else:
