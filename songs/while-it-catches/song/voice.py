@@ -10,7 +10,8 @@ from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-_ALL = dict(v1=(.16, .86, 2.9, .13, .012), pre=(.2, .88, 2.6, .14, .006), c1=(.24, .9, 2.4, .15, .002))
+_ALL = dict(v1=(.16, .86, 2.9, .13, .012), pre=(.2, .88, 2.6, .14, .006), c1=(.24, .9, 2.4, .15, .002),
+            v2=(.17, .87, 2.8, .13, .01), c2=(.26, .9, 2.3, .15, .002), dawn=(.18, .88, 2.7, .14, .008), c3=(.3, .92, 2.1, .18, 0), out=(.16, .86, 2.9, .14, .012))
 HOW = {k: v for k, v in _ALL.items() if any(q == k for q, _ in TUNE)}
 # What the first hum does with a long note, three ways so no two in a row go alike: (where in the note, how loud)
 SWELLS = [((0, .6), (.36, 1), (.76, .84), (1, .5)), ((0, .72), (.2, 1), (.6, .78), (1, .42)), ((0, .5), (.55, 1), (.82, .9), (1, .62))]
@@ -72,7 +73,7 @@ def lead():
 
 def joiners():
     """Two people already holding her note and the one above as she lets go of it."""
-    return close.joiners(s, TUNE, lambda section, line: section == "c1", 2.0)
+    return close.joiners(s, TUNE, lambda section, line: section[0] == "c", 2.0)
 
 
 def crowd():

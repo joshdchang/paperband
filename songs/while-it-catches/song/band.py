@@ -10,28 +10,28 @@ from soundings.sound import bell, fx, room, shelf
 from . import hand
 from .score import SCORE as s, SHEET as page
 
-CAPO = 2  # shapes in G
-SHAPE = {"A": "320033", "A/C#": "x20033", "D": "x32033", "Dadd9": "x32033", "D/F#": "x32033", "F#m": "022033", "E": "xx0232", "E/G#": "200232", "Esus": "xx0233", "Bm": "x02210", "B/D#": "x42220", "F": "x65343", "G": "133211", "Dm": "x35543", "A/E": "xx0033"}  # low string to high
-LOW = {"A": "6", "F#m": "6", "E": "4", "Esus": "4", "E/G#": "6", "A/E": "4"}
+CAPO = 0
+SHAPE = {"E": "022100", "E/G#": "422100", "A": "x02220", "C#m": "x46650", "B": "x24440", "Bsus": "x24400", "F#m": "244222", "F#/A#": "x14322", "C": "x32010", "E/B": "x22100"}  # low string to high
+LOW = {"E": "6", "E/G#": "6", "F#m": "6"}
 
 
 def figure():
     """The one who starts it. Close, wooden, fingers."""
-    return hand.guitar("figure", "figure", "thumb", SHAPE, LOW, CAPO, 57, 4)
+    return hand.guitar("figure", "figure", "thumb", SHAPE, LOW, CAPO, 52, 4)
 
 
 def twelve():
     """The next row: the same hand on twelve strings, whose thin pairs are an octave up."""
-    return hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 57, 9, twelve=True)
+    return hand.guitar("twelve", "twelve", None, SHAPE, LOW, CAPO, 52, 9, twelve=True)
 
 
 def mando():
-    return p.on(s, "mandolin", hand.together(page.notes("mando", 69, .55)), 6, hand=.1)
+    return p.on(s, "mandolin", hand.together(page.notes("mando", 64, .55)), 6, hand=.1)
 
 
 def banjo():
     """With the flesh of the fingers, so that it is a glint and not a rattle."""
-    return p.on(s, "banjo", [(b, q, m, d, v, "flesh") for b, q, m, d, v in page.notes("banjo", 57, .5)], 8, hand=.3)
+    return p.on(s, "banjo", [(b, q, m, d, v, "flesh") for b, q, m, d, v in hand.together(page.notes("banjo", 64, .5))], 8, hand=.3)
 
 
 def strum():
@@ -52,13 +52,13 @@ def _bow(row, one, at_six=-27):
 
 
 def cello():
-    return p.bowed(s, _bow("cello", 45), high=2600, grow=.5)
+    return p.bowed(s, _bow("cello", 40), high=2600, grow=.5)
 
 
 def fiddle():
     """Two of them, low on the instrument, one each side: warm and never a sheen on top."""
-    a = p.bowed(s, _bow("fiddle", 57), "vn", 180, 3600, 1.0, .9, .35)
-    b = p.bowed(s, [(x, q + .03, n - 12, d, g) for x, q, n, d, g in _bow("fiddle", 57)], "vc", 150, 3400, 1.0, .9, .35)
+    a = p.bowed(s, _bow("fiddle", 52), "vn", 180, 3600, 1.0, .9, .35)
+    b = p.bowed(s, [(x, q + .03, n - 12, d, g) for x, q, n, d, g in _bow("fiddle", 52)], "vc", 150, 3400, 1.0, .9, .35)
     return p.side(a, .6) + p.side(b, -.6)
 
 
@@ -70,7 +70,7 @@ def reeds():
 
 def keys():
     """The upright in the packing shed: the figure in octaves, or the chord."""
-    return p.piano(s, page.chords("keys", 57, .5) + page.notes("keyfig", 69, .5) + [(b, q, m - 12, d, v * .8) for b, q, m, d, v in page.notes("keyfig", 69, .5)], name="piano_upright")
+    return p.piano(s, page.chords("keys", 52, .5) + hand.together(page.notes("keyfig", 64, .5)) + [(b, q, m - 12, d, v * .8) for b, q, m, d, v in hand.together(page.notes("keyfig", 64, .5))], name="piano_upright")
 
 
 def glow():

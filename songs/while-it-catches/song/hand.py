@@ -9,7 +9,7 @@ from soundings.instruments.guitar import STANDARD, acoustic, flattop
 from soundings.sound import bell, put, shelf, silence, trim
 from .score import SCORE as s, SHEET as page
 
-SHAPE = (0., -4.2, -2.4, -4., -2.6, 1., -2.2, -4.)  # dB, the eight notes of a bar: three hills, the biggest on the sixth
+SHAPE = (.3, -5.4, -2.2, -5.2, -3.2, 2., -2.8, -5.)  # dB, the eight notes of a bar: three hills, the biggest on the sixth
 WAIT = (0., -1.5, 0., 1., 0., 6., 2., 1.)  # ms
 BREATH = (0., 1., -.6, 1.4)  # dB, over four bars
 
