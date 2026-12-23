@@ -6,13 +6,13 @@ import numpy as np
 
 from soundings.desk import Desk
 from soundings.players import distance
-from soundings.sound import SR, trim
+from soundings.sound import SR, bell, fx, trim
 from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 
 TOWN = ("snares", "tenors", "basses", "cymbals", "tune", "low", "feet", "crowd")
 BUS = dict(tap=dict(tap=0), whisper=dict(whispers=0), thump=dict(heel=0, knuckle=-2), nails=dict(nail=0), bass=dict(bass=0), hums=dict(hum=0), other=dict(other=0), harmony=dict(high=0), after=dict(joiners=0),
-           town=dict(snares=1, tenors=-5, basses=2, cymbals=-7, tune=1, low=-1, feet=-9, crowd=-1), breath=dict(breath=0), room=dict(bed=0, night=-10), air=dict(air=0), voice=dict(lead=0))
+           town=dict(snares=4, tenors=-1, basses=5, cymbals=-6, tune=-1.5, low=-3.5, feet=-6, crowd=0), breath=dict(breath=0), room=dict(bed=0, night=-10), air=dict(air=0), voice=dict(lead=0))
 PLAN = dict(
     tap=dict(open=2, stay=1),
     whisper=dict(open=0, stay=0),
@@ -24,7 +24,7 @@ PLAN = dict(
     air=dict(open=-13, v1=-14, c1=-14, v2=-14, c2=-14, stairs=-12),
     harmony=dict(c1=-7, c2=-5, c3=-3, c4=-3),
     after=dict(v1=-10, v2=-10, stairs=-11),
-    town=dict(open=(-1, -7), v1=(-13, -9), c1=(-7, -6), v2=(-5, -3), c2=(1, 3), stairs=(-8, -3), c3=9, c4=(9.5, 10.5)),
+    town=dict(open=(-1, -7), v1=(-13, -9), c1=(-7, -6), v2=(-5, -3), c2=(1, 3), stairs=(-8, -3), c3=8, c4=(8.5, 9.5)),
     breath=dict(stay=-7),
     room=dict(open=(-26, -24), v1=-26, c1=-26, v2=-26, c2=-26, stairs=-24, stay=-26))
 SING = dict(open=0, v1=1, c1=3, v2=1.5, c2=4, stairs=.5, c3=6, c4=6.5)
@@ -52,8 +52,9 @@ def treat(x, d):
     x["town"], d.bus["town"] = y, dict(town=0)
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, hall=dict(high=.02, joiners=.05), near=dict(high=.03, hum=.05), stops=STOPS, loud="c4", asis=(), crew=("harmony", "after", "whisper"), treat=treat, throw=None, goal=-13,
-            yields=dict(tune=4, snares=2, low=2, tenors=2, hum=5), sides=.3, duck=dict(bass=2), wide=dict(high=3))
+TONE = dict(tune=lambda y: fx(y, bell(480, -4.5, .8), bell(2600, 4, .7)), low=lambda y: fx(y, bell(420, -4.5, .7), bell(1900, 3, .8)), lead=lambda y: fx(y, bell(1150, -2.5, .9), bell(3000, 2, .8)))
+DESK = Desk(s, BUS, PLAN, tone=TONE, sing=SING, fade=FADE, hall=dict(high=.02, joiners=.05), near=dict(high=.03, hum=.05), stops=STOPS, loud="c4", asis=(), crew=("harmony", "after", "whisper"), treat=treat, throw=None, goal=-13,
+            yields=dict(tune=6, snares=2, low=5, tenors=2, hum=5), sides=.3, duck=dict(bass=2), wide=dict(high=3))
 
 if __name__ == "__main__":
     DESK.build()

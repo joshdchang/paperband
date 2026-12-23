@@ -164,7 +164,7 @@ def other():
 
 def breath():
     a, d = s.at(s.S("stay")), 4 * s.U
-    return m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .2))
+    return m.breathing(s.N, [(a + .5, a + 2 * d - .3)], hold=(a + 3 * d + 3.2 * s.U, a + 5 * d + .55))
 
 
 PLAYERS = dict(tap=tap, heel=heel, knuckle=knuckle, nail=nail, bass=bass, whispers=whispers, hum=hum, snares=snares, tenors=tenors, basses=basses, cymbals=cymbals, tune=tune, low=low, feet=feet, crowd=crowd, other=other, breath=breath)
