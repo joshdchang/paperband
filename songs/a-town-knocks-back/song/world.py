@@ -1,0 +1,28 @@
+"""Where it happens. Under a blanket: nothing but the bed giving when somebody moves. The night outside is only heard because a town is in it."""
+import numpy as np
+
+from soundings.players.field import found
+from soundings.sound import band, fx, put, shelf, silence, trim
+from .score import SCORE as s
+
+
+def bed():
+    """Somebody turning over. Each time it is the other person."""
+    out = silence(s.N)
+    for bar, q, a, long, g, pan in ((s.S("open", 1), 1.2, 3.46, .75, -15, .55), (s.S("v1", 1), 2.0, .8, .7, -19, .5), (s.S("c1", 2), 0, 5.37, .5, -20, .5), (s.S("v2", 3), 1, 4.36, .55, -20, .5), (s.S("stairs", 5), 3, 2.35, .3, -18, .5), (s.S("stay", 0), 2.5, 2.05, .5, -22, .5)):
+        put(out, trim(found("bedmove", a, long, semis=-4, peak=.5), .05, .2), s.at(bar, q), g + 12, pan)
+    return fx(band(out, 70, 9000), shelf(4000, -3))
+
+
+def night():
+    """The air of the valley, so the town has somewhere to be."""
+    x = found("night", 5.7, 5.6, rms=.05)
+    out, n = silence(s.N), len(x)
+    f = round(1.2 * 48000)
+    x = trim(x, 1.2, 1.2)
+    for i in range(0, s.N, n - f):
+        put(out, x, i / 48000)
+    return band(out, 120, 7000)
+
+
+PLAYERS = dict(bed=bed, night=night)

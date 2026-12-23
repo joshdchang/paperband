@@ -1,0 +1,45 @@
+scene It is the middle of the night after a quarrel. Somebody is singing, close, to the person lying next to them, who may only be pretending to be asleep.
+bpm 78
+key F
+middle 65
+form late 5, turn 5, leap 5, dare 5, miles 5, quick 5, vowels 5, curl 5
+
+== late 1-5
+chords   Bb|Bb|F/A|Gm7|C
+sing     ................|..5-5---3-2-1-5-|----..6-5-3-1-2-|--..136---5-213-|--....1-2-15,---
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== turn 1-5
+chords   Bb|Bb|F/A|Gm7|C
+sing     ................|..5-5---3-2-1-5-|----..6-5-3-5-1-|--..136---5-213-|--....1-2-15,---
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== leap 1-5
+chords   Bb|Bb|Dm7|Gm7|C
+sing     ................|..5-5---3-2-1-5-|----..1'-6-5-2-3|---.136---5-213-|--....3-2-15,---
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== dare 1-5
+chords   Bb|Bb|F/A|Gm7|C
+sing     ................|..5-5---6-5-3-1'|----..6-5-3-1-2-|--..136---5-315-|--....1-2-15,---
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== miles 1-5
+chords   Bb|Bb|F/A|Dm7|C
+sing     ................|..5-5---3-2-1-5-|----..6-5-3-1-2-|--..351'---7-565|---...3-2-15,---
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== quick 1-5
+chords   Bb|Bb|F/A|Gm7|C
+sing     ................|..5-5-..3215----|......6-3215,---|..136---5-21-3--|......1-215,----
+words    KNOCK TWICE if you're a WAKE ONCE if you're a SLEEP they CAME NINE MILES in the DARK i CAME an INCH
+
+== vowels 1-5
+chords   Dm7|Dm7|Bb|F|C
+sing     ................|1'---5-6-----..3|5-3---1---......|1'---5-3-----.1.|4-3-1-6,-5,----.
+words    AH ee OH they LEARNED your NAME AH ee OH but ON- ly the VOW- els
+
+== curl 1-5
+chords   Dm7|Dm7|Bb|F|C
+sing     ................|1'---6-5-----..3|6-5---2---......|1'---6-3-----.1.|2-4-3-1---6,---.
+words    AH ee OH they LEARNED your NAME AH ee OH but ON- ly the VOW- els

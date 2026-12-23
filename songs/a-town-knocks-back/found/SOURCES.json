@@ -1,0 +1,324 @@
+{
+ "army": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "army.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Footsteps_4",
+  "title": "R16-15-Army Marching"
+ },
+ "band_far": {
+  "by": "SoundsAreGr8",
+  "file": "band_far.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 340937",
+  "title": "Marching band approaching during parade"
+ },
+ "band_near": {
+  "by": "SoundsAreGr8",
+  "file": "band_near.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 340936",
+  "title": "Marching band drumming in parade"
+ },
+ "bedmove": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "bedmove.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+  "title": "R21-40a-Bed or Chair Movement"
+ },
+ "bedsheet": {
+  "by": "scenes",
+  "file": "bedsheet.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 431655",
+  "title": "Pressing mic into bedsheets, crackling sponge rumble"
+ },
+ "br1": {
+  "by": "dragdark",
+  "file": "br1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 202271",
+  "title": "breathing"
+ },
+ "br10": {
+  "by": "otherthings",
+  "file": "br10.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 65621",
+  "title": "Inhale_10115b.wav"
+ },
+ "br2": {
+  "by": "Iwiploppenisse",
+  "file": "br2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 268869",
+  "title": "Male breathing"
+ },
+ "br3": {
+  "by": "Juandamb",
+  "file": "br3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 430627",
+  "title": "breath"
+ },
+ "br4": {
+  "by": "superEGsonic",
+  "file": "br4.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 273979",
+  "title": "inhale/exhale.wav"
+ },
+ "br5": {
+  "by": "psnflute1984",
+  "file": "br5.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 219176",
+  "title": "female_inhale_through_nose.MP3"
+ },
+ "br6": {
+  "by": "Reitanna",
+  "file": "br6.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 252225",
+  "title": "deep inhale.wav"
+ },
+ "br7": {
+  "by": "mickmon",
+  "file": "br7.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 176913",
+  "title": "double breath.wav"
+ },
+ "br8": {
+  "by": "Sillyslimeball",
+  "file": "br8.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 333564",
+  "title": "inhale "
+ },
+ "br9": {
+  "by": "carroll27",
+  "file": "br9.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 151919",
+  "title": "Inhale.aif"
+ },
+ "crowdstairs": {
+  "by": "quattrostagii",
+  "file": "crowdstairs.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 361172",
+  "title": "Crowd on Stairs.wav"
+ },
+ "easy": {
+  "by": "Jeffreys2",
+  "file": "easy.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 264042",
+  "title": "easy breathing 7/14.mp3"
+ },
+ "ex1": {
+  "by": "carroll27",
+  "file": "ex1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 398944",
+  "title": "151920_carroll27_exhale_mono.aif"
+ },
+ "ex10": {
+  "by": "otherthings",
+  "file": "ex10.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 65619",
+  "title": "Exhale_10115a.wav"
+ },
+ "ex2": {
+  "by": "SoundsAreGr8",
+  "file": "ex2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 340985",
+  "title": "Exhale"
+ },
+ "ex3": {
+  "by": "SoundsAreGr8",
+  "file": "ex3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 340984",
+  "title": "Exhale"
+ },
+ "ex4": {
+  "by": "Reitanna",
+  "file": "ex4.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 351160",
+  "title": "deep sigh and exhale.wav"
+ },
+ "ex5": {
+  "by": "theshuggie",
+  "file": "ex5.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 371012",
+  "title": "Exhale.wav"
+ },
+ "ex6": {
+  "by": "_stubb",
+  "file": "ex6.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389613",
+  "title": "Breathe 1"
+ },
+ "ex7": {
+  "by": "_stubb",
+  "file": "ex7.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389612",
+  "title": "Breathe 3"
+ },
+ "ex8": {
+  "by": "_stubb",
+  "file": "ex8.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 389651",
+  "title": "Breathe 2"
+ },
+ "ex9": {
+  "by": "chestnutjam",
+  "file": "ex9.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 399291",
+  "title": "breathe in, breathe out"
+ },
+ "fingertap": {
+  "by": "pikachu09",
+  "file": "fingertap.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 204605",
+  "title": "Finger Tap"
+ },
+ "group": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "group.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_MOVEMENT",
+  "title": "MOVECrwd_Large group marching_CS_USC"
+ },
+ "night": {
+  "by": "forfie",
+  "file": "night.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 364993",
+  "title": "Country Night Ambiance"
+ },
+ "nose": {
+  "by": "Simsym23",
+  "file": "nose.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 251225",
+  "title": "nose-breathing.aif"
+ },
+ "pat1": {
+  "by": "chaosportal",
+  "file": "pat1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 137082",
+  "title": "Wood Pat 01"
+ },
+ "pat2": {
+  "by": "chaosportal",
+  "file": "pat2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 137081",
+  "title": "Wood Pat 02"
+ },
+ "pat3": {
+  "by": "chaosportal",
+  "file": "pat3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 137080",
+  "title": "Wood Pat 03"
+ },
+ "pat6": {
+  "by": "chaosportal",
+  "file": "pat6.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 137085",
+  "title": "Wood Pat 06"
+ },
+ "pat7": {
+  "by": "chaosportal",
+  "file": "pat7.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 137084",
+  "title": "Wood Pat 07"
+ },
+ "platoon": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "platoon.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Footsteps_4",
+  "title": "R16-16-Small Platoon Marching"
+ },
+ "rustle": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "rustle.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+  "title": "R21-42-Heavy Fabric Rustling"
+ },
+ "skinpat": {
+  "by": "martian",
+  "file": "skinpat.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 349897",
+  "title": "skin pat 5.wav"
+ },
+ "sleepbr": {
+  "by": "ondondvo",
+  "file": "sleepbr.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 195794",
+  "title": "sleeping snoring breathing"
+ },
+ "sp1": {
+  "by": "martian",
+  "file": "sp1.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 349896",
+  "title": "skin pat 1.wav"
+ },
+ "sp2": {
+  "by": "martian",
+  "file": "sp2.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 349895",
+  "title": "skin pat 2.wav"
+ },
+ "sp3": {
+  "by": "martian",
+  "file": "sp3.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 349894",
+  "title": "skin pat 3.wav"
+ },
+ "sp4": {
+  "by": "martian",
+  "file": "sp4.wav",
+  "licence": "CC0 1.0",
+  "page": "FSD50K, clip 349893",
+  "title": "skin pat 4.wav"
+ },
+ "stairs1": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "stairs1.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Footsteps_2",
+  "title": "R10-57-Footsteps on Short Flight of Stairs"
+ },
+ "stairs2": {
+  "by": "USC Hugh M. Hefner Moving Image Archive / Sunset Editorial, digitised by Craig Smith",
+  "file": "stairs2.flac",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Footsteps_2",
+  "title": "R10-41-Walking Quickly Up Creaky Stairs"
+ }
+}
