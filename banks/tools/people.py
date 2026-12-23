@@ -13,7 +13,7 @@ import numpy as np
 import soundfile as sf
 
 from soundings import BANKS, SR, VOICES
-from soundings.person import Example, Line, Note, Singer, desk, engine
+from soundings.person import Example, Line, Note, Singer, engine, vocal
 from soundings.voice import people
 
 HOME, RAW, STEPS = BANKS / "people", VOICES / "people/raw", 8
@@ -87,7 +87,7 @@ def measured(y, p, e, h, t, long, note, says):
     last = core
     while last < z - 1 and e[last + 1] > body - 30:
         last += 1
-    v = desk.dB(np.maximum(desk.power(y, 350, 3000, .004), 1e-6))[first:last + 1]
+    v = vocal.dB(np.maximum(vocal.power(y, 350, 3000, .004), 1e-6))[first:last + 1]
     vowel = first + int(np.argmax(v > np.median(v[len(v) // 4: max(len(v) * 3 // 4, len(v) // 4 + 1)]) - 7))
     if says in HISS:  # back through the f, which is fainter than anything else he does
         top, floor = h[max(0, vowel - 60): vowel], np.percentile(h[max(0, vowel - 90): vowel], 8)
@@ -110,7 +110,7 @@ def measured(y, p, e, h, t, long, note, says):
 
 def db_ramp(gain, c, n):
     """The consonant louder or softer by so much, and back to nothing by the time the vowel opens."""
-    return desk.db(np.interp(np.arange(n), [c - 240, c + 480], [np.clip(gain, -12, 14), 0])).astype("f")
+    return vocal.db(np.interp(np.arange(n), [c - 240, c + 480], [np.clip(gain, -12, 14), 0])).astype("f")
 
 
 def cut(names):
@@ -122,15 +122,15 @@ def cut(names):
         for f in sorted(RAW.glob(f"{name}-[a-u]-*.json")):
             j = json.loads(f.read_text())
             y = sf.read(f.with_suffix(".wav"), dtype="float32")[0]
-            heard, e = desk.pitch(y), desk.dB(np.maximum(desk.power(y, 80, 9000, .005), 1e-6))
-            h = desk.dB(np.maximum(desk.power(y, 3500, 11000, .008), 1e-6))
+            heard, e = vocal.pitch(y), vocal.dB(np.maximum(vocal.power(y, 80, 9000, .005), 1e-6))
+            h = vocal.dB(np.maximum(vocal.power(y, 3500, 11000, .008), 1e-6))
             for w, note, long, go, t in j["units"]:
                 m = measured(y, people.nearest(heard, note), e, h, t - j["start"], long, note, w)
                 if isinstance(m, str):
                     bad.append(f"{w} {note} {m}")
                     continue
                 a, z = max(0, m["first"] * 240 - 1200), min(len(y), m["last"] * 240 + 1440)
-                x = y[a:z] * desk.db(-20 - m["body"])
+                x = y[a:z] * vocal.db(-20 - m["body"])
                 if w in HISS and (c := m["vowel"] * 240 - a - 480) > 960:
                     hiss = np.sqrt(np.sort(np.convolve(x[:c] ** 2, np.ones(480) / 480, "same"))[-c // 4:].mean())
                     x = x * db_ramp(HISS[w] - 20 - 20 * np.log10(hiss + 1e-9), c, len(x))
