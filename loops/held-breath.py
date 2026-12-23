@@ -6,7 +6,6 @@ LOUD = "high"
 CHORDS = {"Em9": (28, [59, 62, 66, 67]), "Cmaj7": (36, [59, 60, 64, 67]), "G/B": (35, [59, 62, 67, 71]), "Dsus": (26, [57, 62, 67, 69]), "D": (26, [57, 62, 66, 69]), "Am9": (33, [59, 60, 64, 67])}
 SHAPE = {"Em9": "022032", "Cmaj7": "x32000", "G/B": "x20033", "Dsus": "xx0233", "D": "xx0232", "Am9": "x02410"}
 WIDE = {"Em9": [40, 47, 59, 62], "Cmaj7": [48, 55, 59, 64], "G/B": [47, 55, 62, 67], "Dsus": [50, 57, 62, 67], "D": [50, 57, 62, 66], "Am9": [45, 52, 59, 60]}
-STOPS = [("lift", 3, 2, 2)]
 
 
 def players(s, page):
@@ -17,7 +16,7 @@ def players(s, page):
 
 
 BUS = dict(drums=p.KIT | dict(kick=8.5, snare=6, hats=-9, over=-7, clap=-3, air=1, foot=6, shakes=-4), bass=dict(bass=0), runner=dict(fingers=0), steel=dict(strum=0), wide=dict(ring=0), keys=dict(piano=0), bows=dict(cello=0))
-PLAN = dict(drums=dict(low=(-7, -4), lift=(-4, 0), high=7, alone=-7), bass=dict(low=(-2, 0), lift=(0, 3), high=7.5), runner=dict(low=(0, 1), lift=0, alone=(0, -1)), steel=dict(lift=-6, high=-3), wide=dict(lift=-10, high=-1.5), keys=dict(low=(-10, -7), high=-8, alone=-7), bows=dict(high=-9))
+PLAN = dict(drums=dict(low=(-7, -4), lift=(-4, 0), high=7, alone=-7), bass=dict(low=(-2, 0), lift=(0, 3), high=7.5), runner=dict(low=(0, 1), lift=0, alone=(0, -1)), steel=dict(lift=-6, high=-3), wide=dict(lift=-10, high=-1.5), keys=dict(high=-8, alone=-7), bows=dict(high=-9))
 FADE = dict(low=-.5, alone=-1)
 PAN = dict(fingers=-.12, cello=.15, piano=.15)
 HALL = dict(piano=.2, foot=.05)
