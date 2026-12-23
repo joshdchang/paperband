@@ -20,7 +20,8 @@ MOMENTS = [
     ("hum", 0, 0, "Only the fan."),
     ("hum", 2, 0, "One player has never been heard, because he only plays along with it."),
     ("c3", 0, 0, "Both tunes. They always fitted."),
-    ("c3", 12, 0, "Every other time, this went down."),
+    ("c3", 8, 0, "Every other time, this went down."),
+    ("c3", 12, 0, "His, by the whole building."),
     ("home", 0, 0, "Doors."),
     ("home", 4, 2, "Off, on the same note as before."),
 ]

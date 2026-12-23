@@ -50,7 +50,9 @@ def reeds():
 def horns():
     low = page.notes("horns", 62, .7)
     more = [(b, q, m, d, .85 * v) for b, q, n, d, v in low if b in of("c1", "c2", "c3", "lift2", "home") for m in sorted((x - 12 * (x > n) for x in s.chord(b)[1][:3] if (x - n) % 12), reverse=True)[:2]]
-    return keys("horns", sec(low + more), T, 6, apart=1.6)
+    # Which recorded breath each note gets depends on every note they play, so a change in a chorus used to play the verse anew, once 4 dB brighter and "blatting". The verse is its own performance now, the darkest of ten.
+    verse, rows = of("v2"), low + more
+    return keys("horns", sec([r for r in rows if r[0] in verse]), T, 1, apart=1.6) + keys("horns", sec([r for r in rows if r[0] not in verse]), T, 6, apart=1.6)
 
 
 def glow():
