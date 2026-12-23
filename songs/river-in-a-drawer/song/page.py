@@ -10,13 +10,15 @@ TEXT = dict(
     v1=["My mo-ther had a riv-er and she kept it in a drawer,", "she fed it with a tea-spoon and the riv-er wan-ted more.", "One for the salt and one for the door,", "and you nev-er put your hand in to see what it's for."],
     c1=RULE,
     v2=["My sis-ter had a but-ton", "off a drowned man's coat,", "she kept it in her cheek and it went down her throat.", "Two for the fer-ry and none for the boat,", "and ev-ery time she laughs you can hear some-thing float.", "Don't you"],
-    c2=["Don't you", LATE, ASK, THEN, "Miss me. If you", SWIM],
+    c2=["Don't you", LATE, ASK, "Don't you miss me. If you", SWIM],
     who=["Say it with your hands shut.", "Say it with your mouth full.", "My hand,", "noth-ing be-tween.", "Who's it now?"],
     v3=["I had a sis-ter and my sis-ter had one too,", "One for the tea-spoon,", "one for the shoe,", "I put up my hand and your hand goes through."],
     c3=RULE[2:], c4=[*RULE[:4], *RULE[5:], "Don't you"], miss=["Don't you", "miss me."])
 SUNG = {k: [r for n, r in TUNE if n == k] for k in TEXT}
-SUNG["who"].insert(3, next(r for r in SHEET.sings("other") if s.section(s.where(r[0][0] + .05)[0])[0] == "who"))  # the sister's half of the line
-TEXT["who"].insert(3, "your hand,")
+_sister = lambda k: next(r for r in SHEET.sings("other") if s.section(s.where(r[0][0] + .05)[0])[0] == k)
+for _k, _i, _line in (("c2", 3, THEN), ("who", 3, "your hand,")):  # what her sister says
+    SUNG[_k].insert(_i, _sister(_k))
+    TEXT[_k].insert(_i, _line)
 MOMENTS = [("open", 0, 0, "Two pairs of hands and nothing else. Each clap comes a little sooner than the last, until it can't."), ("fall", 0, 0, "The floor goes, and the game starts again, slowly."), ("c1", 2, 0, "The hands meet on the word. Her voice is late for them."),
            ("who", 2, 2, "Her sister answers."), ("miss", 0, 0, "The word is missing. Then she asks once more, and no hand comes.")]
 LOOK = dict(ground="#0b0d10", line="#2a3036", dim="#8b949b", text="#d9dcd8", bright="#ffffff", light="#d8b98a", title="'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")

@@ -17,10 +17,10 @@ PLAN = dict(
     hands=dict(open=(3, 6), fall=-1, v1=-1, c1=3, v2=0, c2=4, who=-4, v3=2, c3=4, c4=(3, 4), miss=4),
     door=dict(v1=3, c1=6, v2=4.5, c2=7, who=2, v3=6, c3=8, c4=8.5),
     floor=dict(fall=10.5, v1=5, c1=7, v2=7, c2=7.5, who=4, v3=6.5, c3=8, c4=9.5),
-    grain=dict(fall=-2, v1=-9, c1=-2, v2=-7, c2=0, who=-10, v3=-3, c3=1, c4=(1, -1)),
+    grain=dict(fall=-2, v1=-9, c1=-2, v2=-7, c2=0, who=-10, v3=-3, c3=1, c4=(-2, -3)),
     small=dict(c1=-13, c2=-12, v3=-13, c3=-11, c4=-10),
     teeth=dict(v2=-9),
-    sister=dict(who=-1, v3=1, c3=0, c4=0),
+    sister=dict(c2=0, who=-1, v3=0, c3=0, c4=0),
     crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), c1=-3, v2=(-7, -4), c2=-1, c3=1, c4=(5, 7.5)), wood=dict(c3=-6, c4=(-3, -7)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1.5, -1.5)))
 SING = dict(v1=2.5, c1=5, v2=3, c2=5.2, who=1, v3=5, c3=7.5, c4=10.5, miss=-2.5)
 FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)

@@ -69,6 +69,9 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 24. **Whole song, v11** (another listener). Would play it again "for the opening, the physical rhythm, the high-reaching refrain and the rather affecting ending". "The underlying music doesn't strike me as childish." The bridge: "drawn back in... a lovely sense of space". The end "is where I most believe there's somebody there". Bad: after each refrain the breaths are "someone breathing directly against my ear"; chorus two does exactly what chorus one did; the men in the last round "burbling... slightly ridiculous".
 25. **All eight songs' openings and endings side by side** (the coordinator's listener). Fifth of nine at the start: "the sudden emptiness after all those hands is excellent... a big, beautifully bare bass note... turn it up". Fourth at the end: "the uncomfortable intimacy of that last exposed voice". Bad: "the frantic last few clacks and abrupt cutoff are funny"; "aspirated vowel sounds verge on comic"; "a machine imitating the effort of singing"; the second phrase at the end isn't needed.
    Changed: the hands are dead even and end at nine a second, softer, not wilder; a longer silence; the bass note louder. The whisper starts with the note and never before it, about half as loud; hardly any line is pushed, sighed or leaned into. In chorus two she says half of the rule and holds it, and leaves "miss" out of the next line too. The men hold one note where she says three.
+26. **The end, only "don't you", there twice, against the whole line.** The whole line first, "fairly confident": it "makes the passage feel musically complete... a lovely downward turn". Third time a listener has said so, so the whole line stays. The high note "smooth and buzzy".
+27. **Whole song, v13** (another listener). "I would play it again. The hand rhythm, the strange tenderness of the melody and the sudden changes in space stayed with me." The farewell "got to me more emotionally than most of the busy section". "I found it occasionally cute, but the whole song didn't feel childish." Bad: 1:15 to 1:21, bare, "a funny little horn being interrupted by somebody hitting a desk"; the bridge drifts; too much clatter in the last round.
+   Changed: the sister has words now. She says "who was it then?", "your hand", "you", "me" and her half of the story, near a whisper, with a made voice said whole and bent on to the tune (`soundings/voice/line.py`). The slap in the bare bar is a knuckle; the last round has fewer hits and a cleaner bass.
 
 ## Sounds used
 
@@ -78,4 +81,5 @@ Six semitones lower: F#3 to B4. Two throats. Verse two has no floor and is a bar
 | Fetched for this song | found/SOURCES.json | CC0 |
 | Deep men | `banks/people` (made-up people, see `banks/tools/people.py`), sung by `soundings/voice/people.py` | see banks/README.md |
 | Room under the silences | Red Library Ambience, R10-03, `found/SOURCES.json` | CC0 |
+| The sister's words | Kokoro 82M, Apache 2.0, a made voice, through `soundings/voice/line.py` | free |
 | Bass and kick | ours, `soundings/players/trapdoor.py` | ours |

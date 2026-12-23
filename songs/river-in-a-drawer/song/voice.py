@@ -11,8 +11,9 @@ import numpy as np
 from scipy.signal import istft, stft
 
 from soundings import BUILD, SR, ledger
-from soundings.sound import fx, put, shelf, silence
+from soundings.sound import bell, comp, fx, put, shelf, silence
 from soundings.voice import close, hum, people, singer
+from soundings.voice.line import Line
 from soundings.voice.gesture import Gestures
 from soundings.voice.manner import mean
 from soundings.voice.throat import RATE, blur, ramp
@@ -176,8 +177,44 @@ def lead():
     return everybody("lead", TUNE)
 
 
+# how the sister says her words (Kokoro's letters: A is ay, O is oh)
+SAYS = dict(your="jʊɹ", hand="hˈænd", you="jˈu", me="mˈi", one="wˈʌn", of="ʌv", them="ðɛm", was="wʌz", faster="fˈæstəɹ", the="ðə", other="ˈʌðəɹ", goes="ɡˈOz", through="θɹˈu", dont="dˈOnt", miss="mˈɪs", say="sˈA", it="ɪt", hands="hˈændz", shut="ʃˈʌt", mouth="mˈWθ", full="fˈʊl",
+            my="mˈI", nothing="nˈʌθɪŋ", between="bɪtwˈin", whos="hˈuz", now="nˈW", who="hˈu", then="ðˈɛn", **{"and": "ænd", "with": "wɪð"})
+
+
+def told(row, down=0, who="af_nicole", speed=.7):
+    """A line said whole by one made mouth, its timing bent on to the tune."""
+    bare, said, when, j = ["".join(c for c in q[3].lower() if c.isalpha()) for q in row], [], [], 0
+    while j < len(row):
+        n = next((n for n in (2, 1) if j + n <= len(row) and "".join(bare[j:j + n]) in SAYS), 0)
+        assert n, f"no way to say {bare[j]!r}"
+        z = j + n
+        while z < len(row) and TIE(row[z][3]):
+            z += 1
+        said.append(SAYS["".join(bare[j:j + n])])
+        when.append((row[j][0], row[z - 1][0] + row[z - 1][2] * .92 - row[j][0]))
+        j = z
+    mouth = Line(said, who, speed)
+    when[-1] = when[-1][0], min(when[-1][1], 1.6 * (mouth.shape.shape[1] / 400 - mouth.vowels[-1]))
+    return mouth, when, [(q[0], q[1] + down) for q in row]
+
+
+def said(rows, who="af_nicole", voice=1.0, pan=.26):
+    """Words, an inch away: a whisper and a little of the same throat, out of one mouth at one moment."""
+    out, power = silence(s.N), lambda y: np.sqrt((y ** 2).mean()) + 1e-9
+    for j, r in enumerate(rows):
+        mouth, when, notes = told(r, who=who)
+        begin, y = mouth.on(when, notes, seed=j)[:2]
+        put(out, y / power(y) * .06, begin, 0, pan)
+        begin, y = mouth.sung(when, notes, seed=j, loose=.7)
+        put(out, np.stack([y, y], 1) / power(y) * .075 * voice, begin, 0, pan)
+        ledger.note("other", r[0][0], r[0][1], r[-1][0] + r[-1][2] - r[0][0])
+    return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90))
+
+
 def other():
-    return everybody("other", others("other"))
+    """She is the one with words. The first voice hums; when her sister answers, you hear what is said (soundings/voice/line.py)."""
+    return said([r for _, r in others("other")])
 
 
 def crowd():
