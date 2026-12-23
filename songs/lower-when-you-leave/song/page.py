@@ -29,8 +29,8 @@ MOMENTS = [
     ("c3", 0, 0, "So this one is a semitone higher."),
     ("bet", 1, 0, "Everybody stops to see who wins."),
     ("bet", 3, 0, "It brakes. What it really plays is halfway between the two keys. Nobody on a kerb ever hears that."),
-    ("stop", 4, 1.2, "The engine takes the horn with it. This is the thing itself, a small steel comb, as far as the last word but one."),
+    ("stop", 5, 3.5, "The engine took the horn with it. This is the thing itself, a small steel comb, as far as the last word but one."),
 ]
 LOOK = dict(ground="#0d1320", line="#26324a", dim="#8694ad", text="#dbe3ee", bright="#ffffff", light="#ffd27a", title="'Avenir Next','Futura','Century Gothic','Liberation Sans',sans-serif", body="'Avenir Next',Avenir,'Segoe UI','Liberation Sans',sans-serif")
 _go = lambda n, b=0, q=0: round(s.at(s.S(n, b), q), 2)
-CUE = dict(passed=round(road.BY, 2), back=_go("back"), near=_go("c3"), stop=round(road.STOP, 2), off=_go("stop", 4, 1.2), out=_go("stop", 8))
+CUE = dict(passed=round(road.BY, 2), back=_go("back"), near=_go("c3"), stop=round(road.STOP, 2), off=_go("stop", 4, 2), out=_go("stop", 10))

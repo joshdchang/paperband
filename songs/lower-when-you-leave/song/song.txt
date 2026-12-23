@@ -7,7 +7,7 @@
 # Rows chime (the van, written in D) and wall / wall.2 (two guitarists: D d down, U u up, H one stroke left to ring).
 bpm 152
 key D
-form come 6, pass 4, v1 8, c1 8, after 4, v2 8, c2 8, wheel 8, bridge 8, half 8, again 2, back 4, c3 16, bet 4, stop 8
+form come 6, pass 4, v1 8, c1 8, after 4, v2 8, c2 8, wheel 8, bridge 8, half 8, again 2, back 4, c3 16, bet 4, stop 10
 
 # It is already playing when you notice it: the end of the tune, from round a corner. Then the whole of it, down the street at you.
 == come 1-6
@@ -246,10 +246,10 @@ snare    ........9.......|................|................|................
 hat      5.3.5.3.5.3.5.3.|5.3.5.3.........|................|................
 crash    ................|................|8...............|................
 
-# It has stopped, and the horn is still going, in the crack between the two keys. Handbrake. Somebody asks it something, straight and quietly, over the engine. The engine is switched off under the last word and takes the horn with it,
-# and in the same breath what is left is a small steel comb a foot away, saying as much of the line as it has.
-== stop 1-8
-chords   D|D|D|D|D|D|D|D
-chime    5---3-6---3-1'--|3-2'----..1'7-5-|3---............|................|..........1'7-5-|3---........3-5-|1'--7-5-5-......|................
-sing     ................|................|................|....1---3-5---3-|2---............|................|................|................
+# It has stopped, and the horn is still going, in the crack between the two keys. Handbrake. Somebody asks it something, straight and quietly, over the engine. The engine is switched off under the last word and takes the horn with it.
+# Nothing, for as long as it takes to notice. Then a small steel comb a foot away, saying as much of the line as it has.
+== stop 1-10
+chords   D|D|D|D|D|D|D|D|D|D
+chime    5---3-6---3-1'--|3-2'----..1'7-5-|3---............|................|................|..............3-|5---3-6---3-1'--|3-2'----..1'7-5-|3---........3-5-|1'--7-5-5-......
+sing     ................|................|................|....1---3-5---3-|2---............|................|................|................|................|................
 words    is THAT how YOU SOUND

@@ -72,9 +72,22 @@ def wash():
         if s.section(b)[0] in loud and page.by_bar("wall").get(b):
             play.append((s.at(b), [m for m in RIGHT[s.bars[b].rstrip("^")] if m], .8, s.long(b, 0, 4), True))
     a = arm.lean(s, [(r[0], .8) for r in play], 31, .5) + road.lean(arm.STEP)[: s.N // arm.STEP + 2] + ups()
-    y, when = arm.guitar(s, play, a, 31, 0, 6, "warm", 1.0, .1, .34), np.arange(s.N) / SR
-    first = np.interp(when, [road.T, road.T + 1.2, road.T + 4.5], [11, 9, 0])  # the van going by is the one time it is in front: all of the weight, and then out of the way of the picking
-    return y * (10 ** (first / 20)).astype("f")[:, None]
+    return arm.guitar(s, play, a, 31, 0, 6, "warm", 1.0, .1, .34)
+
+
+def sweep():
+    """The van going by and the van stopping: both of them once more, every string let ring and only the arm moving. Weight, where there is nothing to play but the moment."""
+    y = np.zeros((s.N, 2), "f")
+    for k, book, seed, deep, side, dry in (("wall", LEFT, 11, .45, -.85, .95), ("wall.2", RIGHT, 23, .6, .8, .95)):
+        play = []
+        for b in [b for b in range(s.total) if s.section(b)[0] in ("pass", "bet") and page.by_bar(k).get(b)]:
+            ring = [m for m in book[s.bars[b].rstrip("^")] if m]
+            play.append((s.at(b), ring, .95, s.long(b, 0, 4) * 1.05, True))
+            if s.section(b)[0] == "pass" or b < road.S("bet", 2):  # and the hand doesn't stop
+                play += [(s.at(b, i / 2), ring[(2 if i % 2 else 0):], .58 if i % 2 == 0 else .45, s.U * 1.1, i % 2 == 0) for i in range(1, 8)]
+        a = arm.lean(s, [(r[0], .9) for r in play if r[2] > .9], seed, deep) + road.lean(arm.STEP)[: s.N // arm.STEP + 2] + ups()
+        y += arm.guitar(s, play, a, seed, side, 6, "chime", .4, dry, bite=.5)
+    return y + arm.swell(y, s, road.T, 5, -1)
 
 
 def tune():
@@ -105,4 +118,4 @@ def drums():
     return p.drums(s, page.drums(), kit="live")
 
 
-PLAYERS = dict(wall=wall, wide=wide, wash=wash, tune=tune, shine=shine, bass=bass, drums=drums)
+PLAYERS = dict(wall=wall, wide=wide, wash=wash, sweep=sweep, tune=tune, shine=shine, bass=bass, drums=drums)

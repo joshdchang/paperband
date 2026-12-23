@@ -79,7 +79,7 @@ def chime():
         out += .8 * street(x, t, p, near=3.2, power=.72, hidden=1e6, wet=1.2)
     # coming back, and stopping
     t, p = road.coming_back()
-    rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("back", "stop") if b < S("stop", 4)]
+    rows = [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tune("back", "stop") if b < S("stop", 5)]
     tunes = c3_tune()
     rows += [(float(van.emitted(t, p, s.at(b, q))), m, v, b) for b, q, m, v in tunes]
     x = play(sorted(rows), t[0], t[-1] - t[0])
@@ -91,7 +91,7 @@ def chime():
     return out + y
 
 
-OFF = (S("stop", 4), 1.2)  # somebody, or nobody, turns the key
+OFF = (S("stop", 4), 2.0)  # somebody, or nobody, turns the key
 
 
 def above():
@@ -113,8 +113,8 @@ def c3_tune():
 
 def comb():
     """The box by itself when the horn has died: no amplifier, a foot away, and as small as it always was."""
-    rows = [(s.at(b, q), m + .5, v) for b, q, m, v in tune("stop", "stop") if b >= S("stop", 4)]
-    x = van.comb(rows + [(t, m - 12, v * .4) for i, (t, m, v) in enumerate(rows) if i in (0, 3, 6)], s.N / SR, ring=1.5)
+    rows = [(s.at(b, q), m + .5, v) for b, q, m, v in tune("stop", "stop") if b >= S("stop", 5)]
+    x = van.comb(rows + [(t, m - 12, v * .4) for i, (t, m, v) in enumerate(rows) if i in (1, 8, 14)], s.N / SR, ring=1.5)
     for t, m, v in rows:
         ledger.note("comb", t, m, .4)
     # what makes it an object: the teeth being lifted, the wheel that holds the speed, the tin it is screwed to
@@ -125,7 +125,7 @@ def comb():
         z[i:i + n] += hard * rng.standard_normal(n).astype("f") * np.exp(-np.arange(n) / fall)
     for t, _, v in rows:
         scrape(t - rng.uniform(.03, .055), .05 * v, 70)
-    t = s.at(S("stop", 4), 1.3)
+    t = s.at(S("stop", 5), 2.6)
     while t < rows[-1][0] + 2.4:  # it goes on turning, past where the last note should be, and there is no tine there
         scrape(t, .022 * rng.uniform(.5, 1), 40)
         t += .0415 * (1 + .12 * np.sin(2 * np.pi * 1.27 * t)) + rng.normal(0, .0015)
@@ -151,8 +151,8 @@ def engine():
     out = silence(s.N)
     (t, p), corner = road.going_by()
     long = t[-1] - t[0]
-    motor = band(np.stack([loop("433866", .1, 1.9, long)] * 2, 1), 45, 650)[:, 0]
-    out += street(motor * .10, t, p, near=2.6, power=.8, hidden=corner, wet=.3)
+    motor = band(np.stack([loop("433866", .1, 1.9, long)] * 2, 1), 45, 900)[:, 0]
+    out += street(motor * .10, t, p, near=2.6, power=1.0, hidden=corner, wet=.3)
     t, p = road.coming_back()
     long = t[-1] - t[0]
     y = street(band(np.stack([loop("433866", .1, 1.9, long, 2)] * 2, 1), 45, 900)[:, 0] * .10, t, p, near=2.6, power=1.0, wet=.3)
@@ -163,14 +163,14 @@ def engine():
 
 def tyres():
     """A real car going by in a suburb at night, dulled with snow. Its loudest moment is where the van is."""
-    x = band(whole("275164").copy(), 120, 1100)
+    x = band(whole("275164").copy(), 120, 1700)
     e = np.convolve(x.mean(1) ** 2, np.ones(4800) / 4800, "same")
     peak = int(np.argmax(e)) / SR
     x = trim(x[: round((peak + 3.5) * SR)].copy(), 1.0, 2.0) / np.sqrt(e.max())
     out = silence(s.N)
-    put(out, x[max(0, round((peak - road.BY) * SR)):], max(0, road.BY - peak), -30)
+    put(out, x[max(0, round((peak - road.BY) * SR)):], max(0, road.BY - peak), -28)
     y = trim(x[: round((peak + .3) * SR)].copy(), 1.0, .5)
-    put(out, y, road.STOP - .5 - peak, -34)
+    put(out, y, road.STOP - .5 - peak, -29)
     return out
 
 
