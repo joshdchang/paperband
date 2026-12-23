@@ -4,7 +4,9 @@ from scipy.signal import welch
 
 from soundings import SR
 from soundings.guitar import STANDARD, flattop
-from soundings.players import acoustic, electric
+from soundings.guitar.family import KINDS, TUNED
+from soundings.players import acoustic, electric, folk
+from soundings.score import Score
 from soundings.sound import band
 
 GRIP = (None, 48, 52, 55, 60, 64)
@@ -84,3 +86,36 @@ def test_the_steel_arrives_in_tune():
     f = np.arange(len(s)) * SR / 2 ** 19
     near = (f > 415) & (f < 466)
     assert abs(1200 * np.log2(f[near][s[near].argmax()] / 440)) < 15
+
+
+def loudest(y, low, high):
+    s = np.abs(np.fft.rfft(y * np.hanning(len(y)), 2 ** 19))
+    f = np.arange(len(s)) * SR / 2 ** 19
+    near = (f > low) & (f < high)
+    return f[near][s[near].argmax()]
+
+
+def test_every_relative_is_in_tune():
+    for name, kind in KINDS.items():
+        tuning = TUNED[name]
+        for s in (0, len(tuning) - 1):
+            y = flattop.play([flattop.Touch(s, .05, 1.5, .2, .0005)], [(0, tuple(m if i == s else None for i, m in enumerate(tuning)))], tuning, 2 * SR, 1, hand=0, space=0, kind=kind).mean(1)
+            true = 440 * 2 ** ((tuning[s] - 69) / 12)
+            assert abs(1200 * np.log2(loudest(y[SR // 5:], true * .94, true * 1.06) / true)) < 15, (name, s)
+
+
+def test_a_twelve_string_has_the_octave_beside_its_low_strings():
+    play = lambda kind: flattop.play([flattop.Touch(1, .05, 1.5, .2, .0005)], [(0, (None, 45, None, None, None, None))], STANDARD, SR, 1, hand=0, space=0, kind=KINDS[kind]).mean(1)
+    size = lambda y, hz: np.sqrt(np.mean(band(y, hz * .94, hz * 1.06) ** 2))
+    six, twelve = play("guitar"), play("twelve")
+    assert size(twelve, 220) / size(twelve, 110) > 1.3 * size(six, 220) / size(six, 110)
+
+
+def test_a_mandolins_tremolo_is_a_wrist_and_not_a_row_of_notes(monkeypatch):
+    got = []
+    monkeypatch.setattr(folk.flattop, "play", lambda touches, grips, tuning, n, seed, **k: got.extend(touches) or np.random.default_rng(1).normal(0, .01, (n, 2)).astype("f"))
+    s = Score(80, [("v", 2)], ["C", "C"], {"C": (36, [60, 64, 67])}, lead=.3, tail=1)
+    folk.mandolin(s, [(0, 0, 76, 6, .7, True)])
+    gaps, force = np.diff([e.start for e in got])[1:], np.array([e.force for e in got])
+    assert 9 < 1 / np.median(gaps) < 14 and np.std(gaps) / np.mean(gaps) > .07
+    assert force[len(force) // 2:][:6].mean() > 1.8 * force[2:8].mean()  # it swells

@@ -100,12 +100,16 @@ used in `NOTES.md`.
 | **Harmonium** (36–79), **accordion** (45–81): held chords that breathe. Use one where you would have reached for `pad` | `keys("harmonium", notes, seconds, bellows=[(0, .2), (8, 1)])`; without `bellows` the player leans into each chord and eases off. Give the inner voices something to do. Every accordion note is two reeds that beat against each other, so long ones hold now | CC0 |
 | **A felt piano**, close enough to hear hammers and pedal (24–100). `piano_soft` is the same piano from its edge, cleaned: not a felt piano | `keys("piano_felt", ..., pedal=[(down, up)], close=1)`; without `pedal` the foot follows the left hand | CC0 |
 | **A harmonica** (48–96): it picks the harp that fits the tune, leaks into the next hole, bends the low drawn notes, and has a hand round the back. Low and in the holes a singer leaves; over 80 it is shrill | `keys("harmonica", ...)`; `key=, fat=.5, hands=1, drive=.5` | CC0 |
+| **Two people clapping hands**: own, right to right, left to left, both, backs, thighs, a miss; real hands, one person each side, tuned a little to the song | `players/hands.py`: a `hands` row of letters on the page, `hands.play(events, seconds, tune=dict(R=74, L=69, B=72))` | CC0 |
+| **A bass that is the whole band, and a kick like a door**: slides without being struck again, bottom in one place, its grain wide | `players/trapdoor.py`: `low(seconds, notes)` gives (floor, grain), `door(seconds, events)` | ours |
 | **Horns**: trumpet, horn, trombone (34–86). Chords are shared out, a single line is doubled. Short answers and one swelled chord; notes that touch are slurred, long exposed chords give them away | `keys("horns", ...)`; `fall=.3` | CC0 |
 | **A milking barn**: a row of pulsators that are a sequencer (each stall its own note and its own place in the bar, switched on and off one at a time), the pump they hang on (climbs, hums, falls), a milk bottle full or empty | `players/milking.py`: `stalls(s, notes, on, off, woods, knocks)`, `pump(s, hum, start, cut)`, `glass(s, rows, ...)`; recordings in `songs/glitter-in-the-milk/found` | ours, over CC0 |
 | **A tape keyboard**: flutes (55–91), strings (43–88). Eight seconds a key, then nothing. Played twice, one to each side, as such keys stand on Feels Like and Watch | `keys("tape_flutes", ...)`, `keys("tape_strings", ..., wide=.85, pedal=[(0, .5)])` | CC0, tape ours |
 | **A synthesiser** (`soundings/band/synth.py`, which lists every setting). Wide and bright, big trance: `glitter` chords, `beam` lead, `pluck`, `offbeat` bass. Cold, 1981: `sequence` bass, `glass` lead, `machine`, a plain string machine. `warm` poly, `growl` bass, and `sub`, long and sliding | `keys("synth", notes, seconds, patch="glitter", knob=[(0, .2), (30, 1)])`; any setting turned for once, `res=.6, glide=.2`. A patch that plays one note at a time slides between notes that touch. By the clock, from `soundings.band.synth`: `steps(s, "x.xx.x..")` for `gate=` and for `arp(chords, steps, "0213", 2)`, `offbeats`, `echo`, `breathe(sound, kicks)` | ours |
 | **A break of our own**: two bars played by the live kit at 138, dirtied, sped up and cut on the page (`brk 0---4-0-4---a-c-`: a character is a place in what was played) | `breakbeat.chop(s, page, "brk", breakbeat.source(PATTERN))`; `heard()` says where the big strokes ended up, for a clean kick and snare under them | ours, from the live kit |
-| **A side of a hollow square**: many made-up people singing syllables full out, straight, each a little early or late | `square.side(s, page.sings("tenor", 56), square.seats("tenor", 9, pan=.1), square.bank())` | made-up people (VCTK, CC BY 4.0) |
+| **A side of a hollow square**: many made-up people singing syllables full out, straight, each a little early or late | `square.side(s, page.sings("tenor", 56), square.seats("tenor", 9, pan=.1))`; every line is kept, so only changed lines are sung again | made-up people (VCTK, CC BY 4.0) |
+| **An ice-cream van going by**: a steel comb, its amplifier and the horn on the roof, driven down a street you stand in: distance, delay, Doppler, walls | `van.comb`, `van.horn`, `van.track(points)`, `van.drive(x, t, place, n)`; `van.emitted` says when to play a note so it is heard on the beat. Anything can be driven: an engine, a radio | ours; one tine CC0 |
+| **A guitar strummed with the tremolo arm in the hand**: chords lean and sag, through a backwards room. Two are a wall | `arm.lean(s, strokes, seed, deep)`, `arm.guitar(s, play, lean, seed, side)`, `arm.swell` for a chord sucked in backwards before a beat | CC0 strings, the rest ours |
 | **A sub that slides, and feet above or below the floorboards** | `floor.sub(s, page.notes("sub", 32))`, `floor.feet`, `floor.below` | ours; feet CC0 |
 | **People**: eight pairs of feet on a wooden floor, ten pairs of hands | `X(0, "stomps", .8)`, `X(1, "claps_all", .7)` in `ensemble.drums`, and `drums=KIT | PEOPLE` in the mix. Keep them under the tune | CC0 |
 | **One drummer at one kit in one room**: timing and accents of a real performance, ghost strokes, fills that rush and lean, no two strokes alike. The kit for every new song | `ensemble.drums(s, page.drums(), kit="live", loose=.6, ghosts=.5)`; `KIT` is its balance too. Older songs keep `kit="big"`, which is what you get without it | CC0 recordings; its hands are the Groove MIDI Dataset, CC BY 4.0: credit in `banks/README.md` |
@@ -116,9 +120,10 @@ used in `NOTES.md`.
 | Big roomy rock kit | `drums.play(events, seconds)` | CC0 |
 | Electric guitar and picked bass with amplifiers | `electric.strings` then `electric.amp` | CC0 |
 | **The acoustic, picked** (six strings, fingers, a measured body, two microphones, a small room) | `ensemble.pick(..., body="measured", hears=her_lines)`; `sway=.13` when nobody else is playing | ours, body measured by R. Mores: credit in `banks/README.md` |
-| **The acoustic, strummed; or two picked behind another guitar** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`, `ensemble.pick(..., body="wood", hears=its_lines)`. Without `body` you get the older guitars, for songs already made with them | ours |
+| **The acoustic, strummed** (a string model with a hand that phrases) | `ensemble.strum(..., body="wood")`. Without `body` you get the older guitars, for songs already made with them | ours |
 | **A steel guitar that sings** (a bar sliding, a volume pedal, a long room) | `ensemble.steel(s, lane, lane)` | CC0 |
 | Clean electric gliding between long notes | `acoustic.glide` | CC0 |
+| **A frozen lake**: a drum machine whose every hit is a crack in a sheet of ice, heard from so many metres away (the high notes arrive first, so far means a fall), a crack that runs the whole width of the lake, and any other sound sent through the ice | `ice.drums(s, events, real=..)`, `ice.run(..)`, `ice.through(x, metres)` in `players/ice.py`. One clean break is a laser: give it dozens (`many`) | ours |
 | Places, animals, objects | `found("1020", start, seconds)`; what is already in `banks/field` | bigsoundbank.com, CC0 by its licence page |
 
 **Drum events and the stems they come back as.** Name the stem in `mix.py`, not
@@ -211,11 +216,15 @@ He sent Elias Hix's "Something You Keep Around" for its guitars ("soo good"). Wh
   errors round a beat are what "programmed" sounds like; time that drifts and is gathered in slowly is not. The hand does this now.
 - **And no two notes alike.** From one note to the next a real player moved by 4.7 dB, ours by 2; some notes choke, some barely speak, some stop early. A noise before every note is the
   opposite: "a repeated effect". Keep it rare.
-- **Two guitars, for two places.** The one built from measurements (`body="measured"`) went from 3 or 4 of 10 to 7 by itself, and from 4 to 8 carrying Before the Lights Come On under the voice.
-  Two of it behind a steel guitar, and as a strum, it loses every time to the plainer strings, which ring into each other: "fuller, warmer". Don't swap them.
+- **One guitar for picking, one for strumming.** Picked, always `body="measured"`: 7 of 10 by itself, 8 carrying Before the Lights Come On under the voice, and two of it behind another guitar 7 where the older
+  strings got 4. Strummed, `body="wood"`: 7 to 9. The measured strings lost that in every listen, about eighteen ("bright, quite metallic", "triggered"), with the pick, its drag, the hand, the ring and the tone each changed.
+  Three points of it are the strings and two the older hand; under 900 Hz ours passes for real, over it not.
+- **Its relatives.** `ensemble.pick(..., body="twelve")` is a 12-string, 7 alone and in a band; leave holes, every note is two. `folk.banjo` is a soft one, 6 to 7, though a listener who isn't told says nylon guitar:
+  let the short string and the rolls say what it is, and don't lean on it hard. `folk.mandolin` is not ready to lead: 4 to 6. The tremolo gives it away every time, short ones too ("someone holding down a tremolo
+  setting on a keyboard"). Single notes behind something, if at all.
 - **A real player beside ours is the yardstick.** The same listeners gave a real CC0 recording (FSD50K 180633) 8 or 9 and ours, alone beside it, 4, then 5. Put one in when you change the hand.
 - **Hammer-ons are written as a second shape inside the bar** on a string that is ringing and isn't plucked there.
-- `soundings guitars FOLDER` plays three passages that ask a lot of them (`old` for the older ones); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
+- `soundings guitars FOLDER` plays the passages that ask a lot of them (`old` for the older guitars); `soundings audition playing 0 29 A B` has them heard as playing, not singing.
 
 ## 3. Speed
 

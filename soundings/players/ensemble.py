@@ -33,7 +33,8 @@ def hands(shapes):
 def pick(s, shapes, play, capo, seed=4, who="picked", tune=(), body="model", **air):
     """A close acoustic, one string at a time. play(bar) -> [(sixteenth, strength 14-46, strings "65" with 1 the highest, ms late)]
     tune: [(bar, beat, midi, beats, 0-1)], a melody on the top strings by the same hand
-    body="measured": the picked guitar for every new song; under a singer give it her lines, hears=[(seconds, long, how hard)]. body="wood": a pair behind another guitar. Either stands in one place; for a wide one play it twice with two seeds and put side() round each."""
+    body="measured": the picked guitar for every new song; under a singer give it her lines, hears=[(seconds, long, how hard)].
+    body="twelve": the same with twelve strings. Either stands in one place; for a wide one, or a pair behind another guitar, play it twice with two seeds and put side() round each."""
     return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune], body=body, **air)
 
 

@@ -86,6 +86,9 @@ releases of github.com/PeterL1n/RobustVideoMatting. Its code is GPL-3.0. Only it
 
 Five solo guitars from FSD50K (90062, 33189, 180633, 369676, 369427, all CC0) were measured for how a hand keeps time and how unlike each other its notes are. None of them is in anything.
 
+- **The banjo and the mandolin** (`soundings/guitar/family.py`, made by `banks/tools/family.py`): the balance and ring of 74 banjo and 39 mandolin notes of the Philharmonia Orchestra's sound samples, fetched from
+  https://github.com/skratchdot/philharmonia-samples. The page's words: "free to use these samples as you wish, including releasing them as part of a commercial work". Not credited anywhere yet, and not asked for.
+
 ## What is in `guests`
 
 Each licence was read on the source's own page or in its own files on 23 Dec 2026, and all are CC0 1.0. None needs credit; the line is there for whoever wants to give it.
