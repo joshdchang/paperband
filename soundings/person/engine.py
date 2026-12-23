@@ -70,6 +70,9 @@ def singer(name=None):
     return Singer(name, {"": e})
 
 
+HISS = .07  # the one consonant he doesn't start early by himself is a single s: left alone, the vowel after it was 40 to 150 ms late
+
+
 def before(sounds):
     """How long these consonants last. In a cluster each one is quicker."""
     return sum(TAKES[p] for p in sounds) * (1 if len(sounds) < 2 else .8 if len(sounds) == 2 else .7)
@@ -96,7 +99,7 @@ def cells(line, said):
     """Notes that touch are joined, silences are kept, and nothing is too short to be said."""
     out = []
     for n, q in zip(line.notes, said):
-        out.append(Cell(n.start, max(n.end, n.start + .05), n, q, n.start - (0 if q.held else before(q.onset))))
+        out.append(Cell(n.start - (HISS if q.onset == ("S",) and not q.held and not curved(line) else 0), max(n.end, n.start + .05), n, q, n.start - (0 if q.held else before(q.onset))))
     for a, b in zip(out, out[1:]):
         b.mouth = max(b.mouth, a.start + .5 * (b.start - a.start))  # a consonant takes half of a short note, never more
         if b.mouth - a.end < SPLICE:
@@ -193,15 +196,36 @@ def _runs(on):
     return list(zip(e[::2], e[1::2]))
 
 
+def spread(row):
+    """[(start, end, sounds, cell)]: what is said when. A word held over several notes is its vowel all the way and shuts at the very end: told the whole word on every note, he shut "tongue" at
+    once and hummed the ng for three seconds."""
+    out = []
+    for c, nxt in zip(row, [*row[1:], None]):
+        q, on = c.said, nxt is not None and nxt.said.held
+        if not q.held and not on:
+            out.append((c.start, c.end, q.sounds, c))
+            continue
+        vowel = q.sounds[len(q.onset): len(q.sounds) - len(q.coda)]
+        opened = vowel if q.held else q.onset + vowel
+        shuts = c.end - max(before(q.coda) + .1, (len(vowel + q.coda) + 3.5) * FRAME)
+        if on or not q.coda:
+            out.append((c.start, c.end, opened, c))
+        elif shuts - c.start < (len(opened) + 3.5) * FRAME:
+            out.append((c.start, c.end, opened + q.coda, c))
+        else:
+            out += [(c.start, shuts, opened, c), (shuts, c.end, vowel + q.coda, c)]
+    return out
+
+
 def written(p):
     """A piece in the model's own form, with its clock starting at nothing."""
     at = lambda t: round((t - p.start) / .005) * .005
     rows, last = [], 0.
-    for c in (c for row in p.cells for c in row):
-        a, z = at(c.start), at(c.end)
+    for start, end, sounds, c in (x for row in p.cells for x in spread(row)):
+        a, z = at(start), at(end)
         if a - last > .001:
             rows.append(("<SP>", a - last, 0, 1))
-        rows.append(("en_" + "-".join(c.said.sounds), z - a, round(c.note.pitch), 3 if c.said.held else 2))
+        rows.append(("en_" + "-".join(sounds), z - a, round(c.note.pitch), 3 if c.said.held else 2))
         last = z
     whole = at(p.end)
     rows.append(("<SP>", whole - last, 0, 1))

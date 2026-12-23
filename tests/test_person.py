@@ -79,6 +79,18 @@ def test_the_model_is_told_the_whole_piece():
     assert w["note_type"].split()[-2] == "3" and sum(map(float, w["duration"].split())) == pytest.approx(w["time"][1] / 1000, abs=.01)
 
 
+def test_a_held_word_stays_open_and_shuts_at_the_end():
+    (p,) = engine.pieces(as_written([("v", [(1, 62, .6, "TONGUE", 2), (1.6, 64, .4, "~", 1), (2, 62, 1.6, "~", 1)])]))
+    w = engine.written(p)
+    assert w["phoneme"].split() == ["<SP>", "en_T-AH1", "en_AH1", "en_AH1", "en_AH1-NG", "<SP>"] and w["note_type"].split() == ["1", "2", "3", "3", "3", "1"]
+    assert .1 < float(w["duration"].split()[4]) < .3 and float(w["duration"].split()[3]) > 1.3
+
+
+def test_only_a_single_s_gets_a_head_start():
+    row = engine.pieces(as_written([("v", [(1, 62, .5, "SEA", 2), (1.5, 62, .5, "STAY", 2), (2, 62, .5, "COME", 2)])]))[0].cells[0]
+    assert [c.note.start - c.start for c in row] == pytest.approx([engine.HISS, 0, 0])
+
+
 def test_the_pitch_stops_where_the_voice_does():
     line = Line("v", 0, (Note(1, 1.6, 50, "SOCKS", 2, bend=((-.1, -2), (.1, 0), (.6, 1))), Note(1.6, 2.4, 52, "LOW", 2)))
     (p,) = engine.pieces([line])
