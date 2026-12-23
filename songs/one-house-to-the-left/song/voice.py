@@ -20,7 +20,7 @@ HARD = dict(v1=(.8, .7, .8, .85, .8, .85, .75), c1=(.95, .85, .9, .9, 1, .6), v2
 
 
 # Nearly every note starts where it is. These are the ones she means, and how: / slid up into, _ let fall, = barely said and then opened. Which one of its kind in the section, from 0.
-MEANT = {("v1", "fits", 0): "/", ("c1", "you", 0): "=", ("v2", "night", 0): "/", ("cross", "name", 0): "=", ("dodge", "bath", 0): "_", ("last", "this", 0): "_"}
+MEANT = {("v1", "fits", 0): "/", ("c1", "you", 0): "=", ("v2", "night", 0): "_", ("cross", "name", 0): "=", ("dodge", "bath", 0): "_", ("last", "this", 0): "_"}
 LATE = {("c1", "you", 0): .07, ("v1", "good", 0): .06, ("v2", "enough", 0): .08, ("cross", "name", 0): .1}  # seconds after everybody expects it
 
 
@@ -60,10 +60,17 @@ TALK = dict(v1=.74, v2=.66, cross=.74, days=.74, dodge=.78, c3=.85, home=.8, las
 SAID = {"unpack": "AH1 N P AE1 K", "don't": "D OW1 N"}
 
 
+SUNG = {("v1", 4), ("v1", 5), ("v1", 6)}  # "somebody's mother", "I was good at it": said like the rest, he went past it as if reading a list
+
+
+UNDER = {76: 72, 74: 71, 72: 69}  # "It's you": the tune goes to the one next door, and he is a third under it. Up there himself he was heard as a young woman; here he is still the man who found the coat
+
+
 def told(name, rows):
     """The same lines from somebody who is talking: a little word is let go of early, a long one sooner still and falling. And the "un" of "unpack", which turns the line round, gets the time to be heard."""
-    keep, out = TALK.get(name, 1), []
-    for r in meant(name, rows):
+    out = []
+    for i, r in enumerate(meant(name, rows)):
+        keep = 1 if (name, i) in SUNG else TALK.get(name, 1)
         r = [list(q) for q in r]
         for j, q in enumerate(r):
             if j and q[3].lower() == "un" and q[2] < .2:
@@ -75,11 +82,17 @@ def told(name, rows):
                 if runs_on:  # the middle of a word is not let go of
                     continue
                 if q[2] > .4:
-                    q[2] = min(.62, q[2] * keep) if end else q[2] * (1 + keep) / 2
+                    q[2] = min(.62, q[2] * keep) if end else q[2]  # inside a line words run into each other: cut there, each was in a box of its own
                     if end and not set("=/_") & set(q[3]):
                         q[3] += "_"
                 else:
                     q[2] *= (1 + keep) / 2
+        if name in ("you", "again", "hold"):
+            for j, q in enumerate(r):
+                q[1] = 67 if q[3].lower() == "it's" else UNDER.get(q[1], q[1])
+        if name == "still":  # the second "unpack" gives out before the bar does
+            r[-1][2] *= .55
+            r[-1][3] += "_"
         out.append([tuple(q) for q in r])
     return out
 
@@ -87,12 +100,12 @@ def told(name, rows):
 PARTS = ("day", "bo", "dy's", "er", "ter", "ly", "dow", "NOUGH", "TWEEN")  # what is the rest of a word already begun
 
 
-def lead():
+def lead(only=None):
     """A man who doesn't exist, an octave under the page. From next door to the last word is one go: sung apart, the one who is left at the end was somebody else."""
     by = {}
     for k, r in TUNE:
         by.setdefault(k, []).append(r)
-    rows = [(k, r) for k, rr in by.items() for r in told(k, rr)]
+    rows = [(k, r) for k, rr in by.items() for r in told(k, rr) if not only or k in only]
     return worded.lead(s, rows, HOW, vary=.6, reach=.03, touch={(k, j): HARD[k][j % len(HARD[k])] for k, rr in by.items() for j in range(len(rr))}, who="tenor", sounds=SAID, begins=("unpack",), longest=44.)
 
 
@@ -117,8 +130,10 @@ def other():
         by.setdefault(s.section(s.where(r[-1][0] + .05)[0])[0], []).append(r)
     one = [(88, .35, .012, 1.1, 0)]
     wall = band(close.many(s, by["c2"], one, .4, 1.6), 120, 950)
-    beside = [r for k in HEART for r in by.get(k, [])]
-    return .9 * wall + .6 * room(wall, .5, .5, 1500) + 1.9 * close.many(s, beside, [(88, .3, .004, 1.1, 0), (90, .42, .016, 1.05, 0)], .5, 1.2)
+    hers = ("you", "again", "hold", "there")
+    beside = [r for k in HEART for r in by.get(k, []) if k not in hers]
+    says = worded.others(s, [r for k in hers for r in by.get(k, [])], "girl", down=12, pan=.18)  # and then the one next door has a voice and words, as near as he is
+    return says + .9 * wall + .6 * room(wall, .5, .5, 1500) + 1.9 * close.many(s, beside, [(88, .3, .004, 1.1, 0), (90, .42, .016, 1.05, 0)], .5, 1.2)
 
 
 def shout():
