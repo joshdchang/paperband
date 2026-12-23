@@ -47,9 +47,9 @@ def treat(x, d):
                 x[k][:z] += .45 * band(y, 90, 2200) + 1.3 * room(band(y, 120, 2600), 3.0, 1.2, 3400)
     if "h1" in here and "pre1" in here:  # in the hole where the wood stops: the horn, and her first word coming at you backwards
         moves.back(x, d, "lead", (s.S("h1"), 0), beats=1.75, gain=-7, take=1.5)
-    for name in ("pre1", "h1", "h2"):  # where the wood stops, and the hole where the echo should be: only what hangs in the air
+    for name, up in (("pre1", -3), ("h1", -3), ("h2", 2)):  # where the wood stops, and the hole where the echo should be: only what hangs in the air
         if name in here:
-            moves.ring_out(x, d, (s.S(name, 3), 2), gain=-3)
+            moves.ring_out(x, d, (s.S(name, 3), 2), gain=up)
     if "v2" in here:  # the last light goes out across the water
         moves.throw(x, d, "lead", page.when("one", 1, "v2"), beats=1.5, gain=-8)
     if "rise" in here:  # it starts as if from under the pier and comes up into the open

@@ -13,6 +13,9 @@ HARD = dict(v1=(.8, .7, .85, .95, .78, .86), pre1=(1,), h1=(.8, .7, .72, .84, .7
             alone=(.5, .6, .62), h3=(1, 1.02, 1.06, 1, .92, .96, .98), last=(.95, .85, .72, .6))
 
 
+RAIL = close.CROWD + [(77, .25, .045, 1.08, -12), (78, -.25, .035, .9, 0), (79, .95, .06, 1.12, -12)]
+
+
 def lead():
     """She goes straight to the high note. Sliding up into it was heard as a cartoon."""
     return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
@@ -21,8 +24,12 @@ def lead():
 def others():
     """Everybody at the rail, from the second time on: her last two notes, given back, and in the end the whole question."""
     rows = page.sings("crowd")
-    last = [r for r in rows if s.section(s.where(r[0][0] + .05)[0])[0] == "h3"]
-    return close.many(s, rows, close.CROWD, .45, 1.0) + close.many(s, last, close.CROWD[:4], .45, 1.0, move=s.above, vol=-27)
+    place = lambda r: s.section(s.where(r[0][0] + .05)[0])
+    last = [r for r in rows if place(r)[0] == "h3"]
+    hole = [r for r in rows if place(r) == ("h2", 3)]  # alone where the band stops: close and dry, two quick notes were "a toy horn", so there are more of them, further off
+    alone = close.many(s, hole, RAIL, .3, 1.9)
+    alone = .55 * alone + .95 * room(band(alone, 160, 3400), 2.2, 1.1, 3600)
+    return alone + close.many(s, [r for r in rows if r not in hole], close.CROWD, .45, 1.0) + close.many(s, last, close.CROWD[:4], .45, 1.0, move=s.above, vol=-27)
 
 
 def boat():
