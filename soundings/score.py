@@ -22,7 +22,7 @@ def moved(beats, row):
 class Score:
     def __init__(self, bpm, form, bars, chords, meter=4, lead=.4, tail=2.5, swing=0.0, pace=None):
         """form: [(section, bars)]. bars: one chord name per bar. chords: name -> (bass midi, [chord tones, low to high]).
-        meter: beats in a bar, one number (3) or {section: beats} for a song that changes, where sections left out are in 4.
+        meter: beats in a bar, one number (3) or {section: beats} for a song that changes, where sections left out are in 4. Beats may be a round, [4, 4, 5], which starts again with each section.
         swing: 0 straight, .33 full triplet swing. pace: {section: speed}, .5 is half speed, and
         (1, .5) slows down through the section, a step each bar (give it short bars, meter 2, to hear a slope and not stairs). [1, 1, .9, .8] says it bar by bar. lead, tail: seconds before the first bar and after the last."""
         self.bpm, self.U, self.lead, self.swing, self.chords, self.bars = bpm, 60 / bpm, lead, swing, chords, bars
@@ -37,7 +37,8 @@ class Score:
         names = [self.section(b)[0] for b in range(first)]
         for given in (pace or {}, meter if isinstance(meter, dict) else {}):
             assert not (odd := set(given) - set(self.form)), f"no such section: {odd}"
-        self._m = [meter.get(k, 4) if isinstance(meter, dict) else meter for k in names]  # beats in each bar
+        of = [meter.get(k, 4) if isinstance(meter, dict) else meter for k in names]
+        self._m = [m if not isinstance(m, (list, tuple)) else m[self.section(b)[1] % len(m)] for b, m in enumerate(of)]  # beats in each bar
         self._b = np.concatenate([[0], np.cumsum(self._m)])  # beats before each bar
         def speed(b):
             k, i = self.section(b)
