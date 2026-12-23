@@ -16,7 +16,7 @@ def vowel(f0, formants, seconds=1.2):
     return y / abs(y).max() * .5
 
 
-@pytest.mark.parametrize("text", [who.FULL, who.QUIET])
+@pytest.mark.parametrize("text", [who.EASE, who.QUIET])
 def test_a_page_is_one_the_model_can_read(text):
     e = who.page("x", text)
     n = {k: len(e[k].split()) for k in ("phoneme", "duration", "note_pitch", "note_type")}
