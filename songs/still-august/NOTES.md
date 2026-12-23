@@ -40,6 +40,8 @@ Codex, blind, his card in front, a new one each time. Nobody human has heard it,
 | thistle-903 | opening beside Honey in the Wires | ours, 7.6 to 5.8, "about 85% sure"; less clatter | half the run |
 | thistle-819, vale-175 | whole | 6; 6.5: return of the run 8.5, the tune moves less than the band | refrain: see The hook |
 | osier-125, reed-130, birch-299 | two choruses against each other | see The hook | |
+| vale-164 | version 3, the band alone | room for one voice and whole without him; the run's return is "sound effects" | left: whole-song listeners call that return the best moment |
+| quartz-308 | version 3, whole | 6.5; best where the band falls away under the held note (8.5); the last chorus wants an answer that climbs somewhere new | not done |
 
 What no change has moved: listeners like the second time less than the opening, and call the refrain pretty before they call it unforgettable.
 
