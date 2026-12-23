@@ -32,7 +32,7 @@ def fired():
 def belfry():
     """Among them: the first six, every chorus, and the end. After "Stand" each one is caught at the top of its swing and the tenor is the last thing there is."""
     a = s.S("rounds")
-    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1) + fired() + blows("part", .7) + blows("c3", .75)
+    row = rounds((a, 0), (a + 3, 0), hard=.95) + blows("v1", .8, last=1) + blows("c1", .8) + blows("c2", .85) + blows("cross", .85, first=1)  + fired() + blows("part", .7) + blows("c3", .75)
     return bells.above(bells.ring(row, s.N, STRIKES, 1) + bells.ring(blows("home", .85), s.N, STRIKES, 5, seconds=9.))
 
 
@@ -62,10 +62,10 @@ def oak():
     """"Look to": the first bell is pulled off its balance. One knock of oak, and the treble heard backwards up to the blow, which is what waiting for it is like."""
     out = silence(s.N)
     y = trim(whole("wood")[round(91.532 * SR):][: round(.7 * SR)].copy(), .001, .3)
-    put(out, y / np.abs(y).max() * .5, .1)
+    put(out, y / np.abs(y).max() * .3, .1)
     y = bells.strike(STRIKES, BELLS[1], 0, 6.)[round(.012 * SR):][: round(.6 * SR)][::-1].copy()
     y *= np.linspace(0, 1, len(y)) ** 2.2
-    y = np.stack([y, y], 1) / np.abs(y).max() * .28
+    y = np.stack([y, y], 1) / np.abs(y).max() * .16
     put(out, y, s.at(s.S("rounds"), 0) - len(y) / SR - .004)
     return out + .5 * bells._in(out, bells.stone(2.2, .6))
 

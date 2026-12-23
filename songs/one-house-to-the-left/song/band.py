@@ -49,14 +49,14 @@ def weave():
     out = []
     for section, hard in dict(rounds=.6, v1=.62, c1=.85, v2=.64, c2=.9, cross=.8, days=.66, c3=.5).items():
         for j, bar in enumerate(lines(section)):
-            if (section, j) in (("rounds", 0), ("cross", 3)):  # somebody else is talking
+            if (section, j) == ("rounds", 0):  # somebody else is talking
                 continue
             for r in range(4):
                 row = ROUNDS if section == "rounds" else HUNT[(4 * j + r) % 12]
                 for i, k in enumerate(row):
                     beat = (i + 6 * r + r // 2) * .5
                     b, q = where(bar, beat)
-                    if section == "days" and j == 0 and beat < 6.5 or section == "v2" and b - s.S("v2") == 5 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
+                    if section == "days" and (j == 0 or i % 3) or section == "v2" and b - s.S("v2") == 5 or section == "cross" and 0 < j and i % 3 or section == "c3" and (k not in LEFT or i % 2):  # after that only hers, and hardly
                         continue
                     note = NOTES[s.bars[b]][k - 1]
                     if section == "v1" and k in (2, 4, 5) and s.bars[b] in SOUR:
