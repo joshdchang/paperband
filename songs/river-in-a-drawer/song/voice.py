@@ -39,7 +39,7 @@ class Alone:
 
 
 TIE = lambda w: w.strip("*^!<_\\/=") == "~"
-AIR = dict(lead=.24, other=.2)  # how much of the breath is heard through the note
+AIR = dict(v1=.17, c1=.22, v2=.11, c2=.2, who=.09, v3=.2, c3=.22, c4=.24, miss=.1)  # how much of the whisper is under the note. With nothing else playing, more than this comes apart from the tune and scratches
 
 
 def clean(b, rows, begin, seed):
@@ -83,7 +83,7 @@ def whisper(b, air, n, seed):
     at, hill = lambda x: np.interp(t, np.arange(len(x)) / RATE, x), lambda c, w: 1 / (1 + ((f[:, None] - c[None]) / w) ** 2)
     one, two, three = (at(b.shape[:, i]) for i in range(3))
     top = np.clip((f[:, None] - 4500) / 2500, 0, 1) * np.clip((13000 - f[:, None]) / 4000, 0, 1)
-    g = .55 * hill(one * 1.12, 160) + 1.5 * hill(two * 1.05, 170) + 1.25 * hill(three, 260) + .8 * hill(np.full(len(t), 3700.), 500) + .42 * top
+    g = .55 * hill(one * 1.12, 160) + 1.5 * hill(two * 1.05, 170) + 1.25 * hill(three, 260) + .35 * hill(np.full(len(t), 3700.), 500) + .16 * top
     g = g * (1 - .65 * at(np.clip(b.lips, 0, 1))) * np.clip((f[:, None] - 250) / 300, 0, 1)
     y = istft(Z * g, SR, nperseg=960, noverlap=720)[1][:n]
     y = np.pad(y, (0, n - len(y)))
@@ -129,7 +129,7 @@ def she(who, name, rows, long):
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
     y = fx(y.astype("f"), shelf(2300, -6))  # up there a throat is mostly air; what is tone sounds like a kazoo
     y = unbuzzed(y, b, rows, a, q["seed"])
-    y = (y / y.std() + AIR[who] * whisper(b, air, n, q["seed"])).astype("f")
+    y = (y / y.std() + AIR[name] * whisper(b, air, n, q["seed"])).astype("f")
     out = silence(round(long * SR))
     put(out, close.even(y, -22), a, 0, q["pan"])
     return out
@@ -140,7 +140,7 @@ def sing(job):
     a = max(0, rows[0][0][0] - 1.0)
     long = rows[-1][-1][0] + rows[-1][-1][2] + 1.5 - a
     here = [[(t - a, p, d, w, k) for t, p, d, w, k in r] for r in rows]
-    how = (*map(inspect.getsource, (she, clean, colour, whisper, unbuzzed)), AIR.get(who), THROAT[who], HOW[name], WAYS[name], SISTER) if who in THROAT else (LOW if who == "choir" else close.CROWD)
+    how = (*map(inspect.getsource, (she, clean, colour, whisper, unbuzzed)), AIR[name], THROAT[who], HOW[name], WAYS[name], SISTER) if who in THROAT else (LOW if who == "choir" else close.CROWD)
     key = hashlib.sha1(repr((who, name, here, how)).encode()).hexdigest()[:16]
     kept = BUILD / "cache" / f"{who}-{name}-{key}.npy"
     if not kept.exists():

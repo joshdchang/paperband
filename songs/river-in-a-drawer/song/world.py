@@ -11,7 +11,7 @@ def drawer():
     """The drawer (FSD50K 119141, CC0), in the bar where nobody sings."""
     out = silence(s.N)
     y = band(found("drawer", 1.93, 1.0), 90, 9000)
-    put(out, trim(y / (np.abs(y).max() + 1e-9) * .3, .05, .2), s.at(s.S("who", 5), 1), 0, 0)
+    put(out, trim(y / (np.abs(y).max() + 1e-9) * .3, .05, .2), s.at(s.S("who", 4), 2.5), 0, 0)
     return out
 
 
