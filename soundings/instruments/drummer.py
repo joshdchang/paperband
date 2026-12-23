@@ -100,20 +100,34 @@ def played(events, clock, seed=0, loose=.6, ghosts=.5, take=None, own=0., push=0
                 out.append((max(0, t + (late - early) / 1000), "ghost", float(rng.uniform(.1, .22))))
         out.append((max(0, t + np.clip(late, -30, 26) / 1000 + rng.normal(0, .0015)), name, float(np.clip(strength, .04, 1))))
     if ghosts:
-        place = {(b, s): t for t, b, s in clock}
-        for bar, has in beats.items():
-            if {(4, "snare"), (12, "snare")} & has and sum(k == "hat" for _, k in has) > 3:
-                for s, d, ms, v in one[(start + bar) % len(one)] + ([[7, "snare", 6, .2], [9, "snare", 9, .17]] if rng.uniform() < .35 else []):
-                    if d == "snare" and v < .45 and not any((s + j, "snare") in has for j in (-1, 0, 1)) and rng.uniform() < .4 + ghosts and (bar, s) in place:
-                        out.append((place[bar, s] + (ms - centre) * loose / 1000, "ghost", float(np.clip(v * .75 * (.6 + ghosts), .06, .3))))
-                        has.add((s, "snare"))
+        out += left_hand(beats, one[start:] + one[:start], clock, rng, centre, loose, ghosts)
     if flams:
-        two, last = np.random.default_rng([seed, 31]), True
-        for t, name, v in sorted(out):
-            last = not last and name == "snare" and v > .5 and two.uniform() < flams if name == "snare" and v > .5 else last  # never two in a row
-            if last and name == "snare" and v > .5:
-                out.append((max(0, t - two.uniform(.018, .034)), "snare", float(v * two.uniform(.2, .42))))
+        out += both_sticks(out, flams, np.random.default_rng([seed, 31]))
     return sorted(out)
+
+
+def left_hand(beats, his, clock, rng, centre, loose, much):
+    """The soft strokes nobody writes down, where that drummer put them, in every bar that has a backbeat and a hat to lean on. beats: {bar: what is played on which sixteenth}. his: his bars, the one that goes with bar 0 first."""
+    place, out = {(b, s): t for t, b, s in clock}, []
+    for bar, has in beats.items():
+        if not {(4, "snare"), (12, "snare")} & has or sum(k == "hat" for _, k in has) <= 3:
+            continue
+        for s, d, ms, v in his[bar % len(his)] + ([[7, "snare", 6, .2], [9, "snare", 9, .17]] if rng.uniform() < .35 else []):
+            if d == "snare" and v < .45 and not any((s + j, "snare") in has for j in (-1, 0, 1)) and rng.uniform() < .4 + much and (bar, s) in place:
+                out.append((place[bar, s] + (ms - centre) * loose / 1000, "ghost", float(np.clip(v * .75 * (.6 + much), .06, .3))))
+                has.add((s, "snare"))
+    return out
+
+
+def both_sticks(strokes, much, rng):
+    """A soft stroke just before some of the loud ones on the snare, never two in a row."""
+    out, last = [], True
+    for t, name, v in sorted(strokes):
+        if name == "snare" and v > .5:
+            last = not last and rng.uniform() < much
+            if last:
+                out.append((max(0, t - rng.uniform(.018, .034)), "snare", float(v * rng.uniform(.2, .42))))
+    return out
 
 
 def shaken(events, seed=0):
