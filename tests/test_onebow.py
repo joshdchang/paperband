@@ -1,81 +1,89 @@
-"""One player and one bow: words share a bow until a mouth shuts, and every note is a note somebody could sing back."""
+"""One player and one bow: runs somebody really bowed, bent onto our line, with one steady arm through all of it."""
+from dataclasses import replace
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from banks.tools.measure import cents_off
 from soundings import SR
-from soundings.instruments import onebow
+from soundings.check import alive
+from soundings.instruments import onebow, sings
 from soundings.instruments.sings import Word
 
-
-def word(at, key, long, open_=.82, lean=False, more=False, stops=False, rest=0.0, hard=.5):
-    return Word(at, key, long, hard, "", lean, more, 0.0, open_, 0.0, False, stops, rest)
+NAMES = [("cello", 50), ("viola", 57), ("violin", 62)]
 
 
-def test_a_bow_is_turned_by_a_shut_mouth_and_by_the_same_note_said_again():
-    line = [word(0, 57, .3), word(.3, 59, .3), word(.6, 62, .6, open_=.06, lean=True), word(1.2, 61, .3), word(1.5, 61, .3, open_=.34)]
-    bows, _ = onebow.strokes(line, True)
-    assert [len(b.notes) for b in bows] == [2, 2, 1]
-    assert [b.down for b in bows] == [True, False, True]
-    assert bows[-1].last and not bows[0].last
+def word(at, key, long, open_=.82, lean=False, more=False, stops=False, rest=0.0, hard=.5, text=""):
+    return Word(at, key, long, hard, text, lean, more, 0.0, open_, 0.0, False, stops, rest)
 
 
-def test_a_vowel_going_on_to_another_note_never_turns_the_bow():
-    bows, _ = onebow.strokes([word(0, 57, .4), word(.4, 59, .4, more=True, open_=0), word(.8, 57, .4, more=True, open_=0)], True)
-    assert len(bows) == 1
+def line_on(low, steps=(0, 2, 4, 7, 9, 12, 7, 4), long=.5):
+    return [word(.2 + long * i, low + k, long, lean=i % 2 == 1, hard=.65 if i % 2 else .4, rest=9.0 if i == len(steps) - 1 else 0.0) for i, k in enumerate(steps)]
 
 
-@pytest.mark.parametrize("name, keys", [("cello", (50, 57, 62)), ("viola", (55, 62, 69)), ("violin", (62, 69, 74))])
-def test_the_words_are_in_tune_and_come_out_the_same_twice(name, keys):
-    line = [word(.2 + .7 * i, k, .7, lean=i == 1) for i, k in enumerate(keys)]
-    play = lambda: onebow.tell(name, [line], 3.0, np.random.default_rng(1), 1.0, 1.0)
+@pytest.mark.parametrize("name, low", NAMES)
+def test_the_words_are_in_tune_and_come_out_the_same_twice(name, low):
+    line = line_on(low, (0, 5, 9), .7)
+    play = lambda: onebow.tell(name, [line], 3.0, np.random.default_rng(1))
     y = play()
     assert y.shape == (3 * SR, 2) and np.isfinite(y).all() and np.array_equal(y, play())
-    for i, k in enumerate(keys):
-        assert abs(cents_off(y[round((.2 + .7 * i) * SR): round((.9 + .7 * i) * SR)], SR, k, start=.15, length=.45)) < 35
+    for w in line:
+        assert abs(cents_off(y[round(w.at * SR): round((w.at + .7) * SR)], SR, w.key, start=.15, length=.45)) < 35
 
 
-@pytest.mark.parametrize("name", ["cello", "viola", "violin"])
-def test_every_recorded_bow_is_listed_once(name):
-    files = [r["file"] for r in onebow.takes(name)]
-    assert len(files) == len(set(files)) > 100
+@pytest.mark.parametrize("name, low", NAMES)
+def test_one_arm_goes_through_the_line(name, low):
+    """What Josh heard as "robotic and pulsey" jumped 4.8 dB from note to note and moved 13.8 inside a long one. The lines he likes: 1.5, and 3.5 to 8."""
+    y = onebow.tell(name, [line_on(low), [w._replace(at=w.at + 4.5) for w in line_on(low, (12, 9, 5), 1.0)]], 9.0, np.random.default_rng(2))
+    m = alive.measure(*alive.traced(np.interp(np.arange(9 * alive.SR) / alive.SR, np.arange(len(y)) / SR, y[:, 0]).astype("f4")))
+    assert np.median(m["jumps"]) < 3 and np.median(m["sinks"]) < 6.5 and np.median(m["moves"]) < 9, {k: np.round(v, 1) for k, v in m.items()}
 
 
-@pytest.mark.parametrize("name, low", [("cello", 50), ("viola", 62), ("violin", 62)])
-def test_words_meant_alike_come_out_alike(name, low):
-    keys = [low + k for k in (0, 2, 4, 7, 9, 12, 7, 4)]
-    line = [word(.2 + .5 * i, k, .5, lean=True) for i, k in enumerate(keys)]
-    y = onebow.tell(name, [line], 5.0, np.random.default_rng(2), 1.0, 1.0)[:, 0]
-    loud = [10 * np.log10(np.mean(y[round((.25 + .5 * i) * SR): round((.6 + .5 * i) * SR)] ** 2)) for i in range(len(keys))]
-    assert np.std(loud) < 3, np.round(loud, 1)  # 6.6 before a player listened to themselves
+def test_a_line_is_made_of_runs_and_not_of_notes():
+    line, R = line_on(62), onebow.library("violin")[1]
+    rows = onebow.matched(line, np.random.default_rng(0), "violin")
+    assert len(onebow.runs(line, rows)) <= len(line) / 2
+    assert all(abs(w.key - R[j, 4]) < 6.6 for w, j in zip(line, rows))
+    again = onebow.matched(line, np.random.default_rng(0), "violin", used=rows)
+    assert not set(rows) & set(again)  # nobody plays a thing the same way twice
 
 
-def test_a_bow_made_to_last_does_not_sink_where_it_is_joined():
-    row = min(onebow.takes("viola"), key=lambda r: r["seconds"])
-    y = onebow.string("viola", row["file"])
-    long = onebow.longer(y, 6 * SR, 440 * 2 ** ((row["midi"] - 69) / 12))
-    loud = [10 * np.log10(np.mean(long[i: i + 2400] ** 2)) for i in range(SR // 2, 6 * SR - 4800, 2400)]
-    assert len(long) >= 6 * SR and np.median(loud) - min(loud) < 4
+def test_nothing_sounds_in_a_rest():
+    line = [word(.2, 69, .6, rest=1.2), word(2.0, 71, .6, rest=9.0)]
+    y = np.abs(onebow.tell("violin", [line], 3.5, np.random.default_rng(0))[:, 0])
+    assert y[round(1.5 * SR): round(1.85 * SR)].max() < .01 * y.max()
 
 
 def test_a_folk_hand_plays_the_open_string_under_marked_notes_and_brushes_a_cut():
-    line = [word(0, 74, .3, lean=True)._replace(word="+drone"), word(.3, 76, .3)._replace(word="+drone"), word(.6, 75, .3)]
-    under = onebow.drones("violin", onebow.strokes(line, True)[0], 0, np.random.default_rng(0))
+    rng = np.random.default_rng(0)
+    under = onebow.drones("violin", [word(0, 74, .3, lean=True, text="+drone"), word(.3, 76, .3, text="+drone"), word(.6, 75, .3)], 0, rng)
     assert [(w.key, round(w.long, 2)) for w in under] == [(69, .58)]
-    tritone = onebow.drones("violin", onebow.strokes([word(0, 75, .5)._replace(word="+drone")], True)[0], 0, np.random.default_rng(0))
-    assert [w.key for w in tritone] == [68]  # no open string agrees, so a finger does
-    cut, tune = onebow.graced([word(0, 71, .3)._replace(word="+cut")], np.random.default_rng(0), 0)
-    assert cut.key > tune.key and cut.long < .06 and cut.hard < tune.hard and tune.more
+    assert [w.key for w in onebow.drones("violin", [word(0, 75, .5, text="+drone")], 0, rng)] == [68]  # no open string agrees, so a finger does
+    assert onebow.cuts([word(0, 71, .3, text="+cut"), word(.3, 73, .3)], rng, 0) == {0: 2}
+
+
+@pytest.mark.parametrize("who", ["fiddle", "viola", "solo_cello"])
+def test_a_quick_part_and_its_marks_play(who):
+    from soundings.instruments import play
+    y = play(who, [(.2 + .14 * i, 62 + (0, 2, 4, 5)[i % 4], .12, .7, "cut drone" if i % 4 == 0 else "") for i in range(12)], 3)
+    assert np.isfinite(y).all() and .02 < np.abs(y).max() < 1
+
+
+def test_a_slide_is_heard_on_its_way():
+    from soundings.instruments import play
+    keys = {}
+    for how in ("", "slide"):
+        y = play("viola", [(.2, 61, .6, .6), (.8, 66, .8, .6, how)], 2.2, 1)[:, 0]
+        _, pitch = alive.traced(np.interp(np.arange(2.2 * alive.SR) / alive.SR, np.arange(len(y)) / SR, y).astype("f4"))
+        keys[how] = np.median(pitch[int(.85 * alive.SR / alive.HOP): int(.89 * alive.SR / alive.HOP)])
+    assert 61.3 < keys["slide"] < 65.3 < keys[""], keys
 
 
 def test_a_fiddle_comes_down_an_octave_where_it_would_tire_the_ear():
-    from dataclasses import replace
-    from types import SimpleNamespace
-
-    from soundings.instruments import sings
     keys = {}
     was = sings.KNOWN["fiddle"]
-    sings.KNOWN["fiddle"] = replace(was, call=lambda lines, seconds, seed, **_: keys.setdefault(len(keys), [w.key for w in lines[0]]) and onebow.np.ones((round(seconds * SR), 2), "f"))
+    sings.KNOWN["fiddle"] = replace(was, call=lambda lines, seconds, seed, **_: keys.setdefault(len(keys), [w.key for w in lines[0]]) and np.ones((round(seconds * SR), 2), "f"))
     try:
         tune = [("verse", [(0.0, 57, .5, "in", False), (.5, 66, .5, "RAIN", True)]), ("lift", [(2.0, 57, .5, "let", False), (2.5, 69, .5, "GO", True)]), ("end", [(4.0, 47, .5, "the", False), (4.5, 69, .5, "GATE", True)])]
         sings.lead(SimpleNamespace(N=8 * SR), tune, dict(verse=.5, lift=.8, end=.4), "fiddle")

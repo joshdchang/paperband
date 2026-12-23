@@ -227,6 +227,9 @@ song's `found/`, and add good ones to `banks` with a line in its README.
 Treat downloads as untrusted: read them as audio only, never run anything that
 came with them.
 
+- **The bowed strings were built again on 23 Dec 2026**, after Josh said the fiddle was "robotic and pulsey in the details", which three listeners' scores of 8 had missed; most of what follows about single bows is history. `instruments/onebow.py` now bends runs of two to eight notes that one player really bowed (`banks/phrases`),
+  and `one_arm` evens their loudness and colour. Learnt: concert swells in real phrases pulse as badly as ours did, so evening matters as much as the source; set the colour before the level, or the level moves again; keep some of what is over 3.5 kHz, or a dark string is "hollow"; never split dark from bright below a note's own first overtones;
+  hand over from one run to the next in a fiftieth of a second; find the next note in a take by loudness, since a list of notes has no chords in it, or it leaks in as a chirp. Low it passes for a person beside a real one, high it does not yet.
 - **A bowed string that has the tune** (`sung_by("cello"| "solo_cello" | "fiddle" | "viola", ..)`, `instruments/onebow.py`; heard by three blind listeners, 23 Dec 2026). The cello in `bows` is a whole section folded to one channel: one listener
   called it "low bowed strings, probably a cello section", "film score". It stays for songs made with it, underneath a voice; it no longer has a tune. In its place one dry cello, one player. What each round was about:
   - **The sound of one good cello was not enough**: the first try lost to the section (5.5 / 4 / 5 for telling, a person and beauty, to 6 / 4 / 7): "reedy", "almost electrical sustain".

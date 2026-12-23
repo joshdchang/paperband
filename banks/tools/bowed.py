@@ -1,28 +1,21 @@
-"""Single long bows, cut, tuned and listed, and the box they were played on worked out from them.
+"""The box a bowed instrument is, worked out from recordings of it.
 
-    python -m banks.tools.bowed cello FOLDER     Samples/sus of github.com/sfzinstruments/karoryfer-bigcat.cello (CC0): banks/onebow/cello
-    python -m banks.tools.bowed violin FOLDER    Iowa's Violin.arco.*.aiff ("may be downloaded and used for any projects, without restrictions"): banks/onebow/violin
-    python -m banks.tools.bowed viola FOLDER
+    python -m banks.tools.bowed viola FOLDER     Iowa's Viola.arco.*.aiff ("may be downloaded and used for any projects, without restrictions"): single long bows, a scale to a file
 
-The box: a string under a bow gives overtones that fall 6 dB an octave, whatever note it plays; what every note has in common at one frequency is the wood and the air in it. All notes are solved together
-(each with a level and a slope of its own), 24 points an octave. On the cello 3 dB is left over. It goes to soundings/instruments/boxes.npz."""
-import json
+A string under a bow gives overtones that fall 6 dB an octave, whatever note it plays; what every note has in common at one frequency is the wood and the air in it. All notes are solved together
+(each with a level and a slope of its own), 24 points an octave. It goes to soundings/instruments/boxes.npz. The cello's and the violin's own are worked out from the phrases they play (phrases.py)."""
 import re
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import soxr
-from scipy.signal import fftconvolve
 from scipy.sparse import coo_matrix, vstack
 from scipy.sparse.linalg import lsqr
 
-from soundings import BANKS, ROOT, SR
+from soundings import ROOT
 
 STEPS = {"C": 0, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "Gb": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11}
-LAYER = dict(p=0, mp=1, mf=2, f=3, pp=0, ff=3)
 BOXES = ROOT / "soundings/instruments/boxes.npz"
 
 
@@ -73,17 +66,10 @@ def solve(rows, step=24, lo=50, hi=12000, smooth=3.0):
     return grid, box - box.max(), float(np.sqrt(np.mean((A @ x - np.array(b)) ** 2)))
 
 
-def cello(folder):
-    for p in sorted(Path(folder).glob("*.wav")):
-        note, octave, how, way = re.match(r"([A-Z]b?)(\d)_(\w+)_(\w)", p.stem).groups()  # d and g: dol and gora, down and up
-        x, sr = sf.read(p, always_2d=True)
-        yield x.mean(1), sr, (int(octave) + 2) * 12 + STEPS[note], LAYER[how], way == "d", ""
-
-
 def iowa(folder, name):
     for p in sorted(Path(folder).glob(f"{name}.arco.*.aiff")):
         bits = p.stem.split(".")
-        how, on = next(b for b in bits if b in LAYER), next(b for b in bits if b.startswith("sul"))[3:]
+        on = next(b for b in bits if b.startswith("sul"))[3:]
         note, octave = re.match(r"([A-G]b?)(\d)", bits[-1]).groups()
         first, stop = (int(octave) + 1) * 12 + STEPS[note], {"C": 48, "G": 55, "D": 62, "A": 69, "E": 76}[on] + 12
         x, sr = sf.read(p, always_2d=True)
@@ -95,52 +81,21 @@ def iowa(folder, name):
             if z - a < 80:
                 continue
             if first + k <= stop:
-                yield x[max(0, a * hop - hop): z * hop], sr, first + k, LAYER[how], bool(k % 2), on
+                yield x[max(0, a * hop - hop): z * hop], sr, first + k
             k += 1
 
 
-def scratch(name):
-    """Into index.json, for every bow as it is heard: what lies between its overtones, dB under the whole, in its first .15 s and once it is going."""
-    from soundings.instruments import onebow
-    path, size = BANKS / "onebow" / name / "index.json", 1 << 17
-    f, rows = np.fft.rfftfreq(size, 1 / SR), json.loads(path.read_text())
-
-    def one(r):
-        x, f0, got = onebow.string(name, r["file"])[: 2 * SR], 440 * 2 ** ((r["midi"] - 69) / 12), []
-        x = fftconvolve(x, onebow.box(name))[: len(x)]
-        for a, z, near in ((0, .15, 18), (.6, 1.6, 3)):
-            s = x[int(a * SR): int(z * SR)]
-            P = np.abs(np.fft.rfft(s * np.hanning(len(s)), size)) ** 2
-            between = (np.abs(f - np.round(f / f0) * f0) > np.maximum(near, f * .012)) & (f > f0 * 1.4) & (f < 8000)
-            got.append(round(float(10 * np.log10(P[between].sum() / P[(f > 60) & (f < 8000)].sum() + 1e-9)), 1))
-        return r | dict(scratch=got)
-    with ThreadPoolExecutor(3) as ex:
-        rows = list(ex.map(one, rows))
-    path.write_text(json.dumps(rows))
-
-
 def main(name, folder):
-    out, rows, found = BANKS / "onebow" / name, [], list(cello(folder) if name == "cello" else iowa(folder, name.title()))
-    out.mkdir(parents=True, exist_ok=True)
-
-    def one(q):
-        turn, (x, sr, midi, layer, down, on) = q
+    rows = []
+    for x, sr, midi in iowa(folder, name.title()):
         f0 = pitch(x, sr, midi)
-        true = 69 + 12 * np.log2(f0 / 440)
-        file = f"{turn:03d}_{on}{round(true)}_{layer}{'d' if down else 'u'}.flac"  # numbered: two of the scales may share a note
-        sf.write(out / file, soxr.resample(x, sr, SR), SR, subtype="PCM_24")
-        return dict(file=file, midi=round(float(true), 3), key=round(true), layer=layer, down=down, on=on, seconds=round(len(x) / sr, 2)), (f0, *partials(x, sr, f0))
-    with ThreadPoolExecutor(4) as ex:
-        rows = list(ex.map(one, enumerate(found)))
-    good = [r for r in rows if r[0]["seconds"] > 1]
-    print(name, len(good), "bows; left out", [(r[0]["file"], r[0]["midi"]) for r in rows if r not in good][:12])
-    (out / "index.json").write_text(json.dumps([r[0] for r in good]))
-    hz, box, left = solve([r[1] for r in good])
+        if len(x) > sr:
+            rows.append((f0, *partials(x, sr, f0)))
+    hz, box, left = solve(rows)
     was = dict(np.load(BOXES)) if BOXES.exists() else {}
     np.savez(BOXES, **{**was, "hz": hz.astype("f4"), name: box.astype("f4")})
-    scratch(name)
-    print("left over", round(left, 2), "dB. The box:", " ".join(f"{hz[i]:.0f}:{box[i]:.0f}" for i in range(0, len(hz), 5)))
+    print(len(rows), "bows; left over", round(left, 2), "dB. The box:", " ".join(f"{hz[i]:.0f}:{box[i]:.0f}" for i in range(0, len(hz), 5)))
 
 
 if __name__ == "__main__":
-    scratch(sys.argv[2]) if sys.argv[1] == "scratch" else main(*sys.argv[1:])
+    main(*sys.argv[1:])
