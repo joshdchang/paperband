@@ -134,6 +134,9 @@ Where it differs from Josh, so far:
 - It never said Gold in the Throat had no feeling in it. Ask yourself that before
   sending anything to be heard; the loop won't.
 - In one listen it ranked Leave It On over Honey. He prefers Honey.
+- For anything that sings, it is no guide to him. It gave 8 for a person to a fiddle he called "robotic and pulsey", and 8 and 8.5 to a blend he called
+  "terrible… a whiny voice cracking up"; and it called "lounge" and "a cello" the whispered saxophone he likes most. Use it there for one question: which
+  of these two is the machine, and at what second did you know (`soundings machine`)? Then let him hear it.
 - It leans quieter, safer and more tasteful. He asked for creative risks.
 - It praised the slow, bare opening of the first One, Two, Three, Nobody. He said
   "this starts too dark and slow for too long i got bored". It had also said its

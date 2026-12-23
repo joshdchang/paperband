@@ -44,7 +44,9 @@ Things he has said about the whole effort:
 | just noise, too busy, slapped together | Too many parts with equal weight; stops that break the groove; ideas that don't come from the same place |
 | scattered, "not inspired" | Parts that don't share a pulse or a reason. In an opening: several good ideas in turn, when he wants one that is run with |
 | "it just sort of dies", "nothing, weird gaps" | A promise with no payoff. Single events with nothing carrying on between them. It isn't the beat, and louder won't fix it |
-| robotic | Even timing and strength, one recorded hit repeated, a lead guitar too clean |
+| robotic, pulsey | Even timing and strength, one recorded hit repeated, a lead guitar too clean. In a bowed line: every note swelling and sinking by itself, neighbours nearly 5 dB apart. In a picked one: a grid with small random errors, no sound between the notes |
+| whiny, "a voice cracking up" | An instrument given a singer's bends, sags and breaks, and made brighter. It was within what real singers do |
+| "loses the fullness, the atmospheric feeling" | The sides emptied, the tails shortened and the strange sound at the start turned down, all to match a record on paper |
 | scratchy, "like a brush" | Brushes, breath noise, hiss, pick noise too close. Under a full song: held chords through a driven amplifier, a picked bass that growls on every note, bow grain |
 | cluttered, "poor production" | Not the number of players. Parts that come in on bar lines instead of on her words; hits with no room round them; a singer with no top, so guitars fill it and she is turned up until the bottom is mud |
 | static | Steady crickets, tape or radio noise. A short quiet amount was fine once |

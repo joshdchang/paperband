@@ -249,6 +249,8 @@ really refined great way such that it does not sound too orchestral and i can su
   another `seed` is another take, and takes differ by up to two points out of ten, so make several and keep one. It beat the plain cello and its own
   older self, blind;
   any instrument's name works too, and `{"v1": "piano_felt", "c1": "told"}` hands the tune over. Cast them as you would a singer.
+- **It carries words by timing, weight, breath and touch, and never by imitating a voice.** Bends, sags and cracks measured from real singers and
+  given to a bow were "a whiny voice cracking up". What he has liked is steady, warm and dark: the whispered saxophone, the hum in Static, the first blend.
 - **Not orchestral:** one player, close, in a small room; little vibrato and late; notes let go like words; no hall, no swell on every
   long note, no tune in octaves. A cello with a chorus to itself was "a dramatic score".
 - **It lifts out:** whoever carries the tune is on the `voice` bus and nobody else in the band plays her line, so `mix final` leaves a band
@@ -258,6 +260,12 @@ really refined great way such that it does not sound too orchestral and i can su
   render is his teacher on the singing page (`soundings loops`). Never in the song he is given: "Most of the voices are super creepy."
 - Older songs have the soft hum, `sung_by("hum", ...)`, in that place. Letting an instrument join as she lets go of a line was
   rated highest of anything tried then; it still works when one instrument lets go and another answers.
+
+**A person is not a grid with a tremor.** Small random unevenness is heard as a machine that shakes. What makes a hand a hand is that each note
+depends on the last: borrow whole phrases of movement from real players, never single notes, and let one arm or one breath run through the line.
+
+**Fullness is space, not layers.** What fills a record is at the sides and between the notes: doubles, a long wide echo, tails that run into each other.
+Look there (`soundings space`) before adding a player.
 
 **The song comes before the simulation.** "The goal is maximal song quality at the end of the day, and that can often
 be through high quality human simulations but we can also do our own thing." A person's unevenness is only worth having when it
@@ -283,6 +291,10 @@ can't be judged, and even a hook he already loved scored 2 of 5 that way.
 Have the opening heard blind first ([listening.md](references/listening.md)).
 It costs a few minutes and catches what measuring never does, like a sound that
 isn't what you think it is or a voice that comes in far too close.
+
+**Before you believe a score or a number, ask what it said about things he has judged.** Three times on 23 Dec 2026 a sound that listeners had given 8
+or more was one he disliked at once. A measure earns its place the same way: run it over what he has loved and what he has hated, and if it doesn't tell
+them apart, it doesn't count, however sensible it sounds. The same before calling a lesson general: try it on other songs and other singers.
 
 ## 8. Mix by sections, against the singer
 
@@ -363,9 +375,20 @@ would replay? Would he call it pleasant? If the answer is weak, go back to step
 4. Overcorrection is the usual failure. "Too melodramatic" was answered by
    taking things away and came back as "empty". Change what caused the
    complaint, and protect what he liked: keep it identical, not similar.
-5. `soundings keep "what changed"` before every version he will hear.
+5. **Take small steps from the version he liked, and make that the one to beat.** Not the last one, and not the record it was learned from: a
+   change that brought us nearer a record on paper lost "the fullness, the atmospheric feeling". "A tiny bit (don't overdo it)" means it. Three
+   wishes turned up together to where they could be measured made a caricature. One at a time, and stop when what he liked begins to go.
+6. A few words from him about one short sound teach more than a round of listeners. When a new kind of sound is ready, let him hear 30 to 50
+   seconds of it before a song is built on it. One thing, never a choice.
+7. `soundings keep "what changed"` before every version he will hear.
 
-## 12. Leave the skill better
+## 12. Practise on a record he loves
+
+Between songs, or when something sounds thin and nobody can say why, remake a record with only our own players, never its sound. It names what is
+missing in an hour: a picking hand, a room round the singer, a low string. Measure it to understand it; judge the remake by the feeling he names. Keep it
+private, and take home what holds on other songs too.
+
+## 13. Leave the skill better
 
 After each reaction, add it to [references/verdicts.md](references/verdicts.md):
 the song, his words, the cause, and whether the lesson is general or only about

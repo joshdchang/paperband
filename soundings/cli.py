@@ -51,6 +51,8 @@ measure
   tune | rub | look | last       pitch and timing; clashes; a picture; the exact files
   records [SECTION ...]          how it is produced beside four records he sent, octave by octave, and who each gap comes from
   journey A.mp3 B.mp3            how songs travel, side by side
+  alive LINE.wav [ANOTHER.wav]   one player alone, beside the figures of lines he has liked and disliked: is it steady, warm, one breath?
+  space OURS.wav [RECORD.mp3]    how full the sides of a whole mix are, and when a record is fuller than ours
   mask SECTION                   who is in front of the singer
   blame SECTION [a+b only:c+d]   which sound makes a section come across the way it does
   ears | name FILE "a" "b"       what a listening model would call each section, or one sound
@@ -337,7 +339,7 @@ def songs(args):
 
 
 ALONE = dict(new=new, setup=setup, songs=songs)
-MACHINE = dict(album="soundings.page.album", same="soundings.check.same", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
+MACHINE = dict(album="soundings.page.album", same="soundings.check.same", alive="soundings.check.alive", space="soundings.check.space", instruments="soundings.instruments.hear", guitars="soundings.instruments.guitar.bench", loops="soundings.loops", take="soundings.voice.take", sung="soundings.person.himself", gestures="soundings.voice.gesture", taste="soundings.taste", banks="soundings.banks", serve="soundings.page.serve", film="soundings.video", journey="soundings.check.journey")
 SONGS = {"render": render, "mix": mix, "round": round_, "split": split, "page": page, "shots": shots, "press": press, "try": attempt, "keep": keep, "deliver": deliver}
 CHECKS = "score tune rub look last mask records reference singer sheet pitches pace".split()
 LISTEN = "blind ends audition players flaws machine point".split()
