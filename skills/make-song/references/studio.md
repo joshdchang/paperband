@@ -297,6 +297,17 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
 - **Edge comes from the valve and an open filter, not from noise or width.** Darker was "a keyboard", brighter still "a film theme". Keep the tune in the middle and the room wide.
 - **Brightness doesn't rescue a piano.** 3 dB more over 1.5 kHz changed nothing a listener could hear; struck harder as well, it was "played out", "a demonstration of the tune".
 
+### Blown instruments that carry the tune
+
+The same tune, seven blind listens on 23 Dec 2026. `sung_by("flute", s, TUNE)`; `instruments.play("flute", notes, seconds)` for notes without words. The sound is `instruments/tube.py`, the player `instruments/blown.py`.
+
+- **Don't join recorded notes; blow one.** Every join of two recordings is a restart, and that is what says "keyboard". Each note is taken apart once into how its overtones and its air moved (`banks/tools/blown.py`);
+  one breath is then built along the whole line. A slur has no beginning in it at all: the pitch goes over in 8 to 28 ms and the breath dips 1 to 7 dB. A soft tongue dips 8 to 20 dB, a hard one 15 to 33 (measured on real players' phrases).
+- **Loud is brighter, not only louder**, overtone by overtone, from the same note played soft, plain and loud. What is left over once the overtones are taken out is 29 to 40 dB down: breath is a little, close to the note, never a hiss over the top.
+- **A low flute is the best singer of them**: alto flute mostly, some of the bass one's body, 9 / 7 / 9 in the band. Rounder won over airier: with more air and less body it was "hollow and windy".
+- **Easing off above, leaning in below.** Played evenly, high notes are whistles and low ones vanish. He blows softer above the middle of the tune's range and harder under it.
+- **Four ways to leave a line, and never the same one twice running.** The same puff of air after each line was the first thing every listener named. Vibrato is a tenth of a semitone at most, late, and not on every long note.
+
 ## 3. Speed
 
 The machine is shared and usually busy.

@@ -11,6 +11,7 @@ One tune with words, sung by each instrument in turn over the same small band, a
 | **Synth** (`synth`, a tune and its octave through one valve and one loudspeaker) | not asked | Just before its last changes 8 / 6 / 8 from one listener; the version after that beat "The blended singer 2" from the chorus on, 7.5 / 6 / 8 to 6 / 5 / 6. The last one, where no two held notes have one shape, was put over it both times by a stricter listener, 7.5 / 4.5 / 7.5 to 6.5 / 4 / 7 | "I hear very little physical contact with the instrument itself"; "a slight lounge quality"; the last held note |
 | **Wurlitzer** (`wurlitzer`, at the pitch on the page) | 3 for a person playing, before its reeds were measured again | 7 / 6 / 7.5; the reeds that swing and die like a real one's could not be told from the ones before in a band | Taken for a clean electric guitar; long notes "electrically fixed in place" |
 | **Piano 2**: the tune nearer the middle, a little more top, softer hammers, notes more joined | not asked | A listener could not tell it from the first: 7 / 6 / 7.5 for both | The fronts of the loud notes are too alike |
+| **Flute** (`flute`, a low wooden one, an octave over the page) | 8.5 telling, 8 a person, 8.5 beauty; first of four | 9 / 7 / 9; first of four, before the trumpet, the clarinet and its own earlier version | The band should do the growing in the chorus: its highest notes come a little forward and thin; long notes are too well controlled |
 
 ## What he said
 

@@ -300,7 +300,7 @@ def blow(kind, notes, seconds, seed=17, people=1, wide=.5):
     return out / np.sqrt(people)
 
 
-for kind, called, low, high in (("trumpet", "trumpet", 53, 86), ("trombone", "trombone", 34, 67), ("horn", "french_horn", 33, 79), ("tuba", "tuba", 27, 64)):
+for kind, called, low, high in (("trumpet", "march_trumpet", 53, 86), ("trombone", "trombone", 34, 67), ("horn", "french_horn", 33, 79), ("tuba", "tuba", 27, 64)):
     instrument(called, low, high)(partial(blow, kind))
 
 
