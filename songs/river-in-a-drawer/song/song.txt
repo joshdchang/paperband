@@ -62,7 +62,7 @@ bend     ................|................|................|......2.........
 door     8.....6...7.....|9.....6...7.....|9...8...........|9...............
 spoon    ..5...5...5...5.|..5...5...5...5.|................|................
 
-# Her sister's button. The floor is taken away; there are low voices, and then a heart, and it doubles, and doubles again. Then the next line comes in one bar and not in two.
+# Her sister's button. The floor is taken away and only answers her, high up and sliding, at the end of each line; there are low voices, and then a heart, and it doubles, and doubles again. Then the next line comes in one bar and not in two.
 == v2 1-4
 choir    2---------------|6,--------------|4,--------------|6,----------....
 choir:   OO OO OO OO
@@ -70,6 +70,8 @@ chords   Dm|Am|F|Am
 sing     2--12-4-3--12-3-|5---4---3-----2-|4--34-6-5---4-5-|6---5-3-1-----..
 words    SIS ter had a BUT ton / off a DROWNED man's COAT / she KEPT it in her CHEEK and it WENT DOWN her THROAT
 hands    ................|................|................|............RLB.
+bass     ............2'-.|............1'-.|............4'-.|............6---
+bend     ..............6.|..............5.|..............1'|..............2.
 door     ................|................|3.......3.......|3...3...3.3.3.3.
 teeth    ................|............6.4.|................|............6.45
 == v2 5-7
@@ -104,7 +106,7 @@ chords   Dm|Dm|Bb|Am
 sing     6-5-3-2-4---3---|2-2-3-5-1'--7b--|4-6---4-1'--....|7b6-5-3-------..
 words    SAY it with your HANDS SHUT_ / SAY it with your MOUTH FULL_ / my HAND / your HAND NOTH ing be TWEEN
 hands    ....K.......K...|....K.......K.K.|....K.......K...|....K...........
-bass     2---------------|................|7b,-------------|6,--------------
+bass     2-------..6-2'-.|2-------..6-4---|7b,-----....4'--|6,------....3'2'
 bend     ................|................|................|................
 door     5...............|................|................|................
 == who 5-7

@@ -31,7 +31,7 @@ def hands():
     rng, last = np.random.default_rng(21), s.at(s.S("c4"))
     events = [(t + (abs(rng.normal(0, 1)) * -.022 * min(1, (t - last) / 9) if last < t < s.at(s.S("miss")) - .3 and w in "OA" else 0), w, v) for t, w, v in events]  # near the end one of them begins to run ahead
     got = game.play(events, s.N / SR, seed=3, tune=TUNE, wet=.45)
-    soft = lambda y: (.42 * np.tanh(fx(y, shelf(3400, -8)) / .42)).astype("f")  # the hardest ones made a listener flinch
+    soft = lambda y: (.3 * np.tanh(fx(y, shelf(3400, -8)) / .3)).astype("f")  # the hardest ones made a listener flinch
     return dict(clap=soft(got["meet"]), own=soft(got["own"]), body=got["body"])
 
 

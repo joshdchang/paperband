@@ -8,9 +8,10 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 
 import numpy as np
+from scipy.signal import istft, stft
 
 from soundings import BUILD, SR, ledger
-from soundings.sound import band, fx, put, shelf, silence
+from soundings.sound import fx, put, shelf, silence
 from soundings.voice import close, hum, people, singer
 from soundings.voice.gesture import Gestures
 from soundings.voice.manner import mean
@@ -18,7 +19,7 @@ from soundings.voice.throat import RATE, blur, ramp
 from .score import SCORE as s, SHEET as page, TUNE
 
 # section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(v1=(.5, .94, 1.4, .18, .006), c1=(.6, .95, 1.3, .18, .003), v2=(.48, .93, 1.6, .18, .005), c2=(.42, .92, 1.7, .2, .016), who=(.42, .9, 1.9, .16, .01), v3=(.6, .95, 1.4, .2, 0), c3=(.65, .97, 1.2, .22, 0), c4=(.85, 1.0, .9, .26, -.004), miss=(.36, .88, 2.1, .15, .015))
+HOW = dict(v1=(.5, .94, 1.4, .04, .006), c1=(.6, .95, 1.3, .04, .003), v2=(.48, .93, 1.6, .04, .005), c2=(.42, .92, 1.7, .04, .016), who=(.42, .9, 1.9, .04, .01), v3=(.6, .95, 1.4, .04, 0), c3=(.65, .97, 1.2, .04, 0), c4=(.85, 1.0, .9, .04, -.004), miss=(.36, .88, 2.1, .04, .015))
 # how each line comes in and is let go (soundings/voice/manner.py)
 WAYS = dict(v1=["clean cut", "lean fade", "push cut", "sigh fall"], c1=["push cut", "lean fade", "clean cut", "sigh fall", "clean cut", "sigh fade", "clean cut", "push fall"],
             v2=["clean cut", "clean fall", "lean fade", "push cut", "sigh fade", "clean cut"], c2=["clean cut", "sigh swell", "clean cut", "lean fade", "push cut", "clean cut", "sigh fall"],
@@ -38,10 +39,10 @@ class Alone:
 
 
 TIE = lambda w: w.strip("*^!<_\\/=") == "~"
-AIR = dict(lead=.17, other=.12)  # how much of the breath is heard through the note
+AIR = dict(lead=.24, other=.2)  # how much of the breath is heard through the note
 
 
-def clean(b, rows, begin):
+def clean(b, rows, begin, seed):
     """Nothing comes up from below into a word, and her lips don't close between two of them: that is the "mw" a listener heard on every note."""
     t = np.arange(len(b.pitch)) / RATE + begin
     pitch, force = b.pitch.copy(), b.force.copy()
@@ -52,7 +53,11 @@ def clean(b, rows, begin):
                 pitch = np.where((u > (-.02 if j else -.12)) & (u < .12) & (pitch < p - .25), p - .25, pitch)
             if not j:
                 force = force * np.where((u > -.2) & (u < 0), ramp((u + .045) / .035), 1)
-    return replace(b, pitch=blur(pitch, .005), force=force, lips=b.lips * .3)
+    # nobody holds a note still: the cords are uneven from one opening to the next, and the breath under them comes and goes
+    rng, n = np.random.default_rng(seed), len(t)
+    ease = lambda w: (lambda z: z / z.std())(blur(rng.normal(size=n), w))
+    pitch = blur(pitch, .005) + .09 * ease(.008) + .06 * ease(.03) + .05 * ease(.2)
+    return replace(b, pitch=pitch, force=np.clip(force * (1 + .11 * ease(.008) + .1 * ease(.05) + .14 * ease(.22)), 0, 1.25), lips=b.lips * .3)
 
 
 def colour(b, rows, begin, seed):
@@ -65,19 +70,42 @@ def colour(b, rows, begin, seed):
             if TIE(w):
                 continue
             here, u = (t > a - .05) & (t < (r[j + 1][0] if j + 1 < len(r) else a + d + .2)), np.clip((t - a) / max(d, .1), 0, 1)
-            bright[here] = -.035 * max(0, p - 61) + .28 * rng.normal() + (.22 if k else -.2) - .35 * u[here] * (d > .4)
+            bright[here] = -.035 * max(0, p - 61) + .34 * rng.normal() + (.25 if k else -.22) - .55 * u[here] * (d > .4)
             wide[here] = .1 * rng.normal() + (.05 if k else -.08)
             air[here] = .35 + .5 * rng.random() + (-.2 if k else .25) + .6 * u[here] ** 2 * (j + 1 == len(r)) * spent
     return blur(bright, .03), blur(wide, .03), np.clip(blur(air, .03), .1, 1.6)
 
 
-def breathy(b, air, n, seed):
-    """Turbulence in the throat while it sounds: a puff every time the cords open. Air between the lines was heard as "sh"; air inside the note is what close singing is."""
+def whisper(b, air, n, seed):
+    """She whispers the same vowels in the same moment, and it is laid under the tone: breath shaped by her own mouth, in puffs, a little louder each time the cords open."""
+    z = np.random.default_rng(seed).standard_normal(n)
+    f, t, Z = stft(z, SR, nperseg=960, noverlap=720)
+    at, hill = lambda x: np.interp(t, np.arange(len(x)) / RATE, x), lambda c, w: 1 / (1 + ((f[:, None] - c[None]) / w) ** 2)
+    one, two, three = (at(b.shape[:, i]) for i in range(3))
+    top = np.clip((f[:, None] - 4500) / 2500, 0, 1) * np.clip((13000 - f[:, None]) / 4000, 0, 1)
+    g = .55 * hill(one * 1.12, 160) + 1.5 * hill(two * 1.05, 170) + 1.25 * hill(three, 260) + .8 * hill(np.full(len(t), 3700.), 500) + .42 * top
+    g = g * (1 - .65 * at(np.clip(b.lips, 0, 1))) * np.clip((f[:, None] - 250) / 300, 0, 1)
+    y = istft(Z * g, SR, nperseg=960, noverlap=720)[1][:n]
+    y = np.pad(y, (0, n - len(y)))
     up = lambda x: np.interp(np.arange(n) / SR, np.arange(len(x)) / RATE, x)
     turn = 2 * np.pi * np.cumsum(440 * 2 ** ((up(b.pitch) - 69) / 12)) / SR
-    z = np.random.default_rng(seed).standard_normal((n, 1)).astype("f")
-    y = (band(z, 1300, 2600) + 1.1 * band(z, 2600, 5200) + band(z, 5200, 11000))[:, 0]
-    return (y / y.std() * (.35 + .65 * (.5 + .5 * np.cos(turn)) ** 1.5) * up(np.clip(b.force, 0, 1) ** .7 * air)).astype("f")[:, None]
+    return (y / y.std() * (.775 + .225 * np.cos(turn)) * up(np.clip(b.force, 0, 1) ** .6 * air)).astype("f")[:, None]
+
+
+def unbuzzed(y, b, rows, begin, seed):
+    """The edge of the tone comes after the note and leaves before it, sooner or later from line to line, and low notes have less of it: a low bright edge that starts at once is a kazoo's "vzz"."""
+    rng, t = np.random.default_rng(seed + 9), np.arange(len(b.pitch)) / RATE + begin
+    down = -.9 * np.clip(61 - b.pitch, 0, 8)
+    for r in rows:
+        first, end, slow, soft = r[0][0], r[-1][0] + r[-1][2], rng.uniform(.05, .22), rng.uniform(6, 16)
+        here = (t > first - .3) & (t < end + .3)
+        down = np.where(here, down - soft * np.exp(-np.maximum(t - first + .02, 0) / slow) - 14 * np.clip((t - end + rng.uniform(.12, .3)) / .25, 0, 1), down)
+        for a, p, d, w, k in r[1:]:
+            if not TIE(w):
+                down = down - rng.uniform(1, 9) * np.exp(-np.maximum(t - a, 0) / rng.uniform(.02, .07)) * (t > a - .03) * (t < a + .4)
+    g = np.interp(np.arange(len(y)) / SR, np.arange(len(b.pitch)) / RATE, 10 ** (blur(down, .012) / 20)).astype("f")[:, None]
+    soft = fx(y.astype("f"), shelf(850, -24))
+    return soft + (y - soft) * g
 
 
 def she(who, name, rows, long):
@@ -87,7 +115,7 @@ def she(who, name, rows, long):
     a, z = close.span(rows)
     a = max(0, a)
     b, _ = mean(Gestures().perform(rows, a, z - a, q["play"], late, mouth=1.1, clean=1.0, vary=.55, reach=.032), rows, a, WAYS[name] if who == "lead" else ["clean cut", "push fade"])
-    b = clean(b, rows, a)
+    b = clean(b, rows, a, q["play"] + sum(map(ord, name)))
     more, open_, air = colour(b, rows, a, q["play"] + sum(map(ord, name)))
     y = singer.sing(b, q["seed"], size=q["size"], bright=np.clip(bright + more, .05, 1.1), open_=np.clip(wide + open_, .6, 1.05), dark=q["dark"], fat=.3, air=.6)
     if who == "lead":
@@ -100,7 +128,8 @@ def she(who, name, rows, long):
     y, h = y[:n], h[:n]
     y = np.stack([y, y], 1) / y.std() * (1 - .7 * lips) + low * (1 - .25 * lips) * h / h.std()
     y = fx(y.astype("f"), shelf(2300, -6))  # up there a throat is mostly air; what is tone sounds like a kazoo
-    y = (y / y.std() + AIR[who] * breathy(b, air, n, q["seed"])).astype("f")
+    y = unbuzzed(y, b, rows, a, q["seed"])
+    y = (y / y.std() + AIR[who] * whisper(b, air, n, q["seed"])).astype("f")
     out = silence(round(long * SR))
     put(out, close.even(y, -22), a, 0, q["pan"])
     return out
@@ -111,7 +140,7 @@ def sing(job):
     a = max(0, rows[0][0][0] - 1.0)
     long = rows[-1][-1][0] + rows[-1][-1][2] + 1.5 - a
     here = [[(t - a, p, d, w, k) for t, p, d, w, k in r] for r in rows]
-    how = (*map(inspect.getsource, (she, clean, colour, breathy)), AIR.get(who), THROAT[who], HOW[name], WAYS[name], SISTER) if who in THROAT else (LOW if who == "choir" else close.CROWD)
+    how = (*map(inspect.getsource, (she, clean, colour, whisper, unbuzzed)), AIR.get(who), THROAT[who], HOW[name], WAYS[name], SISTER) if who in THROAT else (LOW if who == "choir" else close.CROWD)
     key = hashlib.sha1(repr((who, name, here, how)).encode()).hexdigest()[:16]
     kept = BUILD / "cache" / f"{who}-{name}-{key}.npy"
     if not kept.exists():
