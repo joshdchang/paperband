@@ -337,7 +337,7 @@ One tune with words, over the same band (`songs/the-same-tune`), some ten blind 
 
 Blind listens on 23 Dec 2026, in `songs/the-same-tune` with nothing else changed.
 
-- **The box moved all four listeners more than the kit** (8 to 6.5), and three of the four would rather stay in it (8 to 8.5, to 6.5 to 7; the other had the kit first, 8.5 to 8). It carries a chorus. The frame drum sounds most like somebody's hands (8.5) and pulls the ear towards itself: a verse, a bare song.
+- **The box moved all five listeners more than the kit** (7.5 to 8.5, to 5 to 7.5), and four of the five would rather stay in it (8 to 8.5, to 6.5 to 7; the other had the kit first, 8.5 to 8). It carries a chorus. The frame drum sounds most like somebody's hands (8.5) and pulls the ear towards itself: a verse, a bare song.
 - **Fewer small strokes, not more**, and no tambourine as a habit: with both, "scattered", "a metal kang". The hands lead on the off-beat eighths; one or two sixteenths belong to a song's figure and stay in the same place for eight bars.
 - **A recording for the hand, arithmetic for the skin.** What is under 150 Hz is made, so it can bend, be leaned on and have the weight of a kick (60 to 200 Hz stood 1.2 dB higher than with the kit); the knock, the flesh and the wood are real.
 - **A slap is dark unless it is meant.** Equally strong and bright on every backbeat it was "hard and papery". The first of a bar's two is a third weaker, every fourth bar holds back, and the palm's brightness goes with how hard it lands.
