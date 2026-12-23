@@ -17,7 +17,7 @@ from ..sound import band, bell, db, fx, put, room, shelf
 # metres, how wide (1 is as recorded), its echoes [(seconds, dB, side)], tail (seconds, size, dark Hz, dB), door: Hz it lets through
 PLACES = dict(
     valley=dict(m=1500, wide=.12, echo=[(1.31, -7, -.8), (2.18, -14, .7)], tail=(3.4, 1.6, 1500, -5)),
-    hill=dict(m=600, wide=.25, echo=[(1.16, -8, -.8), (1.9, -15, .6)], tail=(2.8, 1.5, 2600, -8)),
+    hill=dict(m=380, wide=.3, echo=[(.23, -9, .75), (1.16, -10, -.8), (1.9, -17, .6)], tail=(2.4, 1.4, 3000, -11)),
     lane=dict(m=260, wide=.42, echo=[(.31, -11, -.7), (.52, -16, .8)], tail=(1.6, 1.2, 3600, -10)),
     street=dict(m=70, wide=.7, echo=[(.115, -10, -.9), (.19, -14, .9)], tail=(1.1, 1.0, 5200, -12)),
     garden=dict(m=15, wide=.9, echo=[(.062, -12, .8)], tail=(.7, .8, 6500, -15), door=2600),

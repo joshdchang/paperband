@@ -7,7 +7,7 @@ from soundings.players import marching as m
 from soundings.players.field import found
 from soundings.players.foley import cut
 from soundings.sound import band, bell, comp, fx, keys, put, room, silence, trim
-from soundings.voice import close, whisper as w
+from soundings.voice import hum as hums, singer, whisper as w
 from .score import SCORE as s, SHEET as page
 
 CAPO = 1  # only for the hook contest: nobody plays a guitar in this song
@@ -109,11 +109,32 @@ def whispers():
     return out
 
 
+def several(rows, who, wide=.9, clear=.7, edge=.12):
+    """Rows sung by several people who go straight to their notes. who: [(seed, pan, seconds late, how big, semitones)]."""
+    out = silence(s.N)
+    for cluster in runs(rows):
+        a, z = max(0, cluster[0][0][0] - .4), cluster[-1][-1][0] + 1.4
+        for seed, pan, late, size, down in who:
+            part = [[(t, p + down, d * .9, w, k) for t, p, d, w, k in r] for r in cluster]
+            y = hums.sing(singer.performance(part, a, z - a, seed, late, loose=1.6, gentle=.3, vary=.2, reach=.03), seed, size=size, wide=wide, clear=clear, edge=edge, air=.3)
+            put(out, np.stack([y, y], 1) / (y.std() + 1e-9) * .05, a, 0, pan)
+    return out / np.sqrt(len(who))
+
+
+def runs(rows):
+    """Lines that belong together, so that nobody sings a minute of silence."""
+    out = []
+    for r in rows:
+        if out and r[0][0] - out[-1][-1][-1][0] < 6:
+            out[-1].append(r)
+        else:
+            out.append([r])
+    return out
+
+
 def hum():
-    """Somebody humming with their mouth shut in the holes: three of the same person."""
-    rows = page.sings("hum")
-    who = [(171, .7, .012, .96, 0), (172, -.7, .02, 1.05, 0), (173, .1, .016, 1.02, -12)]
-    return close.many(s, rows, who, bright=.16, low=2.2)
+    """Somebody humming with their mouth shut in the holes: two of the same person, low."""
+    return several(page.sings("hum"), [(171, .6, .012, .98, -12), (172, -.6, .022, 1.06, -12)], wide=.25, clear=.1, edge=0)
 
 
 # ---- the town
@@ -148,9 +169,9 @@ def feet():
 
 def crowd():
     """The town sings the only part of the name it caught."""
-    rng = np.random.default_rng(8)  # to be sung by voice/people.py's crowd as soon as banks/people is there
-    who = [(300 + i, float(np.clip(rng.uniform(-1, 1), -.95, .95)), float(rng.normal(.02, .022)), float(rng.uniform(.86, 1.16)), (0, -12, -12)[i % 3]) for i in range(9)]
-    return close.many(s, page.sings("crowd"), who, bright=.5, low=.5)
+    rng = np.random.default_rng(8)  # to be sung by voice/people.py's crowd as soon as all of banks/people is there
+    who = [(300 + i, float(p), float(rng.normal(.012, .022)), float(rng.uniform(.88, 1.18)), -12) for i, p in enumerate(rng.permutation(np.linspace(-1, 1, 10)))]
+    return several(page.sings("crowd"), who, wide=1.1, clear=1.0, edge=.25)
 
 
 def other():

@@ -1,31 +1,111 @@
-"""Who sings: one person, an inch from an ear, who never raises their voice, however many people arrive. Only in the last chorus do they sing out, because nobody could hear them otherwise. All vowels until somebody real sings it."""
-from soundings.voice import close
-from soundings.voice.gesture import Gestures
+"""Who sings: a grown person lying in the dark, an inch from an ear, hardly singing. Every word is whispered, and under the whisper is just enough voice to know the note, down where that person talks.
+
+The first lead slid from note to note, high up, and three listeners heard a ghost, a theremin and "a little creature". So: straight on to the notes, no swells, small words short, and a scoop only on NINE."""
+import re
+from functools import lru_cache
+
+import numpy as np
+from scipy.signal import butter, sosfiltfilt
+
+from soundings import BUILD
+from soundings.sound import bell, comp, fx, put, silence, trim
+from soundings.voice import close, hum, singer, whisper
+from soundings.voice.throat import RATE
 from .score import SCORE as s, SHEET as page, TUNE
 
-# section: (how bright, how open, how much hum in it, how much chest, seconds behind the beat)
-HOW = dict(open=(.18, .84, 2.6, .2, .006), v1=(.22, .88, 2.4, .2, .008), c1=(.34, .93, 2.0, .22, 0), v2=(.28, .9, 2.2, .2, .006), c2=(.42, .95, 1.7, .24, 0), stairs=(.18, .85, 2.6, .2, .012), c3=(.52, .97, 1.4, .26, -.002), c4=(.55, .98, 1.3, .26, -.002))
-HARD = dict(open=(.8,), v1=(.72, .78, .8, .74, .7, .7), c1=(.92, .86, .95, .7), v2=(.8,) * 6, stairs=(.66,) * 8)
+DOWN = -12
+# how each word is said (Kokoro's letters: A is ay, I is eye, O is oh)
+SAYS = dict(that="ðˈæt", wasnt="wˈʌznt", me="mˈi", i="ˈI", only="ˈOnli", touched="tˈʌʧt", the="ðə", pillow="pˈɪlO", youre="jʊɹ", breathing="bɹˈiðɪŋ", like="lˈIk", somebody="sˈʌmbˌɑdi", counting="kˈWntɪŋ", can="kæn", hear="hˈɪɹ", your="jʊɹ", eyes="ˈIz", are="ɑɹ", open="ˈOpən",
+            you="jˈu", said="sˈɛd", good="ɡˈʊd", night="nˈIt", shutting="ʃˈʌTɪŋ", a="ə", drawer="dɹˈɔɹ", theres="ðɛɹz", drum="dɹˈʌm", on="ɑn", hill="hˈɪl", knock="nˈɑk", twice="twˈIs", **{"if": "ɪf"}, wake="wˈAk", once="wˈʌns", sleep="slˈip", they="ðˈA", came="kˈAm", come="kˈʌm", nine="nˈIn", miles="mˈIlz",
+            **{"in": "ɪn"}, dark="dˈɑɹk", an="ɐn", inch="ˈɪnʧ", ah="ˈɑ", ee="ˈi", oh="ˈO", learned="lˈɜɹnd", name="nˈAm", but="bʌt", vowels="vˈWəlz", thats="ðˈæts", ruth="ɹˈuθ", her="hɜɹ", nightgown="nˈItɡˌWn", **{"with": "wɪð"}, big="bˈɪɡ", theyre="ðɛɹ", standing="stˈændɪŋ", beans="bˈinz", who="hˈu", told="tˈOld", them="ðɛm",
+            where="wˈɛɹ", we="wi", wipe="wˈIp", feet="fˈit", hats="hˈæts", off="ˈɔf", nobody="nˈObədi", cough="kˈɔf", mind="mˈInd", third="θˈɜɹd", stair="stˈɛɹ", it="ɪt", tells="tˈɛlz", sixty="sˈɪksti", people="pˈipəl", holding="hˈOldɪŋ", their="ðɛɹ", breath="bɹˈɛθ", dont="dˈOnt", turn="tˈɜɹn", over="ˈOvəɹ", theyll="ðAl", take="tˈAk",
+            **{"for": "fɔɹ"}, yes="jˈɛs", say="sˈA", something="sˈʌmθɪŋ", theyve="ðAv", such="sˈʌʧ", long="lˈɔŋ", way="wˈA", **{"or": "ɔɹ"}, nothing="nˈʌθɪŋ")
 
 
-class Plainer(Gestures):
-    """His way of moving, but only some of it: a listener heard the sliding between notes as "a cartoon ghost". Most notes are now simply arrived at."""
-    def perform(self, *a, **k):
-        return super().perform(*a, much=.45, **k)
+def words(row):
+    """[(first note, last note, word)] of a line: PIL- low is one word."""
+    out, part, first = [], "", None
+    for j, (t, p, d, w, k) in enumerate(row):
+        bare = re.sub(r"[^a-z-]", "", w.lower())
+        first = j if not part else first
+        part += bare.strip("-")
+        if part in SAYS and not any(q.startswith(part) and q != part and j + 1 < len(row) and (part + re.sub(r"[^a-z]", "", row[j + 1][3].lower())) in SAYS for q in SAYS):
+            out.append((first, j, part))
+            part = ""
+    assert not part, f"no way to say {part!r} in {[q[3] for q in row]}"
+    return out
+
+
+@lru_cache(None)
+def said(word, long):
+    """One whispered word about that long, and where in it the voice would have begun. Kept in build/said."""
+    kept = BUILD / f"said/{word}-{long}.npz"
+    if kept.exists():
+        z = np.load(kept)
+        return z["y"], float(z["vowel"])
+    x = whisper.spoken(SAYS[word] + ".", 1.0)
+    w = 240
+    e = np.sqrt((x[: len(x) // w * w].reshape(-1, w) ** 2).mean(1))
+    on = np.flatnonzero(e > e.max() * .06)
+    real = (on[-1] - on[0]) * w / 48000
+    speed = float(np.clip(round(real / max(long, .1), 1), .6, 1.7))
+    if abs(speed - 1) > .05:
+        x = whisper.spoken(SAYS[word] + ".", speed)
+        e = np.sqrt((x[: len(x) // w * w].reshape(-1, w) ** 2).mean(1))
+        on = np.flatnonzero(e > e.max() * .06)
+    low = sosfiltfilt(butter(2, [150, 900], fs=48000, btype="bandpass", output="sos"), x)
+    v = np.sqrt((low[: len(low) // w * w].reshape(-1, w) ** 2).mean(1))
+    vowel = int(np.argmax(v > v.max() * .5)) * w / 48000
+    y = whisper.breathed(x, seed=len(word))
+    a, z = max(0, on[0] * w - 720), min(len(y), on[-1] * w + 2400)
+    y = trim(y[a:z].copy(), .006, .04)
+    y, vowel = y / (np.sqrt((y ** 2).mean()) + 1e-9) * .06, vowel - a / 48000
+    kept.parent.mkdir(exist_ok=True)
+    np.savez(kept, y=y, vowel=vowel)
+    return y, vowel
+
+
+def breathed(tune=TUNE):
+    """Every word of the song, whispered on its note."""
+    out = silence(s.N)
+    for section, row in tune:
+        for a, z, word in words(row):
+            t, long, lean = row[a][0], row[z][0] + row[z][2] - row[a][0], max(q[4] for q in row[a:z + 1])
+            y, vowel = said(word, round(min(long * .92, .62 if lean else .4), 1))
+            put(out, y, t - vowel, (0 if lean else -5) + (2 if section == "stairs" else 0), 0)
+    return fx(out, bell(230, 3, .8), bell(6500, -2.5, .7), comp(-24, 2.5, 4, 90))
+
+
+def plain(tune=TUNE, down=DOWN):
+    """The voice under it."""
+    out = silence(s.N)
+    for section in dict.fromkeys(k for k, _ in tune):
+        rows = []
+        for k, row in tune:
+            if k == section:
+                rows.append([(t, p + down, min(d, .2 if not lean and d < .3 else .85) * (.86 if d < .45 else .8), w + ("=" if w.strip(".,").upper() == "NINE" and d > .5 else ""), lean) for t, p, d, w, lean in row])
+        a, z = max(0, rows[0][0][0] - .4), rows[-1][-1][0] + rows[-1][-1][2] + .7
+        b = singer.performance(rows, a, z - a, 77, .004, gentle=.25, mouth=.95, clean=1.0, vary=.12, reach=.03)
+        big = section in ("c2", "c3")
+        y = hum.sing(b, 341, size=1.04, wide=.75 if not big else .95, clear=.5 if not big else .9, edge=.05 if not big else .22, air=.5)
+        y = np.stack([y, y], 1)
+        put(out, fx(y / (y.std() + 1e-9) * .07, comp(-24, 2.5, 6, 90)), a)
+    return fx(out, bell(170, 2, .8), bell(420, -2, .8))
 
 
 def lead():
-    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Plainer())
+    return plain()
 
 
 def high():
     """The harmony, as loud as the tune: one person on each side of your head."""
-    return close.many(s, page.sings("high"), [(211, .8, .010, .96, 0), (212, -.8, .016, 1.04, 0)], bright=.3, low=1.3)
+    rows = [[(t, p + DOWN, d * .85, w, k) for t, p, d, w, k in r] for r in page.sings("high")]
+    out = silence(s.N)
+    a, z = rows[0][0][0] - .4, rows[-1][-1][0] + 1.5
+    for seed, pan, late, size in ((211, .8, .010, .98), (212, -.8, .018, 1.08)):
+        y = hum.sing(singer.performance(rows, a, z - a, seed, late, gentle=.3, vary=.12, reach=.03), seed, size=size, wide=.85, clear=.7, edge=.1, air=.4)
+        put(out, np.stack([y, y], 1) / y.std() * .05, a, 0, pan)
+    return out
 
 
-def joiners():
-    """Two people already holding the note as the singer lets go of it."""
-    return close.joiners(s, TUNE, lambda section, line: section in ("v1", "v2", "stairs") and line % 2 == 1)
-
-
-PLAYERS = dict(lead=lead, high=high, joiners=joiners)
+PLAYERS = dict(lead=lead, words=breathed, high=high)
