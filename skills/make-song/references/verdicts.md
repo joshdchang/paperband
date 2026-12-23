@@ -120,6 +120,9 @@ orchestral, but that shouldn't be the first thing I think".
 - Measured: all eight are narrower than Static and Wildest Dreams (sides .05 to .20 of the sound, against .28 and .24). Warmth and hiss don't tell them apart: Wildest Dreams is as bright as they are.
 - The one he liked best is the biggest and most euphoric one, and what it lacks is the tune.
 
+**Fire or a Fair** (23 Dec 2026, the first song after the eight: folksy, one figure run with, the hum, full). "The guitar here sounds very like, Light and picky, which kind of, Works, but, I would like to make a song that. Is. More sort of. Mellow and deep." "Also, the intro… It just doesn't. Do it for me… it's just sort of like whatever."
+**General**, my reading: (1) A pretty guitar figure is not an opening. The cure for "scattered" was taken too far, and the scene went with the clutter: one real place with somebody moving in it, run with, is still what he wants there. (2) "Mellow" is not always a complaint. Asked for, it means deep, low, round and slow to let go; it was "boring" when nothing happened. **That style**: high strings, a capo and running eighths read as light.
+
 ## 4. The voice tests
 
 He rated ways of carrying a melody without a real singer. **These numbers are relative**: "Okay i

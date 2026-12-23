@@ -65,6 +65,8 @@ Every listener is a model that had `taste/card.md` in front of the brief. Nobody
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| v10 or v14 (he didn't say which) | 23 Dec 2026, about 11:15 | "The guitar here sounds very like, Light and picky, which kind of, Works, but, I would like to make a song that. Is. More sort of. Mellow and deep." | The figure is on the two thinnest strings with the capo on the fourth fret, in running eighths, and three more instruments double it up there | Nothing here: a new song, Still August |
+| the same | the same | "Also, the intro to what you just made. It just doesn't. Do it for me. I feel like intro makes a system, and it's just sort of like whatever." | It opens with the verse's guitar and nothing else: no place, nobody moving, nothing that happens. The brief had ruled out found sounds, against his "scattered", and that took the scene with it | The next song's opening is made before anything else |
 
 ## Sounds used
 
