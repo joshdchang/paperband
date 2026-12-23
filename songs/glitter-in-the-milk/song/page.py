@@ -23,5 +23,5 @@ def _t(section, beat=0):
     return round(s.at(s.S(section), 0) + beat * s.U, 3)
 
 
-CUE = dict(on=[_t("row", b) for b in (0, 1.7, 3.4, 5.1, 6.8, 8.5, 10.2, 12)], rest=[_t("ask", 7 - j + 1) for j in range(8)], again=[_t("rise", 2 * j) for j in range(8)], off=[_t("off", 2 * (7 - j)) for j in range(8)],
+CUE = dict(on=[_t("row", b) for b in (0, .9, 1.7, 2.9, 4.3, 6.1, 8.2, 12)], rest=[_t("ask", 7 - j + 1) for j in range(8)], again=[_t("rise", 2 * j) for j in range(8)], off=[_t("off", 2 * (7 - j)) for j in range(8)],
            beat=s.U, start=_t("row"), floor=_t("floor"), ask=_t("ask"), open=_t("open"), rise=_t("rise"), bed=_t("bed"), back=_t("c3"), cut=_t("off", 18), glass=_t("off", 25), loud=[[_t(a), _t(b)] for a, b in (("floor", "v1"), ("c1", "v2"), ("c2", "ask"), ("c3", "off"))])
