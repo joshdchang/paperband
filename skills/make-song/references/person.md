@@ -228,11 +228,14 @@ What worked, the same night, on Put Your Ear On It and The Shape of a Deer: the 
 | One House to the Left, verse into chorus | **7 / 8** | a woman (alto) 4 / 6; said and bent, a whisper 3 / 3 | 1 / 5 |
 | One House, the whole song: chorus into verse two; the loudest part into the end | **7 / 8**; **8 / 8** | | 2 / 5; 1 / 5 |
 | Lower When You Leave, verse into chorus | 7 / 6 | **a woman (girl) 7 / 7**: the page lies high, 62 to 76; said and bent, a whisper 6 / 3 | 1 / 6 |
+| Lower, the whole song: verse two into the second chorus; the last chorus into the end | **7 / 8**; 6 / 7 | the girl, whole: 5 / 7, "nasal, childlike" in the second chorus | 1 / 4; 3 / 6 |
 | Glitter in the Milk, verse into chorus, two listeners | 5 / 7; 5 / 7 | a woman (girl) 4 / 6; a younger man (boy) 5 / 7; a low woman (alto, an octave down) 4 / 6; a whisper 6 / 4 | 1 / 7; 0 / 5 |
 
 On Put Your Ear On It (page 62 to 76) every listener took him for a young woman in the choruses, and most in the verses too; on Deer (60 to 72) both heard a man of about thirty, "talking to somebody", whose choruses follow the notes more than they mean them. Still wrong: where the line is high for him he sounds younger, and more like a woman, than in the verse; two goes make two people, so a go now runs on until the song rests. A small word on a sixteenth is lost even when it turns the line round ("don't unpack" was heard as "don't pack"): give it a quarter of a second and its sounds. Glitter stopped under 6 with all four people. Both listeners lost words in the same places ("for strangers", "glitter in the milk", on notes of an eighth of a second or so); probably that, and not who sings, is what to change first.
 
 **Another example does not cure the change of register.** Two new made-up examples that themselves go from low to high were tried on One House's verse into chorus, because a printed voice says his low lines and his high ones are less alike (.57) than with an example sung low (.66). One blind listener, today's voice there twice and tied with itself; one person all through / human / play again: today's **8 / 7 / 8**, the low one 8 / 5 / 6, the low-to-high one 9 / 6 / 7. It holds together a little better and is believed less, its words slurred. So today's stays, and the measure alone would have picked wrong. What the listener hears at the change is air: high up he goes "airier", "younger", "almost feminine".
+
+Measured, it is not air: his noise under the notes is the same high and low. He gets thinner, 2 to 5 kHz 4 to 5 dB down at the top on One House. Giving that back by equaliser, only on high notes (+2.5 dB there, the bottom harmonic 1.5 dB less), was heard by nobody: three clips, all 8 / 6 / 7, "effectively identical". It has to be in how he sings, not in the desk. The other thing listeners name now is sameness: "remarkably even, slightly mechanical articulation" in the verse, four LEFTs with "a very similar attack each time".
 
 ## Who makes what
 

@@ -4,7 +4,7 @@ import numpy as np
 
 from soundings import SR
 from soundings.sound import band, bell, fx, shelf
-from soundings.voice import airy, close
+from soundings.voice import airy, close, worded
 from soundings.voice.gesture import Gestures
 from .score import SCORE as s, SHEET as page, TUNE
 
@@ -53,7 +53,8 @@ def take(rows, seed, vary, air, late=0.0, much=.6):
     return y + air * where * airy.breath(y, seed, low=3000)
 
 
-def lead():
+def hummed():
+    """The one without words, to sing over."""
     plain = ("v1", "v2")  # low down his bends turn to rubber: the verses are nearly talked
     song = [k for k in s.form if k not in (*plain, *LAST)]
     return take(said(song), 841, .6, .1) + take(said(plain), 841, .6, 0, much=.25) + last()
@@ -66,6 +67,24 @@ def last():
     """In the last chorus nothing is held back: every bend is his whole bend, no word is cut short, and there is more edge on it. Three listeners out of three chose this over the straight one, and only here."""
     y = close.lead(s, said(LAST, short=1), LAST, vary=.75, reach=.04, gestures=Gestures(), touch={k: v for k, v in TOUCH.items() if k[0] in LAST})
     return fx(y, bell(2900, 1.5, .8), shelf(6500, 4))
+
+
+class All(Gestures):
+    """The same bends section by section, for the one with words: hardly any low down, every one of them at the end."""
+
+    def perform(self, lines, begin, *a, **k):
+        name = min((abs(r[0][0] - lines[0][0][0]), n) for n, r in every())[1]
+        return super().perform(lines, begin, *a, **k | dict(much=1.0 if name in LAST else .25 if name in ("v1", "v2") else .6))
+
+
+def every():
+    return sorted(said([k for k in s.form if k not in LAST]) + said(LAST, short=1), key=lambda q: q[1][0][0])
+
+
+def lead():
+    """He has the words: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
+    rows, how = every(), HOW | LAST
+    return worded.lead(s, rows, {k: how[k] for k in dict(rows)}, vary=.6, reach=.03, touch=TOUCH, gestures=All, who="tenor", down=12)
 
 
 BAND = ("c1", "c2", "wheel")
@@ -94,4 +113,4 @@ def others():
     return y + .15 * airy.breath(y, 5, low=3000)
 
 
-PLAYERS = dict(lead=lead, again=again, third=third, bed=bed, others=others)
+PLAYERS = dict(lead=lead, hummed=hummed, again=again, third=third, bed=bed, others=others)
