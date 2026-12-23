@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -212,29 +213,56 @@ def written(p):
 def turn(slots=None):
     """A place at the microphone. The lock goes to the program that sings as well, so if this one dies the place is still taken until that one is done."""
     d = VOICES / "slots"
-    d.mkdir(parents=True, exist_ok=True)
-    got = None
-    with open(d / "door", "a") as door:  # everybody queues at the door, so whoever came first goes first
-        try:
-            fcntl.flock(door, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print("waiting for a place: others are in front", file=sys.stderr, flush=True)
-            fcntl.flock(door, fcntl.LOCK_EX)
+    (d / "line").mkdir(parents=True, exist_ok=True)
+    fd, new = tempfile.mkstemp(dir=d / "line", prefix="new-")
+    fcntl.flock(fd, fcntl.LOCK_EX)
+    mine = d / "line" / f"{time.time_ns():020d}-{os.getpid()}-{threading.get_ident()}"  # a ticket, locked for as long as its owner lives
+    os.rename(new, mine)
+    got, said = None, False
+    try:
         while got is None:
-            for i in range(1, (slots or SLOTS) + 1):
-                f = open(d / str(i), "a")
-                try:
-                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    got = f
-                    break
-                except BlockingIOError:
-                    f.close()
-            else:
+            if _first(mine):
+                got = _free(d, slots or SLOTS)
+            if got is None:
+                if not said:
+                    print("waiting for a place: others are in front", file=sys.stderr, flush=True)
+                    said = True
                 time.sleep(.5)
+    finally:
+        mine.unlink(missing_ok=True)
+        os.close(fd)
     try:
         yield got.fileno()
     finally:
         got.close()
+
+
+def _try(path):
+    """The file, locked, or nothing if somebody has it."""
+    f = open(path, "a")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except BlockingIOError:
+        f.close()
+
+
+def _free(d, slots):
+    return next((f for i in range(1, slots + 1) if (f := _try(d / str(i)))), None)
+
+
+def _first(mine):
+    """Whether everybody who came before has gone in, or has died waiting."""
+    for p in sorted(mine.parent.glob("0*-*")):
+        if p.name >= mine.name:
+            return True
+        if not p.exists():
+            continue
+        if not (f := _try(p)):
+            return False
+        p.unlink(missing_ok=True)
+        f.close()
+    return True
 
 
 def command(*more, threads=6):

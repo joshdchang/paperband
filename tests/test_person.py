@@ -146,22 +146,28 @@ def test_nothing_is_sung_twice(pretend):
     assert sorted(asked[n:]) == ["1001", "1001"], "but in one song nobody sings a chorus twice the same"
 
 
-def test_two_sing_and_the_third_waits(tmp_path, monkeypatch):
+def test_two_sing_and_the_rest_go_in_the_order_they_came(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "VOICES", tmp_path)
-    now, most, lock = [0], [0], threading.Lock()
+    (tmp_path / "slots/line").mkdir(parents=True)
+    (tmp_path / "slots/line/00000000000000000001-1-1").touch()  # somebody who died waiting
+    now, most, order, lock = [0], [0], [], threading.Lock()
 
-    def go():
+    def go(i):
         with engine.turn(2):
             with lock:
+                order.append(i)
                 now[0] += 1
                 most[0] = max(most[0], now[0])
-            time.sleep(.2)
+            time.sleep(.7)
             with lock:
                 now[0] -= 1
-    crowd = [threading.Thread(target=go) for _ in range(5)]
-    [t.start() for t in crowd]
+    crowd = [threading.Thread(target=go, args=(i,)) for i in range(6)]
+    for t in crowd:
+        t.start()
+        time.sleep(.03)
     [t.join(20) for t in crowd]
-    assert most[0] == 2 and now[0] == 0
+    assert most[0] == 2 and now[0] == 0 and order == sorted(order)
+    assert not list((tmp_path / "slots/line").iterdir())
 
 
 def test_a_chorus_that_comes_back_is_doubled():
