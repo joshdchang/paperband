@@ -23,7 +23,7 @@ PLAN = dict(
     small=dict(c1=-13, c2=-12, v3=-13, c3=-11, c4=-10),
     teeth=dict(v2=-9),
     back=dict(miss=-4),
-    sister=dict(c2=0, who=-1, v3=0, c3=0, c4=0),
+    sister=dict(c2=0, who=-1, v3=0, c3=0, c4=(6, 1)),
     crowd=dict(c2=-3, c3=-2, c4=0), choir=dict(open=(-12, 5), c1=-3, v2=(-7, -4), c2=-1, c3=1, c4=(5, 7.5)), wood=dict(c3=-6, c4=(-3, -7)), far=dict(c4=-6), many=dict(c3=-5, c4=(-1.5, -1.5)))
 SING = dict(v1=2.5, c1=5, v2=3, c2=5.2, who=1, v3=5, c3=7.5, c4=10.5, miss=-2.5)
 FADE = dict(open=-1, v1=-1.5, c1=-1.8, v2=-1, c2=-1.3, v3=-1, c3=-.6, c4=1)

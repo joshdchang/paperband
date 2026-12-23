@@ -10,10 +10,10 @@ TEXT = dict(
     v1=["My mo-ther had a riv-er and she kept it in a drawer,", "she fed it with a tea-spoon and the riv-er wan-ted more.", "One for the salt and one for the door,", "and you nev-er put your hand in to see what it's for."],
     c1=RULE,
     v2=["My sis-ter had a but-ton", "off a drowned man's coat,", "she kept it in her cheek and it went down her throat.", "Two for the fer-ry and none for the boat,", "and ev-ery time she laughs you can hear some-thing float.", "Don't you"],
-    c2=["Don't you", LATE, ASK, "Don't you miss me. If you", SWIM],
+    c2=["Don't you", LATE, ASK, CALL, "If you", SWIM],
     who=["Say it with your hands shut.", "Say it with your mouth full.", "My hand,", "noth-ing be-tween.", "Who's it now?"],
     v3=["I had a sis-ter and my sis-ter had one too,", "One for the tea-spoon,", "one for the shoe,", "I put up my hand and your hand goes through."],
-    c3=RULE[2:], c4=[*RULE[:4], *RULE[5:], "Don't you"], miss=["Don't you miss me?"])
+    c3=[*RULE[2:], LATE], c4=[LATE, ASK, CALL, MISS, SWIM, LATE], miss=["Don't you miss me?"])
 
 
 def _beats(row, name):
@@ -24,7 +24,7 @@ def _beats(row, name):
 
 
 SUNG = {}  # where the page shows what her sister says too, each line where it falls
-SAYS = dict(c2={0: THEN}, who={0: "your hand,", 1: "You.", 2: "Me."}, v3={0: "one of them was fast-er and the oth-er one was you."})
+SAYS = dict(c2={0: THEN}, who={0: "your hand,", 1: "You.", 2: "Me."}, v3={0: "one of them was fast-er and the oth-er one was you."}, c3={0: CALL, 1: "You.", 2: "Me."}, c4={0: "miss me.", 1: CALL, 2: "You.", 3: "Me."})
 for _k, _lines in SAYS.items():
     _hers = [r for r in SHEET.sings("other") if s.section(s.where(r[0][0] + .05)[0])[0] == _k]
     _rows = sorted([(r, x) for r, x in zip([r for n, r in TUNE if n == _k], TEXT[_k])] + [(_hers[i], x) for i, x in _lines.items()], key=lambda q: q[0][0][0])

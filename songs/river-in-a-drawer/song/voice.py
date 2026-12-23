@@ -11,6 +11,7 @@ import numpy as np
 from scipy.signal import istft, stft
 
 from soundings import BUILD, SR, ledger
+from soundings.person import desk
 from soundings.sound import band, bell, comp, fx, put, room, shelf, silence
 from soundings.voice import close, hum, people, singer, whisper as breath
 from soundings.voice.line import Line
@@ -207,6 +208,18 @@ POWER = lambda y: np.sqrt((y ** 2).mean()) + 1e-9
 HERS, SISTERS = "bf_emma", "af_nicole"
 
 
+def flat(y, begin, notes):
+    """How far a line sits from its notes, in cents: the middle of the middles of its notes."""
+    p, off = desk.pitch(y), []
+    for (t, m), (end, _) in zip(notes, [*notes[1:], (notes[-1][0] + .4, 0)]):
+        q = p[max(0, int((t + .06 - begin) * desk.GRID)):max(0, int((min(end, t + .5) - .04 - begin) * desk.GRID))]
+        q = q[np.isfinite(q)]
+        if len(q) > 3:
+            e = np.median(q) - m
+            off.append(100 * (e - 12 * round(e / 12)))
+    return float(np.clip(np.median(off), -70, 70)) if off else 0.0
+
+
 def say(job):
     """One line: a whisper and a little of the same throat, out of one mouth at one moment."""
     j, r, who, voice, loose = job
@@ -216,6 +229,7 @@ def say(job):
     begin, y = mouth.on(when, notes, seed=j)[:2]
     put(out, y / POWER(y) * .052, begin - a)
     begin, y = mouth.sung(when, notes, seed=j, loose=loose)
+    begin, y = mouth.sung(when, notes, seed=j, loose=loose, off=-flat(y, begin, notes))  # heard once, corrected once, a whole line at a time: the talk stays in it
     sway = np.interp(np.arange(len(y)) / SR, np.arange(0, len(y) / SR + 1, .14), np.random.default_rng(j).normal(0, 1.1, len(np.arange(0, len(y) / SR + 1, .14))))
     put(out, (np.stack([y, y], 1) / POWER(y) * .075 * voice * 10 ** (sway[:, None] / 20)).astype("f"), begin - a)
     hand = np.ones(len(out), "f")  # where one word is carried over several notes she starts it, and the hum takes it from her
@@ -238,7 +252,8 @@ def asked():
     y = np.asarray(breath.say("dˈOnt ju mˈɪs mˌi?", .62, who=SISTERS), "f")
     on = np.flatnonzero(np.abs(y).max(1) > .05 * np.abs(y).max())
     y = fx(y[max(0, on[0] - 500):on[-1] + 3000], bell(230, 3, .8), bell(6500, -3.5, .7))
-    return y / POWER(y) * .06
+    y = y / POWER(y) * .06
+    return (.25 * np.tanh(y / .25)).astype("f")  # the d of "don't" pops
 
 
 def answer():
@@ -274,8 +289,8 @@ def hummed():
 def other():
     """Her sister, who only ever answers."""
     rows = [r for _, r in others("other")]
-    for r in rows:
-        ledger.note("other", r[0][0], r[0][1], r[-1][0] + r[-1][2] - r[0][0])
+    for t, p, d, *_ in (n for r in rows for n in r):
+        ledger.note("other", t, p, d)
     return said(rows, SISTERS, pan=.26)[0]
 
 
