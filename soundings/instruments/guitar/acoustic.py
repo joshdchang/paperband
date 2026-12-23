@@ -23,7 +23,7 @@ import soundfile as sf
 from scipy.interpolate import PchipInterpolator
 
 from ... import BANKS, ledger
-from ..guitar import STANDARD, Pluck, flattop, resonance
+from ..guitar import STANDARD, Pluck, fingers, flattop, resonance
 from ..guitar.family import TWELVE
 from ..guitar.flattop import Touch
 from ..guitar.hand import Hand, Planned, force
@@ -356,16 +356,32 @@ def plucked(strokes, grips, tuning, end, seed, begin=0.0, squeeze=1.5, life=1.0,
     rng = np.random.default_rng(seed + 5)
     strokes = phrased(strokes, rng, life, sway, [(a - begin, b, v) for a, b, v in hears])
     grips = followed(strokes, grips)
-    touches, hammered = fingered(strokes, rng, uneven * life), []
+    touches, hammered = slurred(fingered(strokes, rng, uneven * life), grips, tuning)
+    return near(flattop.play(touches, grips, tuning, round(end * SR), seed, hammered=hammered, **air), None, squeeze, (bell(740, 5, 1), shelf(1500, 2.5), *tone))
+
+
+def by_hand(events, grips, tuning, end, seed, begin=0.0, squeeze=1.15, sway=0.0, hears=(), life=1.0, tone=(bell(740, 5, 1), shelf(1500, 2.5)), **air):
+    """The page through fingers.py: a hand that is one person's, on the strings of flattop.py, as a record keeps it but hardly squeezed. A real player's own touches stood out 5 dB a note through these strings and 2.3 after near()."""
+    touches, grips, marks = fingers.perform(events, grips, tuning, seed, [(a - begin, b, v) for a, b, v in hears], life, sway)
+    touches, slurs = slurred(touches, grips, tuning)
+    y = fingers.heard(round(end * SR), touches, grips, marks, tuning, seed, hammered=slurs, **air)
+    y = fx(band(y, 70, 16000), shelf(230, 5), shelf(650, 4), shelf(1500, 5), *tone)
+    y = fx(y * db(-20 - level(y)), comp(-28, squeeze, 18, 220))
+    return y * db(-20 - level(y))
+
+
+def slurred(touches, grips, tuning):
+    """Where the left hand changes a string that is ringing and nobody plucks: (touches with it, [(seconds, string)])."""
+    touches, hammered = list(touches), []
     for s in range(6):
         own = [(t, g[s]) for t, g in grips]
         for (_, a), (t, b) in zip(own, own[1:]):
-            before = [e for e in touches if e.string == s and e.start < t - .04]
+            before = [e for e in touches if e.string == s and e.start < t - .04 and e.force]
             if a and b and a != b and abs(b - a) <= 3 and before and t - before[-1].start < .75 and not any(e.string == s and abs(e.start - t) < .09 for e in touches):
                 hammered.append((t, s))
                 fret = 2 ** (-(max(a, b) - tuning[s]) / 12)
                 touches.append(Touch(s, t + .003, before[-1].force * (.5 if b > a else .4), fret * .955, .0011 if b > a else .0007, .008, .15 if b > a else 1.2, .0025, 0., 0.))
-    return near(flattop.play(touches, grips, tuning, round(end * SR), seed, hammered=hammered, **air), None, squeeze, (bell(740, 5, 1), shelf(1500, 2.5), *tone))
+    return touches, hammered
 
 
 def rung(strokes, grips, tuning, end, seed, begin=0.0, air=.16, squeeze=1.5, life=1.0, sway=0.0, hears=(), uneven=1.0):
@@ -397,7 +413,7 @@ def rung(strokes, grips, tuning, end, seed, begin=0.0, air=.16, squeeze=1.5, lif
 
 def fretted(grips, tune, tuning):
     """The same hands with a tune on top: [(seconds, midi, seconds long)] are held down on the thinnest string that has the note, over whatever chord is there. Returns the hands and [(seconds, string)]."""
-    out, own, chord, where = [], {}, None, []
+    out, own, chord, where = [], {}, grips[0][1], []  # a tune may begin a hair before the first chord does
     for t, kind, x in sorted([(a, 0, g) for a, g in grips] + [(a - .012, 1, (a, m, d)) for a, m, d in tune], key=lambda r: r[:2]):
         if kind:
             a, m, d = x
@@ -419,13 +435,14 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
     last = last or score.total
     tuning, rng = tuple(p + capo for p in STANDARD), np.random.default_rng(seed)
     begin = max(0, score.at(first) - .4)
-    strokes = []
+    strokes, events = [], []  # events: the same with nothing added, for a hand that has its own reasons
     grips = [(score.at(bar, six / 4) - begin, tuple(None if k == "x" else p + int(k) for p, k in zip(tuning, shape))) for bar in range(first, last) for six, shape in hands[score.bars[bar]]]
     if tune:
         grips, where = fretted(grips, [(score.at(b, q) - begin, m, score.long(b, q, d)) for b, q, m, d, _ in tune], tuning)
         for (t, k), (b, q, m, d, v) in zip(where, tune):
             ledger.note(who, begin + t, m, score.long(b, q, d))
             strokes.append((t + rng.normal(0, .004), k, m, q % 1 == 0, v * .01 * rng.uniform(.92, 1.1)))
+            events.append((t, k, m, v * .01, round(q * 4), b))
     for bar in range(first, last):
         for six, v, path, late in play(bar) or ():
             t = score.at(bar, six / 4) - begin
@@ -436,12 +453,16 @@ def picked(score, hands, play, first=0, last=None, seed=0, capo=0, who="picked",
                 continue
             down = line[-1] > line[0] if len(line) > 1 else six % 2 == 0
             go = t + late / 1000 + rng.normal(0, .003)
+            events += [(t, s, hand[s], v * .01, six, bar) for s in line]
             for j, s in enumerate(line):
                 ledger.note(who, begin + go, hand[s], score.long(bar, six / 4, 1))
                 strokes.append((go, s, hand[s], down, v * .01 * (1 if j == 0 else .86) * (1.2 if s == 5 else .9 if s in (3, 4) else 1) * rng.uniform(.9, 1.12)))
                 go += (.0055 if down else .0042) * rng.uniform(.7, 1.4)
     out = np.zeros((score.N, 2), "f")
     if not strokes:
+        return out
+    if body == "fingers":
+        put(out, trim(by_hand(events, grips, tuning, score.at(last) - begin + 4, seed, begin=begin, **air), .01, 1.2), begin)
         return out
     strokes.sort(key=lambda r: r[0])
     if body != "model":

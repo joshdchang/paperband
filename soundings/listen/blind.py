@@ -10,7 +10,7 @@ soundings audition bigger FROM LONG a.wav ...     the same, for where a chorus a
 soundings audition moves FROM LONG a.wav ...      the same, for what keeps the time: which makes you move, and which sounds like people playing in a room?
 soundings audition finished FROM LONG a.wav ...    the same, for how a man's own voice is finished: which is full, warm and beautiful, and still him?
 soundings players a.wav b.wav ...                  different pieces, one each: what is every instrument, is a person playing it, and what gives it away?
-soundings machine LONG a.wav@FROM real.wav@FROM ...  one instrument bare, beside a real player of it: which is the machine, and at what second did you know? The one question that has found what Josh hears
+soundings machine [picked] LONG a.wav@FROM real.wav@FROM ...  one instrument bare, beside a real player of it: which is the machine, and at what second did you know? The one question that has found what Josh hears
 soundings flaws FROM TO a.wav                      one voice alone, in pieces: every place it drops out, crackles or sounds processed, with times
 soundings point "WORD" FROM LONG FOLDER            he said a word about the sound: which player is it? the passage whole, and every stem in FOLDER alone
 
@@ -74,6 +74,18 @@ Listen once through each before you compare. Then for each:
 2. The joins between notes. Does one breath, or one bow, go through the line, or is every note a new push? Is there anything pulsing, robotic or stepped in the small details? Point at the seconds. Or is it the other way, too smooth, like a slider?
 3. Inside the held notes: alive, dead, or wobbling regularly?
 4. Is it a sound you would want close to your ear for a whole song, 0 to 10?
+
+Last: put them in order from most to least like a person, say which two are the same performance where you can tell, and for the likeliest machine the three things that would fool you if they were put right, largest first.
+"""
+PICKED = LISTEN + """Each is one guitar by itself, picked with the fingers. Several different performances, each there twice, in no order. At least one is a real person playing a real guitar, recorded with a microphone. At least one was made by a computer.
+They were recorded in different rooms on different equipment, so how clean, how noisy, how bright or how near a recording is tells you nothing: judge the hand.
+
+Listen once through each before you compare. Then for each:
+1. Person or machine? From 0 (certainly a machine) to 10 (certainly a person), and AT WHAT SECOND you knew, and what it was.
+2. The time. Does it breathe, does it stumble like a person or like a machine told to stumble, or is it a grid? Point at the seconds.
+3. The fingers. Are they different from each other, and is each note a little different for a reason? Does one of them carry a tune? Does the same note come back in the same way?
+4. The strings. Do they ring into each other and get stopped the way a hand stops them? Is there anything of the hand itself, a finger landing, a nail, a shift? Is that right, too much or missing?
+5. Is it a guitar you would want close to your ear for a whole song, 0 to 10?
 
 Last: put them in order from most to least like a person, say which two are the same performance where you can tell, and for the likeliest machine the three things that would fool you if they were put right, largest first.
 """
@@ -326,14 +338,14 @@ def flaws(a, b, path):
     finish(d, [f"{path} from {a} to {b}"], FLAWS.format(files=listed(d)))
 
 
-def machine(long, files):
+def machine(long, files, brief=None):
     """Each from its own second on. One of them has to be a real person, or there is nothing to be a machine beside."""
     cut = []
     with TemporaryDirectory() as d:
         for i, (path, a) in enumerate(f.rsplit("@", 1) for f in files):
             cut.append(Path(d) / f"{i} {Path(path).parent.name} {Path(path).name}")
             write(cut[-1], hear(path)[int(float(a) * SR): int((float(a) + float(long)) * SR)])
-        audition(0, long, cut, MACHINE)
+        audition(0, long, cut, brief or MACHINE)
 
 
 def players(paths):
@@ -400,4 +412,4 @@ if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     asks = dict(playing=PLAYING, singing=SINGING, telling=TELLING.replace("{card}", (ROOT / "taste/card.md").read_text()), bigger=BIGGER.replace("{card}", (ROOT / "taste/card.md").read_text()), moves=MOVES.replace("{card}", (ROOT / "taste/card.md").read_text()), finished=FINISHED, let_out=LET_OUT)
     dict(blind=lambda: blind(rest), players=lambda: players(rest), ends=lambda: ends(rest), audition=lambda: audition(*rest[1:3], rest[3:], asks[rest[0]]) if rest[0] in asks else audition(*rest[:2], rest[2:]),
-         flaws=lambda: flaws(*rest), machine=lambda: machine(rest[0], rest[1:]), point=lambda: point(*rest))[what]()
+         flaws=lambda: flaws(*rest), machine=lambda: machine(rest[1], rest[2:], PICKED) if rest[0] == "picked" else machine(rest[0], rest[1:]), point=lambda: point(*rest))[what]()

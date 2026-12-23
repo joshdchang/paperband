@@ -64,7 +64,7 @@ ask a listener: each of these makes unnamed clips and a brief for somebody who c
   audition FROM LONG A B ..      the same passage of several versions, evened, each of them twice, for ranking; "audition playing FROM .." when nobody sings, "singing" for a man alone, "finished" for how his voice is finished
   players A B ..                 one passage each: what is every instrument, is a person playing it, what gives it away
   flaws FROM TO FILE             one voice alone: every place it drops out, crackles or sounds processed
-  machine LONG FILE@FROM ...     one instrument bare beside a real player of it: which is the machine, and at what second
+  machine LONG FILE@FROM ...     ("picked" before LONG: a guitar) one instrument bare beside a real player of it: which is the machine, and at what second
   point "WORD" FROM LONG FOLDER  he said a word about the sound: which player is it? the passage whole, and every stem in FOLDER alone
 
 find sounds
