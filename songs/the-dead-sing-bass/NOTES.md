@@ -34,7 +34,8 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
 ## Decisions
 
 - Made-up people only, from the voices lane's syllables (`VOICES/people`), through `players/square.py`. No real singer.
-- The hook, three rounds, listeners told only the scene. Round 1, twelve: "come in, come in" first, "don't get up" second. "The person in the empty chair actually has somewhere to come in." So the second call is sometimes left empty. Round 2, six: "come in, come in, the dead sing bass, don't get up, don't get up" first, both times it was in the pile; "send the second *up* to the high note and cut it dead".
+- The hook, three rounds, listeners told only the scene. Round 1, twelve: "come in, come in" first, "don't get up" second. "The person in the empty chair actually has somewhere to come in." So the second call is sometimes left empty. Round 2, six: "come in, come in, the dead sing bass, don't get up, don't get up" first, both times it was in the pile; "send the second *up* to the high note and cut it dead". Round 3, four, one of them the second half of the chorus: "come in / (hole) / the dead come in from underneath" first, both times it was in the pile ("I can summon the whole call-and-answer shape immediately"); then the clipped "up"; the old version last. "Put *in* an octave below its first appearance and cut it off… for just an instant, she's singing their part." Done: cut off in the first two choruses, and in the last one she stays down there. The chorus is the clipped "up" half and then this.
+- One word changes in the last chorus: "I kept the low one warm" is "you kept the low one warm".
 - The title first got a big falling tune of its own (`plunge`). It came tenth of twelve. It is now the line the call lands on.
 
 ## Verdicts

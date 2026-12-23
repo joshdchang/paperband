@@ -1,13 +1,16 @@
 """Many people on one side of a room, singing syllables with everything they have. Made for shape-note singing; good for any crowd that sings rather than chants.
 
-    side(s, rows, seats("tenor", 9, pan=0), bank())     rows as page.sings("tenor", 56) gives them; returns (near, room): the voices, and what the walls make of them
+    side(s, rows, seats("tenor", 9, pan=0))     rows as page.sings("tenor", 56) gives them; returns (near, room): the voices, and what the walls make of them
 
 A bank is a folder of made-up people singing one syllable at a time (raw goes from the people lane, or anything written the same way: NAME-*.wav beside NAME-*.json with
 {"start": s, "units": [[syllable, midi, seconds, which go, when], ..]}). Nobody in it is a real singer.
 
 What makes it a square and not a choir: straight notes, no vibrato, hard fronts, everybody a little early or late in their own way, some a few cents under, and nobody blending. Each person is one
 throat (size), one habit of time, one place on the bench, and never sings the same recording twice running."""
+import hashlib
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -15,12 +18,13 @@ from pathlib import Path
 import numpy as np
 import soxr
 
-from .. import SR, VOICES, ledger
+from .. import BUILD, SR, VOICES, ledger
 from ..person import desk
 from ..sound import band, bell, comp, db, fx, put, room, shelf, silence
 from ..voice import take
 
 PEOPLE = VOICES / "people" / "raw"
+CUSHION, VERSION = .4, 1  # seconds kept round a line; change the number when a line would come out differently
 GRID = 200  # frames a second, desk.move's
 
 
@@ -136,23 +140,55 @@ def choose(units, who, syl, midi, last, rng):
     return pool[0]
 
 
-def side(s, rows, people, units, name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5):
-    """(near, walls)."""
-    near, far = silence(s.N), silence(s.N)
+def _line(job):
+    """One bench, one line: (near, far), starting CUSHION before its first note. Kept under what it is made of, so only lines that changed are sung again."""
+    row, people, scoop, again, about, path = job
+    if path.exists():
+        return np.load(path)
+    units, t0 = bank(*about), row[0][0]
+    n = round((row[-1][0] + row[-1][2] - t0 + 2 * CUSHION) * SR)
+    out = np.zeros((2, n, 2), "f")
     for seat in people:
-        rng, last = np.random.default_rng(seat.seed), None
-        for row in rows:
-            slip = rng.normal(0, .006)
-            for j, (t, p, d, syl, lean) in enumerate(row):
-                p = p + seat.down
-                if name:
-                    ledger.note(name, t, p, d)
-                u = last = choose(units, seat.who, syl.strip(".,!?"), p, last, rng)
-                y = sung(u, p, d * rng.uniform(.9, 1.0), rng, scoop if rng.random() < .4 else .12, seat.size, seat.cents)
-                t0 = t + seat.late + slip + rng.normal(0, .006) - u.on
-                g = 20 * np.log10(seat.hard * rng.uniform(.88, 1.1)) + (0 if lean else -2.5)
-                put(near, y, t0 + .006 * seat.far, g - 4 * seat.far, seat.pan)
-                put(far, y, t0 + .006 * seat.far, g - 1, seat.pan * .6)
+        rng, last = np.random.default_rng([seat.seed, again, len(row), round(row[0][1])]), None
+        slip = rng.normal(0, .006)
+        for t, p, d, syl, lean in row:
+            p = p + seat.down
+            u = last = choose(units, seat.who, syl.strip(".,!?"), p, last, rng)
+            y = sung(u, p, d * rng.uniform(.9, 1.0), rng, scoop if rng.random() < .4 else .12, seat.size, seat.cents)
+            when = t - t0 + CUSHION + seat.late + slip + rng.normal(0, .006) - u.on + .006 * seat.far
+            g = 20 * np.log10(seat.hard * rng.uniform(.88, 1.1)) + (0 if lean else -2.5)
+            put(out[0], y, when, g - 4 * seat.far, seat.pan)
+            put(out[1], y, when, g - 1, seat.pan * .6)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_name(f"{path.stem}.{os.getpid()}.npy")
+    np.save(new, out)
+    new.replace(path)
+    return out
+
+
+def side(s, rows, people, about=(), name=None, vol=-20, bright=3., rt=.95, dark=6200, scoop=.5, crew=3):
+    """(near, walls). about: what to hand bank()."""
+    folder = Path(about[0]) if about else PEOPLE
+    known, seen, jobs = [(p.name, p.stat().st_size) for p in sorted(folder.glob("*.wav"))], {}, []
+    for row in rows:
+        rel = [(round(t - row[0][0], 4), p, round(d, 4), w, k) for t, p, d, w, k in row]
+        k = repr(rel)
+        again = seen[k] = seen.get(k, -1) + 1
+        key = hashlib.sha256(repr((VERSION, rel, people, scoop, again, known)).encode()).hexdigest()[:24]
+        jobs.append((row, people, scoop, again, about, BUILD / f"square/{key}.npy"))
+        if name:
+            for t, p, d, *_ in row:
+                for down in {q.down for q in people}:
+                    ledger.note(name, t, p + down, d)
+    if sum(not j[-1].exists() for j in jobs) > 2:
+        with ProcessPoolExecutor(crew) as pool:
+            got = list(pool.map(_line, jobs))
+    else:
+        got = [_line(j) for j in jobs]
+    near, far = silence(s.N), silence(s.N)
+    for (row, *_), y in zip(jobs, got):
+        put(near, y[0], row[0][0] - CUSHION)
+        put(far, y[1], row[0][0] - CUSHION)
     near = fx(band(near, 90, 13000), bell(420, -2, .8), bell(2700, bright, .7), shelf(7000, 2), comp(-22, 2.5, 4, 80))
     wet = room(far, rt, .62, dark)[: s.N] + .5 * room(far, .28, .3, 7500)[: s.N]
     wet = band(wet, 140, 9000)

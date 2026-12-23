@@ -3,7 +3,7 @@ import numpy as np
 
 from soundings.band import drummer
 from soundings.players import breakbeat, floor
-from soundings.players.square import bank, seats, side
+from soundings.players.square import seats, side
 from soundings.sound import SR, band, bell, comp, fx, put, room, silence, trim
 from .score import SCORE as s, SHAPE, SHEET as page  # noqa: F401
 
@@ -20,7 +20,7 @@ def hits(name):
 
 def bench(name):
     how = SIDES[name]
-    return side(s, page.sings(name, 56), seats(**how), bank(), name)
+    return side(s, page.sings(name, 56), seats(**how), name=name)
 
 
 def square():
@@ -31,13 +31,13 @@ def square():
 
 def keyer():
     """One man gives the note, low and unhurried, to nobody in particular."""
-    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), bank(), "keyer", bright=1, scoop=.8)
+    y, wet = side(s, page.sings("keyer", 56), seats("tenor", 1, .12, 0, seed=2, down=(-12,), loose=.4), name="keyer", bright=1, scoop=.8)
     return y + .8 * wet
 
 
 def bass_side():
     """The side nobody has heard: close, on the right, and for one line only."""
-    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), bank(), "basses", bright=2, scoop=.7)
+    y, wet = side(s, page.sings("basses", 56), seats("deep", 9, .5, .4, seed=11, size=1.02), name="basses", bright=2, scoop=.7)
     return y + .7 * wet
 
 
@@ -51,7 +51,7 @@ def lows():
             now = []
         now.append((t, p, d * s.U, "ah", 2))
         end = t + d * s.U
-    y, wet = side(s, rows + [now], seats("deep", 5, 0, .5, seed=13, size=1.06), bank(), None, bright=-3, scoop=.3)
+    y, wet = side(s, rows + [now], seats("deep", 5, 0, .5, seed=13, size=1.06), bright=-3, scoop=.3)
     return fx(y + 1.2 * wet, bell(700, -4), bell(2500, -4))
 
 
@@ -62,7 +62,7 @@ def stab():
     class T:
         N = len(one)
     for who, p, pan, seed in (("treble", 72, -.4, 21), ("treble", 77, .4, 22), ("tenor", 65, .1, 23), ("tenor", 60, -.2, 24), ("tenor", 53, 0, 25)):
-        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bank(), None, bright=4)
+        y, wet = side(T, [[(.1, p, .5, "la", 2)]], seats(who, 4, pan, .4, seed=seed), bright=4)
         one = one + y + .8 * wet
     one = fx(band(one, 190, 8000), comp(-24, 5, 2, 80))[round(.045 * SR):]
     one = np.tanh(one * 2.2 / np.abs(one).max()).astype("f") * .3
