@@ -169,7 +169,9 @@ class Desk(Console):
 
     def set_voice(self, voice):
         """The singer where the singer belongs in every section. Returns when there are words, 0 to 1."""
-        sets = {n: self.ref + self.sing.get(n, 0) - h if (h := held(self.cut(self.x[voice], n))) > -80 else 0 for n in self.order}
+        loud = {n: held(self.cut(self.x[voice], n)) for n in self.order}
+        floor = max(loud.values()) - 40  # a section with only the breath before her first word in it is not one she sings: brought up to the others it was a scratch 50 dB too loud
+        sets = {n: self.ref + self.sing.get(n, 0) - h if h > floor else 0 for n, h in loud.items()}
         self.lay(self.x[voice], db(self.by_section(sets, ready=.02, out=.1)))
         return self.words(self.follow(np.sqrt(power(self.x[voice], STEP)), .14), db(self.ref), 9)
 

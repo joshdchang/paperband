@@ -98,3 +98,13 @@ def test_the_hum_stands_where_the_lead_stands(mix, monkeypatch):
     monkeypatch.setattr("sys.argv", ["song.mix", "hum"])
     d = mix(hall=dict(lead=.3), tone=dict(lead=lambda y: y * 0, hummed=lambda y: y))
     assert "hummed" not in d.x and abs(loud(d, "lead", "c1") - (-24 + 3)) < .5 and np.abs(d.x["hall"]).max() > 1e-4
+
+
+def test_what_is_left_over_where_nobody_sings_is_not_brought_up(tmp_path):
+    a, z = (round(q * SR) for q in SONG.edges("c1"))
+    lead = tone(500)
+    lead[:a] *= 10 ** (-55 / 20)  # an amplifier waiting for her to begin
+    d = Desk(SONG, dict(voice=dict(lead=0)), {}, loud="c1", throw=None, parts=dict(lead=lead))
+    d.memory = tmp_path / "held.json"
+    d.build()
+    assert loud(d, "lead", "v1") < loud(d, "lead", "c1") - 40

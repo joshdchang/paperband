@@ -169,7 +169,13 @@ def one(rows, n, way, seed):
     y = bent(np.repeat(y.astype("f"), 2, 1), cents, np.ones(len(cents)))
     y = np.concatenate([y, np.zeros((max(0, n - len(y)), 2), "f")])[:n]
     y = amplifier(y + grain(y, lines, loud, rng, way["air"]), way["edge"])
-    return y, lines
+    # and nothing at all while nobody plays: no amplifier waiting, no pickup
+    t = np.arange(n) / SR
+    there = np.zeros(n)
+    for line in lines:
+        there[(t > line[0][0] - .06) & (t < line[-1][0] + line[-1][2] + .5)] = 1
+    k = np.hanning(2401)
+    return y * np.convolve(there, k / k.sum(), "same")[:, None].astype("f"), lines
 
 
 def lead(s, tune, seed=11):
