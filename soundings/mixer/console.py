@@ -45,7 +45,7 @@ def total(tracks, leave=(), scale=None):
         y = 0
         for v, much in who:
             part = v[i: i + PIECE] * much if much != 1 else v[i: i + PIECE]
-            y = np.add(y, part, out=y if getattr(y, "dtype", None) == part.dtype else None)
+            y = np.add(y, part, out=y if isinstance(y, np.ndarray) and y.dtype == part.dtype else None)  # None == float64 is True to numpy
         out.append(y)
     return np.concatenate(out)
 
