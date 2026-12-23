@@ -1,4 +1,4 @@
-"""Short passages that ask a lot of the guitars and their relatives, to hear a change to one of them on: soundings guitars [FOLDER] [picked|strummed|slid|twelve|banjo|mandolin ...] [old]
+"""Short passages that ask a lot of the guitars and their relatives, to hear a change to one of them on: soundings guitars [FOLDER] [picked|strummed|slid|twelve|banjo|mandolin|tapped|wall|driven ...] [old] [band]
 
 picked      one guitar alone, fingers, with hammered notes inside the chords
 strummed    a verse of plain strumming, two takes, one each side
@@ -6,6 +6,11 @@ slid        a steel guitar singing over two picked acoustics, a soft bass and a 
 twelve      a 12-string in front of a six-string, with the same bass and drums
 banjo       a soft one and a guitar, the same
 mandolin    single notes, pairs of them and two short tremolos over a guitar, the same
+tapped      a clean electric in F A C G C E, tapped with one hand and picked with the other
+wall        two fuzzed electrics strummed with the arm in the hand, a chord that turns minor
+driven      two electrics on eighths and one singing over them
+
+old         the guitar that did that job before. band: the last three with bass and drums under them.
 
 The notes are ours and belong to no song. One file each, with nothing done to it but the level."""
 import sys
@@ -14,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ..players import ensemble as p, folk
+from ..players import arm, clean, driven, ensemble as p, folk
 from ..score import Score
 from ..sound import SR, db, level
 
@@ -133,13 +138,94 @@ def mandolin():
     return even(p.side(folk.mandolin(s, SMALL, seed=2), .35), -21) + even(p.side(fingers(s, 9, body="measured", sway=.03), -.3), -20.5) + under(s, ROOT, -23, -25.5)
 
 
+# sixteenths: place, k picked, t tapped, p pulled off to, string (1 thin .. 6 thick), fret
+TWINKLE = ["0k60 2k30 4t18 5p10 6k25 8k40 10t17 11p10 12k22 14k30", "0k60 2k32 3t34 4t112 6k24 7p20 8k40 10t110 11t18 13p10 14k25", "0k43 2k30 4t17 5p13 6k24 8k53 10t18 11p13 12k20 14k32",
+           "0k43 2k30 4t112 6t110 7p17 8k25 10k53 12t17 13p10 14k22 15k30", "0k50 2k32 4t110 5p18 6k25 8k42 10t112 12t18 13p10 14k25", "0k50 2k32 4t113 6t112 7p18 8k27 10k42 12t110 13p18 14k25",
+           "0k55 2k30 4t110 5p16 6k25 8k40 10t18 11p10 12k22 14k30", "0k60 2k30 4k20 6t15 7p10 8k18"]
+
+
+def rhythm(s, root, kick, hat, bass=((0, 0, 1.4, .7), (1.5, 0, .9, .55), (2.5, 7, 1.3, .55))):
+    """A bass with a pick and the live kit."""
+    def beat(bar, H, X):
+        for q in kick[bar % len(kick)]:
+            X(q, "kick", .75)
+        X(1, "snare", .65), X(3, "snare", .7)
+        for q in range(8):
+            X(q / 2, hat, .42 if q % 2 else .57)
+    low = p.bass(s, lambda b: [(q, root[s.bars[b]] + up, d, v) for q, up, d, v in bass], player="pick")
+    d = p.drums(s, beat, kit="live")
+    return even(low, -22) + even(sum(db(p.KIT[k]) * v for k, v in d.items() if k in p.KIT), -21)
+
+
+def tapped(old=False, band=False):
+    root = dict(F=29, C=36, Dm=38, Bb=34)
+    s = Score(138, [("v", 8)], ["F", "F", "C", "C", "Dm", "Dm", "Bb", "F"], {k: (v, [53, 57, 60]) for k, v in root.items()}, lead=.25, tail=2.5)
+    notes = []
+    for bar, row in enumerate(TWINKLE):
+        for w in row.split():
+            how = next(c for c in w if c in "ktp")
+            at, to = w.split(how)
+            on = 6 - int(to[0])
+            notes.append((s.at(bar, int(at) / 4), clean.OPEN[on] + int(to[1:]), 1.6, dict(k=.75 if int(at) % 4 == 0 else .6, t=.62, p=.5)[how], on, dict(k="pick", t="tap", p="pull")[how]))
+    y = p.chime(s, [(t, m, d, v) for t, m, d, v, _, _ in notes], pan=0) if old else clean.tapped(s.N, notes, 5, span=5)
+    return even(y, -19) + rhythm(s, root, ((0, 1.5, 2.5), (0, 2.5)), "hat") if band else y
+
+
+def wall(old=False, band=False):
+    root = dict(D=38, Bm7=35, G=31, Gm=31)
+    s = Score(92, [("v", 6)], ["D", "Bm7", "G", "Gm", "D", "D"], {k: (v, [50, 57, 62]) for k, v in root.items()}, lead=.3, tail=2.5)
+    low = dict(D=[45, 50, 57, 62, 64, 69], Bm7=[47, 54, 57, 62, 64, 69], G=[43, 50, 57, 62, 66, 69], Gm=[43, 50, 58, 62, 67, 69])
+    high = dict(D=[50, 57, 62, 66, 69, 74], Bm7=[47, 54, 59, 62, 69, 74], G=[43, 50, 59, 62, 69, 74], Gm=[43, 50, 58, 62, 67, 74])
+    left = ["0D9 2d4 4d7 6u5 8D8 12d6 14u5", "0D9 4d5 6u5 8D8 10u4 12d6 14u7", "0D9 3u5 6D7 10d6 12D8 14u5", "0D8 4d5 8D7 10u4 12d5", "0D9 2d4 4d7 6u5 8D9 10u5 12D8 13u4 14d7", "0D9"]
+    right = ["0D9 8D7", "0D9 10U6", "0D9 6D6 12D7", "0D8 8d5", "0D9 6U6 12D8", "0D9"]
+
+    def one(page, book, seed, side, deep, **sound):
+        play = []
+        for bar, row in enumerate(page):
+            hits = [(int(w[:-2]) / 4, w[-2], int(w[-1]) / 10 * (.75, .85, 1, .8, .95, 1.05)[bar]) for w in row.split()]
+            for (q, c, v), (to, *_) in zip(hits, hits[1:] + [(4,)]):
+                play.append((s.at(bar, q), bar, q, book[s.bars[bar]], v, s.long(bar, q, to - q + .1), c))
+        if old:
+            strokes = [(t, chord, v, long, c in "dD") for t, _, _, chord, v, long, c in play]
+            return arm.guitar(s, strokes, arm.lean(s, [(r[0], r[2]) for r in strokes if r[4]], seed, .75 * deep), seed, side, **sound)
+        tuned = tuple(min(chord[k] for chord in book.values()) - (k < 2) * 2 for k in range(6))
+        return arm.stack(arm.strummed(s, play, arm.dips(s, [(t, v, long) for t, _, _, _, v, long, c in play if c in "dD" and v > .6], seed, deep), tuned, seed), seed, side, **sound)
+    if old:
+        y = one(left, low, 11, -.85, .42, drive=6, cab="chime", wet=.55, dry=.75) + one(right, high, 23, .8, .7, drive=8, cab="chime", wet=1., dry=.35, long=.34)
+    else:
+        y = one(left, low, 11, -.85, .45) + .8 * one(right, high, 23, .8, .6, drive=25)
+    return even(y, -18) + rhythm(s, root, ((0, 1.5, 2.5), (0, 2.5)), "hat_half", ((0, 0, 1.9, .7), (2, 0, .9, .55), (3, 7, .9, .5))) if band else y
+
+
+SONG = [(1, 3, [(0, 70), (.35, 72)], 1, .7), (2, 0, 72, 1.5, .8), (2, 1.5, 69, .5, .6), (2, 2, 67, 1, .6), (2, 3, 65, 1, .65), (3, 0, [(0, 67), (.4, 69)], 3, .85), (3, 3.5, 67, .5, .5), (4, 0, 65, 1, .7), (4, 1, 67, .5, .5),
+        (4, 1.5, 69, 1, .7), (4, 2.5, 70, .5, .6), (4, 3, 72, 1, .8), (5, 0, [(0, 74), (.3, 77)], 3.2, 1.), (5, 3.3, 74, .7, .7), (6, 0, 72, 1, .75), (6, 1, [(0, 74), (.25, 76), (1.2, 76), (1.5, 74)], 2, .9), (6, 3, 72, 1, .7),
+        (7, 0, [(0, 70), (.3, 72)], 2, .8), (7, 2, 69, 1, .6), (7, 3, 67, 1, .6), (8, 0, 65, 4, .8)]
+
+
+def driven_(old=False, band=False):
+    low = dict(F=[41, 48], Dm=[50, 57], Bb=[46, 53], C=[48, 55])
+    s = Score(150, [("v", 10)], ["F", "F", "Dm", "Dm", "Bb", "Bb", "C", "C", "F", "F"], {k: (v[0], [53, 57, 60]) for k, v in low.items()}, lead=.3, tail=2)
+    lean, push = ("9..6..7.", "8..7.8..", "9.7..8..", "8..7..78"), (.8, .82, .86, .95, .88, 1.05, .98, 1.1, 1., 1.)
+
+    def play(bar):
+        v = [(int(c) / 10 if c != "." else .5) * push[bar] for c in lean[bar % 4]]
+        return [(e / 2, low[s.bars[bar]], v[e], 0, .46) for e in range(8)] if bar < 9 else [(0, low["F"], .9, 0, 2.4)]
+    if old:
+        y = p.side(sum(p.mutes(s, lambda b: [(q, m[k], v, .35) for q, m, v, *_ in play(b)], 5 + k, 0) for k in (0, 1)), 0) + .5 * p.chime(s, [(s.at(b, q), m[-1][1] if np.ndim(m) else m, s.long(b, q, d), v) for b, q, m, d, v in SONG], pan=0, drive=12)
+    else:
+        y = driven.eighths(s, play, 5, -.6) + driven.eighths(s, play, 41, .6, 12, "twin") + driven.lead(s, SONG)
+    return even(y, -19) + rhythm(s, dict(F=29, Dm=38, Bb=34, C=36), ((0, 1.5, 2, 2.5), (0, 1.5, 2, 3.5)), "hat", [(e / 2, 0, .45, .6 if e % 2 else .75) for e in range(8)]) if band else y
+
+
 def main(argv):
-    made = dict(picked=picked, strummed=strummed, slid=slid, twelve=twelve, banjo=banjo, mandolin=mandolin)
-    names = [a for a in argv if a in made] or list(made)[: 3 if "old" in argv else 6]
-    out = Path(next((a for a in argv if a not in made and a != "old"), "."))
+    made = dict(picked=picked, strummed=strummed, slid=slid, twelve=twelve, banjo=banjo, mandolin=mandolin, tapped=tapped, wall=wall, driven=driven_)
+    names = [a for a in argv if a in made] or list(made)
+    out = Path(next((a for a in argv if a not in made and a not in ("old", "band")), "."))
     out.mkdir(parents=True, exist_ok=True)
     for k in names:
-        if "old" in argv:
+        if k in ("tapped", "wall", "driven"):
+            y = made[k]("old" in argv, "band" in argv)
+        elif "old" in argv:
             y = made[k](**(dict(old=True) if k == "slid" else {}))
         else:
             y = made[k](**dict(picked=dict(body="measured"), strummed=dict(body="wood")).get(k, {}))
