@@ -87,6 +87,9 @@ Hole after the call: feet only (3 s) → the break (10 s) → the sub, for the f
   step back for their words. Weakest is 1:49 to 1:59, so when she says there is nobody at the window he answers her, an arm's length away and hardly singing, and when she says it of the stove he starts to and leaves it.
 - Her bends (osier-420: all of them, six tenths, three tenths, with a duplicate): nobody could tell them apart, so she stays as she is. The last line's rhythm could be sung back, 9 of 10 sure, the notes 8.
 
+- Whole song, thistle-724: 8, "haunted", "the sense that the dead gradually learn the song, and eventually don't need her to sing it for them". The near man's "fah" after the window was "a very serious man doing a funny voice", so he hums with his mouth shut; the middle is two
+  bars shorter; the low middle of the last chorus thinner; the last stamps are boots on boards and not metal.
+
 ## Verdicts
 
 | Version | When | His words | What I think caused it | What I changed |

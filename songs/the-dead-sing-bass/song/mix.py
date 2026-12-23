@@ -20,7 +20,7 @@ PLAN = dict(
     hits={"pre1": -7, "c1": -3, "after1": -4, "pre2": -7, "c2": -4, "c3": -2, "shapes": -3})
 SING = dict(v1=2.5, pre1=3, c1=5.5, v2=1.5, pre2=3, c2=6, floor=-1.5, window=1, c3=7.5, out=4.5)
 FADE = {}
-TONE = dict(brk=lambda y: fx(band(y, 95, 16000), bell(4800, -4, .7)), dead=lambda y: fx(y, bell(260, -4, .8), bell(850, 2, .8), bell(2600, 7, .8)), treble=lambda y: fx(y, bell(400, -3, .8), shelf(5000, 4)), alto=lambda y: fx(y, bell(350, -4, .8), shelf(5000, 2)), tenor=lambda y: fx(y, bell(300, -3, .8), shelf(5000, 2)), lead=lambda y: fx(band(y, 120, 16000), bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 4.5, .8), shelf(5000, 4)))
+TONE = dict(brk=lambda y: fx(band(y, 95, 16000), bell(4800, -4, .7)), dead=lambda y: fx(y, bell(260, -6, .8), bell(850, 2, .8), bell(2600, 7, .8)), treble=lambda y: fx(y, bell(400, -3, .8), shelf(5000, 4)), alto=lambda y: fx(y, bell(350, -4, .8), shelf(5000, 2)), tenor=lambda y: fx(y, bell(300, -5, .8), shelf(5000, 2)), lead=lambda y: fx(band(y, 120, 16000), bell(260, -2, .7), bell(1500, 3, .7), bell(2900, 3.5, .8), shelf(5000, 3)))
 
 
 def treat(x, d):
@@ -45,8 +45,11 @@ def treat(x, d):
         a, z = s.edges("c3")[0], s.edges("shapes")[1]
         lit = np.interp(np.arange(s.N) / SR, [a - .02, a, z, z + 1], [0, 1, 1, 0]).astype("f")[:, None]
         x["brk"] = x["brk"] * (1 - lit) + fx(x["brk"], shelf(6500, 3)) * lit
+    if "feet" in x and "out" in here:  # by the end it is boots on boards in the dark, and nothing metal
+        far = np.interp(np.arange(s.N) / SR, [s.edges("out")[0], s.edges("dead")[0]], [0, 1]).astype("f")[:, None]
+        x["feet"] = x["feet"] * (1 - far) + fx(x["feet"], shelf(1800, -7)) * far
     if "floor" in here and "below" in x:  # somebody puts her foot back: the stamp, the other way round
-        moves.back(x, d, "below", (s.S("floor", 7), 0), beats=1.5, gain=3, take=1.5, lo=40, hi=2500)
+        moves.back(x, d, "below", (s.S("floor", 6), 0), beats=1.5, gain=3, take=1.5, lo=40, hi=2500)
     if "c3" in here and "lead" in x:
         moves.throw(x, d, "lead", (s.S("c3", 12), 2), beats=1.9, every=.75, times=5, gain=-8)
     if "c1" in here and "lead" in x:  # "up" escapes into the hole it leaves
