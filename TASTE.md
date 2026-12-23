@@ -226,6 +226,8 @@ Instead it had its own sort of creative unique stylistic elements."
 - Texture that is really simulated, paper and wax and graphite, and laid anew as it moves, not a filter.
 - Cuts, on the beat. "i liked the cuts better", of a film that was one unbroken move.
 - People big enough to feel, traced from real movement.
+- **Many handmade materials in one picture, each completely different and full of its own texture.** Of a dog dug through a sliced-open Earth, cut paper
+  to shag rug to china to mosaic to plasticine: "this is so cool!! please add detail and texture to each layer". Bright and funny works too, not only dark.
 - An idea you get without being told. Things slightly wrong on purpose. Surprise that belongs.
 - The finish as part of the feeling: "almost like a film color grading on top, something to make it feel really nostalgic".
 - An ending that is one still picture of things you have already seen: "inspired and really elegant".
@@ -308,6 +310,7 @@ How to build one is in [GUIDE.md](GUIDE.md).
 | *Together* | "I do like the direction… starting to sound better directionally" |
 | *Glitter in the Milk* | "I really do like the opening and chorus… just some of the elements there are like a bit too weird" |
 | *Whale in the Pool* | "I actually really like the first 3 seconds" |
+| *Good Dog*, the first layers of its first picture | "this is so cool!! please add detail and texture to each layer" |
 | *The Other End* (film in thread) | "I frankly don't love this" |
 | Seven of the eight songs written in one night | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful." |
 | *Still August* | "this sucks it literally just feels scattered" |

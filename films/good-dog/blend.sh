@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blender's own Python with this folder's libraries, some threads, low priority:  ./blend.sh slice.py ...
+cd "$(dirname "$0")" && export NUMBA_NUM_THREADS=${T:-10} OPENBLAS_NUM_THREADS=2 LD_LIBRARY_PATH="$PWD/../through-the-wall/.venv/syslib/x/usr/lib/x86_64-linux-gnu" && exec nice timeout ${LONG:-900} .venv/bin/python "$@"
