@@ -3,7 +3,7 @@ from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE as s, SHEET as page
 
 IDEA = ("Two people are out in the middle of a frozen lake at night. The ice is making a noise, and one of them says it only does that when it's holding. One guitar, one voice, and a drum machine that is the lake: every electronic sound is a crack heard from some way off, "
-        "the real lake at Yellowstone, or a synthesiser sent through a few metres of ice. The voice is a stand-in humming the vowels, for you to sing over.")
+        "the real lake at Yellowstone, or a synthesiser sent through a few metres of ice. Both singers are made up: neither of them exists. There is a hummed version beside this one, to sing over.")
 NAMES = dict(ice="The lake", cabin="Guitar", v1="Ten feet", pre1="The good noise", h1="Chorus", after1="Machines", v2="Something heavy", h2="Chorus", bridge="Nearer", h3="Last chorus", end="Quiet")
 HOOK = ["Lie down.", "Put your ear on it.", "Lie down.", "Put your ear on it.", "It on-ly sings,", "it on-ly sings", "when it's hold-ing."]
 TEXT = dict(

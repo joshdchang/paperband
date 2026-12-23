@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from soundings.voice import close
+from soundings.voice import close, worded
 from soundings.voice.gesture import Gestures
 from soundings.voice.throat import RATE, blur
 from .score import SCORE as s, SHEET as page, TUNE
@@ -69,15 +69,22 @@ class Person(Gestures):
         return replace(b, pitch=blur(f, .004), force=np.clip(blur(e, .005), 0, 1.2), airy=np.clip(airy, 0, 1.3), shape=shape, lips=lips)
 
 
+SAME = dict(vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)})
+
+
 def lead():
-    return close.lead(s, TUNE, HOW, vary=.55, reach=.032, touch={(k, j): v for k, row in HARD.items() for j, v in enumerate(row)}, gestures=Person())
+    """He has the words now: somebody who doesn't exist, an octave under the page, moving the way the hum moved."""
+    return worded.lead(s, TUNE, HOW, gestures=Person, who="tenor", **SAME)
+
+
+def hum():
+    """The same without words, for whoever is going to sing it: soundings render hum, and mix it in his place."""
+    return close.lead(s, TUNE, HOW, gestures=Person(), **SAME)
 
 
 def two():
-    """The other one: a man, an octave under, who hasn't made a sound until he is allowed nearer. One person, not a choir. (A made-up tenor from voice/people.py was tried here: it was the only one a listener heard
-    as a voice, and they liked it less, "separate voice samples stitched together".)"""
-    rows = page.sings("two")
-    return close.many(s, rows, [(75, .3, .018, 1.16, -12)], .16, 2.8) if rows else 0
+    """The other one, where the page is written, an octave over him: nothing before "you're allowed now", then at his side, and at the end alone, telling him what he told them."""
+    return worded.others(s, page.sings("two"), "treble", pan=.12)
 
 
 PLAYERS = dict(lead=lead, two=two)

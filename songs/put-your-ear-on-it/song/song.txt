@@ -5,7 +5,8 @@
 #
 # The lake is the drum machine. It starts by itself, the guitar has been waiting for it, and at the end the guitar leaves the same holes and nothing falls into them.
 bpm 120
-key D
+# It sounds in C. The chord names are what it was written in, a tone up.
+key C
 form ice 4, cabin 4, v1 9, pre1 3, h1 8, after1 4, v2 10, h2 8, bridge 9, h3 16, end 11
 
 # Two steps. The whole lake cracks from one ear to the other, goes away, and the far shore gives it back. Something answers from a long way off. Then a guitar, which has nothing to do with that noise until 0:40.
@@ -26,7 +27,7 @@ kick     ................|................|4.......3.......|4.......3.......
 # The one who isn't afraid talks. Facts and orders, ten feet away. The guitar is the walking.
 == v1 1-4
 chords   D|D|C|G
-sing     5-3-6--5-3-----.|....2-5-32----..|4--346---42-6---|4-2---1-....3-2-
+sing     5---3-6--5-3---.|....2-5-32----..|4-3-4-6-4-2-5---|4-2---1-....3-2-
 words    STAY ten FEET off ME it IS n't THAT TWO of us STAND ing is ONE too MAN y WALK like
 fingers  l...4.3.l.3.4.2.|l...4.3.l...4.3.|l...4.3.l.2.4.3.|l...4.3.l.3.4...
 kick     4.......3.......|%|%|%
@@ -44,7 +45,7 @@ pew!     ................|                |            4   |                |
 # The whole sheet groans, right under them. The guitar stops dead. He says what that was as if it were the weather. Then the crack from the beginning comes back, runs at them all through "take your hat off", and gets there on LIE DOWN.
 == pre1 1-3
 chords   G|D|A
-sing     ................|..5-3-6--5--....|5--31'--7-......
+sing     ................|..5-3-6--5--....|5--3-5--2-......
 words    THAT'S the GOOD noise TAKE your HAT off
 fingers  ................|l...4.3.l.3.4.2.|l...4.3.l.......
 arp      ................|................|153525351535....
@@ -157,6 +158,7 @@ sing     ..3-6---5---3-5-|6---5-3-........|6---1'--7-5-....|................|...
 words    it CAN'T TELL which is WHICH of us DON'T you TELL it
 two      ................|............3-1-|................|................|................
 two:     of us
+two~     0|-4|0|0|0
 fingers  l-------3---2---|l-----3.2.......|l-------3---2---|l...4.3.l.3.4.2.|l...4.3.l.3.4.2.
 moan     C---------------|C---------------|C---------------|C---------------|C---------------
 
@@ -174,7 +176,7 @@ tom      ................|%|%|%
 bass     r---------------|%|%|r-r-r-r-r-r-r-r-
 arp      1.5.3.2.1.2.3.5.|%|%|1535253515352535
 lead~    -3|-3|-2|-2
-two~     -4|-4|-3|-2
+two~     -5|-5|-4|-3
 bass~    -9|-9|-7|-2
 kick~    -6|-6|-5|0
 moan~    -10|-10|-8|-4
@@ -204,8 +206,7 @@ snare    ....6.......6...|................|....6.......6...|....6.......6.6.
 sing     off
 two      1'--5---........|..3-5-6--5-3-...|1'--5---........|..3-5-7--6-5-...
 two:     LIE DOWN put your EAR on it LIE DOWN put your EAR on it
-tune     ................|..3-5-6--5-3-...|................|................
-glass    1'--5---........|..3-5-6--5-3-...|1'--5---........|................
+glass    off
 kick     9.....6...6.....|9.....6...6.....|9.....6...6.....|8...............
 snare    ....6.......7...|....6.......7...|....6.......7...|................
 tick     4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.|4.2.4.2.4.2.4.2.|................
@@ -213,7 +214,6 @@ split    ............5...|................|............5...|................
 bass     r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-|r-r-o-r-r-r-o-f-|r---------------
 arp      1535253515352535|1535253515352535|1535253515352535|1.5.3.2.1.......
 drip     1'6-3-6-1'6-3-6-|1'6-4-6-1'6-4-6-|1'5-3-5-1'5-3-5-|................
-two~     3|3|3|2
 
 # The machines stop and each crack is further off than the last. The guitar plays what it played at the beginning and leaves the lake the same holes. The second time nothing falls into the hole, and the lake's own sound, which has been there since the first second, is not there.
 == end 1-4
