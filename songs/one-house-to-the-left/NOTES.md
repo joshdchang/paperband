@@ -36,12 +36,20 @@ part's mood. [Oral history](https://www.vice.com/da/article/never-meant-the-comp
 
 ## Sounds
 
-- Bells: our own model, `soundings/players/bells.py`, set beside a real bell (FSD50K 76405, CC0, measured, not played).
-- Tapped guitars: our own, `soundings/players/clean.py`, the string engine of the acoustic on a solid body with pickups.
-- Oak: USC Red Library "Big Wood Creaks" (CC0), `found/SOURCES.json`.
+- Bells: one real church clock, eight strikes (JarredGibb, CC0, FSD50K 219048, 219050, 219051), taken apart partial by partial, each partial moved to where an English tuner puts it, and made bigger for each lower bell (`soundings/players/bells.py`).
+  The first bells were modelled from nothing. A listener heard "a low, resonant keyboard", "a large motor winding down"; `soundings name` gave them 6 in 100 for church bells where two recordings of bells got 60 and 96. These get 78 among them, 66 from the street.
+- Tapped guitars: our own, `soundings/players/clean.py`, a plank with two pickups into a small amplifier.
+- One knock of oak: USC Red Library "Big Wood Creaks" (CC0), `found/SOURCES.json`.
 - Drums, bass, held guitars: the shared players (`banks/README.md`).
 
 ## Hook contest
 
 Round 1, twelve hooks, a blind listener ranked **Don't unpack** first ("the one my mouth wants to repeat", "somebody shouting instructions across the street"), then One House, I Ran All Night, Is It You Yet. The hidden pair came out the same.
 Round 2, six versions: the call-and-answer one first ("like two people calling across the street… the first gap made me want to answer"), the one ending "is it you yet" second ("the best emotional detail in any of them"). The hidden pair came out the same. The hook is those two joined.
+
+## Listeners
+
+**amber-446, first whole version.** Ranked it over Stay Till the Static (about 75% sure). Good: the hook "stuck very clearly"; the quiet exchange before the heart; the return of the bells with the last lonely call "especially satisfying". Bad: the creaks at the start "sounds a bit like a fart";
+"Look to" hummed was a cartoon owl; the bells weren't bells; the big leaps were "yodeling"; heavy chords after the second chorus with nothing moving in them; the tail too long.
+Changed: real bells; no creaks and no voice before the bells ("Look to" is for a real singer to say or not); "un" is thrown away with a hole before "pack", and the first chorus stays under the top note until its last line; a tune in octaves over the passing; six seconds off the tail, and at the end the guitar says the six
+notes again with the fourth one missing: the house between them.

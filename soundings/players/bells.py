@@ -1,72 +1,122 @@
-"""A ring of church bells hung to swing full circle, one person to a rope, and the tower they are in. No recording is played.
+"""A ring of church bells hung to swing full circle, one person to a rope, and the tower they are in.
 
-    dry = ring([(seconds, midi, how hard 0-1), ...], n)     # midi is the note people hear; the deepest thing in a bell (the hum) is an octave under it
-    y = above(dry) | through_the_floor(dry) | street(dry)   # stand among them, below them with the rope in your hands, or outside
+    dry = ring([(seconds, midi, how hard 0-1), ...], n, STRIKES)     # midi is the note people hear; the deepest thing in a bell (the hum) is an octave under it
+    y = above(dry) | through_the_floor(dry) | street(dry)            # stand among them, below them with the rope in your hands, or outside
 
-What each part comes from:
-partials   a bell tuned the English way: hum, prime, tierce (a minor third, which is why bells sound sad in a major key), quint, nominal, and the rim partials over that, which stretch
-           (hibberts.co.uk, measured on thousands). How long they last and how loud they start was set beside a real one with a hum of 141 Hz (FSD50K 76405, CC0, measured and not played)
-warble     no casting is round: every partial is two, a fraction of a hertz to two hertz apart
-turning    the bell is swinging when it is struck, mouth going up: it opens towards you and turns away, and its pitch bends a few cents while it moves
-clapper    a ton of bell hit by forty kilos of iron: a clank that is gone in a twentieth of a second, a knock in the oak frame, and after the blow the clapper lies on the rim, so the top dies
-           faster than in a bell that hangs still. The next blow is on the other side"""
+STRIKES: (recording, [seconds it is struck, ...], note it says in Hz) for one free recording of a real bell, or several of the same bell.
+
+One modelled partial by partial was heard as a keyboard and as a motor winding down, and `soundings name` gave it 6 in 100 for church bells where recordings of bells get 60 to 96. So the metal is a real
+bell and what is done to it is what a founder and a tuner do:
+partials   the forty strongest are followed one at a time, each with its own real beating and dying, and carried on down at the rate it was falling once the street in the recording is louder
+tuning     TRUE: each of the five that matter is moved to where an English tuner puts it (hum an octave down, prime on the note, tierce a minor third, nominal an octave up)
+size       a lower bell is the same bell, bigger: slower as well as lower, so it lasts longer
+clank      what is left when the partials are taken out: the clapper, the first third of a second only"""
 from functools import lru_cache
 
 import numpy as np
-from scipy.signal import oaconvolve
+from scipy.signal import find_peaks, oaconvolve
 
 from .. import ledger
-from ..sound import SR, band, bell, comp, filtered_noise, fx, put, room, shelf
+from ..sound import SR, band, comp, filtered_noise, fx, put, room
 
-# (times the note, dB when struck, dB lost a second for a bell on middle C)
-PARTIALS = ((.5, -1, 2.6), (.998, -2, 4.8), (1.192, 0, 5.2), (1.502, -14, 11.), (2.0, 0, 9.5), (2.51, -15, 19.), (2.63, -14, 21.), (2.99, -4, 18.), (3.36, -17, 28.), (4.10, -7, 27.), (4.62, -20, 40.),
-            (5.32, -11, 38.), (6.66, -14, 50.), (8.05, -17, 64.), (9.5, -20, 80.), (11.0, -23, 95.), (12.6, -26, 110.), (14.2, -29, 130.), (15.9, -32, 150.))
+TRUE = (.5, 1., 1.189, 1.498, 2.)
+
+
+SLOW = 480  # the partials are followed this many times a second: they are only a few hertz wide
 
 
 @lru_cache(None)
-def strike(midi, hard, side, seed, seconds=9.):
-    """One blow: (n, 2). side: which way it is swinging, 0 or 1."""
-    casting, rng = np.random.default_rng(1000 + round(midi)), np.random.default_rng(seed)
-    f0, n = 440 * 2 ** ((midi - 69) / 12), round(seconds * SR)
+def _strikes(who):
+    """[(clank, [(times the note, complex envelope), ...]), ...] for every blow in the recordings."""
+    from .field import whole
+
+    out = []
+    for name, when, note in who:
+        x = whole(name).mean(1)
+        for a, b in zip(when, (*when[1:], len(x) / SR + .03)):
+            y = x[max(0, round((a - .012) * SR)):][: int((b - a - .03) * 20) * SR // 20].astype(float)
+            n = len(y)
+            sec, m = n / SR, n * SLOW // SR
+            spec, hz = np.fft.rfft(y), np.fft.rfftfreq(n, 1 / SR)
+            spec *= 1 / (1 + (note * .4 / np.maximum(hz, 1)) ** 8)
+            t = np.arange(m) / SLOW
+            i, j = round(.12 * SR), min(n, round(1.6 * SR))
+            A, fr = np.abs(np.fft.rfft(y[i:j] * np.hanning(j - i), 1 << 18)), np.fft.rfftfreq(1 << 18, 1 / SR)
+            A[(fr < note * .4) | (fr > 14000)] = 0
+            p, _ = find_peaks(A, distance=int(16 / fr[1]))
+            keep, parts = np.ones(len(spec)), []
+            for f in fr[p[np.argsort(-A[p])][:40]]:
+                c, half = round(f * sec), round(35 * sec)
+                ks = np.arange(-half, half + 1)
+                w = np.exp(-.5 * (ks / sec / 7) ** 2)
+                small = np.zeros(m, complex)
+                small[ks % m] = spec[c + ks] * w * keep[c + ks]
+                keep[c + ks] *= 1 - w
+                env = 2 * np.fft.ifft(small) * m / n
+                db = 20 * np.log10(np.abs(env) + 1e-9)
+                quiet = np.median(db[int(.8 * m): int(.97 * m)])  # what the street puts in that band, or the bell if it is still louder
+                loud = db[int(.1 * SLOW): int(.3 * SLOW)].mean()
+                k = np.arange(int(.2 * SLOW), int(.9 * m))
+                under = np.flatnonzero(db[k] < max(quiet + 5, loud - 30))
+                cut = k[under[0]] if len(under) else k[-1]
+                cut = max(cut, int(.45 * SLOW))
+                fall = float(np.clip(-np.polyfit(t[k[0]: cut], db[k[0]: cut], 1)[0], 4, 90))
+                full = np.zeros(7 * SLOW, complex)
+                full[:cut] = env[:cut]
+                o = int(.12 * SLOW)
+                last = env[cut - o: cut]
+                tail = np.abs(last).mean() * np.exp(1j * np.angle(last.sum())) * 10 ** (-fall * (np.arange(len(full) - cut + o) / SLOW - .06) / 20)
+                ramp = np.linspace(0, 1, o)
+                full[cut - o: cut] = last * (1 - ramp) + tail[:o] * ramp
+                full[cut:] = tail[o:]
+                parts.append((c / sec / note, full))
+            rest = np.fft.irfft(spec * keep, n)[: round(.45 * SR)]
+            rest *= np.clip((.45 - np.arange(len(rest)) / SR) / .3, 0, 1) ** 1.5
+            top = np.abs(y[: SR // 2]).max()
+            out.append((rest / top, [(r, e / top) for r, e in parts]))
+    return out
+
+
+@lru_cache(None)
+def strike(who, midi, i, seconds=9.):
+    """One blow: (n,). i: which of the recorded blows."""
+    clank, parts = _strikes(who)[i % len(_strikes(who))]
+    casting = np.random.default_rng(1000 + round(midi))  # no two bells come out of the ground the same
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    slow = who[0][2] / f0  # how much bigger
+    n = round(min(seconds, 7 * slow) * SR)
     t = np.arange(n) / SR
-    size = (f0 / 262) ** .5
-    swing = np.exp(-t / .55)  # it slows towards the balance
-    bend = 2 ** ((5 * swing * np.sin(2 * np.pi * .55 * t + .6) * (1 if side else -1)) / 1200)
-    phase = 2 * np.pi * np.cumsum(bend) / SR
-    out = np.zeros((n, 2), "f")
-    for k, (r, level, loss) in enumerate(PARTIALS):
-        f = f0 * r * (1 + casting.normal(0, .0025) * (k > 4))
-        if f > 15000:
-            break
-        gap, tilt = casting.uniform(.15, .9) * (1 + .35 * k ** .5), casting.uniform(.35, .75)
-        level = level + casting.normal(0, 1.2) - (1 - hard) * (4 + 1.6 * k) + rng.normal(0, .7)
-        m = min(n, round(95 / (loss * size) * SR))  # until nobody could hear it
-        fall = np.exp(-t[:m] * loss * size / 8.686)
-        for w, off, pan in ((tilt, -gap / 2, -.22), (1 - tilt, gap / 2, .22)):
-            y = np.cos(phase[:m] * (f + off) + casting.uniform(0, 6.3)) * fall * w * 10 ** (level / 20)
-            y[: 40 + 12 * (18 - k)] *= np.linspace(0, 1, 40 + 12 * (18 - k))
-            out[:m] += (y[:, None] * np.sqrt([1 - pan, 1 + pan])).astype("f")
-    # the mouth comes round, and goes away again: the top is what beams
-    turn = 1 + .32 * swing * np.sin(2 * np.pi * .62 * t + (.2 if side else .9))
-    top = band(out, 1500, 16000)
-    out = out - top + top * turn[:, None].astype("f")
-    m = round(.12 * SR)
-    clank = filtered_noise(rng, m, 1400, 9000) * np.exp(-t[:m] / .011) * .5 + filtered_noise(rng, m, 500, 2600) * np.exp(-t[:m] / .02) * .35
-    out[:m] += (clank * hard ** 1.5)[:, None] * .55
-    frame = np.sin(2 * np.pi * np.cumsum(52 + 60 * np.exp(-t[: 4 * m] / .02)) / SR) * np.exp(-t[: 4 * m] / .11) * .7  # the frame takes it, and gives it to the walls
-    out[: 4 * m] += (frame * hard)[:, None].astype("f")
-    return out * .1
+    out, used = np.zeros(n), set()
+    for r, env in parts:
+        k = int(np.argmin([abs(np.log2(r / a)) for a in TRUE]))
+        if abs(np.log2(r / TRUE[k])) < .14 and k not in used:  # the strongest near each
+            used.add(k)
+            r = TRUE[k] * 2 ** (casting.normal(0, 3 if k in (1, 4) else 9) / 1200)
+        else:
+            r *= 2 ** (casting.normal(0, 7) / 1200)
+        g = 10 ** (casting.normal(0, 1.3) / 20)
+        if f0 * r > 17000:
+            continue
+        there = np.flatnonzero(np.abs(env) > 2e-4)
+        m = min(n, round((there[-1] + 1) / SLOW * slow * SR)) if len(there) else 0
+        at, xs = t[:m] * SLOW / slow, np.arange(len(env))
+        a = 2 * np.pi * f0 * r * t[:m]
+        out[:m] += g * (np.interp(at, xs, env.real) * np.cos(a) - np.interp(at, xs, env.imag) * np.sin(a))
+    m = min(n, round(len(clank) * slow))
+    out[:m] += np.interp(t[:m] * SR / slow, np.arange(len(clank)), clank)
+    out[-SR // 2:] *= np.linspace(1, 0, SR // 2)
+    return (out * .25).astype("f")
 
 
-def ring(blows, n, seed=0, who="bells", spread=.55, uneven=.007, seconds=9.):
-    """Every bell stands in its own place in the frame. uneven: seconds a good band is off, blow by blow. seconds: how long one is let ring; 18 for the last of all."""
-    rng, out, turn = np.random.default_rng(seed), np.zeros((n, 2), "f"), {}
-    notes = sorted({m for _, m, _ in blows})
-    for i, (t, m, hard) in enumerate(sorted(blows)):
-        turn[m] = 1 - turn.get(m, 0)
-        ledger.note(who, t, m, 1.2)
+def ring(blows, n, who, seed=0, name="bells", spread=.55, uneven=.007, seconds=9.):
+    """Every bell stands in its own place in the frame. uneven: seconds a good band is off, blow by blow. seconds: how long one is let ring; 14 for the last of all."""
+    rng, out = np.random.default_rng(seed), np.zeros((n, 2), "f")
+    notes, blow = sorted({m for _, m, _ in blows}), {}
+    for t, m, hard in sorted(blows):
+        blow[m] = blow.get(m, round(m)) + 1
+        ledger.note(name, t, m, 1.2)
         where = spread * (((notes.index(m) * 5) % 7) / 3 - 1) if len(notes) > 1 else 0
-        put(out, strike(m, round(5 * hard) / 5, turn[m], i % 3, seconds), t + rng.normal(0, uneven), rng.normal(0, .5) + 14 * (hard - round(5 * hard) / 5), float(np.clip(where, -.9, .9)))
+        put(out, strike(who, m, blow[m], seconds), t - .012 + rng.normal(0, uneven), rng.normal(0, .5) + 16 * (hard - 1), float(np.clip(where, -.9, .9)))
     return out
 
 
@@ -75,7 +125,7 @@ def stone(seconds, dark, seed=4, first=.011):
     rng, n = np.random.default_rng(seed), round(seconds * 1.4 * SR)
     t = np.arange(n) / SR
     out = np.zeros((n, 2))
-    for lo, hi, long in ((60, 250, seconds * 1.15), (250, 1000, seconds), (1000, 3500, seconds * dark), (3500, 11000, seconds * dark * .45)):
+    for lo, hi, long in ((110, 250, seconds * .8), (250, 1000, seconds), (1000, 3500, seconds * dark), (3500, 11000, seconds * dark * .45)):
         out += np.stack([filtered_noise(rng, n, lo, hi) for _ in (0, 1)], 1) * np.exp(-6.9 * t / long)[:, None] * (1 if hi < 3000 else .6)
     out *= np.clip((t - .004) / .02, 0, 1)[:, None] * .02
     for j in range(16):
@@ -90,7 +140,7 @@ def _in(y, h):
 def above(y, wet=.5):
     """In the bell chamber, where nobody stands while they ring."""
     y = y + wet * _in(y, stone(3.4, .62))
-    return fx(np.tanh(1.5 * y) / 1.5, bell(65, 3, .8), bell(3000, 1.5, .8), comp(-22, 2.2, 14, 260))
+    return fx(np.tanh(1.5 * y) / 1.5, comp(-18, 1.6, 25, 260))
 
 
 def through_the_floor(y, wet=.8):

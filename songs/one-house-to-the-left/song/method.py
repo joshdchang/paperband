@@ -47,3 +47,10 @@ if __name__ == "__main__":
         a, b = ROWS[k + 1], ROWS[k + 2]
         mark = lambda i: ("+" if beside(ROWS[i]) else " ") + ("x" if i and first(ROWS[i]) != first(ROWS[i - 1]) else " ")
         print(f"lead {k // 12 + 1} line {k % 12 // 2 + 1}   {''.join(map(str, a))}{mark(k + 1)}  {''.join(map(str, b))}{mark(k + 2)}")
+
+# rows of the course by section: two to a line, from the first verse to the end of the last chorus
+AT, _k = {}, 1
+for _name, _bars in dict(v1=9, c1=9, v2=9, c2=9, cross=18, days=12, dodge=9, c3=15).items():
+    AT[_name] = ROWS[_k: _k + 2 * _bars // 3]
+    _k += 2 * _bars // 3
+assert _k == 61 and AT["c3"][-1] == ROUNDS
