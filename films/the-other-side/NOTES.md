@@ -19,3 +19,5 @@ The three pictures of people are traced from Mixkit clips 45110, 134 and 939, wh
 Nobody has watched the clip play; it was checked in stills. No sound.
 
 Others who have sewn films for real, frame by frame: Throne's "Tharsis Sleeps" (2014), Nina Paley's "Chad Gadya". Two searches found none that uses the back.
+
+**What he said of the test** (23 Dec 2026): "Okay make the full cut. Make sure the thread is super realistic."

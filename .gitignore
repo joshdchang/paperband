@@ -31,3 +31,5 @@ __pycache__/
 *.ogg
 # a film that is not a song's: its frames
 /films/**/out/
+/films/**/ref/
+/films/**/plates/
