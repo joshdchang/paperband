@@ -144,7 +144,8 @@ again when he has hummed more.
 **To have him sing a song, teach it a line at a time.** `soundings -s SONG loops over BAND.wav GUIDE.wav` puts it at
 <https://kraken.tail922cf9.ts.net/soundings/sing>: he hears a line, sings it back, and it takes turns until he taps Next line.
 His turn begins with the line before it, sung to him: a count on the screen was no use ("I find it very hard to match the start of the line"),
-because his headphones play about half a second after the screen (0.6 s on every one of five tries, within 0.03). Cue a singer with sound, and let the picture wait for his ears.
+because it ran ahead of what he heard. Cue a singer with sound. The picture waits by what the browser says his headphones add (`outputLatency`, .17 s, asked while
+sound is playing: at the start it says 0), and never by how late he sings, or he and the picture chase each other (to 1.1 s in ten minutes: "i feel like the dot does not match the adio").
 `soundings sung SONG` makes the vocal: the best try of every line, lined up, tuned lightly, over the band. It is his, and stays in `private/`.
 The whole passage at once was "really hard to sing when I'm hearing the song for the first time". `person/follow.py` reads
 what he sang (`tries`). Trying to sing a song is also the hardest test of its tune: that is when he called one "monotonous nothingness".

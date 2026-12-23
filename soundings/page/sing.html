@@ -34,6 +34,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--on);outline-offs
 .go #dot,.listen #dot,.you #dot{opacity:1}
 label{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}
 input{width:20px;height:20px;accent-color:var(--on);flex:none}
+#sync button{color:var(--text);border:1px solid var(--line);border-radius:18px;padding:5px 14px;min-height:36px;margin:0 2px}
 #sheet{margin-top:26px}
 #sheet h2{margin:22px 0 4px;font-size:15px;font-weight:400;color:var(--dim)}
 .unit{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;padding:9px 0;min-height:44px;font:600 20px/1.3 var(--serif);color:var(--text);border-top:1px solid var(--line)}
@@ -67,6 +68,7 @@ input{width:20px;height:20px;accent-color:var(--on);flex:none}
 </div>
 <label><input type="checkbox" id="along" checked><span>Keep humming it quietly on my turn</span></label>
 <label><input type="checkbox" id="phones" checked><span>I’m wearing headphones</span></label>
+<p class="dim" id="sync">If the dot and the sound don’t match, move the dot: <button id="earlier">earlier</button> <button id="later">later</button> <span id="nudged"></span></p>
 <p class="dim" id="mic" role="status"></p>
 <div id="sheet"></div>
 <div id="bar"><div>
@@ -190,9 +192,13 @@ function begin(i) {
   if (box.top < 0 || box.bottom > innerHeight - 110) scrollTo({ top: scrollY + box.top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
 }
 
-// ---- how late his ears are. Wireless headphones play a good third of a second after the browser thinks they do, and few browsers say so. The picture waits by a fixed amount and never by
-// what is measured from his singing: he follows the picture, so the two of them chased each other from half a second to nearly a whole one
-const ears = () => $('phones').checked ? Math.max(tape?.late || 0, .4) : tape?.late || .03
+// ---- how late his ears are. The browser knows, but only once sound has been playing for a moment: asked when the microphone opened it said nothing, and wireless headphones are .17 s.
+// So it is asked again all the time. Never by how late he sings: he follows the picture, and the two of them chased each other to nearly a whole second
+let nudge = 0
+try { nudge = +localStorage.getItem('nudge') || 0 } catch {}
+const told = () => ctx?.outputLatency ? ctx.outputLatency + (ctx.baseLatency || 0) : 0
+const ears = () => Math.max(0, (told() || ($('phones').checked ? .17 : .03) ) + nudge)
+const push = by => { nudge = Math.round((nudge + by) * 100) / 100; try { localStorage.setItem('nudge', nudge) } catch {} ; $('nudged').textContent = nudge ? `${Math.abs(nudge).toFixed(2)} s ${nudge > 0 ? 'later' : 'earlier'}` : '' }
 let lags = [], lag = null  // only for cutting the recording in the right place
 function listenFor(turn) {  // the shift that puts his voice best over the notes he was given
   const u = units[k], step = .02, from = blocks[0]?.t, rate = tape.rate, n = Math.round((lasts(u, 1) + 1) / step), loudness = new Float32Array(n)
@@ -235,7 +241,7 @@ function keep() {
 }
 async function send(u, blob, about, tries) {
   const tell = s => { u.row.querySelector('em').textContent = s }
-  const late = lag ?? tape.late
+  const late = lag ?? ears()
   waiting++
   if (!u.kept) tell('Sending…')
   for (;;) {
@@ -306,6 +312,9 @@ function go(i) {
   $('turn').firstChild.textContent = 'That’s the whole song. Thank you.'
 }
 
+$('earlier').onclick = () => push(-.05)
+$('later').onclick = () => push(.05)
+push(0)
 $('go').onclick = () => tape && turns ? stop() : start(k)
 $('next').onclick = () => go(k + 1)
 $('back').onclick = () => go(k - 1)
