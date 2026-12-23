@@ -1,13 +1,13 @@
 # Still August. The first cold night of autumn, and the lake is still warm. One of them has run down the dock and jumped. The other one is standing on it with their shoes on.
 #
 # UP is October: one low guitar, close, and her, in the air. UNDER is August: deeper, wider, warmer, and everybody is down there.
-# THE BOARDS are the drum. Bare feet on them are the first thing heard, and the same boards carry every verse and every chorus: long, long, short (3 3 2).
+# THE BOARDS are the drum. Bare feet on them are the first thing heard, and the same boards carry every verse and every chorus: long, long, short (3 3 2), and from the second verse a low drum runs the way they ran.
 # THE ANSWER falls where the call climbs: "water" is 5 down to 1, and before it "August" leaps to flat 7, with the boards.
 # THE CALL is "come in": 1 up to 5, then 1 up to flat 7, over a chord from next door. It is the first thing heard under the water, and what she sings when she wants something.
 bpm 84
 key Bb
 middle 58
-form run 1, under 2, v1 6, c1 9, up 1, v2 6, c2 8, down 4, again 1, c3 14, end 3
+form run 1, under 2, v1 6, c1 9, up 1, v2 6, c2 8, down 4, again 1, c3 12, end 3
 
 == run 1
 chords   Bb
@@ -38,12 +38,14 @@ call     ................|................|................|........5--1----|...
 boards   9.....7...8...5.|%|%|9.....7...8...54|9.....7...8...5.|9...............|9.....7...8...5.|%|8.....5...6...4.
 thumb    p..4.3..2.3.4...|%|%|%|%|p...............|p..4.3..2.3.4...|%|%
 strum    D-----d---d---u-|%|%|%|%|D-----..........|D-----d---d---u-|%|H---------------
-upright  r-----r---r-----|%|%|%|%|r-----..........|r-----r---r-----|%|r---------------
+upright  r-----r---r---r-|%|%|%|%|r-----..........|r-----r---r---r-|%|r---------------
 kick     9.....7...8.....|%|%|%|%|9...............|9.....7...8.....|%|9...............
 snare    ........6.......|%|%|%|%|................|........6.......|%|................
 shaker   3.4.3.4.3.4.3.4.|%|%|%|%|................|3.4.3.4.3.4.3.4.|%|................
+floor    6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|................|6.2.2.5.2.5.2.4.|6.2.2.5.2.5.2.4.|................
 
 # Up for air. The guitar's own bar, and no more than that.
+
 == up 1
 chords   Eb
 thumb    p..4.3..2.3.4.3.
@@ -64,8 +66,10 @@ snare    ................|................|........4.......|%|%|........5.......
 shaker   3.4.3.4.3.4.3.4.|%|%|%|%|%
 upright  r-----r---r---r-|%|%|%|%|r-----r---r---r-
 strum    ................|................|d-------d-------|%|d-----d---d-----|d-----d---d-d-u-
+floor    ................|................|4.2.2.3.2.3.2.3.|4.2.2.3.2.3.2.3.|4.2.2.3.2.3.2.3.|5.3.3.5.3.6.5.7.
 
 # The others ask as well now, a bar behind her, and nobody stops this time. She leaves the last "come in" to them.
+
 == c2 1-8 like c1 1-8
 sing     1-5-----------..|1-7b--------..5-|6--7b-4---..3-4-|5--1--------....|1-5-------------|--..............|6b--5-3b--5-3b..|1-3-----------..
 words    come IN come IN it's STILL AU gust in the WA ter come IN NO bo dy's TOLD the LAKE ~
@@ -76,12 +80,13 @@ boards   9.....7...8...5.|%|%|9.....7...8...54|9.....7...8...5.|%|%|9.....7...8.
 thumb    p..4.3..2.3.4...|%|%|%|%|%|%|%
 kick     9.....7...8...6.|%|%|%|%|%|%|%
 snare    ........7.......|%|%|%|%|%|%|%
-floor    ................|%|%|..............5.|................|%|%|..........5...6.
 shaker   3.4.3.4.3.4.3.4.|%|%|%|%|%|%|%
 upright  r-----r---r---f-|%|%|%|%|%|%|%
 strum    D---d-d---d-d-u-|%|%|%|%|%|%|%
+floor    7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.|7.3.3.6.3.6.3.5.
 
 # Right down. Nothing stops, and this is the one line that climbs all the way: every piece is warm.
+
 == down 1-4
 chords   Eb|Bb/D|Ab|Fsus
 sing     ..3-6---5-3-5---|5---2-........1-|5-6-7b----6-5---|....5---4-2-1---
@@ -109,15 +114,17 @@ kick     9.....7.9.8...6.|%|%|%|%|%|%|%
 crash    4...............|................|................|................|3...............|................|................|................
 snare    ........8.......|%|%|%|%|%|%|........8.....5.
 hat_half ..3...3...3...3.|%|%|%|%|%|%|%
-floor    6.....5...5...6.|%|%|%|%|%|%|6.....5...6.6.7.
 strum    D---d-d-D-d-d-u-|%|%|%|%|%|%|%
+floor    8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.4.6.|8.4.4.7.4.8.6.8.
+
 # The last time it doesn't come down: she holds the lake up there, and lands when the band has gone.
-== c3 9-14 like c3 1-6
-chords   Eb|Gm|Ab|Bb/D|Ebm|F
-sing     6--7b-4---..3-4-|5--1--------....|1-7b----------..|1-5-----------..|6b--5-3b--5-6b..|5---------------
-words    STILL AU gust in the WA ter stay IN stay IN NO bo dy TELL the LAKE
-all      ................|........5--1----|......4-2-------|......5-3-------|................|................
-all:     WA ter come IN come IN
+
+== c3 9-12 like c3 5-8
+chords   Gm|Ab|Ebm|F
+sing     1-5-----------..|1-7b----------..|6b--5-3b--5-6b..|5---------------
+words    stay IN stay IN NO bo dy TELL the LAKE
+all      ......5-3-------|......4-2-------|................|................
+all:     come IN come IN
 
 # They stay down there. Only the boards are left, a long way over their heads, and then not even that.
 == end 1-3

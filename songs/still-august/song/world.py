@@ -29,11 +29,11 @@ def feet(at, skin=.55, wood=.28):
     out, rng, run = silence(s.N), np.random.default_rng(4), mono("bareB")
     for j, t in enumerate(at + q for q in (*STEPS, JUMP)):
         near, last = .4 + .6 * min(1, j / len(STEPS)), j == len(STEPS)
-        k = band(mono2(run[round((RAN[j] - .07) * SR):round((RAN[j] + .36) * SR)]), 40, 14000)
+        k = band(mono2(run[round((RAN[j] - .07) * SR):round((RAN[j] + .35) * SR)]), 40, 14000)
         b = band(found("dock", DOCK[(j * 2) % 5] - .06, .6, semis=rng.uniform(-.5, .5)), 50, 9000)
-        put(out, trim(k / np.abs(k).max(), .02, .09) * skin * near * (1.3 if last else 1), t - .07)
+        put(out, trim(k / np.abs(k).max(), .02, .12) * skin * near * (1.3 if last else 1), t - .07)
         put(out, trim(b / np.abs(b).max(), .01, .2) * wood * near * (1.1 if last else .3), t - .06)
-    out = fx(band(out, 160, 14000), shelf(500, 11), shelf(6500, -9))  # the recording is nearly all boom, and boom is a drum: a foot is what is above it
+    out = fx(band(out, 160, 14000), shelf(500, 11), shelf(6500, -2))  # the recording is nearly all boom, and boom is a drum: a foot is what is above it
     return out + .12 * room(band(out, 200, 6000), .5, .5, 6000)
 
 
@@ -51,7 +51,7 @@ def boards():
     for i, e in enumerate(page.events("boards")):
         hard = int(e.what) / 9
         b = found("dock", DOCK[(i * 3) % 5] - .06, .46 if hard > .6 else .30, semis=rng.uniform(-.4, .4) + (0 if e.beat % 2 == 0 else 1.5))
-        b = fx(band(b, 45, 3000 + 6000 * hard), bell(85, 4 if e.beat % 2 == 0 else -4, .8), shelf(900, 6), shelf(5000, -4), comp(-22, 2.5, 6, 90))
+        b = fx(band(b, 45, 3000 + 6000 * hard), bell(85, 4 if e.beat % 2 == 0 else -4, .8), shelf(900, 6 if hard > .85 else -6), shelf(5000, -4), comp(-22, 2.5, 6, 90))
         put(out, trim(b / (np.abs(b).max() + 1e-9), .01, .18) * .3 * hard ** 1.3, s.at(e.bar, e.beat) - .06 + rng.normal(0, .004), 0, .18 * (-1) ** i)
     return out + .22 * room(band(out, 200, 5000), .5, .5, 5000)
 

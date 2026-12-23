@@ -6,24 +6,22 @@ from soundings.sound import bell, fx, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=KIT | dict(kick=8.5, snare=6, hats=-15, over=-3, air=3, toms=3, shakes=0), low=dict(upright=0, sub=0), hand=dict(thumb=0), strums=dict(strum=0), water=dict(deep=0), bows=dict(cello=0),
-           crowd=dict(answers=0), far=dict(steel=0), reeds=dict(harmonium=0), keys=dict(piano=0), voice=dict(lead=0), place=dict(steps=6, splash=3, drop=-14, boards=1, drips=-6, bubbles=-4))
+BUS = dict(drums=KIT | dict(kick=8.5, snare=6, hats=-15, over=-3, air=3, toms=3, shakes=0), low=dict(upright=0, sub=0), hand=dict(thumb=0), strums=dict(strum=0), water=dict(deep=0), crowd=dict(answers=0), far=dict(steel=0), reeds=dict(harmonium=0), keys=dict(piano=0), voice=dict(lead=0), place=dict(steps=6, splash=3, drop=-14, boards=1, drips=-6, bubbles=-4))
 PLAN = dict(
     drums=dict(c1=(5.5, 6), v1=(-4, -1), up=0, v2=(0, 2), c2=(6.5, 7), down=0, c3=(9.5, 10.5)),
     low=dict(v1=(-3, -1), c1=(3, 3.5), up=-1, v2=(-2, 0), c2=(3.5, 4), down=(1, 1.5), c3=(5, 5.5), end=(0, -3)),
     hand=dict(v1=(-1.5, -2.5), c1=-6, up=2, v2=-2, c2=-6, down=-2.5, c3=-6),
     strums=dict(c1=(-4.5, -3.5), v2=(-13, -9), c2=(-4.5, -3.5), c3=(-4, -3)),
-    water=dict(run=-10, under=4.5, v1=(-9, -13), c1=(-2.5, -2), up=(-14, -40), c2=(-2, -1.5), down=(-4, -3), again=0, c3=(-2, -1), end=(0, -7)),
-    bows=dict(v2=-14),
+    water=dict(run=-14, under=4.5, v1=(-9, -13), c1=(-2.5, -2), up=(-14, -40), c2=(-2, -1.5), down=(-4, -3), again=0, c3=(-2, -1), end=(0, -7)),
     crowd=dict(c2=-7, c3=(-7, -6)),
     far=dict(c1=-9, up=-6, v2=-9, c2=-8, c3=-10, end=-7),
-    reeds=dict(v2=-1, c2=-14, c3=(-15, -14)),
+    reeds=dict(c3=-20),
     keys=dict(c2=-10, c3=(-9.5, -8.5)))
 SING = dict(v1=-1.8, c1=2.5, v2=-1, c2=4, down=.2, c3=6)
 FADE = dict(run=1.5, under=0, v1=-1, c1=-.4, up=-1, v2=-1, c2=-1, down=-1.2, again=0, c3=(.8, 1.6), end=(0, -4))
 TONE = USUAL["tone"] | dict(lead=lambda y: fx(y, bell(260, -2, .8), shelf(2500, -2)), thumb=lambda y: fx(y, bell(160, -6, .8), bell(330, -3, .8), shelf(900, 6), shelf(3500, 0)), strum=lambda y: fx(y, bell(200, -7, .7), shelf(900, 7), shelf(3000, 5), shelf(7000, 4)), cello=lambda y: fx(y, bell(260, -4, .7), bell(1500, 2, .7)))
 DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, tone=TONE, yields=USUAL["yields"] | dict(thumb=8, strum=9, deep=6), hall=USUAL["hall"] | dict(lead=.17, thumb=.07, answers=.3, steel=.3, piano=.15, harmonium=.08, kick=.02), near=USUAL["near"] | dict(lead=.13, thumb=.1, kick=.05, upright=.04),
-            stops=STOPS, loud="c3", goal=-11, asis=("drums",), crew=(), throw=None, clear=dict(low=4, strums=6, water=3), sides=.2, wide_from=125, lifts=page.lifts(), wide=dict(strum=9, deep=3, answers=6, cello=3, thumb=2, piano=8, harmonium=7, steel=2))
+            stops=STOPS, loud="c3", goal=-11, asis=("drums",), crew=(), throw=None, clear=dict(low=4, strums=6, water=3), sides=.2, wide_from=125, lifts=page.lifts(), wide=dict(strum=9, deep=3, answers=6, cello=3, thumb=2, piano=8, harmonium=0, steel=2))
 
 if __name__ == "__main__":
     DESK.out(SLUG, TITLE)

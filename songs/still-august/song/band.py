@@ -109,12 +109,6 @@ def sub():
     return np.stack([y, y], 1)
 
 
-def cello():
-    """One of them, up in the air with her: the bottom of the chord, arriving so slowly that nobody sees it come."""
-    rows = [(b, 0, s.chord(b)[1][0], 4.05, -27) for b in bars("v1", "v2") if s.section(b)[1] > 0]
-    return p.bowed(s, rows, high=2600, grow=1.2)
-
-
 def steel():
     """A long way down the shore. It has the call too, slower, and only when nobody is singing."""
     rows, one = [], []
@@ -128,9 +122,9 @@ def steel():
 
 
 def harmonium():
-    """The warm in the air: under the second verse, and under all of the last chorus."""
-    rows = held(bars("v1", "v2", "c2", "c3"), 0, .5)
-    return play("harmonium", rows, bellows=[(0, .2), (s.at(S("v1", 1)), .3), (s.at(S("v1", 5)), .6), (s.at(S("v2")), .3), (s.at(S("c2")), .7), (s.at(S("down")), .3), (s.at(S("c3")), .8), (s.at(S("end")), .7), (T, .2)])
+    """The warm in the air, under the last chorus and hardly there."""
+    rows = held(bars("c3"), 0, .5)
+    return play("harmonium", rows, bellows=[(0, .2), (s.at(S("c3")), .4), (s.at(S("end")), .7), (T, .2)])
 
 
 def piano():
@@ -147,4 +141,4 @@ def drums():
     return p.drums(s, page.drums(), kit="live", loose=.2, ghosts=0, room=.45, weight=8, beater=-2, cloth=.8, tone=160, note=50)
 
 
-PLAYERS = dict(thumb=thumb, strum=strum, deep=deep, upright=upright, sub=sub, cello=cello, steel=steel, harmonium=harmonium, piano=piano, drums=drums)
+PLAYERS = dict(thumb=thumb, strum=strum, deep=deep, upright=upright, sub=sub, steel=steel, harmonium=harmonium, piano=piano, drums=drums)
