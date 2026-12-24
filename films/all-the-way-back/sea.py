@@ -27,9 +27,9 @@ def water(I, cx, D, hc, foc, hy, w, H, s, t, near, sx, sk, sun, low, mid, high, 
         for k in range(bands):
             Y = near * s * 1.036 ** k * (1.0 + .02 * hsh(k, 1, seed)); d = Y + D; yy = hy + foc * hc / d
             if yy < lo - 6 or yy > hi + 6: continue
-            cell = d * .020; c0 = int(math.floor((cx - w / 2 / foc * d) / cell)) - 3; c1 = int(math.ceil((cx + w / 2 / foc * d) / cell)) + 3
+            d0 = Y + 3.05 * s; cell = d0 * .020; c0 = int(math.floor((cx - w / 2 / foc * d) / cell)) - 3; c1 = int(math.ceil((cx + w / 2 / foc * d) / cell)) + 3
             for c in range(c0, c1):
-                r = hsh(c % 9973, k, 2 + seed); x = (c + r) * cell; q = 1 / d; ph = hsh(c % 9973, k, 5) * 6.283
+                r = hsh(c % 9973, k, 2 + seed); x = (c + r) * cell; q = 1 / d0; ph = hsh(c % 9973, k, 5) * 6.283
                 slope = math.sin(x * q * 21 + Y * q * 60 + t * (.9 + .5 * hsh(k, 3, 3)) + ph * .6) * .5 + math.sin(x * q * 7 - t * .7 + k * .55) * .5 + math.sin(t * 1.3 + ph) * .45
                 X = w / 2 + foc * (x - cx) / d; far = (yy - hy) / (H * .25); g = sk[0] * math.exp(-((X - sx[0]) / (w * (.035 + .13 * far))) ** 2) + sk[1] * math.exp(-((X - sx[1]) / (w * (.035 + .13 * far))) ** 2); a = slope + 1.9 * g - .55 + .3 * (hsh(c % 9973, k, 9) - .5)
                 if a < .1: continue
@@ -64,9 +64,9 @@ def chalk(I, C, hy, w, H, shift, seed, k0):
 
 
 def behind(V, L):
-    w, H, hy = V["w"], V["H"], V["hy"]; yy, xx = np.mgrid[0:H, 0:w].astype(np.float32); I = np.zeros((H, w, 3), np.float32); tex = streaks(w, H)[:, int(V["cx"] / V["s"] * 2 + V["t"] * 1.5) % w:][:, :w]; e = np.clip((hy - yy) / (hy + 1e-6), 0, 1); e2 = np.clip(e + tex * .020 * (1 + e), 0, 1)[..., None]
+    w, H, hy = V["w"], V["H"], V["hy"]; yy, xx = np.mgrid[0:H, 0:w].astype(np.float32); I = np.zeros((H, w, 3), np.float32); tex = streaks(w, H)[:, :w]; e = np.clip((hy - yy) / (hy + 1e-6), 0, 1); e2 = np.clip(e + tex * .020 * (1 + e), 0, 1)[..., None]
     a = np.clip(e2 / .30, 0, 1) ** .8; b = np.clip((e2 - .22) / .70, 0, 1) ** .7; sky = (L["low"] * (1 - a) + L["mid"] * a) * (1 - b) + L["high"] * b; sky = sky * (1 + .13 * tex[..., None])
-    sky = sky.astype(np.float32); chalk(sky, sky.copy(), hy, w, H, -(V["cx"] / V["s"] * 6 + V["t"] * 5) * w / 1280, 21, w / 1280.)
+    sky = sky.astype(np.float32); chalk(sky, sky.copy(), hy, w, H, -(V["xi"] * 6 + V["t"] * 5) * w / 1280, 21, w / 1280.)
     for x, up, R, col, disc, k in ((.66 * w, L["sunup"], .038, L["sun"] * .55 + .45, 2.6, (1 - L["moon"]) * L["power"] * .95), (L["moonx"] * w, L["moonup"], .026, np.array([.93, .97, 1.]), 1.35, L["moon"] * .30)):
         r = np.hypot(xx - x, yy - (hy - up * H)) / H; halo = np.exp(-r / .10) * .55 + np.exp(-r / .33) * .28; sky += halo[..., None] * L["sun"] * k
         if up > -.06 and k > .01: q = np.clip((R - r) * H / 1.6 + .5, 0, 1)[..., None]; sky = sky * (1 - q) + q * col * disc * (1 - .06 * tex[..., None])
@@ -76,7 +76,7 @@ def behind(V, L):
             v = min(.10 + .22 * m, 1.6) * L["stars"] * (1 + .25 * math.sin(V["t"] * 2.2 + ph)); iy, ix = int(y), int(x); q = np.array([1 + .12 * c, 1, 1 - .12 * c]) * v
             if iy < hy - 3 and ix < w - 1: sky[iy, ix] += q; sky[iy + 1, ix] += q * .45; sky[iy, ix + 1] += q * .45
     I[:] = sky; g = yy > hy; f = np.clip((yy - hy) / (H - hy), 0, 1)[..., None]; I = np.where(g[..., None], (L["mid"] * .30 + L["low"] * .16) * (1 - f) ** 2 + L["high"] * (.35 + .4 * f), I).astype(np.float32); V["sky"] = sky
-    water(I, V["cx"], V["D"], V["hc"], V["foc"], hy, w, H, V["s"], V["t"], .75, np.array([.66 * w, L["moonx"] * w]), np.array([(1 - L["moon"]) * min(1., max(0., (L["sunup"] + .14) / .12)), L["moon"] * min(1., max(0., (L["moonup"] + .06) / .12))]), L["sun"] * L["power"], L["low"], L["mid"], L["high"], 1); return ground(I, V, L)
+    water(I, V["xi"], V["D"] / V["s"], V["hc"] / V["s"], V["foc"], hy, w, H, 1., V["t"], .75, np.array([.66 * w, L["moonx"] * w]), np.array([(1 - L["moon"]) * min(1., max(0., (L["sunup"] + .14) / .12)), L["moon"] * min(1., max(0., (L["moonup"] + .06) / .12))]), L["sun"] * L["power"], L["low"], L["mid"], L["high"], 1); return ground(I, V, L)
 
 
 @njit(cache=True, parallel=True)
@@ -94,7 +94,7 @@ def noise2(X, Y, seed, octs):
 
 def ground(I, V, L):
     """the wet sand: a dark mirror with ripples in it, and the last of the wave, which comes and goes"""
-    w, H, hy, s = V["w"], V["H"], V["hy"], V["s"]; y0 = int(hy + V["foc"] * V["hc"] / (V["D"] + 2.6 * s)); yy, xx = np.mgrid[y0:H, 0:w].astype(np.float32); d = V["foc"] * V["hc"] / (yy - hy); X = V["cx"] + (xx - w / 2) * d / V["foc"]; Y = d - V["D"]; t = V["t"]
+    w, H, hy, s = V["w"], V["H"], V["hy"], V["s"]; y0 = int(hy + V["foc"] * V["hc"] / (V["D"] + 2.6 * s)); yy, xx = np.mgrid[y0:H, 0:w].astype(np.float32); d = V["foc"] * V["hc"] / (yy - hy); X = V["xi"] * s + (xx - w / 2) * d / V["foc"]; Y = d - V["D"]; t = V["t"]
     n1 = noise2(X / s * 1.1, Y / s * 1.6 + 50, 1, 4); n2 = noise2(X / s * 5., Y / s * 16. + 50, 9, 4); edge = 1.02 + .20 * n1 + .11 * math.sin(t * .55) + .05 * np.sin(X / s * 1.3 + t * .3); on = np.clip((edge - Y / s) / .015, 0, 1); V["gy"], V["sand"], V["rip"] = y0, on, n2; V["Yg"] = Y / s
     sand = (L["mid"] * .10 + L["high"] * .30 + L["low"] * .02) * (1 + .5 * n2[..., None]); I[y0:] = I[y0:] * (1 - on[..., None]) + sand * on[..., None]; lace = np.exp(-((edge - Y / s - .012) / .010) ** 2) * np.clip(.65 + 1.6 * n2, 0, 1.3); old = 0
     for k, o in ((.10, .5), (.23, .33), (.42, .2)): old = old + o * np.exp(-((edge - Y / s - k - .05 * n1 - .02 * math.sin(t * .4 + k * 9)) / .006) ** 2) * np.clip(.25 + 2.2 * n2, 0, 1)

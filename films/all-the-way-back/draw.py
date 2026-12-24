@@ -80,7 +80,10 @@ def swing(p, v, g, piv, yaw, nod, ears, wag, U, t, seed):
 
 
 class Walk:
-    def __init__(W, n, folder="out/line"): W.n = n; W.u, W.Q, W.x, W.y, W.J, W.end = fur.row(n); W.folder = folder; W.tops = np.array([float(np.load(f"{folder}/{i:03d}.npz")["top"]) for i in range(n)]); W.shells = shells(W)
+    def __init__(W, n, folder="out/line"): W.n = n; W.u, W.Q, W.x, W.y, W.J, W.end = fur.row(n); W.folder = folder; W.tops = np.array([float(np.load(f"{folder}/{i:03d}.npz")["top"]) for i in range(n)]); W.shells = shells(W); W.steps()
+    def steps(W):
+        """how far we have walked, counted in the height of whoever we were passing: what the sea and the sand go by, so that they pass at the right pace while everybody shrinks and grows"""
+        W.gi = np.arange(-3, W.n + 4, .1); c = [W.cam(i) for i in W.gi]; x = np.array([a['x'] for a in c]); s = np.array([a['s'] for a in c]); W.gx = np.r_[0, np.cumsum(np.diff(x) / np.sqrt(s[1:] * s[:-1]))]
     @functools.lru_cache(40)
     def who(W, i):
         """somebody, without the hair on the side nobody sees; the head turns, so it keeps all of its own"""
@@ -92,7 +95,7 @@ class Walk:
 
     def draw(W, i0, t=0., w=1280, close=1., aside=0., horizon=.50, look=None, dense=1., f=0, pan=0.):
         H = w * 9 // 16; c = W.cam(i0, close, aside); s, D, hc, u = c["s"], c["d"], c["h"], c["u"]; L = light(u); foc = 1.83 * H; hy = horizon * H; day = c["x"]; cx = c["x"]; k = w / 1280
-        import sea; view = dict(cx=cx, D=D, hc=hc, foc=foc, hy=hy, w=w, H=H, s=s, t=t, u=u, f=f); m_ = L["moon"]; sunx = w * (.66 * (1 - m_) + L["moonx"] * m_); L["up"] = L["sunup"] * (1 - m_) + L["moonup"] * m_; view["sunx"] = sunx; I = sea.behind(view, L); Z = np.full((H, w), np.float32(1e9)); M = np.zeros((H // 2, w // 2, 3), np.float32); MZ = np.full((H // 2, w // 2), np.float32(1e9)); S = []; 
+        import sea; view = dict(xi=float(np.interp(i0, W.gi, W.gx)), cx=cx, D=D, hc=hc, foc=foc, hy=hy, w=w, H=H, s=s, t=t, u=u, f=f); m_ = L["moon"]; sunx = w * (.66 * (1 - m_) + L["moonx"] * m_); L["up"] = L["sunup"] * (1 - m_) + L["moonup"] * m_; view["sunx"] = sunx; I = sea.behind(view, L); Z = np.full((H, w), np.float32(1e9)); M = np.zeros((H // 2, w // 2, 3), np.float32); MZ = np.full((H // 2, w // 2), np.float32(1e9)); S = []; 
         half = (w / 2 / foc) * D * 1.12 + 1.1 * s; who = [i for i in range(int(i0) - 40, int(i0) + 41) if abs(W.X(i) - cx) < half]; sd = np.array([(sunx - w / 2) / foc, 1., max(L["up"], .05) * H / foc + .10]); sd /= np.linalg.norm(sd); sun = L["sun"] * L["power"]; sky = L["mid"] * .55 + L["high"] * .7
         for i in who:
             lap, i = divmod(i, W.n); d = W.who(i); U = float(d["U"]); top = float(d["top"]); at = d["at"] + (W.end * lap, 0, 0); g = np.random.default_rng(i + 70); ph = g.uniform(0, 6.28, 6); face = float(d["face"])
@@ -103,12 +106,12 @@ class Walk:
             if i == 1: cl = np.array([.80, .62, .36])
             flop = W.Q[i].flop; bare = np.clip(1 - (d["u"] - .095) / .055, 0, 1) if d["u"] < .5 else 0.; pelt = skin * bare + warm * (1 - bare)
             def place(p, vs, G, stuff):
-                br = np.sin(t * (1.2 + .5 * (1 - min(U / .5, 1)) * 2) + ph[4]) * .010 * U; p = p + vs[0] * (br * (1 - np.clip(G[:, :5].sum(1), 0, 1)) * np.clip(p[:, 2] / top, 0, 1))[:, None]; p, vs = swing(p, vs, G, d["neck"], yaw, nod, None, wag, U, t, i); q = p + at; z = np.clip(p[:, 2] / top, 0, 1); q[:, 0] += .012 * s * np.sin(.7 * t - q[:, 0] / s * .9) * z ** 1.5
+                br = np.sin(t * (1.2 + .5 * (1 - min(U / .5, 1)) * 2) + ph[4]) * .010 * U; p = p + vs[0] * (br * (1 - np.clip(G[:, :5].sum(1), 0, 1)) * np.clip(p[:, 2] / top, 0, 1))[:, None]; p, vs = swing(p, vs, G, d["neck"], yaw, nod, None, wag, U, t, i); q = p + at; z = np.clip(p[:, 2] / top, 0, 1); q[:, 0] += .012 * s * np.sin(.7 * t - (q[:, 0] - at[0]) / s * .9 - i * .8) * z ** 1.5
                 cw = (stuff == 2) * np.clip(1 - z / .55, 0, 1) ** 1.3 * U; q[:, 0] += cw * (.10 * np.sin(1.7 * t + p[:, 2] / U * 3 + ph[5] + p[:, 0] / U * 2) + .08); q[:, 1] -= cw * .10 * np.sin(1.3 * t + p[:, 0] / U * 5 + ph[1]); return q, vs
             # the solid part, nearly dark
             v, (nn,) = place(d["V"], [d["N"]], d["G"], d["T"]); X, Y, dd = project(v, view); base = np.stack([pelt, hair, cl])[d["T"]]; ear = np.clip(d["G"][:, 2] + d["G"][:, 3], 0, 1) * (1 - .9 * flop) * (1 - .8 * face); col = shade(nn, base, sd, sun, sky, 0., ear, d["T"], .55, 1 - worn); F = d["F"]; tris(X, Y, dd - .0, F, col.astype(np.float32), Z, I); mv = v.copy(); mv[:, 2] *= -1; X, Y, dm = project(mv, view); tris(X / 2, Y / 2, dm, F, col.astype(np.float32), MZ, M)
             # and its hair
-            A = d["S"]; A = A[: int(len(A) * dense)] if dense < 1 else A; q, (nn, dr) = place(A[:, :3], [A[:, 3:6], A[:, 6:9]], A[:, 14:20], A[:, 13].astype(int)); l, lift, rnd, pat, st = A[:, 9], A[:, 10], A[:, 11], A[:, 12], A[:, 13].astype(int); base = np.stack([pelt, hair, cl])[st] ; bald = ((st == 0) & (l < .0125 * U)) * 1.; vary = (1 + .75 * pat) * (.55 + .9 * rnd); base = base * (vary * (1 - bald) + bald)[:, None]; soft = 1 - .88 * (st == 2) - .9 * bald; e = dr * np.cos(lift)[:, None] + nn * np.sin(lift)[:, None]; ks = np.linspace(0, 1, 4); wind = np.array([.35 + .25 * np.sin(1.1 * t + at[0] / s), 0, 0]); long = (st == 1) * 1.
+            A = d["S"]; A = A[: int(len(A) * dense)] if dense < 1 else A; q, (nn, dr) = place(A[:, :3], [A[:, 3:6], A[:, 6:9]], A[:, 14:20], A[:, 13].astype(int)); l, lift, rnd, pat, st = A[:, 9], A[:, 10], A[:, 11], A[:, 12], A[:, 13].astype(int); base = np.stack([pelt, hair, cl])[st] ; bald = ((st == 0) & (l < .0125 * U)) * 1.; vary = (1 + .75 * pat) * (.55 + .9 * rnd); base = base * (vary * (1 - bald) + bald)[:, None]; soft = 1 - .88 * (st == 2) - .9 * bald; e = dr * np.cos(lift)[:, None] + nn * np.sin(lift)[:, None]; ks = np.linspace(0, 1, 4); wind = np.array([.35 + .25 * np.sin(1.1 * t + i * .7), 0, 0]); long = (st == 1) * 1.
             P = np.stack([q + e * (l * z)[:, None] + (np.array([0, 0, -.35]) - e * .1) * (l * z * z * .55)[:, None] + wind * (l * z * z * (.18 + .5 * long))[:, None] for z in ks], 1); ear = np.clip(A[:, 16] + A[:, 17], 0, 1) * (1 - .9 * flop) * (1 - .8 * face); c0 = shade(nn, base, sd, sun, sky, -.05, ear, st, rnd, 1 - worn); tipn = nn + e * (.55 * soft)[:, None]; tipn /= np.linalg.norm(tipn, axis=1)[:, None] + 1e-9; c1 = shade(tipn, base, sd, sun, sky, .16 * np.clip(soft, .15, 1), ear, st, rnd, 1 - worn); S.append((P, c0, c1, rnd, st + 3 * (bald > 0), l))
         for sx, sy, V0, F0, N0, c0 in W.shells:
             if abs((sx - cx + W.end / 2) % W.end - W.end / 2) > half * 1.2 or max(abs(V0).max(0)) * foc / D < .8: continue
