@@ -68,5 +68,5 @@ What he carries is drawn for real over all of them.
 - **A ball that goes up through a ceiling has left the film.** Keep its bounces inside the room.
 - **Listen to what a recording says before using it.** One "snort" was an engineer saying "that's enough for a loop, Woody".
 - **Two jobs on one graphics chip run out of memory** and lose the end of the longer one.
-- **Look at the joined-up film, not the drawings.** Every drawing was right and the film still had a second ball lying in the cave, eyes with no head under the rug, a mirrored soldier at the edge of a wider shot, and a black strip over the sky. `out/` checks that found them: the camera's view against the edge of what was drawn, for every frame, and a sheet of each act in order.
+- **Look at the joined-up film, not the drawings.** Every drawing was right and the film still had a second ball lying in the cave, eyes with no head under the rug, a mirrored soldier at the edge of a wider shot, and a black strip over the sky. `check.py` finds two of them: the camera's view against the edge of what was drawn, for every frame, and any drawing unlike its neighbours. The rest took a sheet of each act in order.
 - **A cut-out needs the outline of the thing, not its colours.** Taking "yellow and white" for the ball took the white tiles round it too.
