@@ -4,6 +4,7 @@ from scipy import ndimage as nd
 from sculpt import Lump, turn
 from people import person, FLIP
 D_ = 230  # dots to a unit
+BARE = False  # the wall before he came through it, for the film
 
 
 def beast(L, at, s, face, kind, pose=0):
@@ -64,8 +65,8 @@ def relief():
     """how the wall goes in and out"""
     x0, x1, z0, z1 = -.4, 12.4, 4.8, 7.4; H, W = int((z1 - z0) * D_), int((x1 - x0) * D_); q = np.random.default_rng(9); f = lambda s, a=1.: (lambda g: g / g.std() * a)(nd.gaussian_filter(q.normal(size=(H // 5, W // 5)), s))
     lump = cv2.resize((.18 * f((9, 22)) + .085 * f(6) + .042 * f(2.4)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC); c = np.abs(cv2.resize(f((5, 14)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)); lump -= .10 * np.exp(-(c / .035) ** 2)  # cracks where two lumps meet
-    lump += .012 * nd.gaussian_filter(q.normal(size=(H, W)), 2.) * 6; Z = np.linspace(z1, z0, H)[:, None]; X = np.linspace(x0, x1, W)[None]; e0, e1 = w.edge(5, X), w.edge(4, X); lip = np.clip(1 - (e1 - Z) / .34, 0, 1.2) ** 1.6 * .85 + np.clip(1 - (Z - e0) / .30, 0, 1.2) ** 1.6 * .45; near = np.exp(-((X - w.dog(Z)) / .52) ** 4); y = .62 - lump * (1 - .6 * near) - lip * (1 - .75 * near) - .26 * np.sqrt(np.clip(1 - ((X - w.dog(Z)) / .62) ** 2, 0, 1))
-    m = np.clip((1.22 - np.abs(X - w.dog(Z)) / w.wide(Z)) / .25, 0, 1) * (1 - w.ease((e1 - Z) / .7)); y = y * (1 - m) + (w.skin(X, Z) + .012) * m  # at the top he comes forward to meet the stones
+    lump += .012 * nd.gaussian_filter(q.normal(size=(H, W)), 2.) * 6; Z = np.linspace(z1, z0, H)[:, None]; X = np.linspace(x0, x1, W)[None]; e0, e1 = w.edge(5, X), w.edge(4, X); lip = np.clip(1 - (e1 - Z) / .34, 0, 1.2) ** 1.6 * .85 + np.clip(1 - (Z - e0) / .30, 0, 1.2) ** 1.6 * .45; near = np.exp(-((X - w.dog(Z)) / .52) ** 4) * (not BARE); y = .62 - lump * (1 - .6 * near) - lip * (1 - .75 * near) - .26 * np.sqrt(np.clip(1 - ((X - w.dog(Z)) / .62) ** 2, 0, 1)) * (not BARE)
+    m = (not BARE) * np.clip((1.22 - np.abs(X - w.dog(Z)) / w.wide(Z)) / .25, 0, 1) * (1 - w.ease((e1 - Z) / .7)); y = y * (1 - m) + (w.skin(X, Z) + .012) * m  # at the top he comes forward to meet the stones
     return x0, x1, z0, z1, H, W, q, f, lump, Z, X, y, m
 def depth(x, z): x0, x1, z0, z1, H, W, *_, y, m = relief(); return nd.map_coordinates(y, [(z1 - np.asarray(z)) / (z1 - z0) * (H - 1), (np.asarray(x) - x0) / (x1 - x0) * (W - 1)], order=1, mode="nearest")
 

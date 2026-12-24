@@ -101,22 +101,23 @@ def flower(S, x, z, y, s, petals, middle, kind=0):
     else: [S.leaf(g(*petals[k % 2]), (c[0] + dx * s, y - .014 * k, c[2] - .04), 1.57 + a, .26 * s, .60, fold=-.55 if k < 2 else .5, curl=.18) for k, (dx, a) in enumerate(((-.06, .26), (.06, -.26), (0, 0)))]
 
 
-def hind(gx):
-    """what the garden can see of him, which is his behind"""
+def hind(gx, film=False):
+    """what the garden can see of him, which is his behind. film: his tail, his legs and the rest of him each a group of its own"""
+    S = Snips(); part = lambda n: film and (S.made(), fuzzed(), w.GROUP.__setitem__(0, n)); part("h_legR")
     coat, dark, light = sheet("#cf6320", "crayon", "#b44f14"), sheet("#8f3c10", "crayon", "#7a300c"), sheet("#f0b06a", "crayon", "#e39c52"); pad = sheet("#4a2116", "crayon", "#35150d"); P, d = w.spine(16.05, float(w.edge(1, gx)) - .03, 30); r = .60; hw = w.wide(P[:, 1]) * w.ease((16. - P[:, 1]) / 1.) + r * (1 - w.ease((16. - P[:, 1]) / 1.)); at = lambda *p: [(gx + x, z) for x, z in p]
     fluff = lambda c, a0, a1, n, l, m, y: [card(leaf((c[0] + q * math.cos(a), c[1] + q * math.sin(a)), a + Q.normal(0, .2), l * Q.uniform(.7, 1.2), .30), y - .003 * (i % 3), m) for i, a in enumerate(np.linspace(a0, a1, n)) for q in (c[2],)]
     # one leg braced on the lawn, one going like a windmill
     card(loop(at((.30, 16.20), (.72, 16.26), (1.06, 15.98), (1.02, 15.66), (.70, 15.52), (.34, 15.60)), 44), .02, dark); card(loop(at((.78, 15.92), (1.10, 15.90), (1.16, 15.52), (1.08, 15.18), (.86, 15.18), (.86, 15.55)), 40), -.01, coat); card(loop(at((.80, 15.32), (1.06, 15.36), (1.40, 15.26), (1.50, 15.12), (1.36, 15.03), (.86, 15.03)), 40), -.035, light); [card(leaf((gx + 1.30 + .075 * i, 15.06), .9, .13, .2), -.05, dark) for i in range(3)]
-    card(loop(at((-.30, 16.22), (-.66, 16.42), (-1.02, 16.36), (-1.10, 16.06), (-.78, 15.82), (-.34, 15.80)), 44), .02, dark); card(loop(at((-.86, 16.10), (-1.12, 16.06), (-1.34, 16.44), (-1.52, 16.80), (-1.34, 16.92), (-1.12, 16.66)), 40), -.01, coat); f = np.array((gx - 1.52, 17.02)); card(loop([f + p for p in ((-.24, -.10), (-.27, .12), (-.10, .27), (.12, .24), (.24, .05), (.17, -.17), (-.04, -.22))], 44), -.035, light)
+    part("h_legL"); card(loop(at((-.30, 16.22), (-.66, 16.42), (-1.02, 16.36), (-1.10, 16.06), (-.78, 15.82), (-.34, 15.80)), 44), .02, dark); card(loop(at((-.86, 16.10), (-1.12, 16.06), (-1.34, 16.44), (-1.52, 16.80), (-1.34, 16.92), (-1.12, 16.66)), 40), -.01, coat); f = np.array((gx - 1.52, 17.02)); card(loop([f + p for p in ((-.24, -.10), (-.27, .12), (-.10, .27), (.12, .24), (.24, .05), (.17, -.17), (-.04, -.22))], 44), -.035, light)
     card(loop([f + p for p in ((-.10, -.10), (-.11, .03), (.0, .07), (.11, .0), (.07, -.12), (-.02, -.14))], 24), -.052, pad); [card(disc(f + p, .050, 14, 1.25, R), -.054, pad) for p, R in (((-.185, .055), 40), ((-.085, .165), 15), ((.045, .17), -10), ((.155, .085), -40))]
     # the rest of him, straight down
-    t = np.linspace(0, math.pi, 30); dome = np.c_[gx + np.cos(t) * r * 1.05, 16.02 + np.abs(np.sin(t)) ** .85 * .47 - .055 * np.exp(-((t - math.pi / 2) / .16) ** 2)]; body = np.r_[dome, [(gx - r * 1.06, 15.7)], P[8:] - np.c_[hw, 0 * hw][8:], (P + np.c_[hw, 0 * hw])[8:][::-1], [(gx + r * 1.06, 15.7)]]; card(snip(body, .004), -.10, coat, .024)
+    part("h_body"); t = np.linspace(0, math.pi, 30); dome = np.c_[gx + np.cos(t) * r * 1.05, 16.02 + np.abs(np.sin(t)) ** .85 * .47 - .055 * np.exp(-((t - math.pi / 2) / .16) ** 2)]; body = np.r_[dome, [(gx - r * 1.06, 15.7)], P[8:] - np.c_[hw, 0 * hw][8:], (P + np.c_[hw, 0 * hw])[8:][::-1], [(gx + r * 1.06, 15.7)]]; card(snip(body, .004), -.10, coat, .024)
     tail = curve(at((.0, 16.36), (.10, 16.80), (.42, 17.18), (.86, 17.30)), 26); g = np.gradient(tail, axis=0); g /= np.linalg.norm(g, axis=1, keepdims=True); nn = np.c_[-g[:, 1], g[:, 0]]; tw = np.linspace(.125, .03, 26)[:, None]
-    for k, (rot, m, y) in enumerate(((.62, sheet("#f4d7b0", "crayon", "#e6b981"), -.03), (.32, sheet("#eab77c", "crayon", "#d08c48"), -.045))): R = np.array(((math.cos(rot), -math.sin(rot)), (math.sin(rot), math.cos(rot)))); q = (np.r_[tail + nn * tw, (tail - nn * tw)[::-1]] - tail[0]) @ R.T + tail[0]; card(q, y, m)  # where it was a moment ago
+    for k, (rot, m, y) in enumerate(((.62, sheet("#f4d7b0", "crayon", "#e6b981"), -.03), (.32, sheet("#eab77c", "crayon", "#d08c48"), -.045))): R = np.array(((math.cos(rot), -math.sin(rot)), (math.sin(rot), math.cos(rot)))); q = (np.r_[tail + nn * tw, (tail - nn * tw)[::-1]] - tail[0]) @ R.T + tail[0]; film or card(q, y, m)  # where it was a moment ago
     # under the tail, the pale patch they have, and the seam between
     card(loop(at((0, 16.30), (-.17, 16.24), (-.33, 16.02), (-.30, 15.76), (-.13, 15.68), (0, 15.80), (.13, 15.68), (.30, 15.76), (.33, 16.02), (.17, 16.24)), 60), -.125, light); card(np.r_[np.c_[np.full(8, gx - .012), np.linspace(16.2, 15.5, 8)], [(gx, 15.30)], np.c_[np.full(8, gx + .012), np.linspace(15.5, 16.2, 8)]], -.142, dark)
-    card(np.r_[tail + nn * tw, (tail - nn * tw)[::-1]], -.155, coat); card(np.r_[(tail + nn * tw * .9)[17:], (tail - nn * tw * .9)[17:][::-1]], -.172, light); pin(tail[0] + (.0, .05), -.17, .06); [pin(p, y, .045) for p, y in (((gx + .98, 15.76), -.03), ((gx + .95, 15.28), -.05), ((gx - 1.04, 16.20), -.03), ((gx - 1.42, 16.80), -.05))]
-    S = Snips(); furs = [sheet(a, "crayon", b, .3, 2.2, uv=True) for a, b in (("#d9691f", "#b1480f"), ("#c9591a", "#8f3a0e"), ("#ea8a30", "#cc5f1a"), ("#a8470f", "#74300c"), ("#f2a24a", "#e07f28"))]
+    part("h_tail"); card(np.r_[tail + nn * tw, (tail - nn * tw)[::-1]], -.155, coat); card(np.r_[(tail + nn * tw * .9)[17:], (tail - nn * tw * .9)[17:][::-1]], -.172, light); pin(tail[0] + (.0, .05), -.17, .06); [(part(k), pin(p, y, .045)) for k, p, y in (("h_legR", (gx + .98, 15.76), -.03), ("h_legR", (gx + .95, 15.28), -.05), ("h_legL", (gx - 1.04, 16.20), -.03), ("h_legL", (gx - 1.42, 16.80), -.05))]; part("h_body")
+    furs = [sheet(a, "crayon", b, .3, 2.2, uv=True) for a, b in (("#d9691f", "#b1480f"), ("#c9591a", "#8f3a0e"), ("#ea8a30", "#cc5f1a"), ("#a8470f", "#74300c"), ("#f2a24a", "#e07f28"))]
     def outline(z):  # half of him, at a height
         if z > 16.02: return 1.05 * r * math.sqrt(max(0, 1 - ((z - 16.02) / .47) ** 2)), gx
         k = float(w.ease((16. - z) / 1.)); return r * 1.06 * (1 - k) + float(w.wide(z)) * k, gx + (float(w.dog(z)) - float(w.dog(15.4)) + float(w.dog(15.4)) - gx if z < 15.4 else 0) * k
@@ -134,11 +135,12 @@ def hind(gx):
         q = np.array((gx + .315 * math.cos(a), 15.985 + .30 * math.sin(a)))
         if a < 4.4 or a > 5.0: S.strip(pale[int(Q.integers(2))], (q[0], -.150, q[1]), a + Q.normal(0, .2), Q.uniform(.08, .14), .045, curl=.5)
     for L, y0, m_ in ((((.30, 15.60), (.70, 15.50), (1.04, 15.68)), -.005, 3), (((.84, 15.20), (.86, 15.55), (.80, 15.88)), -.028, 1), (((1.10, 15.20), (1.17, 15.50), (1.10, 15.88)), -.028, 0), (((-.34, 15.80), (-.78, 15.80), (-1.08, 16.04)), -.005, 3), (((-.88, 16.10), (-1.10, 16.44), (-1.34, 16.86)), -.028, 1), (((-1.10, 16.06), (-1.34, 16.42), (-1.50, 16.78)), -.028, 0)):  # tufts down his legs
-        p = curve(at(*L), 26)
+        part("h_legR" if L[0][0] > 0 else "h_legL"); p = curve(at(*L), 26)
         for q in p: S.strip(furs[(m_ + int(Q.integers(2))) % 5], (q[0], y0 - .012, q[1]), -1.57 + Q.normal(0, .35), Q.uniform(.10, .19), .046, curl=Q.uniform(.1, .4))
+    part("h_tail")
     for q, g_, k in zip(tail[2:], g[2:], range(60)):  # and up his tail
         for sd in (-1, 1): S.strip(furs[(k + (sd > 0)) % 3] if k < 16 else pale[k % 2], (q[0], -.180 - .0008 * k, q[1]), math.atan2(g_[1], g_[0]) + sd * Q.uniform(.35, .75), Q.uniform(.13, .20) * (1 - .25 * k / 26), .044, curl=Q.uniform(.1, .4))
-    S.made()
+    S.made(); part(None)
 
 
 def pleats(c, y, r0, r1, n, m, deep=.05, wave=0.):
@@ -146,10 +148,10 @@ def pleats(c, y, r0, r1, n, m, deep=.05, wave=0.):
     a = np.linspace(0, 2 * math.pi, 2 * n + 1); z = np.where(np.arange(2 * n + 1) % 2, -deep, 0.); R = np.linspace(r0, r1, 7); A, T = np.meshgrid(a, R, indexing="ij"); Z = z[:, None] * (.35 + .65 * (T - r0) / (r1 - r0)); T = T * (1 + wave * np.where(np.arange(2 * n + 1) % 2, 1., -1.)[:, None] * (T - r0) / (r1 - r0)); V = np.stack([c[0] + T * np.cos(A), y + Z, c[1] + T * np.sin(A)], -1); P, Uv, C, L = [], [], [], []
     for j in range(2 * n): q = np.stack([V[j], V[j + 1]], 0).reshape(-1, 3); P.append(np.r_[q, q + (0, .008, 0)]); u = np.stack([np.r_[np.full(7, j * .09), np.full(7, j * .09 + .08)], np.tile(R, 2), np.zeros(14)], 1); Uv.append(np.r_[u, u]); C.append(np.zeros(28)); L.append(np.full(28, .4 + .1 * (j % 2)))
     f = np.array([(g, g + 1, g + 8, g + 7) for g in range(6)] + [(6, 20, 27, 13)]); w.mesh("pleats", np.concatenate(P), np.concatenate([f + 28 * j for j in range(2 * n)]), m, smooth=False, uv2=np.concatenate(Uv), core=np.concatenate(C), chance=np.concatenate(L))
-def boards(ground, gx):
+def boards(ground, gx, gap=(.70, .68)):
     """under the lawn: packing card, seen from the side, with the ribs in it, and here and there a face of it torn open"""
     e = lambda x: np.asarray(w.edge(1, x)) + .02; kr = [kraft(c, 1.6) for c in ("#c39a68", "#ad7f50", "#94683f", "#b58c5c", "#cdb08a")]; n = 5; from sculpt import noise
-    for a, b in ((-.6, gx - .70), (gx + .68, 12.6)):
+    for a, b in ((-.6, gx - gap[0]), (gx + gap[1], 12.6)):
         X = np.arange(a, b, .009); lo, hi = e(X), ground(X) - .06; card(np.r_[np.c_[X[::6], hi[::6]], np.c_[X[::6], lo[::6]][::-1]], .40, kraft("#4a2c17", 1.2)); share = np.array([.9, 1.25, .8, 1.15, .9]) if a < 0 else np.array([1.2, .85, 1.1, .8, 1.05]); cut = np.r_[0, np.cumsum(share / share.sum())]
         for i in range(n):
             s0, s1 = (int(Q.integers(0, 26)) if a > 0 else 0), len(X) - (int(Q.integers(1, 26)) if a < 0 else 1); x = X[s0:s1]; k = len(x); H = (hi - lo)[s0:s1]; z0 = lo[s0:s1] + H * cut[i]; h = H * share[i] / share.sum(); squash = 1 - .55 * np.exp(-((x - Q.uniform(a, b)) / .16) ** 2) - .35 * np.exp(-((x - Q.uniform(a, b)) / .10) ** 2); mid = z0 + h * .5 + .012 * np.sin(x * 2.3 + i); y = -.05 - .055 * float(Q.uniform(-1, 1)) - .03 * (i % 2); jig = lambda am: ragged(k, (40, am), (9, am * .6), (2, am * .35)); pitch = (30, 44, 34, 58, 38)[(i + (a > 0) * 2) % 5]
@@ -163,9 +165,12 @@ def boards(ground, gx):
     a = np.array((8.52, 14.67)); [card(np.array(((-.022, .10), (.022, .10), (.022, -.02), (.062, -.02), (0, -.105), (-.062, -.02), (-.022, -.02))) + a + (d, 0), -.222, kraft("#b5382a", 1.2), .002) for d in (-.10, .08)]  # this way up, it says, and points down
 
 
-def build(S):
+def build(S, film=False):
+    """film: nobody in it yet, and what will move in groups: far, sod, shut, open, heap"""
+    now = lambda n: film and (N.made(), fuzzed(), w.GROUP.__setitem__(0, n))
     top = 15.10; ground = lambda x: top + .05 * np.sin(1.1 * x + .4) + .03 * np.sin(2.9 * x); gx = float(w.dog(15.1)); N = Snips(); G = lambda c, d, k=.3: sheet(c, "crayon", d, k, 2.2, uv=True)
     w.lamp((4.5, -4.2, 18.6), (6, .4, 16.3), 190, 2.2, (1, .97, .92)); w.lamp((6, -5.0, 14.3), (6, 0, 14.8), 60, 1.5, (1, .95, .88)); w.lamp((-1.5, -2.0, 17.6), (6, .6, 16.2), 90, .5, (1, .93, .82))  # low from the left, or nobody would see a crease
+    now("far")
     # sky, in sheets, painted across with a wide brush, each a little nearer
     for i, (c, d, z) in enumerate((("#2f8fd2", "#1b6db4", 19.0), ("#55abdf", "#2c86c8", 17.75), ("#7cc2ea", "#4aa3da", 17.15), ("#a0d5f1", "#6cbbe6", 16.62), ("#c6e8f6", "#93d0ee", 16.18))): land(lambda x, z=z, i=i: z + .20 * np.sin(.62 * x + 1.7 * i) + .10 * np.sin(1.7 * x + i), 1.9 - .16 * i, sheet(c, "crayon", d, .45, 5.2, 84 + 5 * i), tear=i > 0)
     # the sun: darts, and wheels of pleats
@@ -198,14 +203,16 @@ def build(S):
     bx = 8.85; card(snip([(bx - .30, 15.02), (bx - .22, 15.24), (bx + .22, 15.24), (bx + .30, 15.02)], .003), -.02, sheet("#4b86d4", "dots", "#dfeaf8"), .03); [card(snip(disc((bx - .16 + .08 * i, 15.25 + .03 * (i % 2)), .055, 10)), .0, sheet("#9a5a30", "crayon", "#6d3b1c")) for i in range(5)]
     b = np.array((kx + .02, 16.80)); teal = [G("#35a7c0", "#1d7d97"), G("#6cc6d6", "#2f9fb8")]; card(loop([b + p for p in ((-.20, .05), (-.06, .02), (.10, .03), (.17, .13), (.13, .24), (.02, .24), (-.05, .14))], 40), .0, sheet("#2f9fb8", "crayon", "#1d7d97")); [N.leaf(teal[i % 2], (b[0] + .04 - .035 * i, -.012 - .004 * i, b[1] + .13), 3.35 + .16 * i, .15 + .012 * i, .32, fold=.5, curl=.35) for i in range(5)]; [N.leaf(teal[i % 2], (b[0] - .16, .005, b[1] + .05), 3.0 + .25 * i, .14, .25, fold=.5) for i in range(3)]; card([b + (.165, .18), b + (.26, .15), b + (.165, .13)], -.005, sheet("#ff8a4c")); card(disc(b + (.10, .185), .016, 10), -.02, sheet("#16202a")); [card([b + (x, .03), b + (x - .006, -.06), b + (x + .006, -.06)], .0, sheet("#e0703a")) for x in (.02, .07)]
     # what he has thrown out: a heap, and what is still in the air
+    now("heap")
     bits = [kraft(c, 1.2) for c in ("#94683f", "#ad7f50", "#6f4a2a", "#c39a68", "#dcc094")]
     for i in range(150): r = Q.uniform(); x = gx + 1.42 + Q.normal(0, .42) * (1 - .55 * r); card(snip(disc((x, float(ground(x)) + r * max(0, .62 - .55 * abs(x - gx - 1.42)) + .02), Q.uniform(.04, .12), int(Q.integers(4, 7)), Q.uniform(.5, 1), Q.uniform(0, 180)), .012), .10 - .20 * Q.uniform(), bits[i % 5], .024, lean=Q.normal(0, .35))
-    for i in range(70): t = Q.uniform(.08, 1); v = Q.uniform(.7, 1.25); x = gx - .55 - 2.7 * t * v; z = 15.4 + 4.6 * t * v - 4.2 * t * t * v; card(snip(disc((x, z), Q.uniform(.025, .085), int(Q.integers(4, 7)), Q.uniform(.5, 1), Q.uniform(0, 180)), .01), -.25 + .5 * Q.uniform(), bits[i % 5], .024, lean=Q.normal(0, .6)) if z > 15.2 else None
-    hind(gx)
-    card([(gx - .84, float(w.edge(1, gx)) + .03), (gx - .84, float(ground(gx - .84)) - .05), (gx + .84, float(ground(gx + .84)) - .05), (gx + .84, float(w.edge(1, gx)) + .03)], .36, sheet("#3b2214", "crayon", "#2b170c"))  # down there it is dark
+    for i in range(0 if film else 70): t = Q.uniform(.08, 1); v = Q.uniform(.7, 1.25); x = gx - .55 - 2.7 * t * v; z = 15.4 + 4.6 * t * v - 4.2 * t * t * v; card(snip(disc((x, z), Q.uniform(.025, .085), int(Q.integers(4, 7)), Q.uniform(.5, 1), Q.uniform(0, 180)), .01), -.25 + .5 * Q.uniform(), bits[i % 5], .024, lean=Q.normal(0, .6)) if z > 15.2 else None
+    film or hind(gx)
+    now("open"); card([(gx - .84, float(w.edge(1, gx)) + .03), (gx - .84, float(ground(gx - .84)) - .05), (gx + .84, float(ground(gx + .84)) - .05), (gx + .84, float(w.edge(1, gx)) + .03)], .36, sheet("#3b2214", "crayon", "#2b170c"))  # down there it is dark
+    now(None)
     # the paper of him is sewn to the wool of him
     import china; wool = w.Mat("wool"); wool.bsdf(Base_Color=w.rgb("#f6e3b8"), Roughness=.95, Sheen_Weight=.4); e = float(w.edge(1, gx)); hw = float(w.wide(e + .1)); c0 = float(w.dog(e + .13))
-    for i, u in enumerate(np.linspace(-hw + .07, hw - .07, 8)):
+    for i, u in enumerate(np.linspace(-hw + .07, hw - .07, 0 if film else 8)):
         x = c0 + u; z = e + .20 + .012 * (-1) ** i; card(disc((x, z), .026, 14), -.150, sheet("#2b120a"), .006); bow = .10 * math.sqrt(max(0, 1 - (u / hw) ** 2)); Q_ = curve(np.array([(x, -.10, z), (x + .015, -.20, z + .005), (x + .05, -.40 - bow, z - .09), (x + .10, -.58 - bow, z - .22), (x + .13, -.56 - bow, z - .33), (x + .14, -.42 - bow, z - .38)]), 30); th = np.linspace(0, 16, 30)
         [china.tube(Q_ + .013 * np.c_[np.cos(th + o), 0 * th, np.sin(th + o) * .3] + np.c_[0 * th, .013 * np.sin(th + o), 0 * th], .017, wool, 8) for o in (0, math.pi)]
     # lawn: blades, folded and bent over, in rows
@@ -214,8 +221,13 @@ def build(S):
         for x in np.arange(-.4, 12.5, .050):
             if hole(x) and row > 0: continue
             x = x + Q.normal(0, .02); h = l * Q.uniform(.6, 1.3); wd = Q.uniform(.020, .034); N.piece(blades[row][int(Q.uniform() < .35)], (x, y + Q.normal(0, .02), float(ground(x)) - .10), 1.5708 + Q.normal(0, .16), h + .06, lambda t: wd * (1 - t ** 1.6) + .0006, fold=.7, curl=Q.uniform(.1, .75), sway=Q.normal(0, .22), n=9)
+    if film:
+        now("sod")
+        for row, (y, l) in enumerate(((.30, .36), (.12, .32), (-.06, .28), (-.20, .24))):
+            for x in np.arange(gx - .62, gx + .62, .050): (.24 < abs(x - gx) and row > 0) and N.piece(blades[row][int(Q.uniform() < .35)], (x + Q.normal(0, .02), y + Q.normal(0, .02), float(ground(x)) - .10), 1.5708 + Q.normal(0, .16), l * Q.uniform(.6, 1.3) + .06, lambda t: .027 * (1 - t ** 1.6) + .0006, fold=.7, curl=Q.uniform(.1, .75), sway=Q.normal(0, .22), n=9)
+        now("shut"); boards(ground, gx, (.27, .27)); card([(gx - .4, float(w.edge(1, gx)) + .03), (gx - .4, float(ground(gx)) - .05), (gx + .4, float(ground(gx)) - .05), (gx + .4, float(w.edge(1, gx)) + .03)], .37, sheet("#3b2214", "crayon", "#2b170c")); now("open"); boards(ground, gx); now(None)
     for x, s, k, pt, md in ((.35, 1., 0, (("#ffffff", "#e4dcf2"), ("#f6f1fd", "#cfc3e8")), "#f0803c"), (.95, .9, 1, (("#e8427c", "#b51f58"), ("#f26c9b", "#d13a72")), None), (1.5, .8, 0, (("#f7a6c6", "#e8709f"), ("#ffd0e0", "#f39abb")), "#d9442f"), (5.95, .9, 1, (("#8b54c8", "#5f2f9c"), ("#a878dd", "#7440b4")), None), (6.35, .75, 0, (("#ffffff", "#e4dcf2"), ("#f6f1fd", "#cfc3e8")), "#f0803c"), (9.45, .95, 0, (("#ff7f66", "#dd4c38"), ("#ffb09c", "#f07860")), "#8a2f1c"), (9.95, .8, 1, (("#e8427c", "#b51f58"), ("#f26c9b", "#d13a72")), None), (11.35, 1., 0, (("#ffffff", "#dbe4f4"), ("#eef3fc", "#bccbe6")), "#f0803c"), (11.8, .85, 1, (("#5a78e0", "#324fb4"), ("#88a0f0", "#5571d6")), None)): flower(N, x, 15.02, -.26, s, pt, md, k)
-    N.made(); boards(ground, gx); import china
+    N.made(); film or boards(ground, gx); import china
     for x, z, r, c in ((.75, 14.78, .13, "#9aa3ad"), (2.55, 14.92, .10, "#b8bfc6"), (6.05, 14.80, .15, "#8b949e"), (8.2, 14.72, .11, "#aab2ba"), (11.65, 14.86, .14, "#98a1ab")): card(snip(loop([(x + r * q * math.cos(a), z + r * .72 * q * math.sin(a)) for a, q in zip(np.linspace(0, 5.4, 7), Q.uniform(.85, 1.15, 7))], 24), .003), -.33, sheet(c, "crayon", "#6d7781", .9, 1.4), .03); card(loop([(x + r * .5 * math.cos(a) - .02, z + .03 + r * .3 * math.sin(a)) for a in np.linspace(0, 5.4, 6)], 18), -.355, sheet("#cfd5da", "crayon", "#a9b2ba", .6, 1.4))
     b = np.array((7.15, 14.84)); a = .25; R = np.array(((math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a)))); card(loop([b + R @ np.array(p) for p in ((-.30, .035), (-.36, .10), (-.44, .06), (-.42, 0), (-.44, -.06), (-.36, -.10), (-.30, -.035), (.30, -.035), (.36, -.10), (.44, -.06), (.42, 0), (.44, .06), (.36, .10), (.30, .035))], 70), -.34, sheet("#fbf4e2", "crayon", "#efe5cc"), .03)  # one from before
     for x, z, s in ((1.7, 14.80, 1), (9.35, 14.86, -1), (5.35, 14.62, 1)): t = np.linspace(0, 1, 40); p = np.c_[x + s * .5 * t, np.full(40, -.36), z + .055 * np.sin(t * 13)]; [china.tube(p, np.interp(t, [0, .1, .9, 1], [.012, .034, .034, .010]) * (1 + .12 * np.sin(t * 150)), _m.setdefault("worm", w.Mat("worm").bsdf(Base_Color=w.rgb("#f08a94"), Roughness=.8)), 10)]

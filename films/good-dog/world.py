@@ -26,7 +26,22 @@ def spine(z0, z1, n=80):
 D = bpy.data
 def fresh():
     bpy.ops.wm.read_factory_settings(use_empty=True); w = D.worlds.new("w"); bpy.context.scene.world = w; w.use_nodes = True; return bpy.context.scene
-def link(o): bpy.context.scene.collection.objects.link(o); return o
+GROUP = [None]; GROUPS = {}  # what is being made now, so that it can be moved as one thing later
+def link(o):
+    bpy.context.scene.collection.objects.link(o)
+    if GROUP[0]: GROUPS.setdefault(GROUP[0], []).append(o)
+    return o
+def drop(objs):
+    """take things out of the world, and what they were made of"""
+    for o in objs:
+        d = o.data; bpy.data.objects.remove(o)
+        if d is not None and d.users == 0: getattr(bpy.data, {"MESH": "meshes", "CURVE": "curves", "CURVES": "hair_curves", "AREA": "lights", "LIGHT": "lights"}.get(getattr(d, "id_type", "MESH"), "meshes")).remove(d)
+def handle(name, at=(0, 0, 0)):
+    """everything in a group on one handle: move, turn or squash the handle"""
+    e = bpy.data.objects.new("handle_" + name, None); bpy.context.scene.collection.objects.link(e); e.location = at; bpy.context.view_layer.update(); inv = e.matrix_world.inverted()
+    for o in GROUPS.get(name, []):
+        if o.parent is None: o.parent = e; o.matrix_parent_inverse = inv
+    return e
 
 
 class Mat:

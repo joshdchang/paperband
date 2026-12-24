@@ -1,0 +1,3 @@
+#!/bin/sh
+# Acts drawn on the Mac one after another, in the background.   ./queue.sh "party 0 228 1 40" "tea 0 210 1 40" ...
+cd "$(dirname "$0")"; for j in "$@"; do while pgrep -f "mac_draw.sh [a-z]" > /dev/null; do sleep 5; done; LONG=7200 ./mac_draw.sh $j; done > out/logs/queue.log 2>&1

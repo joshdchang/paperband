@@ -6,10 +6,10 @@ FLIP = np.diag([-1., 1., 1.])
 
 
 ODD = dict(rex="#ff7ab8", grass="#b7d84a", dirt="#e07a9c", dirt2="#ffb0c0", dirt3="#8a3a78", rock="#9a5a7c", steg="#d6e85a", tri="#a6dcf4", plate="#ffb04a", coat="#f0a24a", coat2="#c8641e", tan="#fbd79a", sky="#a8ecec", fern="#7cc46a", fern2="#b8e070", rexbelly="#ffd0dc", egg="#e8b98c", pink="#ffb0b8", frill="#ffc06a", cloud="#c8dcdc", lava="#ffb03a", baby="#b89ae8", horn="#d8b98a")
-def stuff(name, colour, shine=.42, prints=1.):
+def stuff(name, colour, shine=.42, prints=1., rest=False):
     """plasticine that has been in and out of its box: two colours never quite mixed, thumbs all over it"""
     import maps, zlib
-    m = w.Mat("clay_" + name); P = m.where(); c = np.array(w.rgb(colour)); lo = tuple(c * (.52, .50, .60)); hi = tuple(np.clip(c * 1.22 + .015, 0, 1)); odd = w.rgb(ODD.get(name, colour)); hsh = zlib.crc32(name.encode())
+    m = w.Mat("clay_" + name); P = m.attr("rest").outputs["Vector"] if rest else m.new("TexCoord").outputs["Object"]; c = np.array(w.rgb(colour)); lo = tuple(c * (.52, .50, .60)); hi = tuple(np.clip(c * 1.22 + .015, 0, 1)); odd = w.rgb(ODD.get(name, colour)); hsh = zlib.crc32(name.encode())
     # pulled and folded, so the streaks run and double back
     sw = m.new("TexNoise"); sw.inputs["Scale"].default_value = .9; sw.inputs["Detail"].default_value = 2; m.put(sw.inputs["Vector"], P); far = m.new("VectorMath", operation="SCALE"); m.put(far.inputs[0], sw.outputs["Color"]); far.inputs["Scale"].default_value = 2.6; add = m.new("VectorMath", operation="ADD"); m.put(add.inputs[0], P); m.put(add.inputs[1], far.outputs[0]); pull = m.new("Mapping"); m.put(pull.inputs["Vector"], add.outputs[0]); pull.inputs["Scale"].default_value = (1.1, 1.1, 5.2); pull.inputs["Rotation"].default_value = (.5, .7, hsh % 7); st = m.new("TexNoise"); st.inputs["Scale"].default_value = 1.5; st.inputs["Detail"].default_value = 5; st.inputs["Roughness"].default_value = .55; m.put(st.inputs["Vector"], pull); band = st.outputs[0]
     col = m.mix(m.ramp(band, (.36, 0.), (.60, 1.)), lo, tuple(c)); col = m.mix(m.ramp(band, (.52, 0.), (.70, .85)), col, hi)
@@ -18,6 +18,7 @@ def stuff(name, colour, shine=.42, prints=1.):
     at = m.new("Mapping"); m.put(at.inputs["Vector"], P); at.inputs["Scale"].default_value = (1 / 2.5,) * 3; at.inputs["Location"].default_value = (hsh % 101 / 101, hsh % 57 / 57, hsh % 83 / 83); t = m.new("TexImage"); t.image = maps.image("thumbs"); t.projection = "BOX"; t.projection_blend = .28; m.put(t.inputs[0], at); q = m.new("SeparateColor"); m.put(q.inputs[0], t.outputs[0]); ridge, push, nick, lint = q.outputs[0], q.outputs[1], q.outputs[2], t.outputs[1]
     col = m.mix(m.math("MULTIPLY", m.ramp(push, (.18, 1.), (.50, 0.)), .16 * prints), col, hi); col = m.mix(m.math("MULTIPLY", m.ramp(ridge, (.20, 1.), (.48, 0.)), .34 * prints), col, lo); col = m.mix(m.math("MULTIPLY", nick, .45), col, lo)
     dirt = m.ramp(m.noise(30, 4, P, .7), (.64, 0.), (.74, .30)); col = m.mix(dirt, col, w.rgb("#4a3c44")); col = m.mix(m.math("MULTIPLY", lint, .75), col, (.86, .84, .80))
+    if rest: col = m.mix(m.attr("hand").outputs["Fac"], col, w.rgb("#f6e6c4"))  # where somebody patted him, once
     b = m.bump(m.noise(4.2, 3, P, .55), .50, .05); b = m.bump(push, .75 * max(.3, prints), .055, b); b = m.bump(ridge, .62 * prints, .0075, b) if prints else b; b = m.bump(m.math("SUBTRACT", 1., nick), .65, .014, b); b = m.bump(m.noise(70, 3, P, .6), .16, .006, b)
     rough = m.math("ADD", shine - .06, m.math("ADD", m.math("MULTIPLY", push, .16), m.math("MULTIPLY", m.math("ABSOLUTE", m.math("SUBTRACT", ridge, .5)), .22)))
     m.bsdf(Base_Color=col, Roughness=rough, Normal=b, Subsurface_Weight=.12, Subsurface_Radius=(.08, .04, .03), Subsurface_Scale=.6, Specular_IOR_Level=.46); return m
@@ -64,36 +65,49 @@ def hound(L, far=5.4):
         for t in (-1, 0, 1) if s or far > 6 else (): e = q + d * .62 + np.array([.05, -.05, 0]) + np.array([.15 * t, -.10 + .03 * abs(t), -.02 * abs(t)]); L.egg("tan", e, .098, k=.05); L.cone("nose", e + d * .22, e + d * .72, .042, .012, k=.0)
 
 
-def rex(L):
-    b = L.sub((9.55, .75, 2.18), FLIP, .87)  # facing left
-    b.egg("rex", (-.05, 0, 1.02), (.62, .50, .60), turn(roll=-25), k=.2).limb("rex", [(.1, 0, 1.3), (.35, 0, 1.62), (.62, 0, 1.86)], [.45, .37, .36], k=.2).limb("rex", [(-.4, 0, .9), (-1.0, .1, .62), (-1.6, .25, .55), (-2.2, .3, .78)], [.42, .30, .17, .05], k=.2, n=9)
-    b.egg("rexbelly", (.27, -.12, .98), (.44, .44, .55), turn(roll=-22), k=.08)
-    for y, x in ((-.36, .02), (.36, -.22)):
-        b.egg("rex", (x, y, .66), (.36, .23, .42), turn(roll=14), k=.1).limb("rex", [(x + .08, y - .02, .45), (x - .06, y - .02, .22), (x + .06, y - .04, .10)], [.22, .15, .15], k=.08).egg("rex", (x + .17, y - .06, .08), (.29, .22, .11), k=.06)
-        for t in (-1, 0, 1): b.cone("horn", (x + .40, y - .06 + .13 * t, .08), (x + .54, y - .07 + .14 * t, .03), .06, .02, k=.02)
-    h = b.sub((.86, -.04, 2.05), turn(yaw=-20, roll=-6), 1.0)  # shouting
-    h.egg("rex", (-.02, 0, .10), (.45, .40, .36), k=.12).egg("rex", (.52, 0, .16), (.55, .33, .24), turn(roll=-10), k=.14).egg("rex", (.94, -.14, .32), (.10, .09, .08), k=.05).egg("rex", (.94, .14, .32), (.10, .09, .08), k=.05).cut("egg", (1.02, -.19, .33), .035)
-    j = h.sub((.0, 0, -.12), turn(roll=34)); j.egg("rex", (.50, 0, -.07), (.58, .30, .15), k=.1).egg("mouth", (.50, 0, .04), (.52, .235, .09), k=0).egg("pink", (.52, -.02, .10), (.36, .13, .07), turn(roll=-8), k=0); h.egg("mouth", (.46, 0, .02), (.48, .25, .12), turn(roll=-10), k=0)
+def rex(L, part=None, look=(.8, -.6, -.12)):
+    """part: only his body, head, jaw, eyes or one of his arms, for moving"""
+    on = lambda n: part in (None, n); b = L.sub((9.55, .75, 2.18), FLIP, .87)  # facing left
+    if on("body"):
+        b.egg("rex", (-.05, 0, 1.02), (.62, .50, .60), turn(roll=-25), k=.2).limb("rex", [(.1, 0, 1.3), (.35, 0, 1.62), (.62, 0, 1.86)], [.45, .37, .36], k=.2).limb("rex", [(-.4, 0, .9), (-1.0, .1, .62), (-1.6, .25, .55), (-2.2, .3, .78)], [.42, .30, .17, .05], k=.2, n=9)
+        b.egg("rexbelly", (.27, -.12, .98), (.44, .44, .55), turn(roll=-22), k=.08)
+        for y, x in ((-.36, .02), (.36, -.22)):
+            b.egg("rex", (x, y, .66), (.36, .23, .42), turn(roll=14), k=.1).limb("rex", [(x + .08, y - .02, .45), (x - .06, y - .02, .22), (x + .06, y - .04, .10)], [.22, .15, .15], k=.08).egg("rex", (x + .17, y - .06, .08), (.29, .22, .11), k=.06)
+            for t in (-1, 0, 1): b.cone("horn", (x + .40, y - .06 + .13 * t, .08), (x + .54, y - .07 + .14 * t, .03), .06, .02, k=.02)
+        for i in range(7): t = i / 6; b.cone("frill", (-.42 - 1.35 * t, .04 + .1 * t, 1.42 - .72 * t ** .6), (-.50 - 1.4 * t, .04 + .1 * t, 1.62 - .76 * t ** .6), .10 * (1 - .5 * t), .02, k=.02)
+        for x, z in ((-.25, 1.52), (.0, 1.76), (.24, 2.0)): b.cone("frill", (x - .06, 0, z), (x - .17, 0, z + .20), .11, .025, k=.02)
+    h = b.sub((.86, -.04, 2.05), turn(yaw=-20, roll=-6), 1.0); j = h.sub((.0, 0, -.12), turn(roll=34))  # shouting
+    if on("head"): h.egg("rex", (-.02, 0, .10), (.45, .40, .36), k=.12).egg("rex", (.52, 0, .16), (.55, .33, .24), turn(roll=-10), k=.14).egg("rex", (.94, -.14, .32), (.10, .09, .08), k=.05).egg("rex", (.94, .14, .32), (.10, .09, .08), k=.05).cut("egg", (1.02, -.19, .33), .035); h.egg("mouth", (.46, 0, .02), (.48, .25, .12), turn(roll=-10), k=0)
+    if on("jaw"): j.egg("rex", (.50, 0, -.07), (.58, .30, .15), k=.1).egg("mouth", (.50, 0, .04), (.52, .235, .09), k=0).egg("pink", (.52, -.02, .10), (.36, .13, .07), turn(roll=-8), k=0)
     for i in range(6):
-        for y in (-1, 1): x = .18 + i * .145; h.cone("tooth", (x, y * (.285 - .02 * i), .015 + .026 * i), (x + .01, y * (.285 - .02 * i), -.15 + .026 * i), .055, .012, k=0); j.cone("tooth", (x + .02, y * (.255 - .02 * i), .03), (x + .04, y * (.25 - .02 * i), .17), .048, .012, k=0)
-    eye(h, (.16, -.29, .38), .15, (.8, -.6, -.12), "rex", -.62); eye(h, (.22, .22, .40), .14, (.8, -.6, -.12), "rex", -.5)
-    for i in range(7): t = i / 6; b.cone("frill", (-.42 - 1.35 * t, .04 + .1 * t, 1.42 - .72 * t ** .6), (-.50 - 1.4 * t, .04 + .1 * t, 1.62 - .76 * t ** .6), .10 * (1 - .5 * t), .02, k=.02)
-    for x, z in ((-.25, 1.52), (.0, 1.76), (.24, 2.0)): b.cone("frill", (x - .06, 0, z), (x - .17, 0, z + .20), .11, .025, k=.02)
-    for y in (-.38, .30):  # the arms he has
+        for y in (-1, 1):
+            x = .18 + i * .145
+            if on("head"): h.cone("tooth", (x, y * (.285 - .02 * i), .015 + .026 * i), (x + .01, y * (.285 - .02 * i), -.15 + .026 * i), .055, .012, k=0)
+            if on("jaw"): j.cone("tooth", (x + .02, y * (.255 - .02 * i), .03), (x + .04, y * (.25 - .02 * i), .17), .048, .012, k=0)
+    if on("eyes"): lt = 0 if look[2] > -.4 else .3; eye(h, (.16, -.29, .38), .15, look, "rex", -.62 + 2 * lt); eye(h, (.22, .22, .40), .14, look, "rex", -.5 + 2 * lt)
+    for i, y in enumerate((-.38, .30)):  # the arms he has
+        if not on(f"arm{i}"): continue
         b.limb("rex", [(.42, y, 1.36), (.66, y - .10, 1.20), (.90, y * .62 - .10, 1.27)], [.13, .085, .075], k=.06)
         for t in (-1, 1): b.cone("horn", (.93, y * .62 - .10, 1.27 + .05 * t), (1.04, y * .5 - .12, 1.27 + .07 * t), .04, .014, k=.0)
-    return b.w((1.10, -.14, 1.27))
+    return b.w({None: (1.10, -.14, 1.27), "head": (.45, 0, 1.78), "eyes": (.45, 0, 1.78), "jaw": (.86, -.04, 1.93), "arm0": (.42, -.38, 1.36), "arm1": (.42, .30, 1.36)}.get(part, (0, 0, 0)))
 
 
 def ball(L, c, r=.215): L.egg("ball", c, r, k=0); q = L.sub(c, None, r); [q.ring("seam", np.array(a) / np.linalg.norm(a) * .60, a, .815, .060) for a in ((.75, -.45, .75), (-.75, -.45, -.75))]
 
 
-def steg(L):
-    b = L.sub((2.05, .55, 2.22), turn(yaw=-12), 1.0); b.egg("steg", (0, 0, .78), (.92, .46, .52), k=.2).limb("steg", [(.7, 0, .72), (1.05, -.05, .70), (1.32, -.1, .86)], [.34, .24, .22], k=.18).limb("steg", [(-.7, 0, .72), (-1.25, .05, .62), (-1.75, .05, .92)], [.36, .2, .08], k=.18)
-    h = b.sub((1.45, -.12, .98), turn(yaw=-22, roll=-28)); h.egg("steg", (0, 0, 0), (.29, .23, .22), k=.1).egg("steg", (.27, 0, -.04), (.22, .17, .14), k=.1).egg("mouth", (.38, -.05, -.10), (.13, .13, .055), turn(roll=8), k=0); eye(h, (.06, -.18, .16), .105, (.6, -.55, .5), "steg", -.5); eye(h, (.16, .12, .17), .10, (.6, -.55, .5), "steg", -.4)
-    for x, y in ((-.48, -.3), (.48, -.3), (-.38, .3), (.58, .3)): b.cone("steg", (x, y, .55), (x + .03, y - .04, .1), .23, .17, k=.12).egg("steg", (x + .06, y - .08, .07), (.21, .19, .1), k=.05)
-    for i in range(8): t = i / 7; x = .92 - 2.15 * t; z = 1.06 + .32 * math.sin(math.pi * (t * .82 + .08)) - .34 * max(0, t - .7) / .3; s = .13 + .24 * math.sin(math.pi * (t * .85 + .08)); y = -.10 if i % 2 else .12; b.egg("plate", (x, y, z + s * .55), (s * .72, .05, s), turn(roll=-14 + 26 * t), k=.02)
-    for t in (0, 1): b.cone("horn", (-1.52 - .16 * t, 0, .82 + .08 * t), (-1.66 - .2 * t, -.2, 1.16 + .08 * t), .07, .015, k=.02)
+def steg(L, part=None):
+    on = lambda n: part in (None, n); b = L.sub((2.05, .55, 2.22), turn(yaw=-12), 1.0)
+    if on("body"):
+        b.egg("steg", (0, 0, .78), (.92, .46, .52), k=.2).limb("steg", [(.7, 0, .72), (1.05, -.05, .70), (1.32, -.1, .86)], [.34, .24, .22], k=.18)
+        for x, y in ((-.48, -.3), (.48, -.3), (-.38, .3), (.58, .3)): b.cone("steg", (x, y, .55), (x + .03, y - .04, .1), .23, .17, k=.12).egg("steg", (x + .06, y - .08, .07), (.21, .19, .1), k=.05)
+    if on("tail"): b.limb("steg", [(-.7, 0, .72), (-1.25, .05, .62), (-1.75, .05, .92)], [.36, .2, .08], k=.18); [b.cone("horn", (-1.52 - .16 * t, 0, .82 + .08 * t), (-1.66 - .2 * t, -.2, 1.16 + .08 * t), .07, .015, k=.02) for t in (0, 1)]
+    if on("head"): h = b.sub((1.45, -.12, .98), turn(yaw=-22, roll=-28)); h.egg("steg", (0, 0, 0), (.29, .23, .22), k=.1).egg("steg", (.27, 0, -.04), (.22, .17, .14), k=.1).egg("mouth", (.38, -.05, -.10), (.13, .13, .055), turn(roll=8), k=0); eye(h, (.06, -.18, .16), .105, (.6, -.55, .5), "steg", -.5); eye(h, (.16, .12, .17), .10, (.6, -.55, .5), "steg", -.4)
+    at = (0, 0, 0)
+    for i in range(8):
+        t = i / 7; x = .92 - 2.15 * t; z = 1.06 + .32 * math.sin(math.pi * (t * .82 + .08)) - .34 * max(0, t - .7) / .3; s = .13 + .24 * math.sin(math.pi * (t * .85 + .08)); y = -.10 if i % 2 else .12
+        if on(f"plate{i}"): b.egg("plate", (x, y, z + s * .55), (s * .72, .05, s), turn(roll=-14 + 26 * t), k=.02)
+        if part == f"plate{i}": at = (x, y, z)
+    return b.w({"head": (1.2, -.08, .85), "tail": (-.6, 0, .75)}.get(part, at))
 
 
 def tri(L):
@@ -116,18 +130,18 @@ def ferns(L, rng):
                 for sd in (-1, 1): e = nrm * sd * .8 + d * .6; e /= np.linalg.norm(e); ll = .15 * s * (1.15 - q / 10); L.cone("fern" if st == 1 else "fern2", Q[q], Q[q] + e * ll, .036 * s ** .5, .017, k=.01)
 
 
-def place(L, rng):
+def place(L, rng, film=False):
     X = np.linspace(-.6, 12.6, 34); hole = lambda x, c, r: np.abs(x - c) > r
     for k, (dz, r, y, s) in enumerate(((.02, .13, -.98, "dirt3"), (.15, .11, -1.02, "dirt"), (.245, .085, -.96, "grass"))):  # rolled out, one on another
         L.limb(s, np.c_[X, np.full(34, y), w.edge(6, X) + dz + rng.normal(0, .012, 34)], r + rng.normal(0, .008, 34), k=.03)
     c = w.dog(5.12)
     for k, (dz, r, s) in enumerate(((-.13, .13, "dirt"), (.02, .13, "dirt2"), (-.26, .10, "rock"))):
         for a, b in ((-.6, c - .70 - .05 * k), (c + .70 + .06 * k, 12.6)): x = np.linspace(a, b, 24); L.limb(s, np.c_[x, np.full(24, -.26 + .05 * k), w.edge(5, x) + dz + rng.normal(0, .012, 24)], r + rng.normal(0, .008, 24), k=.03)
-    for i in range(15):
+    for i in range(0 if film else 15):
         a = 2 * math.pi * i / 15 + .2
         if math.sin(a) < -.25 and abs(math.cos(a)) < .80: continue  # nothing across the front of him
         L.egg(("dirt", "dirt2", "rock")[i % 3], (c + .74 * math.cos(a), .28 + .74 * math.sin(a), 4.93 + rng.uniform(-.09, .06)), rng.uniform(.13, .22), k=.04)  # pushed out round him
-    for i in range(16): t = rng.uniform(); L.egg(("dirt", "dirt2", "rock")[i % 3], (c + rng.choice((-1, 1)) * rng.uniform(.75, 1.7), rng.uniform(-.4, .7), 4.75 - 2.2 * t ** 1.4), rng.uniform(.035, .10), k=0)
+    for i in range(0 if film else 16): t = rng.uniform(); L.egg(("dirt", "dirt2", "rock")[i % 3], (c + rng.choice((-1, 1)) * rng.uniform(.75, 1.7), rng.uniform(-.4, .7), 4.75 - 2.2 * t ** 1.4), rng.uniform(.035, .10), k=0)
     # a volcano that has been going for some time
     v = L.sub((3.15, 2.7, 2.1)); v.cone("rock", (0, 0, .1), (0, 0, 1.75), 1.35, .30, k=.1).cut("egg", (0, 0, 2.05), (.26, .26, .20)); v.egg("lava", (0, 0, 1.92), (.25, .25, .12), k=0)
     for a, l, r in ((-1.9, 1.35, .13), (-1.2, .9, .10), (-2.5, .75, .09)): q = [(math.cos(a) * (.24 + .72 * t * l), math.sin(a) * (.24 + .78 * t * l) - .02, 1.98 - 1.25 * t * l) for t in np.linspace(0, 1, 7)]; v.limb("lava", q, np.r_[np.linspace(r, r * .8, 6), r * 1.5], k=.05)
@@ -151,11 +165,13 @@ def press(V, F, n, stuff_, size, rng, where=None, flat=.45, along=None, long=1.,
 def slab(x0, x1, y0, y1, z0, z1, m): V = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]; return w.mesh("slab", V, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m, smooth=False)
 
 
-def build(S, h=float(os.environ.get("FINE", .028))):
+def build(S, h=float(os.environ.get("FINE", .028)), film=False):
+    """film: only what stays where it is"""
     rng = np.random.default_rng(6); parts = []
-    for f in (hound, steg, tri):
+    for f in () if film else (hound, steg, tri):
         L = Lump(); f(L); parts.append((L, h))
-    L = Lump(); at = rex(L); parts.append((L, h)); L = Lump(); ball(L, at); parts.append((L, .006)); L = Lump(); ferns(L, rng); parts.append((L, min(h, .0125))); L = Lump(); place(L, rng); parts.append((L, h * 1.7)); INK.update(coat2="#8f3a12", rexdot="#7d1557", rexlight="#e85aa8", stegdot="#b8dc4a", tridot="#8cc6f2", fur1="#d9742a", fur2="#963e0f", fur3="#f0b266", pebble="#c9b79a", bloom="#ff6fa0", smoke="#8f8496"); made = {}; raw = {}
+    if not film: L = Lump(); at = rex(L); parts.append((L, h)); L = Lump(); ball(L, at); parts.append((L, .006))
+    L = Lump(); ferns(L, rng); parts.append((L, min(h, .0125))); L = Lump(); place(L, rng, film); parts.append((L, h * 1.7)); INK.update(coat2="#8f3a12", rexdot="#7d1557", rexlight="#e85aa8", stegdot="#b8dc4a", tridot="#8cc6f2", fur1="#d9742a", fur2="#963e0f", fur3="#f0b266", pebble="#c9b79a", bloom="#ff6fa0", smoke="#8f8496"); made = {}; raw = {}
     for i, (L, h) in enumerate(parts):
         for name, (V, F) in L.solid(h).items():
             raw[i, name] = (V, F)
@@ -163,10 +179,16 @@ def build(S, h=float(os.environ.get("FINE", .028))):
             big = .02 if name not in ("white", "black", "nose", "ball", "seam", "tooth") else .003; V = V + (noise(V, 2.3, 3) * big)[:, None] * np.array([1, 1, 1]) * .7 + np.c_[noise(V, 5, 4), noise(V, 5, 5), noise(V, 5, 6)] * big * .45; V = handled(V, F, rng, *((.05, .016) if i else (.075, .012))) if name in ("rex", "steg", "tri", "coat", "coat2", "tan", "plate", "grass", "dirt", "dirt2", "dirt3", "rock", "rexbelly", "egg", "lava", "cloud") else V; raw[i, name] = (V, F); o = w.mesh("clay_" + name, V, F, made[name])
             if name == "lava": made[name].bsdf(Emission_Color=w.rgb("#ff4a10"), Emission_Strength=.5)
     new = lambda n: made.setdefault(n, stuff(n, INK[n])); body = lambda p: np.where((p[:, 2] > 4.35)[:, None], np.array([[.05, 0, -1.]]), np.array([[.75, -.1, -.25]])) + rng.normal(0, .16, (len(p), 3))
+    if film: return film_rest(raw, new, rng, h, made)
     V, F = raw[0, "coat"]; legs = lambda p: (p[:, 2] < 3.75) & (p[:, 0] < 5.75); face = lambda p: (p[:, 0] > 5.95) & (p[:, 2] > 3.5)
     for n, c, sz, ln in ((620, "fur1", .017, 4.2), (520, "fur2", .016, 4.4), (120, "fur3", .013, 4.)): press(V, F, n, new(c), sz, rng, lambda p, q: np.where(face(p), .16, 1.), .5, body, ln, .1)
     press(*raw[0, "coat2"], 130, new("fur2"), .016, rng, None, .5, lambda p: np.c_[p[:, 0] * 0 - .3, p[:, 0] * 0, p[:, 0] * 0 - 1], 4.2, .1); press(*raw[0, "tan"], 90, new("fur3"), .012, rng, lambda p, q: (p[:, 0] < 6.4) * 1., .5, body, 3.6, .1); press(*raw[0, "tan"], 26, new("nose"), .012, rng, lambda p, q: ((p[:, 0] > 6.65) & (p[:, 2] > 3.62) & (q[:, 1] < -.4)) * 1., .6)
     R = [k for k in raw if k[1] == "rex"][0]; hi = lambda p, q: np.clip(q[:, 2] * 1.1 + .15, 0, 1); press(*raw[R], 520, new("rexdot"), .024, rng, hi, .4); press(*raw[R], 420, new("rexlight"), .015, rng, lambda p, q: np.clip(.9 - np.abs(q[:, 2]), 0, 1), .5); [press(*raw[k], 60, new("stegdot"), .030, rng, None, .35) for k in raw if k[1] == "steg"]; [press(*raw[k], 340, new("fern"), .014, rng, lambda p, q: np.clip(q[:, 2] + .3, 0, 1), .5) for k in raw if k[1] == "steg"]; [press(*raw[k], 170, new("tridot"), .015, rng, None, .4) for k in raw if k[1] == "tri"]; [press(*raw[k], 110, new("spot"), .015, rng, None, .4) for k in raw if k[1] == "plate"]
+    film_rest(raw, new, rng, h, made)
+
+
+def film_rest(raw, new, rng, h, made):
+    """the ground, the sky, the flowers and the lamps"""
     G = [k for k in raw if k[1] == "grass"][-1]; press(*raw[G], 420, new("grass2"), .017, rng, lambda p, q: (p[:, 2] > 2.1) * 1., .5, lambda p: rng.normal(size=(len(p), 3)), 2.4); [press(*raw[k], 260, new("pebble"), .020, rng, None, .5) for k in raw if k[1] in ("dirt", "dirt2")][:0]; [press(*raw[k], 330, new(c), .018, rng, lambda p, q: (q[:, 1] < -.2) * 1., .45) for k, c in [(k, "dirt3" if k[1] != "dirt3" else "dirt2") for k in raw if k[1] in ("dirt", "dirt2", "dirt3", "rock") and k[0] == max(j[0] for j in raw)]]
     X_ = np.linspace(-1.8, 13.8, 90); Y_ = np.linspace(-.95, 4.4, 48); gx, gy = np.meshgrid(X_, Y_); P_ = np.c_[gx.ravel(), gy.ravel(), np.full(gx.size, 2.215)]; k_ = np.arange(gx.size).reshape(gx.shape); T_ = np.r_[np.stack([k_[:-1, :-1], k_[:-1, 1:], k_[1:, 1:]], -1).reshape(-1, 3), np.stack([k_[:-1, :-1], k_[1:, 1:], k_[1:, :-1]], -1).reshape(-1, 3)]
     press(P_, T_, 1500, new("grass2"), .024, rng, None, .7, lambda p: rng.normal(size=(len(p), 3)), 2.6, flat_sheet=True); press(P_, T_, 500, new("fern"), .026, rng, None, .7, lambda p: rng.normal(size=(len(p), 3)), 2.2, flat_sheet=True); press(P_, T_, 90, new("pebble"), .040, rng, None, .6, flat_sheet=True)
@@ -183,3 +205,4 @@ def build(S, h=float(os.environ.get("FINE", .028))):
         cx, cz = rng.uniform(-1.5, 13.5), rng.uniform(1.7, 5.6); a = rng.normal(.12 * math.sin(cx), .22); l = rng.uniform(.4, 1.0); wd = rng.uniform(.09, .15); u = (Q[:, 0] - cx) * math.cos(a) + (Q[:, 2] - cz) * math.sin(a); v = -(Q[:, 0] - cx) * math.sin(a) + (Q[:, 2] - cz) * math.cos(a); inn = np.clip(1 - (np.abs(u) / l) ** 4, 0, 1) * np.exp(-(v / wd) ** 2 * 1.4); rim = np.clip(1 - (np.abs(u) / l) ** 4, 0, 1) * np.exp(-((np.abs(v) - wd * 1.25) / (wd * .3)) ** 2); on = inn > .35; push = np.where(on, .035 * inn, push) - rim * .016
     Q[:, 1] = 4.5 + push; i = np.arange(nx * nz).reshape(nz, nx); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); w.mesh("sky", Q, F, stuff("sky", INK["sky"], .5))
     w.lamp((5.2, -3.4, 5.0), (6.5, .3, 3.2), 150, 1.6, (1, .95, .86)); [w.lamp((x, 2.2, 4.85), (x, 4.4, 3.4), 60, 1.6, (1, .97, .9)) for x in (1.2, 5.6, 8., 11.4)]; w.lamp((10.5, 3.2, 4.7), (9.5, .4, 3.4), 14, 1.6, (1, .82, .7)); w.lamp((3.1, 1.6, 4.5), (3.2, 2.6, 3.4), 16, .5, (1, .45, .2)); w.lamp((1., -2.5, 4.4), (2.2, .5, 3), 30, 1.2, (.85, .95, 1))
+    return made

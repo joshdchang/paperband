@@ -75,7 +75,7 @@ def sleeve(P, r, m, lo, hi, n=150, na=150, along=1.):
 
 
 def paint():
-    I = {}
+    I = {}; global MILLS, BOATS; MILLS, BOATS = [], []
     b = Brush(1600, 700, 1).garden(17, 44); b.band(20, 60, "lace", 26); b.band(610, 30, "solid"); b.band(560, 44, "diaper", 60); I["skirt"] = b.img("skirt")
     b = Brush(900, 500, 2).garden(6, 34); b.band(0, 34, "solid"); b.band(440, 30, "wave", 18); I["pot"] = b.img("potp")
     b = Brush(700, 300, 3).garden(4, 24); b.band(8, 18, "solid"); b.band(262, 26, "diaper", 40); I["cup"] = b.img("cup")
@@ -104,12 +104,12 @@ def paint():
     for i in range(n):
         for j in range(5):
             o = np.array([i * k, j * k], float); c = o + k / 2; b.stroke([o, o + (k, 0)], 1.3, .45); b.stroke([o, o + (0, k)], 1.3, .45); [b.leaf(o + np.array([x * k, y * k]), a, 26, 7, .35) for x, y, a in ((0, 0, .785), (1, 0, 2.356), (0, 1, -.785), (1, 1, -2.356))]; kind = int(b.q.integers(5))
-            if kind == 0: g = c + (0, 26); b.stroke([g + (-44, 0), g + (44, 0)], 1.6, .3); b.stroke([g + (-36, 0), g + (-22, 12), g + (24, 12), g + (38, 0)], 2, .15); b.stroke([g, g + (0, -56)], 1.4, .15); b.leaf(g + (3, -52), 1.25, 46, 13, .4); b.leaf(g + (-4, -48), 1.9, 40, 9, .5); [b.stroke(np.c_[c[0] + np.linspace(-40, 40, 20), np.full(20, g[1] + 20 + 7 * e) + 2 * np.sin(np.linspace(0, 14, 20))], .7, .4) for e in range(2)]  # a boat
+            if kind == 0: g = c + (0, 26); BOATS.append(c); b.stroke([g + (-44, 0), g + (44, 0)], 1.6, .3); b.stroke([g + (-36, 0), g + (-22, 12), g + (24, 12), g + (38, 0)], 2, .15); b.stroke([g, g + (0, -56)], 1.4, .15); b.leaf(g + (3, -52), 1.25, 46, 13, .4); b.leaf(g + (-4, -48), 1.9, 40, 9, .5); [b.stroke(np.c_[c[0] + np.linspace(-40, 40, 20), np.full(20, g[1] + 20 + 7 * e) + 2 * np.sin(np.linspace(0, 14, 20))], .7, .4) for e in range(2)]  # a boat
             elif kind == 1: g = c + (0, 34); b.stroke([g, g + (-3, -40)], 3.4, .15); [b.leaf(g + (-3, -36), a, 30, 8, .3 + .1 * e) for e, a in enumerate(np.linspace(-3.4, .2, 8))]; b.stroke([g + (-38, 0), g + (38, 2)], 1.2, .3)  # a tree
             elif kind == 2: b.bloom(c, 30, 6)
-            elif kind == 3: g = c + (0, 32); m = [(-9, 0), (-6, -40), (6, -40), (9, 0)]; b.stroke([g + p for p in m], 1.4, .15); [b.stroke([g + (0, -40), g + (0, -40) + 36 * np.array([math.cos(a), math.sin(a)])], 2.4, .2) for a in (.5, 2.07, 3.64, 5.2)]; b.stroke([g + (-38, 0), g + (38, 0)], 1.2, .3)  # a mill
+            elif kind == 3: g = c + (0, 32); m = [(-9, 0), (-6, -40), (6, -40), (9, 0)]; b.stroke([g + p for p in m], 1.4, .15); MILLS.append(g + (0, -40)); [b.stroke([g + (0, -40), g + (0, -40) + 36 * np.array([math.cos(a), math.sin(a)])], 2.4, .2) for a in (.5, 2.07, 3.64, 5.2)]; b.stroke([g + (-38, 0), g + (38, 0)], 1.2, .3)  # a mill
             else: g = c + (-2, 4); b.leaf(g + (22, -6), 2.9, 48, 11, .3); b.leaf(g, -2.2, 34, 9, .45); b.leaf(g + (4, 0), -1.0, 28, 7, .45); b.stroke([g + (24, -6), g + (32, -10)], 2., .1); b.stroke([g + (0, 8), g + (-3, 24)], .9, .2)  # a bird
-    I["tiles"] = b.img("tiles"); return I
+    I["tiles"] = b.img("tiles"); globals().update(TILES=b); return I
 
 
 def face(at, s, side, M, hair, extra=None, tilt=0, yaw=-30):
@@ -124,28 +124,33 @@ def face(at, s, side, M, hair, extra=None, tilt=0, yaw=-30):
     return L
 
 
-def build(S):
-    I = paint(); M = {k: glaze(k, v) for k, v in I.items()}; white = glaze("white"); ink = glaze("ink", colour="#12267f"); gold = glaze("gold", gold=True); M.update(skin=white, ink=ink, gold=gold, white=white, blush=glaze("blush", colour="#8fa9e6")); rng = np.random.default_rng(12); y = .55
+def build(S, film=False):
+    """film: every piece on a name of its own, nothing broken yet, and no dog"""
+    def now(n): w.GROUP[0] = n if film else None
+    now('room'); I = paint(); M = {k: glaze(k, v) for k, v in I.items()}; white = glaze("white"); ink = glaze("ink", colour="#12267f"); gold = glaze("gold", gold=True); M.update(skin=white, ink=ink, gold=gold, white=white, blush=glaze("blush", colour="#8fa9e6")); rng = np.random.default_rng(12); y = .55
     # the room
     V = [(-1, 3.0, 9.3), (13, 3.0, 9.3), (13, 3.0, 12.6), (-1, 3.0, 12.6)]; w.mesh("wall", V, [(0, 1, 2, 3)], M["tiles"], smooth=False, uv2=[(0, .0, 0), (1.9, 0, 0), (1.9, 1.22, 0), (0, 1.22, 0)])
     hx = float(w.dog(12.0)); lx = float(w.dog(9.35))
     def shelf(x0, x1, z, t, y1=3.0, seed=0, ragged=None):  # a thick plate of china with a broken end
         q = np.random.default_rng(seed); X = np.linspace(x0, x1, 60); top = z(X) + t / 2; bot = z(X) - t / 2; P = [(x, a) for x, a in zip(X, top)]; P2 = [(x, a) for x, a in zip(X[::-1], bot[::-1])]
         V = np.array([(x, 0, a) for x, a in P + P2]); n = len(V); B = V + (0, y1, 0); F = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]; o = w.mesh("shelf", np.r_[V, B], F, white, smooth=False); bv = o.modifiers.new("b", "BEVEL"); bv.width = .035; bv.segments = 3; bv.limit_method = "ANGLE"; tube(np.c_[X, np.full(60, -.015), z(X)], .020, ink); tube(np.c_[X, np.full(60, -.010), z(X) + t * .30], .012, gold); tube(np.c_[X, np.full(60, -.010), z(X) - t * .30], .012, gold)
-    shelf(-.6, hx - .60, lambda x: w.edge(2, x) - .13, .20, seed=1); shelf(hx + .60, 12.6, lambda x: w.edge(2, x) - .13, .20, seed=2); shelf(-.6, lx - .35, lambda x: w.edge(3, x) + .12, .22, seed=3); shelf(lx + .35, 12.6, lambda x: w.edge(3, x) + .12, .22, seed=4)
+    gap = .64 if film else .35; shelf(-.6, hx - .60, lambda x: w.edge(2, x) - .13, .20, seed=1); shelf(hx + .60, 12.6, lambda x: w.edge(2, x) - .13, .20, seed=2); shelf(-.6, lx - gap, lambda x: w.edge(3, x) + .12, .22, seed=3); shelf(lx + gap, 12.6, lambda x: w.edge(3, x) + .12, .22, seed=4)
+    if film: now('lidtop'); shelf(hx - .60, hx + .60, lambda x: w.edge(2, x) - .13, .20, seed=1); now('lidfloor'); shelf(lx - gap, lx + gap, lambda x: w.edge(3, x) + .12, .22, seed=3); now('room')
     # broken pieces, all the way down
-    for i in range(46):
+    for i in range(46 if not film else 0):
         c = np.array([hx + rng.choice((-1, 1)) * rng.uniform(.5, 1.25) + .15 * i / 46, rng.uniform(-.35, .7), 11.9 - 2.0 * rng.uniform() ** 1.2]); s = rng.uniform(.05, .17); k = rng.integers(3, 6); a = np.sort(rng.uniform(0, 6.28, k)); p = np.c_[np.cos(a), np.sin(a)] * s; R = turn(*rng.uniform(0, 360, 3)); V = np.r_[np.c_[p, np.full(k, .016)], np.c_[p, np.full(k, -.016)]] @ R.T + c; w.mesh("shard", V, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(j, k + j, k + (j + 1) % k, (j + 1) % k) for j in range(k)], M["pot"] if i % 2 else white, smooth=False, uv2=np.c_[V[:, 0] * .7, V[:, 2] * .7, V[:, 1] * 0])
     # him
-    P, _ = w.spine(float(w.edge(2, hx)) + .85, float(w.edge(3, lx)) - .85, 120); B = sleeve(np.c_[P[:, 0], np.full(120, .28), P[:, 1]], w.thick(P[:, 1]) - .004, M["coat"], w.jag, lambda x: w.edge(2, x) + .16, along=.55); B = B[np.argsort(B[:, 0])]
-    tube(B + np.c_[np.zeros(len(B)), np.full(len(B), -.006), rng.normal(0, .004, len(B))], .016 + .007 * np.abs(np.sin(np.arange(len(B)) * .6)), gold, 10)  # mended to the next of him with gold
-    for i in range(46):  # and chips of him among the first of the stones
-        d = rng.exponential(.20) + .05; z = float(w.edge(3, lx)) - .12 - d; hw = float(w.wide(z)) - .10; x = float(w.dog(z)) + rng.uniform(-hw, hw); k = int(rng.integers(4, 7)); s = rng.uniform(.045, .105) * max(.55, 1 - d); a = np.sort(np.linspace(0, 2 * math.pi, k, endpoint=False) + rng.uniform(-.35, .35, k)); p = np.c_[np.cos(a), np.sin(a)] * s * rng.uniform(.75, 1.15, (k, 1))
-        if d > .8 or z + s > float(w.jag(x)) - .01: continue
-        y0 = float(w.skin(x, z)) - .030; tl = rng.normal(0, .12, 2); V = np.r_[np.c_[p[:, 0], p @ tl - .012, p[:, 1]], np.c_[p[:, 0], p @ tl + .03, p[:, 1]]] + (x, y0, z); w.mesh("chip", V, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(j, k + j, k + (j + 1) % k, (j + 1) % k) for j in range(k)], M["coat"] if i % 5 else white, smooth=False, uv2=np.c_[V[:, 0] * .55 + i * .13, V[:, 2] * .5 + i * .21, V[:, 1] * 0])
-    for z in (11.35, 9.95):  # a gilt chain, as china dogs have
-        c = np.array([float(w.dog(z)), .28, z]); a = np.linspace(0, 2 * math.pi, 26, endpoint=False); r = float(w.thick(z)) + .015; sl = np.gradient(w.dog(np.array([z - .1, z, z + .1])))[1] / .1
-        for j, t in enumerate(a): e = c + np.array([math.cos(t) * r, -math.sin(t) * r, -math.cos(t) * r * sl * .9 - .10 * math.sin(t)]); d = np.array([-math.sin(t), -math.cos(t), math.sin(t) * sl * .9]); d /= np.linalg.norm(d); o = np.cross(d, e - c); o /= np.linalg.norm(o); th = np.linspace(0, 2 * math.pi, 17); u2 = o if j % 2 else np.cross(o, d); tube(e + np.outer(np.cos(th) * .092, d) + np.outer(np.sin(th) * .052, u2), .019, gold, 8)
+    if not film:
+        P, _ = w.spine(float(w.edge(2, hx)) + .85, float(w.edge(3, lx)) - .85, 120); B = sleeve(np.c_[P[:, 0], np.full(120, .28), P[:, 1]], w.thick(P[:, 1]) - .004, M["coat"], w.jag, lambda x: w.edge(2, x) + .16, along=.55); B = B[np.argsort(B[:, 0])]
+        tube(B + np.c_[np.zeros(len(B)), np.full(len(B), -.006), rng.normal(0, .004, len(B))], .016 + .007 * np.abs(np.sin(np.arange(len(B)) * .6)), gold, 10)  # mended to the next of him with gold
+        for i in range(46):  # and chips of him among the first of the stones
+            d = rng.exponential(.20) + .05; z = float(w.edge(3, lx)) - .12 - d; hw = float(w.wide(z)) - .10; x = float(w.dog(z)) + rng.uniform(-hw, hw); k = int(rng.integers(4, 7)); s = rng.uniform(.045, .105) * max(.55, 1 - d); a = np.sort(np.linspace(0, 2 * math.pi, k, endpoint=False) + rng.uniform(-.35, .35, k)); p = np.c_[np.cos(a), np.sin(a)] * s * rng.uniform(.75, 1.15, (k, 1))
+            if d > .8 or z + s > float(w.jag(x)) - .01: continue
+            y0 = float(w.skin(x, z)) - .030; tl = rng.normal(0, .12, 2); V = np.r_[np.c_[p[:, 0], p @ tl - .012, p[:, 1]], np.c_[p[:, 0], p @ tl + .03, p[:, 1]]] + (x, y0, z); w.mesh("chip", V, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(j, k + j, k + (j + 1) % k, (j + 1) % k) for j in range(k)], M["coat"] if i % 5 else white, smooth=False, uv2=np.c_[V[:, 0] * .55 + i * .13, V[:, 2] * .5 + i * .21, V[:, 1] * 0])
+        for z in (11.35, 9.95):  # a gilt chain, as china dogs have
+            c = np.array([float(w.dog(z)), .28, z]); a = np.linspace(0, 2 * math.pi, 26, endpoint=False); r = float(w.thick(z)) + .015; sl = np.gradient(w.dog(np.array([z - .1, z, z + .1])))[1] / .1
+            for j, t in enumerate(a): e = c + np.array([math.cos(t) * r, -math.sin(t) * r, -math.cos(t) * r * sl * .9 - .10 * math.sin(t)]); d = np.array([-math.sin(t), -math.cos(t), math.sin(t) * sl * .9]); d /= np.linalg.norm(d); o = np.cross(d, e - c); o /= np.linalg.norm(o); th = np.linspace(0, 2 * math.pi, 17); u2 = o if j % 2 else np.cross(o, d); tube(e + np.outer(np.cos(th) * .092, d) + np.outer(np.sin(th) * .052, u2), .019, gold, 8)
+    now('lady')
     # the lady, who has thrown up her hands, and her cup
     c = np.array((2.55, y, Z0)); pot([(.72, .0), (.74, .05), (.66, .30), (.50, .62), (.30, .90), (.17, 1.02)], M["skirt"], c, wide=1.05); hoop(.735, .04, c, .022, gold, 1.05); pot([(.17, 1.0), (.155, 1.05), (.20, 1.22), (.225, 1.36), (.17, 1.48), (.07, 1.55)], M["stripe"], c, turns=1.5); hoop(.165, 1.03, c, .024, gold)
     A = lambda *p: [c + np.array(q) for q in p]
@@ -155,6 +160,7 @@ def build(S):
     def bow(L): [L.egg("blush", (-.02, s_ * .12, .33), (.05, .13, .075), turn(pitch=s_ * 25), k=.02) for s_ in (-1, 1)]; L.egg("gold", (.02, 0, .33), .045, k=0); L.ring("gold", (.0, 0, -.27), (0, 0, 1), .115, .018)
     face(c + (.02, -.05, 1.74), 1.04, 1, M, bun, bow, tilt=-8)
     # the gentleman, with a stick
+    now('gent')
     c = np.array((8.75, y, Z0)); [pot([(.13, .0), (.135, .05), (.11, .3), (.125, .62), (.14, .72)], M["stripe"], c + (dx, dy, 0), turns=1.) for dx, dy in ((-.15, 0), (.15, .06))]; [pot([(.001, .10), (.10, .09), (.15, .03), (.15, .0), (.001, .0)], ink, c + (dx - .08, dy - .06, 0), wide=1.35) for dx, dy in ((-.15, 0), (.15, .06))]; pot([(.33, .55), (.31, .70), (.24, .95), (.27, 1.22), (.23, 1.40), (.09, 1.50)], ink, c, wide=1.05); pot([(.17, .72), (.19, .95), (.20, 1.22), (.12, 1.38)], M["dots"], c + (-.05, -.10, 0)); [w.mesh("btn", *b, gold) for b in [ball(c + (-.07, -.305, z), .024) for z in (.88, 1.0, 1.12, 1.24)]]
     for P in ((A((-.22, -.08, 1.34), (-.52, -.26, 1.22), (-.62, -.34, 1.60))), (A((.22, -.05, 1.34), (.46, -.18, 1.10), (.26, -.32, .92)))): Q = curve(P, 24); tube(Q, np.interp(np.linspace(0, 1, 24), [0, .3, 1], [.115, .11, .07]), ink, 20); w.mesh("fist", *ball(Q[-1] + (0, -.01, .05), .088), white); hoop(.078, 0, Q[-2], .018, gold)
     e = c + np.array((-.62, -.36, 1.66)); tube(np.array([e + (-.40, -.05, .42), e, e + (.34, .04, -.36)]), .026, ink); w.mesh("knob", *ball(e + (-.42, -.05, .44), .055), gold)
@@ -162,6 +168,7 @@ def build(S):
     def hat(L): h = L.sub((-.05, 0, .28), turn(roll=-14)); h.cone("ink", (0, 0, -.10), (0, 0, .24), .185, .20, k=0); h.cut("box", (0, 0, .53), (.4, .4, .17)); h.egg("ink", (0, 0, -.03), (.33, .30, .035), k=.02); h.ring("gold", (0, 0, .03), (0, 0, 1), .195, .022); L.ring("gold", (.225, -.10, .075), (1, -.45, 0), .075, .013)
     face(c + (0, -.05, 1.68), 1.02, -1, M, top, hat, tilt=-6)
     # the table, laid
+    now('table')
     t = np.array((10.95, .75, Z0)); pot([(.95, .0), (.98, .06), (.90, .30), (.86, .50), (.84, .53), (.001, .54)], M["skirt"], t, wide=1.08); hoop(.975, .05, t, .02, gold, 1.08)
     def cup(at, s=1., R=None): pot([(.001, .0), (.07, .0), (.08, .02), (.13, .09), (.16, .19), (.168, .21), (.155, .20), (.12, .09), (.001, .04)], M["cup"], at, 48, R=R, s=s); hoop(.166, .21, at, .009, gold, R=R, s=s); a = np.linspace(-1.35, 1.35, 16); tube((np.c_[.145 + .085 * np.cos(a), a * 0, .115 + .068 * np.sin(a)] * s) @ (np.eye(3) if R is None else np.asarray(R).T) + at, .013 * s, gold, 8)
     def saucer(at, s=1., R=None): pot([(.001, .0), (.09, .0), (.20, .035), (.24, .06), (.20, .05), (.09, .015), (.001, .012)], M["cup"], at, 64, R=R, s=s); hoop(.238, .06, at, .008, gold, R=R, s=s)
@@ -173,29 +180,35 @@ def build(S):
     tube(np.array([k + (0, 0, 0), k + (0, 0, .82)]), .016, gold); w.mesh("k2", *ball(k + (0, 0, .85), .035), gold)
     def dish(x, z, r, y_=2.82):  # flat against the wall, with a view on it
         a = np.linspace(0, 2 * math.pi, 73); rr = np.array((.0, .3, .62, .68, 1., 1.03, 1.0)); dd = np.array((.05, .05, .05, .02, -.03, -.02, .02)); V = np.stack([x + np.outer(rr, np.cos(a)) * r, y_ + np.outer(dd, np.ones(73)) * r * 2, z + np.outer(rr, np.sin(a)) * r], -1).reshape(-1, 3); i = np.arange(7 * 73).reshape(7, 73); w.mesh("dish", V, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), M["plate"], uv2=np.stack([.5 + .5 * np.outer(rr, np.cos(a)) * .96, .5 + .5 * np.outer(rr, np.sin(a)) * .96, np.zeros((7, 73))], -1).reshape(-1, 3)); tube(np.c_[x + 1.03 * r * np.cos(a), np.full(73, y_ - .05 * r), z + 1.03 * r * np.sin(a)], .016, gold, 8)
+    now('room')
     for x, z, r in ((1.62, 11.05, .40), (4.25, 11.02, .46), (4.95, 10.25, .27), (7.35, 10.85, .30), (9.95, 11.12, .36), (11.25, 11.08, .46), (.35, 11.0, .30)): dish(x, z, r)
+    now('lady')
     def rose(p, r):  # petals, thumbed on one at a time
         L = Lump(np.asarray(p, float)); [L.egg(("white", "blush", "ink")[k_], (r * q_ * math.cos(a), -.02 - .02 * k_, r * q_ * math.sin(a)), (r * s_, r * .22, r * s_), k=.0) for k_, (q_, s_, n_) in enumerate(((.62, .50, 6), (.32, .38, 5), (.0, .20, 1))) for a in np.linspace(0, 2 * math.pi, n_ + 1)[:-1] + k_]; [w.mesh("rose", V_, F_, M[n__]) for n__, (V_, F_) in L.solid(.010 if FINE else .016).items()]
     c = np.array((2.55, y, Z0)); hem = np.linspace(0, 2 * math.pi, 400)
     for z, rad, am in ((.10, .735, .030), (.40, .625, .022)): V = np.stack([np.stack([c[0] + (rad + am * np.sin(hem * 34) * o) * np.cos(hem) * 1.05, c[1] + (rad + am * np.sin(hem * 34) * o) * np.sin(hem), np.full(400, c[2] + z - .085 * o)], -1) for o in np.linspace(0, 1, 6)]).reshape(-1, 3); i = np.arange(2400).reshape(6, 400); ob = w.mesh("frill", V, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), M["cup"] if z > .3 else white, uv2=np.stack([np.tile(hem / 6.283 * 3, 6), np.repeat(np.linspace(0, .2, 6), 400), np.zeros(2400)], -1)); tube(V.reshape(6, 400, 3)[5], .008, gold, 6)
     for a, z, r in ((-1.95, .52, .075), (-1.57, .44, .095), (-1.15, .52, .075), (-1.4, .62, .05), (-1.75, .64, .05)): rr = np.interp(z, (.30, .62, .90), (.66, .50, .30)); rose(c + (rr * 1.05 * math.cos(a), rr * math.sin(a) - .02, z), r)
     # it has been broken before
+    now('room')
     def crack(p, d, n, on, r=.012):
         P = [np.asarray(p, float)]; d = np.asarray(d, float)
         for _ in range(n): d = d + rng.normal(0, .55, 2); d /= np.linalg.norm(d); P.append(P[-1] + d * rng.uniform(.05, .12))
         Q = np.array([on(*p_) for p_ in P]); tube(Q, np.linspace(r, r * .35, len(Q)), gold, 6)
         if n > 5: crack(P[n // 2], d @ np.array(((.5, .86), (-.86, .5))), n // 2, on, r * .75)
     hug = lambda x, z: (x, .28 - math.sqrt(max(.001, (float(w.thick(z)) - .008) ** 2 - (x - float(w.dog(z))) ** 2)), z)
-    for z, u, d in ((11.75, -.30, (.4, -1)), (10.85, .25, (-.6, -1)), (10.4, -.35, (.8, -.6)), (9.6, .1, (-.3, 1))): crack((float(w.dog(z)) + u, z), d, 7, lambda x, z: hug(np.clip(x, float(w.dog(z)) - .55, float(w.dog(z)) + .55), z))
+    for z, u, d in () if film else ((11.75, -.30, (.4, -1)), (10.85, .25, (-.6, -1)), (10.4, -.35, (.8, -.6)), (9.6, .1, (-.3, 1))): crack((float(w.dog(z)) + u, z), d, 7, lambda x, z: hug(np.clip(x, float(w.dog(z)) - .55, float(w.dog(z)) + .55), z))
     for sgn in (-1, 1): [crack((hx + sgn * .78, float(w.edge(2, hx)) - .13 + o), (sgn, rng.normal(0, .3)), 7, lambda x, z: (x, -.022, np.clip(z, float(w.edge(2, x)) - .22, float(w.edge(2, x)) - .04)), .009) for o in (-.05, .05)]
     # what was in the air when he came through
-    for at, s, R in (((3.85, -.25, 11.12), 1.15, turn(roll=65, yaw=20)), ((7.55, .0, 11.52), 1.1, turn(roll=-120, yaw=60)), ((4.35, .1, 10.05), 1.0, turn(roll=150, pitch=30)), ((7.35, -.35, 10.35), 1.0, turn(roll=-40, yaw=200))): cup(np.array(at), s, R); saucer(np.array(at) + (.32, .15, -.18), s * .95, turn(roll=R[0, 2] * 90 + 40, pitch=30))
+    if film: now('cup'); cup(np.zeros(3), 1.15); saucer(np.array((0, 0, -.05)), 1.1); now('room')
+    for at, s, R in () if film else (((3.85, -.25, 11.12), 1.15, turn(roll=65, yaw=20)), ((7.55, .0, 11.52), 1.1, turn(roll=-120, yaw=60)), ((4.35, .1, 10.05), 1.0, turn(roll=150, pitch=30)), ((7.35, -.35, 10.35), 1.0, turn(roll=-40, yaw=200))): cup(np.array(at), s, R); saucer(np.array(at) + (.32, .15, -.18), s * .95, turn(roll=R[0, 2] * 90 + 40, pitch=30))
     for a, z in ((.4, 10.95), (1.2, 10.7)): pass
     # a cat, with its back up, on a stand
-    c = np.array((.78, .35, Z0)); pot([(.30, 0), (.33, .04), (.24, .10), (.11, .20), (.10, .42), (.22, .52), (.34, .56), (.001, .57)], M["pot"], c); hoop(.335, .555, c, .012, gold); L = Lump(c + np.array((0, 0, .57)), s=1.02)
+    now('stand')
+    c = np.array((.78, .35, Z0)); pot([(.30, 0), (.33, .04), (.24, .10), (.11, .20), (.10, .42), (.22, .52), (.34, .56), (.001, .57)], M["pot"], c); hoop(.335, .555, c, .012, gold); now('cat'); L = Lump(c + np.array((0, 0, .57)), s=1.02)
     L.limb("skin", [(-.24, 0, .34), (-.08, 0, .52), (.10, 0, .46), (.20, -.02, .40)], [.13, .15, .14, .11], k=.08); [L.limb("skin", [(x, y_, .36), (x * 1.15, y_, .16), (x * 1.1 + .02, y_ - .02, .02)], [.085, .05, .045], k=.05) for x, y_ in ((-.24, -.07), (-.22, .08), (.16, -.08), (.19, .08))]; L.limb("skin", [(-.30, 0, .36), (-.42, 0, .55), (-.34, .0, .80), (-.40, 0, .98)], [.06, .065, .075, .03], k=.04, n=12); h = L.sub((.32, -.05, .50), turn(yaw=-35)); h.egg("skin", (0, 0, 0), (.15, .145, .135), k=.03).egg("skin", (.11, 0, -.045), (.06, .07, .05), k=.02); [h.cone("skin", (-.01, y_, .09), (-.02, y_ * 1.35, .21), .055, .012, k=.01) for y_ in (-.09, .09)]; [h.egg("ink", (.125, y_, .03), (.022, .03, .022), k=0) for y_ in (-.06, .06)]; h.egg("ink", (.15, 0, -.075), (.03, .035, .03), k=0); L.ring("gold", (.24, -.03, .43), (.8, -.3, .5), .115, .018); [L.egg("ink", (x, -.12 + .02 * abs(x), z), (.05, .035, .03), k=0) for x, z in ((-.18, .47), (-.04, .58), (.08, .50), (-.10, .42), (.02, .42))]
     for name, (V, F) in L.solid(.011 if FINE else .018).items(): w.mesh("cat", V, F, M[name])
-    w.lamp((6.2, -3.8, 12.0), (6., 1., 10.4), 100, 1.5, (1, .98, .95)); [setattr(w.lamp((x, 1.5, 11.7), (x, 3.0, 10.5), 17, 1.8, (.84, .92, 1)).data, "specular_factor", 0.) for x in (1.6, 4.6, 8., 11.)]  # for the wall, which must not see them
+    now(None); w.lamp((6.2, -3.8, 12.0), (6., 1., 10.4), 100, 1.5, (1, .98, .95)); [setattr(w.lamp((x, 1.5, 11.7), (x, 3.0, 10.5), 17, 1.8, (.84, .92, 1)).data, "specular_factor", 0.) for x in (1.6, 4.6, 8., 11.)]  # for the wall, which must not see them
+    return M
 
 
 def ball(c, r, n=14): a, b = np.meshgrid(np.linspace(0, math.pi, n + 1), np.linspace(0, 2 * math.pi, 2 * n + 1), indexing="ij"); V = np.stack([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)], -1).reshape(-1, 3) * r + np.asarray(c); i = np.arange((n + 1) * (2 * n + 1)).reshape(n + 1, 2 * n + 1); return V, np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
