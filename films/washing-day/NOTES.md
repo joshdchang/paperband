@@ -11,6 +11,8 @@ The wind takes a whole town's washing, and the washing gets up and walks. A gian
 ## What Josh has said
 - 23 Dec 2026, on The Night Train: "I don't really like this at all it's pretty scattered and hard to watch. I think we need to be more ambitious with what we animate and try a cmpletely different style". This is the answer. First picture and five moving
   seconds before anything else is built.
+- 24 Dec 2026, after the five seconds were sent: "rather than starting from the style, let's start from a concept. something that maximally, beautifully explains an important idea through animation. give me some candidates before starting". Nothing
+  about the giant himself. Stopped here; it began from a look, and he wants to begin from an idea.
 
 ## Has it been done
 One quick search, 23 Dec 2026. Near: *Géante*, a giantess who sets out houses each day; *Storvask*, a world of laundry with children's clothes for characters. Not found: a giant made of washing.
