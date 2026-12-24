@@ -232,6 +232,8 @@ Instead it had its own sort of creative unique stylistic elements."
   "and the cardboard". Paint strokes, creases, tears, thumbprints and fuzz, not a pattern laid over a flat shape.
 - An idea you get without being told. Things slightly wrong on purpose. Surprise that belongs.
 - The finish as part of the feeling: "almost like a film color grading on top, something to make it feel really nostalgic".
+- **Starting from an idea, not from a look.** 24 Dec 2026, after a run of films that each began with a material: "rather than starting from the style, let's start from a concept. not something "concepty" but something that subtly, beautifully explains an
+  important idea through animation". So: something true and worth knowing, understood by watching it happen, with nobody explaining. The look follows from it.
 - An ending that is one still picture of things you have already seen: "inspired and really elegant".
 
 **Down**
