@@ -5,8 +5,8 @@ from puppet import key, snap, pop, bounce, pose, dig
 from act_party import tennis, tball
 WIDE = (1.0, 9.2, 8.28, 12.8925); EV = 0.
 SHOTS = [(0, 96, 2, WIDE, 2100), (96, 126, 2, WIDE, 2100), (126, 162, 2, (2.6, 7.6, 9.35, 12.1625), 2100), (162, 182, 2, (3.9, 7.9, 9.55, 11.80), 2100), (182, 210, 2, WIDE, 2100)]
-BALL = [(34, 6.25, 12.75), (48, 3.42, 11.62), (62, 4.75, 9.88), (76, 6.02, 9.88), (84, 6.05, 8.0)]; CUP = [(48, 3.12, 11.50), (66, 5.05, 9.66), (74, 5.32, 9.66), (79, 5.40, 9.66)]; CAT = np.array((3.72, .35, china.Z0 + .57))
-def ball(f): return bounce(f, *BALL, g=.008 if f < 48 else .03)  # it does not hang about up there
+BALL = [(32, 6.28, 13.3), (36, 6.16, 12.12), (48, 3.42, 11.62), (62, 4.75, 9.88), (76, 6.02, 9.88), (84, 6.05, 8.0)]; CUP = [(48, 3.12, 11.50), (66, 5.05, 9.66), (74, 5.32, 9.66), (79, 5.40, 9.66)]; CAT = np.array((3.72, .35, china.Z0 + .57))
+def ball(f): return bounce(f, *BALL, g=.009 if f < 48 else .03)  # it does not hang about up there
 def dog(f):
     if f < 96: return None
     d = float(key(f, (96, 0.), (118, 1.))); X = 6.15; b = .05 * math.sin(f * math.pi / 12) * (118 < f < 140); yaw = float(snap(f, (0, -24.), (128, -154.), (164, -88.), n=5)); hx = float(snap(f, (0, X + .02), (118, X + .5), (128, X - .62), (136, X - .98), (144, X - .80), (164, X - .1), n=5)); hz = 12.45 - 1.62 * d + b; roll = float(snap(f, (0, 88.), (116, -4.), (136, 6.), (144, -10.), (164, 8.), n=5)); neck = 12.55 - 1.5 * d + b

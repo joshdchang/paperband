@@ -115,8 +115,8 @@ put("party", 192, "cloth", -10, 0, 1.2, secs=.5); put("party", 198, "cloth", -8,
 # ---- the tea: china
 arrive("tea"); [put("tea", f, "tick", -9 if f % 24 == 0 else -13, .1, 1. if f % 24 == 0 else .84, .45) for f in range(0, 210, 12) if not 96 <= f < 120]
 put("tea", 10, "cup:0", -13, -.5, 1.7, .4, secs=.3); put("tea", 22, "clink:3", -18, .5, 1.3, .4); [put("tea", f, "clink", -23, -.4, 1.9, .3, secs=.12) for f in (16, 18, 20, 22)]
-for f, x, g in ((34, 6.25, -5), (62, 4.75, -8), (76, 6.02, -7)): tok("tea", f, "china", g, X(x), wet=.4)
-put("tea", 35, "shard:0", -11, .2, 1.1, .4); put("tea", 48, "cup:3", -4, -.35, 1.5, .4); tok("tea", 48, "china", -7, -.35); put("tea", 50, whoosh(.6, 900, 2600, 1300), -20, -.1); put("tea", 66, "cup:5", -5, 0, 1.55, .4, secs=.4); put("tea", 74, "cup:1", -10, .05, 1.7, .4, secs=.3); put("tea", 79, "cup:2", -14, .05, 1.8, .4, secs=.3); put("tea", 77, "shard:1", -9, .2, 1.2, .4)
+for f, x, g in ((36, 6.16, -5), (62, 4.75, -8), (76, 6.02, -7)): tok("tea", f, "china", g, X(x), wet=.4)
+put("tea", 36, "shard:0", -11, .2, 1.1, .4); put("tea", 48, "cup:3", -4, -.35, 1.5, .4); tok("tea", 48, "china", -7, -.35); put("tea", 50, whoosh(.6, 900, 2600, 1300), -20, -.1); put("tea", 66, "cup:5", -5, 0, 1.55, .4, secs=.4); put("tea", 74, "cup:1", -10, .05, 1.7, .4, secs=.3); put("tea", 79, "cup:2", -14, .05, 1.8, .4, secs=.3); put("tea", 77, "shard:1", -9, .2, 1.2, .4)
 put("tea", 88, "ahem:1", -16, .5, 1.12, .35); put("tea", 96, "smash:0", -4, .2, 1.1, .4); dig("tea", 98, 118, 5, "china", -9, .2, .35); put("tea", 108, "smash:1", -9, .2, 1.3, .4, secs=.9); [put("tea", f, "clink", -17, q.uniform(-.1, .5), q.uniform(1.5, 2.2), .4) for f in (119, 122, 124, 128, 131)]
 pant("tea", 128, 156, -17, .1, 1.15); [put("tea", f, "clink", -16, .1, 2.3 + .1 * k, .3, secs=.15) for k, f in enumerate((130, 136, 142, 148, 154))]; put("tea", 144, "dish:1", -13, .1, 1.6, .3, secs=.3)
 put("tea", 164, "whine:1", -11, .1, .9, .35); put("tea", 172, "cup:4", -4, .05, 1.35, .45); put("tea", 177, "clink:0", -18, .05, 1.5, .4)  # he has put his foot in it
@@ -179,7 +179,7 @@ for f, L in ((20, (("rex:2", -9, 1.3), ("twang:2", -9, 1.))), (30, (("slab:0", -
 put("up", 58, "yap:0", -15, 0, .9, .4, hi=2500); dig("up", 60, 86, 4, "paper", -9, 0)
 
 # ---- everybody
-bed("finale", kit("garden")[int(6 * SR):], ((0, -20), (40, -18), (250, -19), (262, -24), (285, -24)), lo=500)
+bed("finale", kit("garden")[int(6 * SR):], ((0, -20), (40, -18), (250, -19), (262, -25), (309, -25)), lo=500)
 put("finale", 13, "rip:2", -4, -.1, .85); put("finale", 18, "crumple:3", -8, -.1, .8); put("finale", 18, "twang:3", -11, -.1, .7); put("finale", 24, "wool", -7, -.1, 1., hi=2500); put("finale", 25, "cup:3", -11, -.25, 1.5, .2); [put("finale", f, "crumbs", -18, q.uniform(-.5, .3), 1.4, secs=.4) for f in (22, 27, 33)]; put("finale", 34, "clink:1", -18, -.25, 1.4)
 for f in (62, 72, 82): put("finale", f, wav(f"{HERE}/../../songs/a-town-knocks-back/found/pat{(1, 2, 3)[(f - 62) // 10]}.wav") * 1., -8, -.1, .95, .1); put("finale", f, "crumple", -20, -.1, 1.3, secs=.14); put("finale", f + 1, "clink", -26, -.25, 2.)
 put("finale", 48, whoosh(.5, 300, 900), -19, .1); put("finale", 90, whoosh(.4, 900, 300), -20, .1); put("finale", 52, "tweet:4", -24, .5, 1., .2)
@@ -189,7 +189,7 @@ put("finale", 142, "whine:1", -15, -.1, 1.05, .1); put("finale", 150, "ahem:1", 
 for f, x, s, g in ((192, 8.1, "clay", -2), (204, 7.4, "stone", -3), (216, 6.1, "china", -2), (234, 1.9, "wool", -1), (246, 3.5, "paper", -8)): tok("finale", f, s, g, X(x), wet=.15)
 put("finale", 193, "rex:3", -12, .7, 1.2, .1, secs=.4); put("finale", 204, "cup:3", -9, .45, .85, .2); put("finale", 217, "dish:0", -9, .2, 1.4, .2); put("finale", 235, "blow:1", -15, -.7, 1.3, .1, secs=.3)
 put("finale", 254, "wool", -17, -.3, .8, .6, hi=700); put("finale", 262, "wool", -23, -.3, .75, .8, hi=600)  # it is still going
-put("finale", 266, "clink", -27, -.25, 1.9); put("finale", 274, "crumple:3", -13, -.1, .9, .1); put("finale", 275, "rip:3", -10, -.1, .9, .1); put("finale", 276, whoosh(.42, 1500, 700, 200), -7, -.1, 1., .1); put("finale", 277, "cup:4", -12, -.2, 1.5, .1)
+put("finale", 276, "clink", -27, -.25, 1.9); put("finale", 298, "crumple:3", -13, -.1, .9, .1); put("finale", 299, "rip:3", -10, -.1, .9, .1); put("finale", 300, whoosh(.42, 1500, 700, 200), -7, -.1, 1., .1); put("finale", 301, "cup:4", -12, -.2, 1.5, .1)
 put("dark", 5, "wool", -6, 0, .6, .6, hi=600); put("dark", 5, "slab:3", -21, 0, .8, .6, hi=900, secs=.5); put("dark", 7, "clink:3", -15, 0, 1.2, .6)
 for k, f in enumerate((13, 20, 25, 28.5, 31)): put("dark", f, BB[k], -11 - 3 * k, .1 + .1 * k, .95, .8, hi=2600)
 

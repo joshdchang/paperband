@@ -4,7 +4,7 @@ from sculpt import Lump, turn, curve
 from puppet import key, snap, pop, bounce, pose
 from act_party import tball
 from act_garden import Yard, paperdog, cut, stuff, GX
-HERE = os.path.dirname(os.path.abspath(__file__)); SP = f"{HERE}/out/draw/sprites"; END = 288; WIDE = (.95, 9.15, 13.74, 18.3525); SHOTS = [(0, 48, 2, WIDE, 2100), (48, 90, 2, (2.0, 7.2, 14.75, 17.675), 2100), (90, 262, 2, WIDE, 2100), (262, 272, 2, (2.3, 6.3, 15.0, 17.25), 2100), (272, 288, 2, WIDE, 2100)]
+HERE = os.path.dirname(os.path.abspath(__file__)); SP = f"{HERE}/out/draw/sprites"; END = 288; WIDE = (.95, 9.15, 13.74, 18.3525); SHOTS = [(0, 48, 2, WIDE, 2100), (48, 90, 2, (2.0, 7.2, 14.75, 17.675), 2100), (90, 262, 2, WIDE, 2100), (262, 272, 2, (2.3, 6.3, 15.27, 17.52), 2100), (272, 288, 2, WIDE, 2100)]
 X = GX + .10  # where he comes up
 # who, where the middle of them goes, how high their top is, how deep in the picture, when, how big, and which way they lean
 CAST = (("pal", 2.55, 16.95, .16, 96, .66), ("lady", 1.78, 17.55, .30, 108, .84), ("gent", 5.98, 17.20, .18, 114, .80), ("soldier", 7.42, 17.10, .24, 120, .86), ("rex", 8.80, 17.76, .38, 126, .86), ("hunter", 6.62, 17.62, .44, 132, .72))
@@ -22,13 +22,13 @@ def mouth(p): return np.asarray(p["head"], float) + p_.frame(p) @ np.array((1.20
 def hand(f):
     """whose ball it is: (where the wrist is, which way it points, what it is doing)"""
     if f < 46 or f >= 194: return None
-    if f < 92: z = float(key(f, (46, 18.6), (58, 17.34), (62, 16.98), (67, 17.30), (72, 16.98), (77, 17.30), (82, 16.98), (90, 17.5))); return (4.72, z), -24. - 60 * min(z - 16.98, .36 if f < 58 else 9.), "pat"
+    if f < 92: z = float(key(f, (46, 18.6), (58, 17.34), (62, 16.98), (67, 17.30), (72, 16.98), (77, 17.30), (82, 16.98), (90, 17.5))); return (4.72, z), -24. - 60 * min(z - 16.98, .36), "pat"
     if f < 154: return (5.25 + .02 * math.sin(f * .8), float(key(f, (92, 17.6), (100, 19.2)))), -18., "open"
     if f < 180: x = float(key(f, (154, 5.25), (164, 4.72), (168, 4.72), (174, 5.05), (180, 5.75))); z = float(key(f, (154, 19.2), (164, 16.34), (168, 16.34), (174, 17.0), (180, 17.45))); return (x, z), float(key(f, (154, -18.), (164, -8.), (172, -20.), (176, 40.), (180, -40.))), "grip"
     return (float(key(f, (180, 5.75), (186, 4.9), (194, 5.4))), float(key(f, (180, 17.50), (186, 17.35), (194, 19.2)))), float(key(f, (180, -40.), (186, 30.))), "open"
 def paperhand(at, roll, how, y=-.62):
     from act_garden import WIDE as B
-    R = turn(roll=-roll); o = np.array((at[0], 0, at[1])); B = (.95, 11.5, 13.74, 20.4); P = lambda *q: [o + R @ np.array((a, 0, b), float) for a, b in q]; arm = Lump(); d = R @ np.array((.55, 0, .84)); arm.limb("sleeve", [o + d * .42, o + d * 1.2, o + d * 3.4], [.20, .24, .30], k=.02); cut(arm, y + .02, B); L = Lump(); L.limb("cuff", [o + d * .30, o + d * .46], [.205, .215], k=.0); cut(L, y - .005, B)
+    R = turn(roll=-roll); o = np.array((at[0], 0, at[1])); B = (.95, 11.5, 13.74, 20.4); P = lambda *q: [o + R @ np.array((a, 0, b), float) for a, b in q]; arm = Lump(); d = R @ np.array((.55, 0, .84)); arm.limb("sleeve", [o + d * .42, o + d * 1.2, o + d * 3.4, o + d * 7.], [.20, .24, .30, .34], k=.02); cut(arm, y + .02, B); L = Lump(); L.limb("cuff", [o + d * .30, o + d * .46], [.205, .215], k=.0); cut(L, y - .005, B)
     L = Lump(); L.limb("skin", [o + d * .34, o + d * .1, *P((-.10, -.02), (-.26, -.04))], [.115, .125, .19, .20], k=.05); cut(L, y - .02, B); grip = how == "grip"
     for i in range(4): L = Lump(); b = .11 - .085 * i; q = P((-.28, b), (-.46, b + .02 + (.05 if grip else 0)), (-.62 + .02 * i, b - .12), (-.60, b - .26)) if grip else P((-.28, b), (-.50, b + .03 * (how == "open") * (1.5 - i) + .02), (-.74 + .05 * abs(i - 1.2), b - (.05 if how == "pat" else -.05 * (1.5 - i)))); L.limb("skin", q, [.075, .070, .064, .056][:len(q)], k=.03, n=10); L.egg("nail", q[-1] + (q[-1] - q[-2]) * .12, .034, k=0); cut(L, y - .035 - .012 * i, B)
     L = Lump(); q = P((-.12, -.12), (-.26, -.27), (-.44, -.33 if not grip else -.40)); L.limb("skin", q, [.085, .072, .058], k=.03, n=8); cut(L, y - .09, B); return o + R @ np.array((-.44, 0, -.20))

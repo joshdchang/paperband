@@ -45,7 +45,7 @@ All of it is built in code in this folder and rendered in Blender: no pictures, 
 - **A material is the marks of how it was handled.** Wood-grain noise on flat shapes read as clip art. Brush strokes, cracked creases, torn fibres, curl and thickness read as paper. The same for clay: rings stamped in it looked rubber-stamped; smudged half prints, dents and unmixed streaks look handled.
 
 ## The film (23 Dec 2026)
-Eighty-two seconds, 24 frames a second, a drawing every second frame, a beat every 12 frames. No words, no music (a record is on at the party when he comes in, and it does not stay on).
+Eighty-three seconds, 24 frames a second, a drawing every second frame, a beat every 12 frames. No words, no music (a record is on at the party when he comes in, and it does not stay on).
 
 **How it goes.** His ball always comes through first, in its own yellow. Everybody looks up. Then he comes through the ceiling made of whatever this place is made of, is pleased to see them, leaves with something, and goes on down. Garden, party (her scarf), tea (a cup, on his foot), Romans (the wreath), cave (a pat, and a handprint), dinosaurs (the ball back, off the T-rex). In the very middle the ball swings to a stop, and he meets the dog who has been digging from the other side: they copy each other until one sneezes. A whistle from a long way up, and all the way back past everybody. He comes out in the lawn wearing all of it. A hand pats him, everybody he annoyed comes up through the grass on the beat in their own finish, the hand throws the ball, it bounces off every head and down the hole. They all look at him. He looks at us.
 
@@ -68,3 +68,5 @@ What he carries is drawn for real over all of them.
 - **A ball that goes up through a ceiling has left the film.** Keep its bounces inside the room.
 - **Listen to what a recording says before using it.** One "snort" was an engineer saying "that's enough for a loop, Woody".
 - **Two jobs on one graphics chip run out of memory** and lose the end of the longer one.
+- **Look at the joined-up film, not the drawings.** Every drawing was right and the film still had a second ball lying in the cave, eyes with no head under the rug, a mirrored soldier at the edge of a wider shot, and a black strip over the sky. `out/` checks that found them: the camera's view against the edge of what was drawn, for every frame, and a sheet of each act in order.
+- **A cut-out needs the outline of the thing, not its colours.** Taking "yellow and white" for the ball took the white tiles round it too.
