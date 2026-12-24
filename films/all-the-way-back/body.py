@@ -43,6 +43,10 @@ def at(u, seed=None):
     return q
 
 
+def ear_way(e, eh, flop, z):
+    """which way the ear goes at z of its length. A pricked ear does not swing down sideways, it folds: the tip tips over forwards first, and the rest follows it"""
+    n = lambda v: v / np.linalg.norm(v); w = np.clip(flop * 1.8 - .8 * (1 - z), 0, 1); w = w * w * (3 - 2 * w); a, b = np.radians(np.interp(eh, [0, 1], [38, 62])), 0; b = a - np.radians(122); y = .10 - .22 * eh; o = np.array([e * .85, .75, -.1])
+    up = n((1 - w) ** 2 * n(np.array([e * np.cos(a), y, np.sin(a)])) + 2 * w * (1 - w) * np.array([e * .45, 1.1, .35]) + w * w * n(np.array([e * np.cos(b), y, np.sin(b)]))); out = (1 - w) ** 2 * o + 2 * w * (1 - w) * np.array([e * .2, .1, -1.]) - w * w * o; out = n(out - up * (out @ up)); return np.stack([np.cross(out, up), out, up], 1), up
 def bend(a, b, l1, l2, pole):
     """where the elbow or knee is"""
     a, b, pole = (np.asarray(v, float) for v in (a, b, pole)); d = b - a; L = np.linalg.norm(d); e = d / L; L = np.clip(L, abs(l1 - l2) + 1e-6, (l1 + l2) * .9995); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(max(l1 * l1 - x * x, 0)); p = pole - e * (pole @ e); p /= np.linalg.norm(p) + 1e-9
@@ -79,8 +83,9 @@ class Body:
         brow = float(np.interp(q.face, [0, .3, .8, 1], [0, .5, .5, 0]))
         if brow > .05: add("egg", "skin", C + (0, h * .92, h * .22), (h * .55, h * .16 * brow, h * .13), part=2, k=.04, fur=hf)
         for i, e in enumerate((-1, 1)):
-            r = q.er; el = np.radians(np.interp(q.eh, [0, .3, 1], [30, 44, 58]) * (1 - .85 * q.face) - 6 * q.flop); base = C + np.array([e * np.cos(el) * .80, -.10 - .06 * q.eh, np.sin(el) * .94]) * h; t = np.radians(np.interp(q.eh, [0, 1], [38, 62]) - 122 * q.flop); up = np.array([e * np.cos(t), .10 - .22 * q.eh, np.sin(t)]); up /= np.linalg.norm(up); out = np.array([e * .85, .75, -.1]); out -= up * (out @ up); out /= np.linalg.norm(out); Q = np.stack([np.cross(out, up), out, up], 1); rz = r * (1.0 + .30 * q.eh + .1 * q.flop)
-            for z in np.linspace(0, 1, 11): wd = (1 - q.eh) * np.sqrt(max(1 - (z * 1.7 - .7) ** 2, .10)) + q.eh * (.86 * (1 - z ** 1.5) ** .9 + .09 + .10 * q.flop * (1 - z)); add("egg", "skin", base + up * rz * (-.20 + 1.65 * z), (r * wd, r * (.24 - .08 * z + .24 * (1 - q.eh)), rz * .27), Q, flow=up, part=3 + i, k=.015, fur=F * .30)
+            r = q.er; el = np.radians(np.interp(q.eh, [0, .3, 1], [30, 44, 58]) * (1 - .85 * q.face) - 6 * q.flop); base = C + np.array([e * np.cos(el) * .80, -.10 - .06 * q.eh, np.sin(el) * .94]) * h; way = [ear_way(e, q.eh, q.flop, z) for z in np.linspace(0, 1, 11)]; rz = r * (1.0 + .30 * q.eh + .1 * q.flop)
+            at_ = base - way[0][1] * rz * .20
+            for z, (Q, up) in zip(np.linspace(0, 1, 11), way): at_ = at_ + (up * rz * .165 if z > 0 else 0); wd = (1 - q.eh) * np.sqrt(max(1 - (z * 1.7 - .7) ** 2, .10)) + q.eh * (.86 * (1 - z ** 1.5) ** .9 + .09 + .10 * q.flop * (1 - z)); add("egg", "skin", at_, (r * wd, r * (.24 - .08 * z + .24 * (1 - q.eh)), rz * .27), Q, flow=up, part=3 + i, k=.015, fur=F * .30)
         # ---- arms: held out to the ones on both sides, or down in front as legs
         B.hands = []
         for e, J in ((-1, left), (1, right)):
