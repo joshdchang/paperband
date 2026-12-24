@@ -38,3 +38,7 @@ shared with dogs, and coming back up to the girl's own dog are ours. Credit him 
 
 ## Where the sounds come from
 Sea: Freesound 578524, SamsterBirdies (songs/never-came-down). Wind: `steadywind` (songs/everybody-waves-at-trains). Crickets, a night insect and swallows: `banks/field` 1020, 0425 and 1015. All CC0, each listed in the SOURCES file or README of its folder. The tail is made in `sound.py`.
+
+## Versions
+- 24 Dec 2026, the first whole one, 120 s, 1920 x 1080, 24 pictures a second. Checked: every picture is there, the largest change from one to the next is 1.07 times that of its neighbours, the finished file has 2,880 pictures and its sound, and pictures read back out of it match the drawings.
+  Looked at as stills from end to end. Nobody has watched it play or heard it. Mended on the way: the sea and sand passed too slowly while everybody was small; the dogs' ears stood out sideways like a bow between pricked and hanging, and now fold forward from the tip.
