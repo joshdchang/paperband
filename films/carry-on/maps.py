@@ -62,6 +62,25 @@ def knits():
     x, y = grid(.330, .250); s = .0165; X = ((x / s + 50) % 1 - .5) * 2; Y = (((y / s) + (np.floor(x / s) % 2) * .5 + 50) % 1 - .5) * 2; r = np.hypot(X, Y); leaf = np.minimum(np.abs(X - .55 * np.cos(Y * 1.7)), np.abs(X + .55 * np.cos(Y * 1.7))); f = .30 + 1.5 * np.exp(-(leaf / .15) ** 2) + .9 * np.exp(-((r - .22) / .07) ** 2) - .22 * (r < .17); f *= .8 + .35 * np.sin(y * 2 * np.pi / .0017); rb = (np.abs(x) < .013) | (y < .022); f = np.where(rb, .6 + 1.2 * (np.sin(np.where(y < .022, x, y) * 2 * np.pi / .0036) > 0), f); save("lace", np.maximum(f, 0), np.maximum(f[:, ::-1], 0) * (np.abs(x) > .013) + .7 * (np.abs(x) <= .013))
 
 
+CELLO = ([(0, -.3775), (.09, -.372), (.17, -.335), (.212, -.265), (.219, -.195), (.207, -.125), (.187, -.075), (.180, -.045)], [(.180, -.045), (.146, -.018), (.122, .028), (.116, .060), (.121, .094), (.137, .122), (.158, .137)], [(.158, .137), (.162, .165), (.170, .215), (.170, .260), (.152, .315), (.112, .352), (.060, .370), (.022, .3765), (0, .3775)])
+def round_(P, n=60):
+    from scipy.interpolate import CubicSpline
+    P = np.array(P, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return CubicSpline(t, P)(np.linspace(0, t[-1], n))
+def cello_outline(): R = np.concatenate([round_(p)[:-1] for p in CELLO] + [np.array(CELLO[2][-1:], float)]); return np.concatenate([R, (R * [-1, 1])[::-1][1:-1]])
+def cello():
+    """The two faces of it: spruce with its f-holes in front, two halves of flamed maple behind, and a label glued inside where you can read it through the hole"""
+    w, h = .46, .78; x, y = grid(w, h); y = y - h / 2; O = cello_outline(); px = np.stack([(O[:, 0] / w + .5) * W, (.5 - O[:, 1] / h) * H], 1); m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.round(px * 16).astype(np.int32)], 255, cv2.LINE_8, 4); big = cv2.resize(m, (W, int(W * h / w))); d = cv2.resize(cv2.distanceTransform(big, cv2.DIST_L2, 5) * (w / W), (W, H)); g = np.random.default_rng(3)
+    c = cv2.GaussianBlur(g.standard_normal((H, W)), (0, 0), sigmaX=1.1, sigmaY=90); c /= c.std(); e = cv2.GaussianBlur(g.standard_normal((H, W)), (0, 0), sigmaX=22, sigmaY=30); e /= e.std(); arch = 1. + .55 * np.exp(-(d / .016) ** 2) + .25 * ss(.03, .12, d); f = arch * (1 + .20 * np.sin(x * 2 * np.pi / .0023 + .6 * e) + .16 * c); b = arch * 1.15 * (1 + .30 * np.sin(y * 2 * np.pi / .0125 + np.abs(x) * 26 + 1.1 * e) + .10 * c)
+    for q in (f, b): q += .9 * band(d, .0040, .0052, .0004) + .8 * band(d, -1, .0026, .0004)
+    b += 1.1 * line(x, .0009) + sum(1.0 * band(np.abs(x), -1, .009) * band(y, q - .006, q + .006) for q in np.linspace(-.29, .30, 9)); lab = band(x, -.092, -.032) * band(y, -.052, -.012); b += .8 * lab + .9 * lab * (np.sin(y * 2 * np.pi / .0072) > .55) * (np.sin(x * 900 + 40 * y) > -.3)
+    S = 4; hole = np.zeros((H, W), np.uint8)
+    for s in (-1, 1):
+        C = round_([(.060, .062), (.052, .050), (.055, .036), (.070, .024), (.077, .000), (.082, -.028), (.094, -.046), (.105, -.060), (.104, -.076), (.094, -.082)], 80) * [s, 1]; wd = .0022 + .0030 * np.sin(np.linspace(0, np.pi, 80)); to = lambda p: (np.array([(p[0] / w + .5) * W, (.5 - p[1] / h) * H]) * 16).round().astype(int)
+        for p, r in list(zip(C, wd)) + [(C[0] + [s * .003, -.003], .0062), (C[-1] + [-s * .002, .004], .0078)]: cv2.ellipse(hole, tuple(int(v) for v in to(p)), (int(r / w * W * 16), int(r / h * H * 16)), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
+        for k in (-1, 1): a, z = to((s * (.0765 + k * .0085), -.004)), to((s * (.0765 + k * .003), -.004)); cv2.line(hole, tuple(int(v) for v in a), tuple(int(v) for v in z), 255, 5, cv2.LINE_AA, 4)
+    k = cv2.GaussianBlur(hole, (0, 0), 1.) / 255.; rim = cv2.GaussianBlur(hole, (0, 0), 4.) / 255. * (1 - k); f = f * (1 - k) + 1.2 * rim; save("cello", np.maximum(f, 0), np.maximum(b, 0))
+
+
 def grains(n=1024):
     """The grain of things, as tiles that meet at their edges: what matter() lays over every surface"""
     g = np.random.default_rng(21); fy, fx = np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n), indexing="ij")
@@ -79,4 +98,4 @@ def lining():
     s = .0036; x = u / s; y = v / (s * .866); R = np.minimum.reduce([np.abs((x * np.cos(t) + v / s * np.sin(t)) % 1 - .5) for t in np.radians((0, 60, 120))]); n = cv2.GaussianBlur(g.standard_normal((h, w)).astype(np.float32), (0, 0), 2.); a = 2.1 * np.exp(-(R / .085) ** 2) * (1 + .2 * n / n.std()) + .10; e = np.abs(u - .25) < .25; pocket = v > .455; a *= 1 + .45 * pocket; a += 2.2 * band(v, .452, .462, .0004) + 3. * band(np.minimum(np.minimum(u, .5 - u), np.minimum(v, .7 - v)), .0195, .0240, .0004); cv2.imwrite(OUT + "lining_hers.png", (np.clip(a / 6, 0, 1) * 65535).astype(np.uint16))
 
 
-if __name__ == "__main__": os.makedirs(OUT, exist_ok=True); shirt_body(); shirt_arm(); dress(); lining(); grains(); knits()
+if __name__ == "__main__": os.makedirs(OUT, exist_ok=True); shirt_body(); shirt_arm(); dress(); lining(); grains(); knits(); cello()

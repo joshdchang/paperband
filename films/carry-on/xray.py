@@ -51,6 +51,7 @@ def matter(kind, mu=1., sheet=None, grain=None, much=1.):
     mm, tile = GRAIN[grain]; mp = N("Mapping", None, (N("TexCoord").outputs["Object"],)); mp.inputs["Scale"].default_value = (1 / tile,) * 3; im = N("TexImage"); im.image = D.images.load(f"{__file__.rsplit('/', 1)[0]}/out/cloth/grain_{grain}.png", check_existing=True); im.image.colorspace_settings.name = "Non-Color"; L(mp.outputs[0], im.inputs[0]); tex = ma("MULTIPLY", im.outputs[0], 2.)
     if sheet is None: d = N("CameraData").outputs["View Distance"]; s = ma("MULTIPLY_ADD", g.outputs["Backfacing"], 2., -1.); v = ma("ADD", ma("MULTIPLY", ma("MULTIPLY", d, s), 100. * mu), ma("DIVIDE", ma("MULTIPLY", tex, .1 * mm * mu * much), ma("MAXIMUM", c, .3)))
     else: k = min(1., mm * 1.0 * much) * .75; v = ma("DIVIDE", ma("MULTIPLY", ma("ADD", 1 - k * .55, ma("MULTIPLY", tex, k)), .1 * sheet * mu), c)
+    v = ma("MULTIPLY", v, N("ObjectInfo").outputs["Alpha"])  # how much of it is there: o.color[3]
     e = N("Emission"); col = [0., 0., 0., 1.]; col[CH[kind]] = 1.; e.inputs[0].default_value = col; L(v, e.inputs[1]); a = N("AddShader"); L(e.outputs[0], a.inputs[0]); L(N("BsdfTransparent").outputs[0], a.inputs[1]); L(a.outputs[0], N("OutputMaterial").inputs[0]); return m
 
 

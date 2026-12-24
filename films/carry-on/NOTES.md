@@ -2,6 +2,8 @@
 
 A love story seen only through an airport X-ray machine. Two strangers' suitcases go through back to back, and for a second they overlap. Nobody is ever seen: only what they packed.
 
+**The story, 96 seconds.** Other people's luggage goes by in plain silver: a cello, a case full of rubber ducks. His case comes with a sleeve caught in the lid, hers is pushed up behind it, and the sleeve finds her waist. That pink is the first colour there has been, and it spreads until everything has its own. Everything else they packed drifts off and their clothes get up and dance. Then the years, on the same belt: the sea, the move, a baby, a child of seven, the child's own case leaving by another belt. One small shoe never unpacked. Then her side is empty, his clock stops, the sleeve lets go and the colour goes back in to her hanger. The last time, he has packed her dress. The sleeve goes round it, the clock starts, and the two of them stand up out of the case and are carried off dancing, away down the belt, until they are a speck.
+
 **The rule of it:** his things are orange and hers are amber, metal is blue, glass and plastic are green. Pink is only there where something of his and something of hers are in the same place. Years later the small shoes in the case are that pink all through.
 
 ## What Josh has said
@@ -20,12 +22,13 @@ Two quick searches, 23 Dec 2026: X-ray luggage has (Lucy Davidson's *Baggage*, a
 ## How it is made
 - Every object is a real solid in Blender (`things.py`, `more.py`), and the picture is how much of each material a ray goes through on its way down (`xray.py`): a 20 cm ball reads 20 cm. Nothing is painted to look like an X-ray.
 - The clothes are cut from patterns, sewn, and dropped (`cloth.py`); seams, lace and knit are maps of thickness (`maps.py`).
-- `pack.py` says what is in each case and where. When the child comes, her hat is gone and the bear has its place, on two bricks between them. When she has left, there is her hanger and one hairpin, and the clock stops at frame 640.
+- `pack.py` says what is in each case and where. When the child comes, her hat is gone and the bear has its place, on two bricks between them. When she has left, there is her hanger and one hairpin, and the clock stops.
 - `develop.py` turns it into the picture: one detector per row, grain, sharpening, glow. Where a lot is piled up the pile is held down and the differences in it are not, so what is in it can be read.
-- `sound.py` is the room only: belt, knocks, cloth, the clock. No music, nothing recorded.
-- `./render.sh` draws it all here, `./mac.sh` does any of it on his Mac (`send`, then `do "film.py 0 100" ...` side by side, then `bring FILE`; 3.5 s a frame on its GPU, the same picture), `finish.py` puts it together.
+- `story.py` is the whole film: what is on the belt when, where the colour has got to (`only` in `develop.py`), the dance and where we look at it from, the end. `years.py` is everybody else's luggage and what the two of them pack as they get older.
+- `sound.py` is the room only: belts, knocks, cloth, ducks, a cello's open strings answering a knock, the clock. While they dance, a step is heard whenever one of the recorded dancers put a foot down. Narrow and dull while the picture is silver, open when it is in colour. No music, nothing recorded.
+- `./render.sh "FROM TO" ...` draws it here, `./mac.sh` does any of it on a Mac (`send`, then `patiently "story.py 440 1104"`, then `bring FILE`; about 5 s a frame on its GPU, the same picture. One at a time: two were too much for its memory), `finish.py` puts it together.
 
-- The second, longer version: the clothes get up and dance. `worn.py` cuts a shirt, trousers and a dress to two moving bodies and lets them hang and swing; `ghost.py` draws them as the machine sees them, with nobody inside; `peek.py` is a quick flat look.
+- The dance: `worn.py` cuts a shirt, trousers and a dress to two moving bodies and lets them hang and swing; `ghost.py` draws them as the machine sees them, with nobody inside; `peek.py` is a quick flat look. The recording is slowed to about half, and the part where he goes down on one knee under her skirt is left out.
 
 ## Not made here
 The dance is a real couple's, recorded at Carnegie Mellon (mocap.cs.cmu.edu, subjects 60 and 61, free for any use; the database was made with funding from NSF EIA-0196217). Only their movement is used.
