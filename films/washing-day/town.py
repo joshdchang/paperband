@@ -203,8 +203,9 @@ def scene(shot, width, samples):
 
 
 if __name__ == "__main__":
-    take, fs, out, width, samples = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); shot = sys.argv[6] if len(sys.argv) > 6 else "hill"; t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); scene(shot, width, samples); town(); stand(shot); h = Him(take); S = bpy.context.scene; S.render.use_persistent_data = True; print("built", round(time.time() - t, 1), flush=True)
-    for f in range(*map(int, fs.split(":"))) if ":" in fs else [int(fs)]:  # FRAME, or FROM:TO:EVERY into a folder
-        o = os.path.abspath(out if ":" not in fs else f"{out}/{f:04d}.png")
-        if ":" in fs and os.path.exists(o): continue
+    take, fs, out, width, samples = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); shot = sys.argv[6] if len(sys.argv) > 6 else "hill"; t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); scene(shot, width, samples); town(); stand(shot); h = Him(take); S = bpy.context.scene; print("built", round(time.time() - t, 1), flush=True)
+    many = ":" in fs or "," in fs  # FRAME, or FROM:TO:EVERY or 3,4,5 into a folder. Nothing is kept on the chip between frames (use_persistent_data): his cloth is new every time, and it piled up until the Mac ran out at the twentieth
+    for f in range(*map(int, fs.split(":"))) if ":" in fs else [int(k) for k in fs.split(",") if k]:
+        o = os.path.abspath(f"{out}/{f:04d}.png" if many else out)
+        if many and os.path.exists(o): continue
         t = time.time(); h.at(f); S.cycles.seed = f; S.render.filepath = o + ".part.png"; bpy.ops.render.render(write_still=True); os.replace(o + ".part.png", o); print("DREW", f, round(time.time() - t, 1), flush=True)

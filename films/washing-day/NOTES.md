@@ -20,12 +20,14 @@ One quick search, 23 Dec 2026. Near: *Géante*, a giantess who sets out houses e
 - `giant.py`: a recorded walk (CMU motion library, `08_11`, "slow walk, stride", free for any use) slowed two and a half times. About 640 pieces, 330,000 points of cloth, are pegged to him like feathers, and three whole washing lines trail from
   his shoulders. Every piece feels gravity, gusts, the air he moves through and his body. About a second a frame.
 - `town.py`: the town and the light in Blender. The sun is low over the sea behind him, so it comes through the cloth. `finish.py` is the film stock.
-- `mac.sh`: draws on a Mac's graphics chip, in one folder there that can be thrown away. About twelve seconds a frame at 1280 wide.
+- `mac.sh`: draws on a Mac's graphics chip, in one folder there that can be thrown away. Five to twelve seconds a frame at 1280 wide. `join.py` finishes the frames and puts the sound on.
 
 ## What was learned
 - Blender's own smoothing on the cloth took minutes a frame. The cloth is fine enough without it.
 - Shutters in five colours turned the town into a toy and fought with him. White made him.
 - Soft white roofs with white floors are snow. Floors the colour of clay fixed it.
+- The graphics chip ran out of memory at the twentieth frame, because Blender was told to keep things between frames and his cloth is new in every one. `mac.sh more` draws what is missing, eight frames at a time in a fresh process, and waits
+  when the computer is busy. Frames drawn on a chip and on a processor match, so both can work on one shot.
 - Small paving stones make him big. So does a square to put his feet in.
 
 ## Where the sounds come from
