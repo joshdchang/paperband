@@ -30,6 +30,13 @@ One quick search, 23 Dec 2026. Near: *Géante*, a giantess who sets out houses e
   when the computer is busy. Frames drawn on a chip and on a processor match, so both can work on one shot.
 - Small paving stones make him big. So does a square to put his feet in.
 
+- Work out where the top of his head goes for the whole shot before drawing it. He walks towards us, and in the first framing he grew into the edge of the picture at the end.
+
+## Where it stands
+23 Dec 2026: five seconds, one shot, with sound, given to him to judge. Measured, not watched: a third of the shimmer of The Night Train (new fine detail each frame 0.0069 against 0.0250; Stay Till the Static's video is 0.0217), cloth that
+almost never reverses from one frame to the next (0.5% of points). Nothing more gets built until he has said something.
+If he likes it, the film: the last sock left on a line breaks its pegs and runs after him; the wind drops and it rains clothes; one small person, for size.
+
 ## Where the sounds come from
 Wind: `steadywind` (songs/everybody-waves-at-trains). Sea: Freesound 578524, SamsterBirdies (songs/never-came-down). Cloth: `rustle`, R21-42 Heavy Fabric Rustling (songs/a-town-knocks-back), and `wings2` (songs/look-no-hands). Swallows: `banks/field` 1015. All CC0,
 each listed in the SOURCES file of its folder. His footsteps are made in `sound.py`. No music.
