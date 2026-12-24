@@ -10,6 +10,13 @@ bright out there rubs her out, a tunnel makes her whole, and the morning takes h
   the carriage reflected in the glass. A woman's reflection drifts through woods, then a river, then sits down for a second at a stranger's kitchen table as a lit house passes. A tunnel wipes out everything but the passengers.
   Another train pulls alongside, and for a few seconds its people line up with ours. Then the sun comes up, and the reflections fade because it's light. Outside would be carved like a woodcut in cold blues, and inside would be warm
   crayon." and: "try this. you can render on mac since it has gpu"
+- 23 Dec 2026, on the finished film: "I don't really like this at all it's pretty scattered and hard to watch. I think we need to be more ambitious with what we animate and try a cmpletely different style" Closed there.
+
+## Why it failed (the maker's reading)
+- **Scattered:** twelve places in eighty seconds, and nobody to follow. She sits still; things happen to the window. The five-line idea read as a story and the film was a list.
+- **Hard to watch:** fine cut lines over every inch, sliding past, cut again eight times a second, and through her face as well. Two busy pictures were laid on top of each other and neither won. In a still that looks rich. It was judged
+  from stills, and "no flashing" was taken for "easy to look at".
+- **Not ambitious in what moves:** a head turning, and scenery. The effort went into the finish.
 
 ## Rules it keeps
 - Outside is cut in wood and printed in blues. Inside is wax, in the colours of a lamp. Pink is the gum and nothing else.
@@ -42,7 +49,7 @@ Wheels cross a rail joint every 1.5 seconds, and every cut lands on one.
 
 Made on one busy machine without a graphics card: about 35 minutes for the places and 30 for the printing.
 
-`check.py` looks for missing frames, jumps and flashing. `out/raw` and `out/frames` are kept until Josh has said what he thinks, so one shot can be redone without the rest; then delete them.
+`check.py` looks for missing frames, jumps and flashing. The renders were deleted once he had seen it; `outside.sh` and `film.py` make them again.
 
 ## What was learned
 - Drop the denoiser and the file compression. The cutting hides noise, and they were two thirds of the time.

@@ -237,6 +237,9 @@ Instead it had its own sort of creative unique stylistic elements."
 **Down**
 
 - **Under-stylized.** The most common fault. A tidy render with a light grain on it is not a style.
+- **Scattered, and hard to watch.** *The Night Train*, blue woodcut outside a train window and a woman's reflection in crayon on top of it: "I don't really like this at all it's pretty scattered and hard to watch." Twelve places and nobody to
+  follow, and fine lines crawling over every inch. One thing to follow, one thing to look at, and quiet round it.
+- **Playing it small.** The same day: "I think we need to be more ambitious with what we animate and try a cmpletely different style." The ambition belongs in what happens, not in the finish.
 - Delicate craft for its own sake. A film sewn in thread got "I frankly don't love this".
 - Icons and stick figures: "the stick figures like this are kinda wack". Small people need as much care as large ones.
 - A theme that is illustrated and then lingers: "it kinda lingers on that for a while". Show a line once, by something left behind there.
@@ -314,6 +317,7 @@ How to build one is in [GUIDE.md](GUIDE.md).
 | *Glitter in the Milk* | "I really do like the opening and chorus… just some of the elements there are like a bit too weird" |
 | *Whale in the Pool* | "I actually really like the first 3 seconds" |
 | *Good Dog*, the first layers of its first picture | "this is so cool!! please add detail and texture to each layer" |
+| *The Night Train* (woodcut and crayon film) | "I don't really like this at all it's pretty scattered and hard to watch" |
 | *Carry-On* (a love story seen by an airport X-ray machine), the first 33 seconds | "this one is nice… I do think it should be more ambitious" |
 | *The Other End* (film in thread) | "I frankly don't love this" |
 | Seven of the eight songs written in one night | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful." |
