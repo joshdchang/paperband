@@ -187,7 +187,7 @@ class Him:
         b.free()
 
 
-SHOTS = dict(hill=dict(eye=(-24., -13., 3.4), to=(0., -10.3, 6.6), lens=22.5, roof=3.2), street=dict(eye=(1.9, -37., 2.0), to=(-.1, -9., 6.3), lens=30), roof=dict(eye=(11., -33., 8.2), to=(-1., -4., 6.6), lens=38), low=dict(eye=(2.4, -21., .8), to=(-.4, -6., 6.4), lens=22), side=dict(eye=(24., -16., 9.), to=(-1., -7., 6.), lens=40))
+SHOTS = dict(hill=dict(eye=(-24., -13., 3.4), to=(0., -10.3, 7.3), lens=21.2, roof=3.2), street=dict(eye=(1.9, -37., 2.0), to=(-.1, -9., 6.3), lens=30), roof=dict(eye=(11., -33., 8.2), to=(-1., -4., 6.6), lens=38), low=dict(eye=(2.4, -21., .8), to=(-.4, -6., 6.4), lens=22), side=dict(eye=(24., -16., 9.), to=(-1., -7., 6.), lens=40))
 def stand(shot):
     """the camera is somebody on a roof: the nearest one to where it wants to be"""
     s = SHOTS[shot]
