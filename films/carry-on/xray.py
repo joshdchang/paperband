@@ -21,10 +21,15 @@ def start(w=1920, h=1080, samples=16, who=WHO):
     return S
 
 
+def aim(o, at, look, tilt=0.):
+    """Point the camera, with up the picture always up; tilt in degrees"""
+    from mathutils import Vector, Matrix
+    import math
+    z = (Vector(at) - Vector(look)).normalized(); up = Vector((0, 1, 0)) if abs(z.y) < .97 else Vector((0, 0, -1)); x = up.cross(z).normalized(); y = z.cross(x); R = Matrix((x, y, z)).transposed(); o.rotation_euler = (R @ Matrix.Rotation(math.radians(tilt), 3, "Z")).to_euler(); o.location = at
 def camera(at=(0, 0, 3.2), look=(0, 0, 0), wide=1.45):
     """Straight down, a long lens: wide is how many metres of belt it sees across"""
     from mathutils import Vector
-    c = D.cameras.new("eye"); o = D.objects.new("eye", c); S.collection.objects.link(o); o.location = at; d = Vector(look) - Vector(at); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); c.sensor_width = 36; c.lens = 36 * d.length / wide; c.clip_end = 50; S.camera = o; return o
+    c = D.cameras.new("eye"); o = D.objects.new("eye", c); S.collection.objects.link(o); o.location = at; d = Vector(look) - Vector(at); aim(o, at, look); c.sensor_width = 36; c.lens = 36 * d.length / wide; c.clip_end = 50; S.camera = o; return o
 
 
 CH = dict(org=0, gls=1, met=2)

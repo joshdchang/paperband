@@ -11,6 +11,7 @@ A love story seen only through an airport X-ray machine. Two strangers' suitcase
 - While the first look at the two cases was being made (flat shirt, clean glow): "please add detail and texture to these scans"
 - Of the shirt, minutes later: "the arms of the shirt are not attached to the body" (they were three pieces lying on each other; now it is one garment, sewn at the armholes before it is dropped)
 - While the first moving version was rendering: "there needs to be more stuff in the suitecase so it looks more real. also some of the obkects look way too simplified"
+- Of the finished 33 seconds, the same evening: "this one is nice" and "I do think it should be more ambitious." (A harsher remark a few minutes before was meant for another film; he said so.)
 - Of the two films before it: "this is under-stylized" (Through the Wall, first pictures), "I really liked starting from a 3d blender render", "I frankly don't love this" (The Other End).
 
 ## Has it been done
@@ -22,9 +23,12 @@ Two quick searches, 23 Dec 2026: X-ray luggage has (Lucy Davidson's *Baggage*, a
 - `pack.py` says what is in each case and where. When the child comes, her hat is gone and the bear has its place, on two bricks between them. When she has left, there is her hanger and one hairpin, and the clock stops at frame 640.
 - `develop.py` turns it into the picture: one detector per row, grain, sharpening, glow. Where a lot is piled up the pile is held down and the differences in it are not, so what is in it can be read.
 - `sound.py` is the room only: belt, knocks, cloth, the clock. No music, nothing recorded.
-- `./render.sh` draws it all here, `./mac.sh "FROM TO" ...` draws some of it on his Mac's GPU (3.5 s a frame, the same picture), `finish.py` puts it together.
+- `./render.sh` draws it all here, `./mac.sh` does any of it on his Mac (`send`, then `do "film.py 0 100" ...` side by side, then `bring FILE`; 3.5 s a frame on its GPU, the same picture), `finish.py` puts it together.
+
+- The second, longer version: the clothes get up and dance. `worn.py` cuts a shirt, trousers and a dress to two moving bodies and lets them hang and swing; `ghost.py` draws them as the machine sees them, with nobody inside; `peek.py` is a quick flat look.
 
 ## Not made here
+The dance is a real couple's, recorded at Carnegie Mellon (mocap.cs.cmu.edu, subjects 60 and 61, free for any use; the database was made with funding from NSF EIA-0196217). Only their movement is used.
 The shapes of the camera, cassette player, watch, glasses and some others in `fetch.py` are Poly Haven's (CC0, free for any use), geometry only; what is inside them was added here.
 
 ## Versions

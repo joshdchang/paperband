@@ -109,6 +109,11 @@ def hat(size=.20):
     """Straw: one long plait, sewn to itself round and round"""
     real("fishermans_hat", size, {"": ("org", 1., .30, "cloth", 2.)}); n = 4200; q = np.linspace(0, TAU * 24, n); R = size * (.030 + .455 * q / q[-1]); wob = 1 + .045 * np.cos(2 * q + .7) + .012 * np.cos(3 * q); C = np.stack([R * wob * np.cos(q), R * wob * np.sin(q), 0 * q], 1); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); O = np.stack([-T[:, 1], T[:, 0], 0 * q], 1)
     for ph in (0, TAU / 3, 2 * TAU / 3): rod(C + O * (.0011 * np.sin(R * q * 620 / R.mean() * .5 + ph))[:, None], .00042, M("org", 1.5), 4)
+def straw_hat(size=.20):
+    """The same hat, to be worn: the plait goes over the crown and out along the brim"""
+    from scipy.spatial import cKDTree
+    real("fishermans_hat", size, {"": ("org", 1., .30, "cloth", 2.)}); d = _C["fishermans_hat"]; V = d["V"].astype(float); lo, hi = V.min(0), V.max(0); V = (V - (lo + hi) / 2) * size / (hi - lo).max(); n = 6400; q = np.linspace(0, TAU * 26, n); R = size * (.012 + .478 * q / q[-1]); C = np.stack([R * np.cos(q), R * np.sin(q)], 1); d_, i_ = cKDTree(V[:, :2]).query(C, k=12); z = V[i_, 2].max(1); z = np.convolve(np.pad(z, 12, "edge"), np.hanning(25) / np.hanning(25).sum(), "valid"); k = d_[:, 0] < .012 * size / .2; C, z = C[k], z[k]; R = R[k]; q = q[k]; O = C / np.linalg.norm(C, axis=1, keepdims=True)
+    for ph in (0, TAU / 3, 2 * TAU / 3): w = .0010 * np.sin(np.arange(len(C)) * 1.1 + ph); rod(np.c_[C + O * w[:, None], z + .0006 + .0005 * np.cos(np.arange(len(C)) * 1.1 + ph)], .00040, M("org", 1.4), 4)
 def elephant(): real("carved_wooden_elephant", .050, {"": ("org", .8, 3.0, "wood", 1.6)}, up="y")
 def duck(): real("rubber_duck_toy", .046, {"": ("org", 1., 2.4, "glass", .6)}, up="x"); lathe([(0, -.0205), (.0042, -.0205), (.0042, -.0165), (.0018, -.0160), (0, -.0160)], M("met", 2.), 18)
 def opera(): real("vintage_binocular", .092, {"lens": ("met", 2.2, .5), "prism": ("met", 2.2, .4), "middle": STL, "": ("met", 2.2, .5)}); [ball(x, y, 0, .0085, .0016, .0085, M("gls", 1.6), 26, 10) for x in (-.021, .021) for y in (.030, .024, -.026)]
