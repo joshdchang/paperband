@@ -35,4 +35,5 @@ The dance is a real couple's, recorded at Carnegie Mellon (mocap.cs.cmu.edu, sub
 The shapes of the camera, cassette player, watch, glasses and some others in `fetch.py` are Poly Haven's (CC0, free for any use), geometry only; what is inside them was added here.
 
 ## Versions
-- 1, 23 Dec 2026: 33 s, 1080p, room sound. https://kraken.tail922cf9.ts.net/soundings/carry-on.html and `~/Downloads/Carry-On/`. Looked at as stills and tested for jumps; nobody had watched it play or heard it when it was given to him.
+- 1, 23 Dec 2026: 33 s, 1080p, room sound. On the page under the new one, and in `~/Downloads/Carry-On/First version/`. Looked at as stills and tested for jumps; nobody had watched it play or heard it when it was given to him.
+- 2, 23 Dec 2026, after "I do think it should be more ambitious": 96 s, 1080p, room sound. New: the film begins without colour and gets it from their first touch; everything floats out of the cases and their clothes dance; six more moments of the years, the child's own case among them; the clock and the colour stop when she is gone; the ending. https://kraken.tail922cf9.ts.net/soundings/carry-on.html and `~/Downloads/Carry-On/`. Checked as stills from every part, for missing pictures and for jumps between one picture and the next, and the sound by measuring it. Nobody had watched it play or heard it when it was given to him.
