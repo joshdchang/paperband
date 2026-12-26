@@ -237,4 +237,9 @@ same notes, before the last mix. Here the check on the program (closer to the re
 | Its proof line names nothing that is in the clip | It isn't hearing. Throw the report away |
 
 The clips stay in `/home/t3code/soundings/.blind/`. Delete a folder when its report has been
-used. Reference tracks Josh sent are private: don't put them in a listen.
+used.
+
+**When he sends reference tracks, have them listened to before writing a note.** Put 20 to 30 seconds of the part he named in a listen and ask what happens second by second, what is on top, what is withheld, and what makes somebody catch
+their breath. Then put the same clips beside every draft, on the same 0 to 10 scales. *Light Under the Door* was written from measurements of the references alone (tempo, chords, colour) and he asked "did you even listen to the
+references". The measurements had the harmony right and missed what the pieces do: a sweep, a pulse that never stops, a climb, and something wide open at the top. References stay out of the repo, out of what he is given, and are never sampled.
+A listener who scores a draft 7 has not said he will like it: "adventure-score", "toy-like" and "phone advert" were in the report on *The Ground Lets Go*, draft 3, as small faults of a few sounds, and they were the verdict ("scattered video game music"). When a report names a genre he would not want, change the piece, not the sound it was said of.

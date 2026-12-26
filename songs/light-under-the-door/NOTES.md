@@ -38,6 +38,7 @@ glassy strikes that pull the ear away (the quick runs are 1 to 3 dB down). Both 
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| v3 | 26 Dec 2026 | "this is not nearly as incredible or epic or inspiring as the references and it’s a bit scratchy" and "no lyrics pls", "did you even listen to the references" | The references had only been measured, never listened to. The measurements had the harmony, tempo and colour, and missed what those pieces do: a sweep, a pulse that never stops, a climb, a wide open top. Here one small figure sat at one size, with the same flourish before each arrival, everybody equally close. Scratchy: the tape strings' fuzz, a buzzing saxophone lead, papery drums. The words were never asked for | Nothing here. A new piece instead: *The Ground Lets Go*, from recorded orchestra players, no saxophone, no words |
 
 ## Sounds used
 

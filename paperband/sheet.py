@@ -32,7 +32,7 @@ from .voice.mouth import SAID, word
 
 STEPS = (0, 2, 4, 5, 7, 9, 11)
 TONIC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
-SMALL = {"clap": "clap_group", "dry": "clap_dry", "shaker": "shaker", "tamb": "tambourine", "low": "snare_low", "snap": "snap", "foot": "kick"}  # on the small kit; every other drum is on the big one
+SMALL = {"clap": "clap_group", "dry": "clap_dry", "shaker": "shaker", "tamb": "tambourine", "low": "snare_low", "snap": "snap", "rim": "rim", "foot": "kick"}  # on the small kit; every other drum is on the big one
 BIG = "kick snare crack edge hat hat_loose hat_half hat_open crash crash2 ride bell wash tom1 tom2 floor".split()
 NOT_PLAYERS = {"chords", "sing", "words"}
 HARD = dict(x=.6, X=.92, o=.3)

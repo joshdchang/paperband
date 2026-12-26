@@ -1,0 +1,32 @@
+"""The listening page: a beach before the wind, and something with wings that keeps running along it. No words: nobody sings, and the page only says what is happening."""
+from . import SLUG, TITLE  # noqa: F401
+from .band import notes, tune, where
+from .score import SCORE as s
+
+IDEA = "One note that never moves. It starts alone, everything grows out of it, and it is there to the end. The moment the piece is about is when the note stays exactly where it is and the ground under it goes somewhere else."
+NAMES = dict(run="One note", feet="Growing", hop="Off the ground", back="Home", again="Climbing", breath="Only the note", air="Air", down="The note is still there")
+TEXT = {}
+MOMENTS = [
+    ("run", 0, 0, "One note, twice a beat. It will be here until the end."),
+    ("feet", 0, 0, "The gaps round it are filling in. The floor stays on G."),
+    ("feet", 4, 0, "The first shape of the tune, on cellos."),
+    ("hop", 0, 0, "The tune, and for the first time the bass leaves G."),
+    ("back", 0, 0, "Home again. The piano by itself, and the figure that doesn't stop."),
+    ("again", 0, 0, "Up, a chord a bar, until it lands on the note itself."),
+    ("breath", 0, 0, "Everything stops but the note."),
+    ("air", 0, 0, "The same note. The ground is on B flat, and going down."),
+    ("air", 8, 0, "The whole of it, an octave up, and now the bass climbs too."),
+    ("down", 0, 0, "Back on G, and the note hasn't moved."),
+]
+LOOK = dict(ground="#1b2430", line="#33414f", dim="#a3b0ba", text="#e8ebea", bright="#fff6e6", light="#ffd9a0", title="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif", body="'Avenir Next','Avenir','Segoe UI','Liberation Sans',sans-serif")
+
+_t = lambda name, bar=0, q=0: round(s.at(s.S(name, bar), q), 2)
+
+
+def tries():
+    """Every long note before it flies: (when, how long it hangs)."""
+    got = sorted([n for n in tune(67, 1, 1, slack=0)] + [n for n in notes("low", 55, slack=0) if where(n[0])[0] == "feet"])
+    return [[round(at, 2), round(long, 2)] for at, _, long, _ in got if at < _t("breath") and long > 1.9 * s.U]
+
+
+CUE = dict(beat=round(s.U, 4), tries=tries(), hop=[_t("hop"), _t("back")], again=_t("again"), breath=_t("breath"), air=_t("air"), slow=[_t("air", 8), _t("air", 9), _t("air", 10), _t("air", 11)], down=_t("down"), other=_t("down", 1), end=_t("down", 3) + 3)

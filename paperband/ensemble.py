@@ -204,7 +204,7 @@ def drums(s, play, seed=5, length=None, kit="big", **drummer):
     toms = fx(z(big, "toms"), bell(95, 4), bell(420, -5, .8), bell(3500, 3, .8), comp(-18, 3, 8, 90))
     over = fx(band(z(big, "over"), 250, 14000), bell(420, -3), comp(-24, 3, 4, 110))
     hats = fx(band(z(big, "hat") + z(big, "cymbals"), 400, 14000), comp(-24, 2, 3, 80))
-    clap = fx(band(z(little, "clap") + z(little, "snare"), 180, 9000))
+    clap = fx(band(z(little, "clap") + z(little, "snare") + z(little, "rim"), 180, 9000))
     air = fx(room(band(z(big, "snare") + .8 * z(big, "toms") + .5 * clap, 160, 7500), 1.2, 1.0, 5000), comp(-30, 5, 4, 120))
     out = dict(kick=kick, foot=foot, snare=snare, toms=toms, over=over, hats=hats, clap=clap, air=air, shakes=fx(z(little, "shaker") + .8 * z(little, "tambourine"), comp(-36, 3, 1, 60)))
     return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}  # a floor full of people, for songs that ask
@@ -228,7 +228,7 @@ def one_drummer(s, events, little, seed, **how):
     def z(k):
         return little[k][: s.N] if k in little else silence(s.N)
     out = {k: (big[k] * db(LIVE - KIT[k])).astype("f") for k in ("kick", "snare", "toms", "over", "hats", "air")}
-    out |= dict(foot=fx(z("kick"), bell(60, 3), bell(2500, 2)), clap=fx(band(z("clap") + z("snare"), 180, 9000)), shakes=fx(z("shaker") + .8 * z("tambourine"), comp(-36, 3, 1, 60)))
+    out |= dict(foot=fx(z("kick"), bell(60, 3), bell(2500, 2)), clap=fx(band(z("clap") + z("snare") + z("rim"), 180, 9000)), shakes=fx(z("shaker") + .8 * z("tambourine"), comp(-36, 3, 1, 60)))
     return out | {k: little[k][: s.N] for k in ("stomps", "claps_all") if k in little}
 
 

@@ -289,6 +289,17 @@ reading of those remarks and of the rest of this page:
 - Avoid string swells, a piano with a choir behind it, trailer drums, ukulele and claps, plain synthesizer notes on their own, and anything
   a bank would use.
 
+**Then, on 26 Dec 2026, he named two he does love**: the music under two launch films (Anthropic's *Project Glasswing*, from 3:24, and *Introducing Claude Conjectures*). His words for them, by way of what ours was not: "incredible or
+epic or inspiring". *Light Under the Door* was written for that and got "not nearly as incredible or epic or inspiring as the references and it's a bit scratchy", then "no lyrics pls", then "did you even listen to the references". So:
+
+- For this kind of music, epic is wanted, bright and major and not dark: a pulse that never stops, a climb, a wide open top over a deep low end. But the next two drafts missed on both sides of it. One lay on held strings, horns and
+  kettledrums: "this feels a little slow and orchestral". The next ran on fourteen small quick parts (plucked strings, muted guitars, a clarinet, a flute with little runs, a bouncing tune): "it needs to build better through the intro and feel
+  less like scattered video game music and more like a polished video score".
+- What lies between: few sounds, each made of several instruments playing the same notes together; quick notes that ring into each other over something held; a broad tune over a quick figure; no flourishes, nobody taking turns.
+- The opening is one thing that grows all the time. In *Conjectures* the bass and the brightness each climb about 20 dB in ten seconds, a step every two, while the middle hardly moves. Ours had stood still for sixteen seconds and then jumped.
+- It has to be clean. Fuzz, tape and a buzzing reed read as "scratchy" here, though a little grain was welcome in the folk songs.
+- No words, not even for an instrument to phrase by, unless he asks for them.
+
 How to build one is in [GUIDE.md](GUIDE.md).
 
 ## 13. How he likes to work
@@ -325,6 +336,7 @@ How to build one is in [GUIDE.md](GUIDE.md).
 | *The Other End* (film in thread) | "I frankly don't love this" |
 | Seven of the eight songs written in one night | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful." |
 | *Still August* | "this sucks it literally just feels scattered" |
+| *Light Under the Door* (an instrumental) | "not nearly as incredible or epic or inspiring as the references and it's a bit scratchy" |
 | *Gold in the Throat* | "just sort of feels chaotic" |
 | The upbeat six | "they all kinda sucked" |
 
