@@ -138,3 +138,9 @@ def test_the_bass_is_in_tune_and_stops():
         assert np.isfinite(y).all() and loud(y, 1.6, 2) < loud(y, .15, .6) - 30
     y = np.repeat(bassist.play([(.1, 40, 1.8, .7)], 2, 3, slides=0, ghosts=0)[:, None], 2, 1)
     assert abs(cents_off(y[round(.1 * SR):], SR, 40, start=.3, length=1.2)) < 20
+
+
+def test_no_bass_note_begins_with_a_crack():
+    for seed in range(6):  # the hardest low notes, where nine of the recordings are broken
+        y = bassist.play([(.1 + .3 * i, m, .28, .95) for i, m in enumerate((31, 34, 28, 31, 34, 28, 31, 34))], 3, seed, slides=0, ghosts=0)
+        assert np.abs(np.diff(y, 2)).max() < .4 * np.abs(y).max()

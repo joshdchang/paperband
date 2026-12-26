@@ -92,6 +92,18 @@ def picked(midi, v, take, seconds):
     return y * .7, 0.
 
 
+@lru_cache(None)
+def cracked():
+    """The recordings with a crack in them. In nine of the hardest low ones the wave ran out of numbers and came round again from the other side: a jump twice as high as the note, on the pluck. 1:01 of The Ground Lets Go was one."""
+    bad = set()
+    for j, r in enumerate(index("bass_electric")):
+        if r["layer"] >= 3:
+            y = fingered(j, 1.0, 1.0)[0]
+            if np.abs(np.diff(y, 2)).max() > np.abs(y).max():
+                bad.add(j)
+    return bad
+
+
 def voice(n, rng, touch, after, used, lets=.03):
     """One pluck and everything the left hand does until it stops: (audio, seconds before the pluck). after: whether another pluck follows at once."""
     stop, hard, midi = max(.03, n["end"] - n["t"] - (rng.uniform(.006, .016) if after else 0)), n["hard"], n["path"][0][1]
@@ -102,7 +114,8 @@ def voice(n, rng, touch, after, used, lets=.03):
         rows = index("bass_electric")
         want = np.clip(1 + 1.5 * hard + rng.normal(0, .3), .6, 2.6) - (.8 if n["dead"] else 0)
         near = sorted({r["midi"] for r in rows if r["midi"] >= 31}, key=lambda m: abs(m - midi) + .1 * (m > midi))
-        pool = [j for j in sorted((j for j, r in enumerate(rows) if r["midi"] in near[:2]), key=lambda j: abs(rows[j]["midi"] - midi) / 4 + abs(rows[j]["layer"] - want) + rng.uniform(0, .4))[:9] if j not in used] or [0]
+        close = [j for j in sorted((j for j, r in enumerate(rows) if r["midi"] in near[:2]), key=lambda j: abs(rows[j]["midi"] - midi) / 4 + abs(rows[j]["layer"] - want) + rng.uniform(0, .4)) if j not in cracked()][:9]
+        pool = [j for j in close if j not in used] or close
         used.append(pool[0])
         r = rows[pool[0]]
         y, pre = fingered(pool[0], 2 ** ((midi - r["midi"] - r["cents"] / 100) / 12), size)
