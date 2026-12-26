@@ -302,7 +302,7 @@ def flight():
     for line in FLIGHTS:
         for i, ((k, b, q), m, d, v) in enumerate(line):
             t = s.at(s.S(k, b), q) if k != "again" else s.at(s.S("breath"), 2.5)
-            got.append((t + .012 * (i % 2), m, d * s.U * .99, v) + (("slide",) if i and m - line[i - 1][1] > 2 else ()))
+            got.append((t + .012 * (i % 2), m, d * s.U * (.99 if d > 1 else .9), v))  # each note tongued. A slide into the leap was "slightly comic" on a steel guitar and on this
     return instruments.play("flute", got, T, 3, soft=1.0)
 
 
@@ -345,7 +345,7 @@ def running(b):
     """Which sixteenths of a bar the machine under the band has: the pairs of the note at first, then every eighth, and every sixteenth on the last two bars before an arrival and in the last bars of the air. It is what quickens."""
     k, i = where(s.at(b))
     if k == "run":
-        return PAIRS if i >= 2 else ()
+        return PAIRS if i >= 1 else ()
     if k == "feet":
         return PAIRS if i < 4 else EIGHTHS if i < 6 else SIXTEENTHS if i < 7 else SIXTEENTHS[:12]
     if k == "again":

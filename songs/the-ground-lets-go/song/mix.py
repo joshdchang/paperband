@@ -11,13 +11,13 @@ from .score import SCORE as s, STOPS
 BUS = dict(drums=KIT | dict(kick=5, shakes=-9, hats=-15, toms=7, snare=-3, over=-6), hits=dict(drum=4, cymbal=-5), low=dict(bass=0, sub=0), growl=dict(growl=0), thread=dict(felt=1, hands=0, machine=-7), bed=dict(held=0, glow=-1), high=dict(high=0),
            line=dict(strings=0, body=0), flight=dict(flight=0), rewind=dict(rewind=0), answer=dict(answer=0), again=dict(said_again=0), voice=dict(grand=0))
 PLAN = dict(
-    thread=dict(run=(-14, -11), feet=(-9, -3.5), hop=(-4, -3.5), back=(-8, -7), again=(-7, -2), breath=(-12, -9), air=(-4, -1), down=(-6, -15)),
+    thread=dict(run=(-14, -11), feet=(-9, -3.5), hop=(-4, -3.5), back=(-8, -7), again=(-7, -2), breath=(-12, -9), air=(-4, -2.5), down=(-6, -15)),
     bed=dict(run=(-20, -14), feet=(-12, -8), hop=-8, back=(-12, -10), again=(-10, -4), air=(-8, -5), down=(-6, -13)),
     high=dict(run=(-28, -20), feet=(-20, -13), hop=-15, back=(-20, -17), again=(-16, -8), breath=(-14, -4), air=-13, down=(-12, -20)),
     low=dict(run=(-19, -13), feet=(-12, -5.5), hop=2.5, back=(-10, -8), again=(-8, 1), air=(4.5, 6.5), down=(-1, -8)),
-    growl=dict(run=(-22, -18), feet=(-17, -6), hop=-8, again=(-15, -4), air=(-7, -3)),
+    growl=dict(run=(-18, -14), feet=(-13, -5), hop=-8, again=(-15, -4), air=(-7, -3)),
     answer=dict(run=-15, feet=(-14, -9), hop=-4, again=(-8, -3), air=(-4, 1.5)),
-    flight=dict(run=-13, feet=-7, breath=-6, air=-7, down=-10),
+    flight=dict(run=-17, feet=-8, breath=-8, air=-7, down=-14),
     rewind=dict(run=-11, feet=-9, breath=-9, air=-9),
     line=dict(hop=(-6, -5), again=(-9, -4), breath=-14, air=(-6, -3)),
     again=dict(feet=-15, hop=-14, back=-13, again=-13, breath=-12, air=-13, down=-13),

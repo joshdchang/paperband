@@ -34,6 +34,9 @@ five times, each time higher (3, 5, 6, 1, 2). At the end it lands early once mor
 | draft 6 | not sent | | A listener: "corporate" 7 of 10, the tune 5.5 to remember, weakest from 0:09 to 0:16, the fast strings papery, a high bowed line exposed | Draft 7 |
 | draft 4 | never sent | | Fixed only what the listener had found in draft 3 | |
 
+**What a listener said of draft 10** (blind, with a slide into the flute's leap, taken out afterwards): epic 7, inspiring 7, polished 7, watch 6.5: no better than draft 9 within what two listenings differ by. The build into 0:24 is up to 7 of 10, the gap and the new key are the best thing in it, the tune is still 5 to remember.
+"Gamma has enough sounds and enough size already. It needs a more identifiable idea, introduced earlier." Six drafts in a row have been scored between 6.5 and 8: sounds and levels are not what is left. If it is to go further it is the figure that has to be written again, and only after he has heard this.
+
 **What a listener said of draft 9** (blind, beside both references): epic 7.5, inspiring 8, polished 7, "I want to watch the film" 7: the best so far. "The composition is ahead of the production." The gap at 0:56 and the new key 8 of 10, the ending 8, the strongest stretch 1:06 to 1:30. Weakest: 0:08 to 0:18, which says
 again what it has said; the steel's slide, "cartoonishly smooth", 3.5 alone; "corporate" 6, for a low piano note on every downbeat. *Conjectures* changes what the players do to each other as it grows; this mostly gets fuller.
 
