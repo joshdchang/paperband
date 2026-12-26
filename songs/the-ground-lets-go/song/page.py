@@ -8,15 +8,16 @@ NAMES = dict(run="One note", feet="Growing", hop="Off the ground", back="Home", 
 TEXT = {}
 MOMENTS = [
     ("run", 0, 0, "One note, twice a beat. It will be here until the end."),
-    ("feet", 0, 0, "The gaps round it are filling in. The floor stays on G."),
-    ("feet", 4, 0, "The first shape of the tune, on cellos."),
+    ("run", 3, 2.5, "Two quick notes, and a leap that lands early. It will try again, higher."),
+    ("feet", 3, 2.5, "The third try."),
+    ("feet", 5, 2.5, "The fourth."),
     ("hop", 0, 0, "The tune, and for the first time the bass leaves G."),
     ("back", 0, 0, "Home again. The piano by itself, and the figure that doesn't stop."),
     ("again", 0, 0, "Up, a chord a bar, until it lands on the note itself."),
     ("breath", 0, 0, "Everything stops but the note."),
     ("air", 0, 0, "The same note. The ground is on B flat, and going down."),
-    ("air", 8, 0, "The whole of it, an octave up, and now the bass climbs too."),
-    ("down", 0, 0, "Back on G, and the note hasn't moved."),
+    ("air", 8, 0, "All of it. The bass turns and climbs, and the cellos climb past it."),
+    ("down", 1, 2.5, "Two quick notes, the leap that lands early, and this time it comes to rest: on the note."),
 ]
 LOOK = dict(ground="#1b2430", line="#33414f", dim="#a3b0ba", text="#e8ebea", bright="#fff6e6", light="#ffd9a0", title="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif", body="'Avenir Next','Avenir','Segoe UI','Liberation Sans',sans-serif")
 

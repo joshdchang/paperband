@@ -89,9 +89,9 @@ def joined(notes):
     return before, after
 
 
-def bowed(what, notes, seconds, seed=0, breath=None, people=3, lap=.09, wide=.7, grow=.05, apart=.009):
+def bowed(what, notes, seconds, seed=0, breath=None, people=3, lap=.09, wide=.7, grow=.05, apart=.009, edge=1.0):
     """A section. people: how many different recordings are laid over each other for one note. lap: seconds one note takes to become the next. grow: seconds a new note is faded in over.
-    apart: seconds they differ by in when they change to it; with .009 they change as one, .03 is a section of people."""
+    apart: seconds they differ by in when they change to it; with .009 they change as one, .03 is a section of people. edge: how long a "brush" takes to speak and to be let go; 2 is a bow that is already moving when it meets the string."""
     rng, out, much = np.random.default_rng(seed), silence(round(seconds * SR)), curve(breath, seconds)
     notes = sorted(notes)
     before, after = joined(notes)
@@ -123,7 +123,7 @@ def bowed(what, notes, seconds, seed=0, breath=None, people=3, lap=.09, wide=.7,
                 here = [r for r in takes(kind) if r["midi"] == keys[turn % min(2, len(keys))]]
                 row = (min if h < .75 else max)(here, key=lambda r: r["layer"])
                 y, lead = read(HOME, later(row, rng.uniform(.4, max(.5, min(5, row["long"] - 1.5)))), 2 ** ((note.key - row["midi"] - row["cents"] / 100 + rng.normal(0, .03)) / 12), note.long + .3, .004)
-                on, off = rng.uniform(.014, .03), rng.uniform(.06, .1)
+                on, off = edge * rng.uniform(.014, .03), edge * rng.uniform(.06, .1)
                 y = width(y[: round((lead + note.long + off) * SR)].copy(), wide)
                 y *= np.exp(-np.maximum(0, np.arange(len(y)) / SR - lead - on) / max(.1, 1.3 * note.long)).astype("f")[:, None]  # the bow leaves some of its weight behind at once
                 add(out, fade(y, on + lead, off), note.at - lead - on / 2 + rng.normal(0, .006), db(loud(h) - row["level"] - 10 * np.log10(people) + rng.normal(0, .9)))
