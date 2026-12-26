@@ -3,22 +3,25 @@ from . import SLUG, TITLE  # noqa: F401
 from .band import notes, tune, where
 from .score import SCORE as s
 
-IDEA = "One note that never moves. It starts alone, everything grows out of it, and it is there to the end. The moment the piece is about is when the note stays exactly where it is and the ground under it goes somewhere else."
+IDEA = "One note that never moves. It starts alone, everything grows out of it, and it is there to the end. A steel guitar slides off it in the first seconds and lands on it in the last. The moment the piece is about is when the note stays exactly where it is and the ground under it goes somewhere else."
 NAMES = dict(run="One note", feet="Growing", hop="Off the ground", back="Home", again="Climbing", breath="Only the note", air="Air", down="The note is still there")
 TEXT = {}
 MOMENTS = [
-    ("run", 0, 0, "One note, twice a beat. It will be here until the end."),
-    ("run", 3, 2.5, "Two quick notes, and a leap that lands early."),
+    ("run", 0, 0, "One note, in pairs. It will be here until the end."),
+    ("run", 1, .5, "A steel guitar lets go of it, and slides up an octave."),
+    ("run", 3, 2.5, "Two quick notes, and a slide into a leap that lands early."),
     ("feet", 1, 2.5, "Again, higher."),
     ("feet", 3, 2.5, "The third try."),
     ("feet", 5, 2.5, "The fourth."),
     ("hop", 0, 0, "The tune, and for the first time the bass leaves G."),
-    ("back", 0, 0, "Home again. The piano by itself, and the figure that doesn't stop."),
-    ("again", 0, 0, "Up, a chord a bar, until it lands on the note itself."),
-    ("breath", 0, 0, "Everything stops but the note, and the leap lands on it."),
+    ("back", 0, 0, "Home again. The piano by itself."),
+    ("again", 0, 0, "Up, a chord a bar."),
+    ("breath", 0, 0, "Everything stops but the note, and the steel slides onto it."),
     ("air", 0, 0, "The same note. The ground is on B flat, and going down."),
-    ("air", 8, 0, "All of it. The bass turns and climbs, and the cellos climb past it."),
-    ("down", 1, 2.5, "Two quick notes, the leap that lands early, and this time it comes to rest: on the note."),
+    ("air", 8, 0, "The bass turns and climbs. A beat on two and four."),
+    ("air", 12, 0, "The rhythm of the first second, played by everybody."),
+    ("down", 0, 0, "The steel holds the note through the cut."),
+    ("down", 3, .6, "And comes down again."),
 ]
 LOOK = dict(ground="#1b2430", line="#33414f", dim="#a3b0ba", text="#e8ebea", bright="#fff6e6", light="#ffd9a0", title="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif", body="'Avenir Next','Avenir','Segoe UI','Liberation Sans',sans-serif")
 
