@@ -60,7 +60,7 @@ def grown(low=55, seed=3, slack=.003):
         out.append((s.at(e.bar, e.beat), key(e, low), .42, (e.hard or .4)))
     for e in page.events("fig"):
         tones = {m % 12 for m in s.chord(e.bar)[1]} - {2}
-        up = [m for m in range(low, low + 40) if m % 12 in tones]
+        up = [m for m in range(low, low + 40) if m % 12 in tones and abs(m - 62) != 1]
         m = up[int(e.what) - 1]
         out.append((s.at(e.bar, e.beat), m, .36, .4 * (1 + .012 * (m - 62))))
     return sorted((max(0, t + rng.normal(0, slack)), m, d, v * rng.uniform(.9, 1.1)) for t, m, d, v in out)
@@ -128,7 +128,7 @@ def voices():
         order = [q % 12 for q in s.chord(b)[1]]
         have = [q for q in order if not any((q - k) % 12 in (1, 11) for k in sung.get(b, ()))]
         have = have if len(have) > 1 else order
-        want, free = set(have[:2]), [q for q in range(52, 73) if q % 12 in have]
+        want, free = set(have[:2]), [q for q in range(51, 73) if q % 12 in have and abs(q - 62) != 1]
         ways = [c for c in combinations(free, 3) if min(c[1] - c[0], c[2] - c[1]) > 2 and want <= {q % 12 for q in c}]
         last = min(ways, key=lambda c: sum(abs(x - y) for x, y in zip(c, last)) + .1 * abs(sum(c) - 184))
         out.append((t, list(last), d))
@@ -180,7 +180,7 @@ def grand():
         if k in ("hop", "again", "air", "breath"):
             got.append((t + .005, m - 12, d, v * .82))
     got += [(t, m, d, v * .62) for t, m, d, v in notes("lh", 43, 1.0, .004, 6)] + [(t, m - 12, d, v * .55) for t, m, d, v in notes("lh", 43, 1.0, .004, 6) if m - 12 >= 24]
-    pedal = [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.total - 2)] + [(s.at(s.total - 2) + .05, T + 9)]
+    pedal = [(s.at(s.S("hop") - 1, 2.95), s.at(s.S("hop")) - .04)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("hop"), s.total - 2)] + [(s.at(s.total - 2) + .05, T + 9)]
     y = instruments.play("grand", leaning(got, .4), T, 11, pedal=pedal, bright=-1)
     return lowpass(y, 11000, 1)
 

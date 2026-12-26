@@ -9,18 +9,18 @@ from . import SLUG, TITLE
 from .score import SCORE as s, STOPS
 
 BUS = dict(drums=KIT | dict(kick=6, clap=-10, shakes=0, hats=-9, toms=6, over=-3), hits=dict(drum=2, cymbal=-4), low=dict(bass=-1, sub=0), growl=dict(growl=0), thread=dict(felt=0, strokes=-1, machine=-3), bed=dict(held=0, glow=0), high=dict(high=0),
-           line=dict(strings=0, bell_guitar=-6), answer=dict(answer=0), again=dict(said_again=0), voice=dict(grand=0))
+           line=dict(strings=0, bell_guitar=-9), answer=dict(answer=0), again=dict(said_again=0), voice=dict(grand=0))
 PLAN = dict(
-    thread=dict(run=(-19, -12), feet=(-11, -2), hop=(-4, -3.5), back=(-8, -7), again=(-7, 0), breath=(-12, -9), air=(-2, 0), down=(-6, -17)),
-    bed=dict(run=(-27, -18), feet=(-17, -5), hop=-6, back=(-12, -10), again=(-10, -2), air=(-3, -1), down=(-5, -14)),
-    high=dict(run=(-34, -22), feet=(-22, -13), hop=-15, back=(-20, -17), again=(-16, -8), breath=(-14, -4), air=-13, down=(-12, -20)),
-    low=dict(run=(-30, -17), feet=(-15, -2), hop=2, back=(-10, -8), again=(-8, 2), air=(5, 6.5), down=(-1, -10)),
+    thread=dict(run=(-10.5, -8.5), feet=(-8, -4.5), hop=(-3, -2.5), back=(-8, -7), again=(-7, 0), breath=(-12, -9), air=(-2, 0), down=(-6, -17)),
+    bed=dict(run=(-19, -14), feet=(-13, -8), hop=-5, back=(-12, -10), again=(-10, -2), air=(-3, -1), down=(-5, -14)),
+    high=dict(run=(-28, -20), feet=(-22, -13), hop=-15, back=(-20, -17), again=(-16, -8), breath=(-14, -4), air=-13, down=(-12, -20)),
+    low=dict(run=(-20, -13), feet=(-12, -4), hop=3, back=(-10, -8), again=(-8, 2), air=(5, 6.5), down=(-1, -10)),
     growl=dict(hop=-8, again=(-14, -5), air=(-6, -3)),
-    answer=dict(feet=(-14, -4), hop=-6, again=(-8, -4), air=(-5, -3)),
+    answer=dict(feet=(-14, -6), hop=-6, again=(-8, -4), air=(-5, -3)),
     line=dict(hop=(-3, -1), again=(-6, 0), air=(0, 2)),
     again=dict(feet=-14, hop=-14, back=-13, again=-13, breath=-12, air=-12, down=-13),
-    drums=dict(feet=(-22, -3), hop=0, back=-13, again=(-10, 1), air=(2.5, 4), down=-5))
-SING = dict(feet=-7, hop=-2, back=-7, again=(-3), breath=-6, air=2, down=-8)
+    drums=dict(feet=(-22, -5), hop=0, back=-13, again=(-10, 1), air=(2.5, 4), down=-5))
+SING = dict(feet=-7, hop=-1, back=-7, again=(-3), breath=-6, air=2, down=-8)
 
 # (left to right, how far back), in metres. The figure is one thing in the middle, as wide as it is; the strings are a half circle round the piano
 CHAIRS = dict(grand=(-.3, 3), said_again=(.8, 6), felt=(.2, 2.8), strokes=(0, 4.2), held=(0, 6), high=(-1, 9), strings=(-.6, 4.6), answer=(1.6, 4.6), drum=(0, 8), cymbal=(1, 9))
@@ -37,7 +37,7 @@ def treat(x, d):
             x[k] = breathe(x[k], beats, deep, .3)
     moves.back(x, d, "glow", (s.S("feet"), 0), beats=4, gain=-16, take=2)
     moves.back(x, d, "glow", (s.S("feet", 4), 0), beats=4, gain=-13, take=2)
-    moves.back(x, d, "glow", (s.S("hop"), 0), beats=6, gain=-4, take=2, lo=110)
+    moves.back(x, d, "glow", (s.S("hop"), 0), beats=6, gain=-8, take=2, lo=110)
     moves.back(x, d, "strings", (s.S("hop"), 0), beats=4, gain=-9, take=2)
     moves.back(x, d, "glow", (s.S("back"), 0), beats=2, gain=-14, take=2)
     moves.back(x, d, "glow", (s.S("air"), 0), beats=4, gain=-4, take=2, lo=110)
