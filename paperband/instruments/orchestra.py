@@ -7,7 +7,7 @@ it is entered after its own beginning, laid over the end of the one before, the 
 breath: [(seconds, factor)], how hard everybody plays, drawn by hand over every note. mixer/stage.py puts them in one hall.
 
 How a note is played goes in its fifth place: "short" (a bow bounced off the string, a tongued note), "brush" (a small stroke that stays on the string: the inside of a held note, with none of the scrape a bounced bow begins with),
-"pluck", "tremble", and "new" for a note that starts again though it touches the last."""
+"pluck", "tremble" (violins only), and "new" for a note that starts again though it touches the last."""
 from functools import lru_cache, partial
 
 import numpy as np
@@ -195,7 +195,7 @@ def blown(what, notes, seconds, seed=0, breath=None, lap=.022, wide=.5, tongue=1
 
 
 for _name, _low, _high in (("violins", 55, 96), ("violas", 48, 88), ("cellos", 36, 79), ("basses", 24, 60)):
-    instrument(_name, _low, _high, ways=("short", "pluck", "brush", "tremble", "new"))(partial(bowed, _name))
+    instrument(_name, _low, _high, ways=("short", "pluck", "brush", *(["tremble"] if _name == "violins" else []), "new"))(partial(bowed, _name))  # only the violins were recorded trembling
 instrument("one_violin", 55, 98, ways=("new",))(partial(bowed, "violin", people=2, wide=.4))
 for _name, _what, _low, _high in (("wood_flute", "flute", 60, 98), ("wood_clarinet", "clarinet", 50, 90), ("wood_bassoon", "bassoon", 34, 75)):
     instrument(_name, _low, _high, ways=("short", "new"))(partial(blown, _what))
