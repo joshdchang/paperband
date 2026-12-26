@@ -1,4 +1,4 @@
-// A long beach early in the day, and a glider that keeps running along it. Every run up in the music is a run here, and every hanging note a hop. When the ground lets go the sand, the surf and the whole coast fall away under it.
+// A long beach early in the day, and a glider that keeps running along it. Every leap in the music is a hop here, as high as it is there. When the ground lets go the sand, the surf and the whole coast fall away under it.
 // g: canvas context, W H: its size in pixels, t: seconds into the song, beat: seconds per beat (0 while nothing plays), cue: CUE from song/page.py, calm: the reader has asked for less motion.
 function scene(g, W, H, t, beat, cue, calm) {
   const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a.map((c, i) => c + (b[i] - c) * clamp(k)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
@@ -6,7 +6,7 @@ function scene(g, W, H, t, beat, cue, calm) {
 
   // how high: hops, one long hop, and then up for good
   let up = 0;
-  for (const [u, d] of cue.tries) { const k = (t - u + .32) / (d + .5); if (k > 0 && k < 1) up = Math.max(up, Math.sin(Math.PI * k) * (.035 + .075 * clamp(u / cue.breath))); }
+  for (const [u, d, h] of cue.tries) { const k = (t - u + .1) / (d + .3); if (k > 0 && k < 1) up = Math.max(up, Math.sin(Math.PI * Math.pow(k, .7)) * h); }  // off at the short note, and down slowly
   if (t > cue.hop[0] && t < cue.hop[1]) up = Math.max(up, .2 * Math.sin(Math.PI * (t - cue.hop[0]) / (cue.hop[1] - cue.hop[0])));
   let sky = 0;
   if (t > cue.breath) sky = t < cue.air ? .06 * ease((t - cue.breath) / (cue.air - cue.breath)) : .06 + .62 * (1 - Math.pow(1 - clamp((t - cue.air) / (cue.slow[0] - cue.air)), 1.7)) + .32 * ease((t - cue.slow[0]) / (cue.slow[3] - cue.slow[0]));

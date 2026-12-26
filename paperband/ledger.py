@@ -34,8 +34,9 @@ def save(name):
     p.write_text(json.dumps(_rows))
 
 
-def read():
-    return [tuple(r) for p in sorted((BUILD / "notes").glob("*.json")) for r in json.loads(p.read_text())]
+def read(names=None):
+    """names: only what these players wrote down. Whoever has left the band leaves their notes behind."""
+    return [tuple(r) for p in sorted((BUILD / "notes").glob("*.json")) if names is None or p.stem in names for r in json.loads(p.read_text())]
 
 
 def taken():

@@ -3,11 +3,11 @@
 Eleven semitones apart (a major seventh) is left out: that is a chord colour. paperband score only compares held sung notes with the written chord;
 this one compares every note that was actually played. Some rubs are the good part. This finds the ones nobody meant."""
 from song.score import SCORE as s, TUNE
-from .. import ledger
+from .. import ledger, parts
 
 NAMES = "C C# D Eb E F F# G Ab A Bb B".split()
 nm = lambda p: NAMES[p % 12] + str(p // 12 - 1)
-rows = [("VOICE", t, p, d) for _, r in TUNE for t, p, d, *_ in r] + ledger.read()
+rows = [("VOICE", t, p, d) for _, r in TUNE for t, p, d, *_ in r] + ledger.read(parts.players())
 rows.sort(key=lambda r: r[1])
 seen = {}
 for i, (a, t, p, d) in enumerate(rows):
