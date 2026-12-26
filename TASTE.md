@@ -299,6 +299,9 @@ epic or inspiring". *Light Under the Door* was written for that and got "not nea
 - The opening is one thing that grows all the time. In *Conjectures* the bass and the brightness each climb about 20 dB in ten seconds, a step every two, while the middle hardly moves. Ours had stood still for sixteen seconds and then jumped.
 - It has to be clean. Fuzz, tape and a buzzing reed read as "scratchy" here, though a little grain was welcome in the folk songs.
 - No words, not even for an instrument to phrase by, unless he asks for them.
+- *The Ground Lets Go* ended as a big piano with cellos and violins behind it: "this sucks. can you make it sound less orchestral and more cohesive", then "start from scratch". Cohesive means one small family of sounds from one place, all busy with the same
+  thing. What his two references share, heard again beside everything he has turned down: the small quick figure is the hook, not something under a hook; short notes below and one long smooth one above; the bass has a tune of its own, with holes in it; the beat is
+  made by the notes that interlock; something small changes every few seconds; and it gets bigger while nobody plays with more feeling. *Conjectures* does use strings, but as an engine and never as a sigh.
 
 How to build one is in [GUIDE.md](GUIDE.md).
 
@@ -337,6 +340,7 @@ How to build one is in [GUIDE.md](GUIDE.md).
 | Seven of the eight songs written in one night | "These are terrible. You took creative and did creepy and weird and raspy and minimal. They should still sound full and beautiful." |
 | *Still August* | "this sucks it literally just feels scattered" |
 | *Light Under the Door* (an instrumental) | "not nearly as incredible or epic or inspiring as the references and it's a bit scratchy" |
+| *The Ground Lets Go* (an instrumental), draft 13 | "this sucks. can you make it sound less orchestral and more cohesive" |
 | *Gold in the Throat* | "just sort of feels chaotic" |
 | The upbeat six | "they all kinda sucked" |
 
@@ -346,4 +350,5 @@ How to build one is in [GUIDE.md](GUIDE.md).
 - Whether he can love something fast that we make.
 - Which released songs he *dislikes*. He has never named one, so anything that learns from this knows only half.
 - How he rates whole songs. Nearly every number is for a clip of 18 to 40 seconds.
-- Whether any check, listener or model can predict him. Every one that was tried has been wrong about something that mattered.
+- Whether any check, listener or model can predict him. Every one that was tried has been wrong about something that mattered. On 26 Dec 2026 a listener's marks for "epic" and
+  "inspiring" ran the opposite way from him, over thirteen drafts ("your judge is miscallibrated"); its plain words for the same drafts ("orchestral", "stock") were right all along.

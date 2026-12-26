@@ -16,6 +16,14 @@ picked that voice out of eleven and preferred each new mix. The loop removes
 faults; it can't tell you the song is worth making. Write what he says in
 verdicts.md, and here if it changes how far to trust the listener.
 
+**Never steer by how much it likes something.** On 26 Dec 2026 thirteen drafts of *The Ground Lets Go* were steered by its marks for "epic" and "inspiring". It put the last one above both of Josh's references; he said "your judge is
+miscallibrated this sucks". The same reports had called it "orchestral" and "stock" every time. So:
+
+- Its words for what is wrong are the verdict. A word he uses against music ("orchestral", "melodramatic", "cute", "corporate") outweighs any mark.
+- Ask what gives a piece away within five seconds, whether it could stand on the same record as his references, and what he would say. Don't ask whether it is moving.
+- Before believing it about something new, try the brief on pieces he has already judged, unnamed, from two places in each. Told about this person and warned that earlier marks were wrong, two listeners put draft 13 ("melodramatic",
+  "Disney" for draft 2) and draft 3 ("cute", "jazzy") at the bottom, as he had. Both still liked *Light Under the Door* better than he did and *Stay Till the Static* less, so it is better, not right.
+
 ## Contents
 
 1. A full listen · 2. One word, one passage; an audition · 3. How to read what it says · 4. The loop ·

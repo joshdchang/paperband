@@ -1,5 +1,7 @@
 # The Ground Lets Go
 
+**Dropped on 26 Dec 2026.** Draft 13 got "your judge is miscallibrated this sucks. can you make it sound less orchestral and more cohesive", then "start from scratch". What is here is draft 13. *The Room Rings Back* takes its place and keeps nothing of it. Everything under this line describes how it stood up to draft 10.
+
 **The idea:** one note that never moves. A D over middle C starts alone and is there to the end; everything grows out of it. On the ground it is the fifth of G. In the middle everything else stops, and when it starts again the note is exactly
 where it was and the ground is on B flat, going down: B flat, A flat, G, E flat, and the D is in every one of those chords. (The picture is still the first time anybody flew.)
 
@@ -24,6 +26,8 @@ five times, each time higher (3, 5, 6, 1, 2). At the end it lands early once mor
 
 | Version | When | His words | What I think caused it | What I changed |
 | --- | --- | --- | --- | --- |
+| draft 13 | 26 Dec 2026 | "your judge is miscallibrated this sucks. can you make it sound less orchestral and more cohesive", then "start from scratch" | A big sad piano over strings: trailer music. I had been steering by a listener's marks for "epic" and "inspiring", and it gave this draft 8 and 8.5, more than his own two references, while the same reports said "orchestral" 7 to 10 and "stock" 4 to 5.5. I read the marks and treated the words as small faults | Dropped. A listener is no longer asked whether it is moved, only what gives a piece away and whether it could stand on the same record as the references, and is first tried on pieces he has already judged |
+| draft 10 | 26 Dec 2026 | "keep iterating until the blind listener loves it" | He took the listener at my word | Drafts 11 to 13 did just that, and that was the mistake |
 | draft 2 | 26 Dec 2026 | "this feels a little slow and orchestral" | Not the tempo so much as what moves: 1 to 2 separate notes a second against 3.5 to 5 in his references, all of it lying on held strings in a big hall, with horns and kettledrums, and eight seconds before a pulse. "Quick notes decorating a slow framework" (listener) | Draft 3, almost everything: 120 to the minute, a figure that runs from the first beat, plucks, muted guitars, a bass, a kit, a small room, a new tune, a clarinet; no horns, timpani or harp, no held strings in front |
 | draft 3 | 26 Dec 2026 | "it needs to build better through the intro and feel less like scattered video game music and more like a polished video score" | Fourteen small dry parts taking turns, each a different instrument (plucks, muted guitars, a clarinet with curls, flute runs, a wooden click), under a tune that skips. The opening measured flat from 0:04 to 0:18, then jumped 3.5 dB; in *Conjectures* bass and brightness climb about 20 dB, a step every two seconds | Draft 5 is written again from the one note the piece is about: a D that starts alone and is there to the end, one figure that fills in round it, a floor, then a broad tune. Five sounds, each several instruments on the same notes. Woodwinds, plucks, muted guitars, runs and the wooden click are gone |
 | draft 5 | 26 Dec 2026 | none yet | | |
