@@ -1,8 +1,8 @@
 """Five things, each made of several instruments that play the same notes at the same time, so that each is one sound:
 
-    the note and what grows out of it   felt piano with the pedal down, bows that stay on the string, a machine with its filter half shut
+    the note and what grows out of it   two pianos with the pedal down, one with felt over its strings; a machine with its filter half shut; bows, when everybody plays
     what is under it                    violas and cellos holding, and a warm chord from a synthesiser
-    the tune                            the piano, and from the first arrival on strings and a clean guitar that rings
+    the tune                            the piano, and from the first arrival on strings that hold what it lands on, and a clean guitar that rings
     the ground                          a sine, a bass guitar, the piano's left hand
     the beat                            one drummer, a big drum, a cymbal rolled with soft sticks
 
@@ -73,7 +73,10 @@ def grown(low=55, seed=3, slack=.003, only=("pin", "fig"), late=0.0):
             top, after = m > was and m >= then, i > 1 and was > line[i - 2][1] and was >= m
             out.append((t, m, .36, (.52 if top else .27 if after else .37) * (1 + .01 * (m - 62))))
     drift = np.interp(np.arange(0, T + 4, 1.3), np.arange(0, T + 4, 2.6), rng.normal(0, 1, len(np.arange(0, T + 4, 2.6))))  # nobody leans the same for long
-    return sorted((max(0, t + late + rng.normal(0, slack)), m, d * rng.uniform(.8, 1.2), v * (1 + .1 * float(np.interp(t, np.arange(0, T + 4, 1.3), drift))) * rng.uniform(.84, 1.14)) for t, m, d, v in out)
+    def going(t):  # two bars are one breath: it leans towards the leap that lands early, and lets go after it
+        b, q = s.where(t + .02)
+        return .84 + .34 * (((where(t)[1] % 2) * 4 + q) / 8) ** 1.4
+    return sorted((max(0, t + late + rng.normal(0, slack)), m, d * rng.uniform(.8, 1.2), v * going(t) * (1 + .1 * float(np.interp(t, np.arange(0, T + 4, 1.3), drift))) * rng.uniform(.84, 1.14)) for t, m, d, v in out)
 
 
 def leaning(got, share=1.0):
@@ -95,22 +98,25 @@ def pedals(every=2):
 
 def felt():
     """A piano with felt over its strings and the pedal down, so that every note is still there when the next one comes."""
-    got = leaning(grown(55, 3), .8)
-    got += [(t, m + 12, d, v * .6) for t, m, d, v in got if summit(t)]
+    got = leaning(grown(55, 3, .005), .8)
+    got += [(t, m + 12, d, v * .5) for t, m, d, v in got if summit(t)]
     return lowpass(fx(instruments.play("piano_felt", got, T, 3, pedal=pedals()), bell(300, -2, .7)), 7000, 1)
 
 
+def hands():
+    """Somebody else at the open piano, softly, with some of the same notes: more of them where the tune is resting. It is why no two of the notes begin alike."""
+    rng, said = np.random.default_rng(16), [(t - .05, t + d) for t, m, d, v in notes("tune", 67, slack=0) + notes("under", 67, slack=0)]
+    got = [(t + rng.normal(.004, .006), m, d, v * (.62 if any(a < t < z for a, z in said) else .9)) for t, m, d, v in leaning(grown(55, 4, .006), .8) if rng.random() < (.5 if m == 62 else .85)]
+    return lowpass(instruments.play("grand", got, T, 18, pedal=pedals(), bright=-6), 6000, 1)
+
+
 def strokes():
-    """Bows that are already moving when they meet the string. The violas have the figure, the cellos the note, an octave down and a hair early; at the summit some violins cross them in threes."""
-    got = [(t, m, .2 * d / .36, v, "brush") for t, m, d, v in grown(55, 5, .007, ("fig",)) if where(t)[0] != "down"]
+    """Bows that are already moving when they meet the string. The violas have the figure, the cellos the note, an octave down and a hair early. Only where everybody plays."""
+    got = [(t, m, .2 * d / .36, v, "brush") for t, m, d, v in grown(55, 5, .007, ("fig",)) if where(t)[0] in ("again", "air") or where(t)[0] == "hop" and where(t)[1] >= 4]
     y = instruments.play("violas", got, T, 13, breath=CURVE, people=4, edge=2.0)
-    low = [(t, m - 12, .22, v * .8, "brush") for t, m, d, v in grown(55, 6, .008, ("pin",), -.012) if where(t)[0] in ("hop", "again", "air") or where(t) >= ("feet", 4) and where(t)[0] == "feet"]
+    low = [(t, m - 12, .22, v * .8, "brush") for t, m, d, v in grown(55, 6, .008, ("pin",), -.012) if where(t)[0] in ("again", "air") or where(t)[0] == "hop" and where(t)[1] >= 4]
     y = y + .8 * instruments.play("cellos", low, T, 14, breath=CURVE, people=3, edge=1.8)
-    rng, top = np.random.default_rng(7), []
-    for e in page.events("vns"):
-        up = [m for m in range(67, 100) if m % 12 in {q % 12 for q in s.chord(e.bar)[1]}]
-        top.append((s.at(e.bar, e.beat) + rng.normal(0, .007), up[int(e.what) - 1], .26, .46 * rng.uniform(.8, 1.15), "brush"))
-    return y + 1.1 * instruments.play("violins", top, T, 15, breath=CURVE, people=5, edge=1.6)
+    return y
 
 
 def machine():
@@ -126,7 +132,7 @@ def machine():
 def said():
     """{bar: the pitch classes of the long notes of the tune and of the line under it, also those that hang over from the bar before}."""
     out = {}
-    for name in ("tune", "low"):
+    for name in ("tune", "under"):
         for t, m, d, v in notes(name, 67, slack=0):
             for b in range(s.where(t + .04)[0], s.where(min(t + d, T - 1) - .04)[0] + 1):
                 if min(t + d, s.at(b + 1)) - max(t, s.at(b)) > .9 * s.U:
@@ -184,57 +190,87 @@ def dict_sine():
 
 # the tune
 
-LOUD = dict(feet=.5, hop=.68, back=.44, again=.66, breath=.5, air=.82, down=.44)
+LOUD = dict(run=(.27, .32), feet=(.31, .64), hop=(.7, .76), back=(.52, .54), again=(.52, .74), breath=(.62, .62), air=(.78, .95), down=(.64, .52))
 
 
 def tune(one, hard, seed, when=None, slack=.005):
     return [(t, m, d, v * hard) for t, m, d, v in notes("tune", one, 1.0, slack, seed) if when is None or when(*where(t))]
 
 
+def loud_at(t):
+    """How hard the piano is played, by where a note is heard: what lands early belongs to what comes after it."""
+    k, b = where(t + .3)
+    a, z = LOUD[k]
+    return a + (z - a) * b / max(1, s.form[k][1] - 1)
+
+
+def early(t):
+    return s.where(t + .02)[1] > 3.3
+
+
 def grand():
-    """The piano. It tries the gesture out while everything grows, then says the tune, in octaves once there is a band. The leap that lands early is what is meant; no two arrivals are leaned on alike."""
+    """The piano. It tries the gesture out while everything grows, then says the tune, in octaves once there is a band. What lands early is what is meant; the two quick notes run at it and the two slow ones come away from it.
+    The left hand has the ground's gesture from the first bar, a little before or after the right one, never with it."""
     got, rng = [], np.random.default_rng(9)
-    for t, m, d, v in tune(67, 1.0, 8, slack=.007):
+    for t, m, d, v in sorted(tune(67, 1.0, 8, slack=.008) + notes("under", 67, 1.0, .008, 10)):
+        k, b = where(t + .3)
+        if any(abs(t - q[0]) < .1 for q in got) or m not in [n[1] for n in tune(67, 1, 1, slack=0)] and k not in ("run", "feet"):
+            continue
+        quick = d < s.U * .8
+        v = loud_at(t) * (.62 if quick else 1.05 if early(t) else .74) * rng.uniform(.93, 1.05)
+        if quick:
+            t += rng.uniform(-.004, .014)
+        top = m - 12 if k == "air" and b >= 8 or m > 86 else m  # the highest octave rings like a toy when it is meant: it is only touched
+        got.append((t, top, d, v))
+        if top != m and m <= 91:
+            got.append((t + .012, m, d, v * .4))
+        if k in ("hop", "again", "air"):
+            got.append((t - rng.uniform(.004, .016), top - 12, d, v * .7))
+    for t, m, d, v in notes("lh", 43, 1.0, .006, 6):
         k, b = where(t)
-        beat = (s.where(t + .02)[1]) % 4
-        early = beat > 3.3 and d > s.U
-        v = v * LOUD[k] * (.68 if d < s.U * .8 else .84 if d < s.U * 1.5 else 1.06 if early else .92) * (1.06 if summit(t) else 1) * (1 - .06 * (b % 4 == 2)) * rng.uniform(.93, 1.05)
-        got.append((t, m, d, v))
-        if k in ("hop", "again", "air") and m < 88:
-            got.append((t + rng.uniform(.002, .012), m - 12, d, v * .78))
-    got += [(t, m, d, .36 + .02 * b * (k == "feet")) for t, m, d, v in notes("low", 67, 1.0, .006, 10) for k, b in [where(t)] if k in ("run", "feet")]
-    got += [(t, m, min(d, 1.6), v * .5) for t, m, d, v in notes("lh", 43, 1.0, .004, 6)] + [(t, m - 12, min(d, 1.6), v * .5) for t, m, d, v in notes("lh", 43, 1.0, .004, 6) if m - 12 >= 24]
-    on = sorted({round(n[0], 2) for n in got})
-    pedal = [(on[0] - .05, s.at(s.S("feet")) - .04)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("feet"), s.S("breath") - 1)]
-    pedal += [(s.at(s.S("breath") - 1) + .05, s.at(s.S("breath"), 2.9))] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("air"), s.total - 3)] + [(s.at(s.total - 3) + .05, s.at(s.total - 1) - .04), (s.at(s.total - 1) + .05, T + 9)]  # what was struck just before everything stopped goes on ringing
-    y = instruments.play("grand", leaning(got, .4), T, 11, pedal=pedal, bright=-2.5)
+        v = loud_at(t) * (.7 if s.where(t + .03)[1] < .2 else .46) * rng.uniform(.9, 1.08)
+        t += rng.uniform(-.012, .012)
+        got += [(t, m, d * .95, v * .8)] + [(max(0, t - rng.uniform(.004, .014)), m - 12, d * .95, v)] * (m - 12 >= 24)
+    pedal = [(max(.02, s.at(b) + .05), s.at(b + 1) - .04) for b in range(s.S("feet", 7))] + [(s.at(s.S("feet", 7), 2.4), s.at(s.S("hop"), 0) + .02)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("hop"), s.S("breath"))]
+    pedal += [(s.at(s.S("breath")) + .05, s.at(s.S("air")) + .02)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("air"), s.total - 3)] + [(s.at(s.total - 3) + .05, s.at(s.total - 1) - .04), (s.at(s.total - 1) + .05, T + 9)]
+    y = instruments.play("grand", got, T, 11, pedal=pedal, bright=-2.5)
     return lowpass(y, 9000, 1)
 
 
 def said_again():
     """What comes back of the piano, a dotted eighth later and darker: the room the tune is in."""
-    y = instruments.play("grand", leaning([n for n in tune(67, .6, 8)], .4), T, 12, pedal=[], bright=-3)
+    y = instruments.play("grand", [(t, m - 12 * summit(t + .3), d, loud_at(t) * .8) for t, m, d, v in tune(67, 1, 8)], T, 12, pedal=[], bright=-3)
     return highpass(echo(y, s.long(0, 0, .75), again=.55, level=0, dark=2200), 300)
 
 
+def held_on(got, longest=1.6):
+    """Bows don't say the quick notes, the piano does: they hold what it lands on, go on to the next long note from there, and take a breath when it rests."""
+    got = [n for n in sorted(got) if n[2] > .9 * s.U]
+    out = []
+    for a, b in zip(got, got[1:] + [None]):
+        gap = b[0] - a[0] - a[2] if b else 0
+        out.append((a[0] + .02, a[1], (b[0] - a[0] if b and gap < .1 else a[2] + min(max(0, gap - .3), longest)), a[3] * (1 if early(a[0]) else .82)))
+    return out
+
+
 def bow(name, one, when, hard, seed, **more):
-    """Bowed, joined, leaned into: the long notes grow a little and the short ones pass."""
     low = dict(violins=55, violas=48, cellos=36)[name]
-    got = [(t, m, d, v * (.82 if d < s.U * .8 else 1)) for t, m, d, v in tune(one, hard, seed, when, .01) if m >= low]
-    return instruments.play(name, got, T, seed, breath=CURVE, lap=.16, grow=.1, apart=.03, **more)
+    got = [n for n in held_on(tune(one, hard, seed, lambda k, b: True, .01)) if n[1] >= low and when(*where(n[0] + .3))]
+    return instruments.play(name, got, T, seed, breath=CURVE, **dict(lap=.22, grow=.16, apart=.045) | more)
 
 
 def strings():
-    """Violas where a voice would be, from the first arrival; violins with them from the second half of each big part on, and cellos under them at the summit."""
-    a = bow("violas", 55, lambda k, b: k in ("hop", "again", "air"), .6, 35, people=4)
-    b = bow("violins", 55, lambda k, b: k == "hop" and b >= 4 or k == "again" or k == "air" and b >= 4, .52, 23, people=6, wide=.9)
-    c = bow("cellos", 43, lambda k, b: k == "air" and b >= 8 or k == "again" and b >= 2, .55, 39, people=4)
-    return a + b + .9 * c
+    """Violas where a voice would be, from the first arrival; cellos under them when it climbs, and a few violins with them on the way to the summit and at it."""
+    a = bow("violas", 55, lambda k, b: k in ("hop", "again", "air"), .56, 35, people=4)
+    b = bow("violins", 55, lambda k, b: k == "again" and b >= 2 or k == "air" and b >= 4, .46, 23, people=6, wide=.9)
+    c = bow("cellos", 43, lambda k, b: k == "air" and b >= 4 or k == "again" and b >= 2, .55, 39, people=4)
+    return a + .8 * b + .9 * c
 
 
 def answer():
     """The line under the tune, cellos where they sing. In the beginning it is they who try the gesture out, low, and from the third time a few violins with them an octave up; at the summit they climb past everybody."""
-    got = [n for n in notes("low", 55, .6, .012, 41) if n[1] <= 79]
+    got = [n for n in notes("under", 55, .6, .012, 41) if n[1] <= 79]
+    got = held_on([n for n in got if where(n[0])[0] in ("run", "feet")], 1.0) + [n for n in got if where(n[0])[0] not in ("run", "feet")]
     y = instruments.play("cellos", got, T, 42, breath=CURVE, people=4, lap=.2, grow=.14, apart=.03)
     y = y + .55 * instruments.play("violas", [(t + .02, m, d, v * .8) for t, m, d, v in got if summit(t)], T, 44, breath=CURVE, people=3, lap=.22, grow=.16, apart=.05)
     return y + .6 * instruments.play("violins", [(t, m + 12, d, v * .7) for t, m, d, v in got if where(t)[0] == "feet" and where(t)[1] >= 3], T, 43, breath=CURVE, people=5, lap=.25, grow=.3, apart=.05)
@@ -287,5 +323,5 @@ def cymbal():
     return instruments.play("cymbal", [(s.at(e.bar, e.beat), 0, s.long(e.bar, e.beat, e.beats), .4) for e in page.events("cy")], T, 66)
 
 
-PLAYERS = dict(grand=grand, said_again=said_again, felt=felt, strokes=strokes, machine=machine, held=held, glow=glow, high=high, strings=strings, answer=answer, bell_guitar=bell_guitar,
+PLAYERS = dict(grand=grand, said_again=said_again, felt=felt, hands=hands, strokes=strokes, machine=machine, held=held, glow=glow, high=high, strings=strings, answer=answer, bell_guitar=bell_guitar,
                bass=bass, sub=sub, growl=growl, drums=drums, drum=drum, cymbal=cymbal)

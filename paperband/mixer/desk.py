@@ -49,6 +49,7 @@ class Desk(Console):
     def __init__(self, score, bus, plan, *, sing=None, fade=None, tone=None, pan=None, yields=None, hall=None, near=None, sends=None, rooms=None, stops=(), asis=("drums", "world"),
                  lead="lead", loud=None, duck=None, throw=-13, goal=-9.6, treat=None, crew=("crew",), sides=1.0, wide=None, wide_from=220, clear=None, lifts=None, rides=None, parts=None, faint=()):
         """bus: {bus: {stem: dB against its neighbours}}. plan: {bus: {section: dB against the singer, or (start, end)}}; a section left out is GONE.
+        sing: {section: dB} the singer is brought to in each, or one number for a player whose own louds and softs are to be kept.
         faint: buses that are not gone where they are left out, but 40 dB under the singer: the air of the room they stand in.
         A bus that is not in plan keeps the levels it was recorded at (.1 rms is about as loud as the singer) plus its dB.
         asis: buses whose stems keep their own balance instead of being evened out first. crew: buses that are also voices.
@@ -72,7 +73,7 @@ class Desk(Console):
         self.hum = "hum" in sys.argv[1:]  # paperband mix hum: the player called hummed, where the lead stands
         self.part, self.memory, self.parts = part, BUILD / "held.json", parts
         self.bus, self.plan, self.lead = bus, plan, lead
-        self.sing, self.fade, self.tone, self.pan = sing or {}, fade or {}, tone or {}, pan or {}
+        self.sing, self.fade, self.tone, self.pan = {} if sing is None else sing, fade or {}, tone or {}, pan or {}
         self.yields, self.stops, self.asis = yields or {}, stops, asis
         self.rooms, self.sends = ROOMS | (rooms or {}), dict(hall=hall or {}, near=near or {}) | (sends or {})
         self.duck = duck if duck is not None else dict(bass=3.0, guitars=1.5)
@@ -171,7 +172,10 @@ class Desk(Console):
         """The singer where the singer belongs in every section. Returns when there are words, 0 to 1."""
         loud = {n: held(self.cut(self.x[voice], n)) for n in self.order}
         floor = max(loud.values()) - 40  # a section with only the breath before her first word in it is not one she sings: brought up to the others it was a scratch 50 dB too loud
-        sets = {n: self.ref + self.sing.get(n, 0) - h if h > floor else 0 for n, h in loud.items()}
+        if isinstance(self.sing, (int, float)):  # one fader for the whole song: how loud each part of it is, is in how it is played
+            sets = {n: self.ref + self.sing - loud.get(self.loud, max(loud.values())) for n in loud}
+        else:
+            sets = {n: self.ref + self.sing.get(n, 0) - h if h > floor else 0 for n, h in loud.items()}
         self.lay(self.x[voice], db(self.by_section(sets, ready=.02, out=.1)))
         return self.words(self.follow(np.sqrt(power(self.x[voice], STEP)), .14), db(self.ref), 9)
 

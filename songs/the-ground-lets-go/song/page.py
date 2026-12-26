@@ -8,13 +8,14 @@ NAMES = dict(run="One note", feet="Growing", hop="Off the ground", back="Home", 
 TEXT = {}
 MOMENTS = [
     ("run", 0, 0, "One note, twice a beat. It will be here until the end."),
-    ("run", 3, 2.5, "Two quick notes, and a leap that lands early. It will try again, higher."),
+    ("run", 3, 2.5, "Two quick notes, and a leap that lands early."),
+    ("feet", 1, 2.5, "Again, higher."),
     ("feet", 3, 2.5, "The third try."),
     ("feet", 5, 2.5, "The fourth."),
     ("hop", 0, 0, "The tune, and for the first time the bass leaves G."),
     ("back", 0, 0, "Home again. The piano by itself, and the figure that doesn't stop."),
     ("again", 0, 0, "Up, a chord a bar, until it lands on the note itself."),
-    ("breath", 0, 0, "Everything stops but the note."),
+    ("breath", 0, 0, "Everything stops but the note, and the leap lands on it."),
     ("air", 0, 0, "The same note. The ground is on B flat, and going down."),
     ("air", 8, 0, "All of it. The bass turns and climbs, and the cellos climb past it."),
     ("down", 1, 2.5, "Two quick notes, the leap that lands early, and this time it comes to rest: on the note."),
@@ -26,7 +27,7 @@ _t = lambda name, bar=0, q=0: round(s.at(s.S(name, bar), q), 2)
 
 def tries():
     """Every long note before it flies: (when, how long it hangs)."""
-    got = sorted([n for n in tune(67, 1, 1, slack=0)] + [n for n in notes("low", 55, slack=0) if where(n[0])[0] == "feet"])
+    got = sorted([n for n in tune(67, 1, 1, slack=0)] + [n for n in notes("under", 55, slack=0) if where(n[0])[0] in ("run", "feet")])
     return [[round(at, 2), round(long, 2)] for at, _, long, _ in got if at < _t("breath") and long > 1.9 * s.U]
 
 
