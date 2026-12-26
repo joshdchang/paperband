@@ -1,12 +1,13 @@
 """Five things, each made of several instruments that play the same notes at the same time, so that each is one sound:
 
-    the note and what grows out of it   two pianos with the pedal down, one with felt over its strings; a machine with its filter half shut; bows, when everybody plays
+    the note and what grows out of it   two pianos with the pedal down, one with felt over its strings; a machine with its filter half shut
     what is under it                    violas and cellos holding, and a warm chord from a synthesiser
-    the tune                            the piano and a pedal steel, which slides into every leap; strings far behind that hold what they land on
+    the tune                            the piano, with a warm machine and strings behind it that hold what it lands on; and a pedal steel, where something leaves the ground or comes back to it
     the ground                          a sine, a bass guitar, the piano's left hand
     the beat                            one drummer, a big drum, a cymbal rolled with soft sticks
 
 Nobody takes turns and nobody decorates. What they play is on the page, song.txt; how loud each is, is in mix.py. HAND is how hard the bows lean, LIGHT how far the machines' filters are open: both only ever go up on the way to an arrival."""
+from functools import lru_cache
 from itertools import combinations
 
 import numpy as np
@@ -111,15 +112,6 @@ def hands():
     return lowpass(instruments.play("grand", got, T, 18, pedal=pedals(), bright=-6), 6000, 1)
 
 
-def strokes():
-    """Bows that are already moving when they meet the string. The violas have the figure, the cellos the note, an octave down and a hair early. Only where everybody plays."""
-    got = [(t, m, .2 * d / .36, v, "brush") for t, m, d, v in grown(55, 5, .007, ("fig",)) if where(t)[0] in ("again", "air") or where(t)[0] == "hop" and where(t)[1] >= 4]
-    y = instruments.play("violas", got, T, 13, breath=CURVE, people=4, edge=2.0)
-    low = [(t, m - 12, .22, v * .8, "brush") for t, m, d, v in grown(55, 6, .008, ("pin",), -.012) if where(t)[0] in ("again", "air") or where(t)[0] == "hop" and where(t)[1] >= 4]
-    y = y + .8 * instruments.play("cellos", low, T, 14, breath=CURVE, people=3, edge=1.8)
-    return y
-
-
 def machine():
     """The same notes again from a synthesiser whose filter is the light; its repeats go from side to side."""
     got = [(t, m, .2, v) for t, m, d, v in grown(55, 9, .001)]
@@ -205,8 +197,15 @@ def loud_at(t):
     return a + (z - a) * b / max(1, s.form[k][1] - 1)
 
 
+@lru_cache(None)
+def landings():
+    """The seconds at which the tune, and what tries it out, lands: a long note with a quick one right before it."""
+    got = sorted((s.at(e.bar, e.beat), s.long(e.bar, e.beat, e.beats)) for e in page.events("tune") + [e for e in page.events("under") if s.section(e.bar)[0] in ("run", "feet")])
+    return [t for (_, was), (t, d) in zip(got, got[1:]) if was < .8 * s.U <= d]
+
+
 def early(t):
-    return s.where(t + .02)[1] > 3.3
+    return any(abs(t - q) < .06 for q in landings())
 
 
 def grand():
@@ -229,9 +228,10 @@ def grand():
             got.append((t - rng.uniform(.004, .016), top - 12, d, v * .7))
     for t, m, d, v in notes("lh", 43, 1.0, .006, 6):
         k, b = where(t)
-        v = loud_at(t) * (.7 if s.where(t + .03)[1] < .2 else .46) * rng.uniform(.9, 1.08)
+        v = loud_at(t) * (.56 if s.where(t + .03)[1] < .2 else .4) * rng.uniform(.86, 1.12)
         t += rng.uniform(-.012, .012)
         got += [(t, m, d * .95, v * .8)] + [(max(0, t - rng.uniform(.004, .014)), m - 12, d * .95, v)] * (m - 12 >= 24)
+    got += [(s.at(s.S("down", 3)) + .02 * i, m, 3, .3) for i, m in enumerate((55, 62, 71, 74))]  # the last chord, rolled
     pedal = [(max(.02, s.at(b) + .05), s.at(b + 1) - .04) for b in range(s.S("feet", 7))] + [(s.at(s.S("feet", 7), 2.4), s.at(s.S("hop"), 0) + .02)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("hop"), s.S("breath"))]
     pedal += [(s.at(s.S("breath")) + .05, s.at(s.S("air")) + .02)] + [(s.at(b) + .05, s.at(b + 1) - .04) for b in range(s.S("air"), s.total - 3)] + [(s.at(s.total - 3) + .05, s.at(s.total - 1) - .04), (s.at(s.total - 1) + .05, T + 9)]
     y = instruments.play("grand", got, T, 11, pedal=pedal, bright=-2.5)
@@ -261,19 +261,25 @@ def bow(name, one, when, hard, seed, **more):
 
 
 def strings():
-    """Far behind the steel: violas and cellos hold what it lands on, an octave down, and in the last eight seconds of the air violins hold it above."""
+    """Far behind the piano: violas and cellos hold what it lands on, an octave down."""
     a = bow("violas", 55, lambda k, b: k in ("hop", "again", "air"), .5, 35, people=4)
-    b = bow("violins", 67, lambda k, b: k == "air" and b >= 12, .5, 23, people=6, wide=.9)
-    c = bow("cellos", 43, lambda k, b: k == "air" and b >= 4 or k == "again" and b >= 2, .55, 39, people=4)
-    return a + .7 * b + .9 * c
+    return a + .9 * bow("cellos", 43, lambda k, b: k == "air" and b >= 4 or k == "again" and b >= 2, .55, 39, people=4)
+
+
+def body():
+    """What a piano lacks: the same notes from a warm machine, an octave down, swelling after the hammer and dying with the phrase. Nobody should notice it; without it the tune is a row of hits."""
+    got = [(t + .015, m - 12 * (m > 84), d, v) for t, m, d, v in held_on(tune(55, .6, 27), 1.0) if where(t + .3)[0] in ("hop", "again", "air", "breath")]
+    y = instruments.play("synth", got, T, 28, patch="warm", knob=[(t, k * .8 + .12) for t, k in KNOB], res=.06, amp=(.09, 1.6, .8, .5), filt=(.12, 1.4, .7, .5))
+    return highpass(y, 150)
 
 
 def answer():
-    """The line under the tune, cellos where they sing. In the beginning they hold what is tried out, low; at the summit they climb past everybody."""
+    """The line under the tune, cellos where they sing. In the beginning they hold what is tried out, low; at the summit they climb past everybody, and from its fifth bar violins climb with them."""
     got = [n for n in notes("under", 55, .6, .012, 41) if n[1] <= 79]
     got = held_on([n for n in got if where(n[0])[0] in ("run", "feet")], 1.0) + [n for n in got if where(n[0])[0] not in ("run", "feet")]
     y = instruments.play("cellos", got, T, 42, breath=CURVE, people=4, lap=.2, grow=.14, apart=.03)
-    return y + .55 * instruments.play("violas", [(t + .02, m, d, v * .8) for t, m, d, v in got if summit(t)], T, 44, breath=CURVE, people=3, lap=.22, grow=.16, apart=.05)
+    y = y + .55 * instruments.play("violas", [(t + .02, m, d, v * .8) for t, m, d, v in got if summit(t)], T, 44, breath=CURVE, people=3, lap=.22, grow=.16, apart=.05)
+    return y + .6 * instruments.play("violins", [(t + .01, m + 12, d, v * .8) for t, m, d, v in got if summit(t) and where(t)[1] >= 12], T, 45, breath=CURVE, people=6, lap=.24, grow=.2, apart=.05)
 
 
 def beside(m, b, up=False):
@@ -283,13 +289,13 @@ def beside(m, b, up=False):
 
 
 def steel():
-    """A pedal steel, which is what flies. It begins on the note that never moves and lets go of it: a slow slide up an octave. It runs up with two picked notes and slides into the leap, so that it lands early and from below; the two steps down are pulled.
-    When the band is there a second string sounds with every landing. It holds the note through the gap, and through the cut at the end, and the last thing it does is come down again."""
+    """A pedal steel, which is what flies, and so it is only heard where something leaves the ground or comes back to it: it lets go of the note in the first seconds, a slow slide up an octave; it is there for the last leap before the tune arrives,
+    for the one that lands on the note alone, and for the last climb; it holds the note through the cut, and comes down again. (Draft 8 gave it the whole tune, with a slide into every leap: "cartoonishly smooth".)"""
     lines, two = [], []
     rng = np.random.default_rng(12)
     to = lambda t: where(t + .8)  # the section it is on its way to
     got = notes("tune", 67, slack=0) + [n for n in notes("under", 67, slack=0) if to(n[0])[0] in ("run", "feet")]
-    got = sorted((t, m - 12 * (to(t)[0] == "air" and to(t)[1] >= 8 or m > 84), d) for t, m, d, v in got if to(t)[0] != "back")
+    got = sorted((t, m - 12 * (to(t)[0] == "air" and to(t)[1] >= 8 or m > 84), d) for t, m, d, v in got if to(t) == ("feet", 7) or to(t)[0] in ("breath", "down") or to(t) == ("air", 0) or to(t)[0] == "air" and to(t)[1] >= 12)
     for i, (t, m, d) in enumerate(got):
         rest = got[i + 1][0] - t - d if i + 1 < len(got) else 9
         long = d + (min(max(rest - .12, 0), 1.4) if rest < 9 else 2.2)
@@ -308,14 +314,14 @@ def steel():
             if last:
                 last[2] = min(last[2], t - last[0] - .02)
             lines.append([t + rng.uniform(-.004, .012), [(0, m)], long, hard])
-        if d > 1.9 * s.U and k in ("hop", "again", "air") and (other := beside(m, s.where(t + .3)[0], k == "air" and b >= 8)):
+        if d > 1.9 * s.U and k == "air" and b >= 8 and (other := beside(m, s.where(t + .3)[0], k == "air" and b >= 8)):
             two.append([t + .05, [(0, other - 1), (.02, other, .14)], long * .96, hard * .7])
     off, home = s.at(s.S("run", 1)), s.at(s.S("down", 3))
-    lines = [[off, [(0, 62), (.45, 74, 1.7)], 5.2, .5]] + lines
+    lines = [[off, [(0, 62), (.5, 74, 2.2)], 5.6, .45]] + lines
     lines[-1][1].append((home + .5 - lines[-1][0], 62, 1.9))  # and home
     lines[-1][2] = home + 5.5 - lines[-1][0]
     n = round(T * 48000)
-    y = pedalsteel.play(n + 24000, [[tuple(q) for q in lines], [tuple(q) for q in two]], 7, rock=.16, slow=.2, hold=9, hide=.75, bright=.85, drive=.3, cone=3600, wet=.35, far=.3, falls=.7, loose=.6, scoop=0, treble=1)[:n]
+    y = pedalsteel.play(n + 24000, [[tuple(q) for q in lines], [tuple(q) for q in two]], 7, rock=.07, slow=.2, hold=7, hide=.9, bright=.7, drive=.25, cone=3000, wet=.4, far=.45, falls=.7, loose=.6, scoop=0, treble=1)[:n]
     e = np.interp(np.arange(n) / 48000, *zip(*[(t, .55 + .45 * v) for t, v in CURVE]))[:, None].astype("f")
     y = y * e
     return y + .8 * echo(y, s.long(0, 0, .75), again=.42, level=-9, dark=2600)
@@ -342,7 +348,7 @@ def sub():
 
 def growl():
     """The root in eighths, an octave over the bass, from a machine: what makes the arrivals move."""
-    got = [(t + s.U / 2 * i, m + 12 * (m < 36), s.U / 2 * .8, (.6, .42, .42, .6, .42, .42, .6, .42)[i % 8]) for b in range(s.total) if where(s.at(b))[0] in ("hop", "air") or where(s.at(b))[0] == "feet" and where(s.at(b))[1] >= 4 or where(s.at(b)) >= ("again", 2) and where(s.at(b))[0] == "again" for t, m in [(s.at(b), s.chord(b)[0])] for i in range(8) if not (where(s.at(b)) in (("hop", 7), ("feet", 7)) and i > 5)]
+    got = [(t + s.U / 2 * i, m + 12 * (m < 36), s.U / 2 * .8, (.6, .42, .42, .6, .42, .42, .6, .42)[i % 8]) for b in range(s.total) if where(s.at(b))[0] in ("hop", "air") or where(s.at(b))[0] == "feet" and where(s.at(b))[1] >= 2 or where(s.at(b)) >= ("again", 2) and where(s.at(b))[0] == "again" for t, m in [(s.at(b), s.chord(b)[0])] for i in range(8) if not (where(s.at(b)) in (("hop", 7), ("feet", 7)) and i > 5)]
     return instruments.play("synth", got, T, 15, patch="sequence", knob=[(t, k - .1) for t, k in KNOB], res=.12, drive=.5, env=1.8, cutoff=320, warm=.25, amp=(.004, .3, .5, .08))
 
 
@@ -361,5 +367,5 @@ def cymbal():
     return instruments.play("cymbal", [(s.at(e.bar, e.beat), 0, s.long(e.bar, e.beat, e.beats), .4) for e in page.events("cy")], T, 66)
 
 
-PLAYERS = dict(grand=grand, said_again=said_again, felt=felt, hands=hands, strokes=strokes, machine=machine, held=held, glow=glow, high=high, steel=steel, strings=strings, answer=answer,
+PLAYERS = dict(grand=grand, said_again=said_again, felt=felt, hands=hands, machine=machine, held=held, glow=glow, high=high, steel=steel, strings=strings, body=body, answer=answer,
                bass=bass, sub=sub, growl=growl, drums=drums, drum=drum, cymbal=cymbal)
