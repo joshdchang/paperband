@@ -3,11 +3,11 @@ from paperband import moves
 from paperband.instruments.synth import breathe
 from paperband.mixer import Desk
 from paperband.ensemble import KIT
-from paperband.sound import bell, fx, shelf
+from paperband.sound import bell, fx, lowpass, shelf
 from . import SLUG, TITLE
 from .score import SCORE as s, SHEET as page, STOPS
 
-BUS = dict(drums=KIT | dict(kick=5, clap=2, shakes=-4, hats=-13), low=dict(sub=0), pulse=dict(pulse=0, root=-3), figure=dict(fig=0, wood=-7, pluck=-5), gaps=dict(thumb=0, gtr=-1), glints=dict(runs=0),
+BUS = dict(drums=KIT | dict(kick=5, clap=-5, shakes=-4, hats=-13), low=dict(sub=0), pulse=dict(pulse=0, root=-3), figure=dict(fig=0, wood=-9, pluck=-5), gaps=dict(thumb=-3, gtr=-1), glints=dict(runs=0),
            air=dict(glow=0, thread=-9, reeds=-4), second=dict(keys=0, cello=-5), voice=dict(lead=0))
 PLAN = dict(
     drums=dict(rise=(-22, -14), walk=(-11, -8), wide=-3, climb=(-14, -4), big=(-1, 1.5), end=1),
@@ -15,7 +15,7 @@ PLAN = dict(
     pulse=dict(rise=(-14, -7), walk=-8, wide=-4, climb=(-12, -4), big=(-2, -1), end=-4),
     figure=dict(open=(-3, -2), rise=(-2, -1), walk=-5, wide=-3, under=-3, climb=(-6, -3), big=(-2.5, -.5), end=(1, -5)),
     gaps=dict(rise=(-13, -9), walk=-10, wide=-7, under=-13, climb=(-13, -6), big=-5, end=-2),
-    glints=dict(rise=-13, walk=-13, wide=-9, under=-13, climb=(-15, -10), big=(-10, -6)),
+    glints=dict(rise=-15, walk=-14, wide=-12, under=-13, climb=(-15, -11), big=(-12, -9)),
     air=dict(open=(-16, -11), rise=(-11, -7), walk=-8, wide=-3, under=-7, climb=(-10, -4), big=(-3, 0), end=(-2, -10)),
     second=dict(big=(-9, -5), end=-6))
 SING = dict(walk=0, wide=3, under=-1, climb=1.5, big=5)
@@ -39,9 +39,9 @@ def treat(x, d):
     moves.ring_out(x, d, (s.S("end", 1), 0), beats=1.5, gain=-3, keep=("lead", "sub"))
 
 
-DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, yields=dict(fig=4, wood=4, pluck=5, thumb=3, gtr=5, glow=6, reeds=3, thread=1, keys=5, cello=3, pulse=2, runs=2),
-            tone=dict(lead=lambda y: fx(y, bell(320, -5, .7), bell(2400, 4, .8), shelf(4200, 6)), keys=lambda y: fx(y, bell(330, -3, .7))), pan=dict(fig=-.08, wood=-.3),
-            hall=dict(lead=.16, fig=.12, wood=.14, pluck=.2, thumb=.2, gtr=.08, runs=.2, reeds=.25, glow=.1, thread=.2, keys=.16, cello=.2, clap=.16, snare=.1, floor=.1), near=dict(lead=.09, fig=.09, wood=.12, thumb=.1, gtr=.12, reeds=.12, keys=.08, clap=.1, shakes=.1),
+DESK = Desk(s, BUS, PLAN, sing=SING, fade=FADE, yields=dict(fig=4, wood=6, pluck=5, thumb=6, gtr=5, glow=6, reeds=3, thread=1, keys=5, cello=3, pulse=2, runs=2),
+            tone=dict(lead=lambda y: fx(y, bell(320, -5, .7), bell(1100, -2.5, .7), shelf(3600, 7)), clap=lambda y: lowpass(y, 3600), keys=lambda y: fx(y, bell(330, -3, .7))), pan=dict(fig=-.08, wood=-.3),
+            hall=dict(lead=.16, fig=.12, wood=.14, pluck=.2, thumb=.2, gtr=.08, runs=.2, reeds=.25, glow=.1, thread=.2, keys=.16, cello=.2, clap=.5, snare=.1, floor=.1), near=dict(lead=.09, fig=.09, wood=.12, thumb=.1, gtr=.12, reeds=.12, keys=.08,  shakes=.1),
             stops=STOPS, loud="big", asis=("drums",), crew=(), treat=treat, throw=-18, duck=dict(low=5, pulse=2, air=1.5), clear=dict(low=2, pulse=3, air=2, gaps=2, figure=1.5), sides=.3, wide_from=140,
             lifts=page.lifts(), wide=dict(glow=5, gtr=3, pluck=4, runs=3, thread=3, reeds=2))
 

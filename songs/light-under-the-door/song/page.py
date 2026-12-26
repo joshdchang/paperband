@@ -2,9 +2,16 @@
 from . import SLUG, TITLE  # noqa: F401
 from .score import SCORE as s, SHEET as page
 
-IDEA = "Somebody has been up all night working something out, and the room is getting light without their noticing. One small figure goes round and never finishes. In the last bar, alone, it does."
+IDEA = "Somebody has been up all night working something out, and the room is getting light without their noticing. One small figure goes round and never finishes. In the last bar, alone, it does. Nobody sings; the saxophone is playing the words, and they are here if you want to."
 NAMES = dict(open="One hand", rise="Others", walk="The tune", wide="The light", under="Nodding off", climb="Back to it", big="Morning", end="Finished")
-TEXT = {}
+CHORUS = ["There's a light un-der your door,", "and the ket-tle's cold.", "You were up all through the rain,", "and the sun's half-way up the stairs."]
+TEXT = dict(  # nobody sings: the saxophone plays these, and they are there for whoever wants to
+    walk=["Coat on the chair.", "You have gone qui-et", "all this time.", "Moth on the glass.", "Walk-ing up and down.", "What for?"],
+    wide=CHORUS,
+    under=["Head on your arm now,", "and the clock talk-ing low.", "It will all keep."],
+    climb=["Some-thing moves.", "One more time.", "Then your hand starts to run."],
+    big=[*CHORUS, "There's a light un-der your door.", "It's day, and you don't e-ven know.", "Come on and look.", "You can put it all down"],
+    end=["now."])
 MOMENTS = [
     ("open", 0, 0, "One figure on a felt piano. It always stops one note short of home."),
     ("open", 1, 0, "The floor arrives, very low."),
@@ -12,7 +19,7 @@ MOMENTS = [
     ("walk", 0, 0, "The tune, on a saxophone played almost at a whisper."),
     ("wide", 0, 0, "The figure goes up a step and stands on the note it could never leave."),
     ("under", 0, 0, "Half the speed, and nothing underneath."),
-    ("climb", 0, 0, "Everybody comes back, and the bass takes the stairs."),
+    ("climb", 0, 0, "Everybody comes back."),
     ("big", 0, 0, "Morning. A piano says the tune along with the saxophone."),
     ("big", 7, 1, "They let go for a moment."),
     ("big", 8, 0, "The same again, an octave brighter."),

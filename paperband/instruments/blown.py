@@ -3,7 +3,7 @@
 One breath goes through a line. A note says how hard it wants to be and the breath is on its way there from the last one; it never starts again, or every note is a puff and it sounds like a machine. The fingers move and the air goes on: it gives by a
 few dB, no two alike. Only a t or a k on a word that matters is tongued, softly, and so is the same note again. A line's last word is let go of short if it ends on a t, and fades if it ends on an open vowel or an m. The words the page leans on
 come a hair late, bloom after they have begun, and are the brightest; the little ones are quick, early and dull. The air comes a tenth of a second before a line's first note, thins as the tone settles and is the last to go, and no two lines running are left the same way."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 
 import numpy as np
@@ -205,9 +205,9 @@ def clarinet(lines, seconds, seed=0, soft=1.):
 
 
 @sings("saxophone")
-def saxophone(lines, seconds, seed=0, soft=1.):
-    """soft: how much of its breath is used. At the pitch on the page."""
-    return told(SAX, lines, seconds, seed, soft)
+def saxophone(lines, seconds, seed=0, soft=1., slides=True):
+    """soft: how much of its breath is used. At the pitch on the page. slides: False and he slides only into the words the page marks with a ^, not into one of every line."""
+    return told(replace(SAX, slides=slides), lines, seconds, seed, soft)
 
 
 def plainly(player, notes, seconds, seed=0, soft=1., hide=0.):

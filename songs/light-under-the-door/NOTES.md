@@ -1,6 +1,6 @@
 # Light Under the Door
 
-Made for Josh on 25 Dec 2026. An instrumental, 2:48, in A flat, 92 to the minute.
+Made for Josh on 25 Dec 2026. An instrumental, 2:42, in A flat, 92 to the minute.
 
 **The idea:** somebody has been up all night working something out, and the room is getting light without their noticing. There is a lamp on under the door. One small figure (do sol re sol mi re) goes round and always stops on re, one note short of home.
 Everybody who comes in fits into its gaps. In the last bar, alone, it gets home, and the lamp goes off.
@@ -19,6 +19,20 @@ Everybody who comes in fits into its gaps. In the last bar, alone, it gets home,
 - Home, until the last bar.
 
 **What was wrong with the first version, by measurement, and what was done:** the figure never changed for 64 bars (now half speed while they nod off, an octave added late); the ending was one long fade (now everybody once together, a stop, then one hand); the tune was under the band in the last two sections by 2 to 4 dB (now level with it or over it); the last sixteen bars were one flat wall (now a breath after eight, and the second eight brighter); a few notes a semitone apart.
+
+**What a blind listener said of the second mix (25 Dec 2026), and what was done.** It had the whole piece, and three pieces of *Stay Till the Static* to stand beside it.
+- Best: the arrival at 0:46 to 0:52, "it feels like the first time the song says what it has been working up to". It could sing this hook back more surely than Static's; Static moved it more.
+- "The sharp, regularly spaced snare-like cracks … keep pulling my ear away." The hands are 7 dB down, darker and further off.
+- 1:29 to 1:40 "feels long relative to how familiar the material already is". Four bars became two, and he comes back in the first of them.
+- The bright taps are "sometimes as prominent as the tune", and "cute" around 0:14. The kalimba is lower, darker, and in the first verse plays a note or two where it used to play six.
+- "The notes swell into existence, slide very neatly between pitches and often dwindle into the same smooth, rounded ending." The saxophone had bare notes and no words, so every one was said the same way. It now has words (below) and slides only at two marked places. Its big words come early: long notes that start on a beat went from 87% to 51%.
+- "Almost a stray pluck after the ending": the low string was cut off while it still rang. The last chord is now left alone.
+
+**A second listener, new to it, heard this mix beside the earlier one without knowing which was which.** It put the new one first: "the softer beat lets me get lost in the melody", "the drums sit comfortably behind everything". Best again at 0:46 to 0:51.
+Still against it, and changed afterwards (nobody has heard these last three changes): a "whoop" at 2:16, "the closest the piece comes to sounding comic" (the top note, a slide into it; now he climbs to a lower one); a pinched low line at 1:29 (raised out of the bottom of the saxophone, and it now stops on re like the figure);
+glassy strikes that pull the ear away (the quick runs are 1 to 3 dB down). Both listeners say the saxophone has a singing shape and is not a person. That is the instrument, not this piece.
+
+**The words.** Nobody sings them. They decide how the saxophone speaks, and they are there if he wants to sing it: "There's a light under your door / and the kettle's cold / you were up all through the rain / and the sun's halfway up the stairs." The rest is on the page, `song/song.txt`.
 
 ## Verdicts
 

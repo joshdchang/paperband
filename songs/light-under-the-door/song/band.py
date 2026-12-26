@@ -36,7 +36,7 @@ def by_hand(row, seed, loose=.0045, much=.07, lean=0.0):
 def fig():
     """The one it is all about. Close, felt on the strings, the pedal half down."""
     row = by_hand(page.notes("fig", DO, .5), 3)
-    return fx(p.on(s, "piano_felt", [(b, q, m, max(d, 1.1), v * .82) for b, q, m, d, v in row], 3), bell(330, -4, .7), shelf(5200, 2))
+    return fx(p.on(s, "piano_felt", [(b, q, m, 9 if b == s.total - 1 else max(d, 1.1), v * .82) for b, q, m, d, v in row], 3), bell(330, -4, .7), shelf(5200, 2))
 
 
 def wood():
@@ -54,7 +54,7 @@ def pluck():
 
 def thumb():
     """In the gaps, on the right."""
-    return p.side(p.on(s, "kalimba", by_hand([(b, q, m, .6, v) for b, q, m, d, v in page.notes("thumb", DO + 12, .42)], 9), 9, wood=.35), .55)
+    return lowpass(p.side(p.on(s, "kalimba", by_hand([(b, q, m, .6, v) for b, q, m, d, v in page.notes("thumb", DO + 12, .42)], 9), 9, wood=.6), .55), 4200)
 
 
 def gtr():
@@ -111,7 +111,7 @@ def sub():
 def root():
     """An open piano's lowest octave when the ground moves."""
     play = page.bass("root")
-    return p.on(s, "piano_open", [(b, q, m + o + 12 * (m < 33), d, v) for b in range(s.total) for q, m, d, _ in play(b) for o, v in ((0, .5), (12, .42))], 21)
+    return p.on(s, "piano_open", [(b, q, m + o + 12 * (m < 33), 9 if b == s.total - 1 else d, v) for b in range(s.total) for q, m, d, _ in play(b) for o, v in ((0, .5), (12, .42))], 21)
 
 
 def glow():
