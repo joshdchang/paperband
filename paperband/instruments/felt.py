@@ -32,19 +32,20 @@ def let_up(rows, midi, rng):
 
 
 @instrument("piano_felt")
-def felt(notes, seconds, seed=0, pedal=None, close=1.0):
+def felt(notes, seconds, seed=0, pedal=None, close=1.0, air=1.0):
     """Two sets of recordings from inside one piano: dampers down, and dampers up with every other string answering. The strip of felt takes the top off, more of it the softer the key goes
-    down, so what the hands and feet do is nearly as loud as the note. pedal: [(down, up), ..] in seconds; [] never uses it. close: how much of the keys and pedal is heard."""
+    down, so what the hands and feet do is nearly as loud as the note. pedal: [(down, up), ..] in seconds; [] never uses it. close: how much of the keys and pedal is heard.
+    air: how much of the still room between the notes; 0 when the piano is one part of another sound, or a part that rests gets its silence turned up into hiss."""
     rng = np.random.default_rng(seed)
     notes = pianist(notes, np.random.default_rng([seed, 88]))
     if pedal is None:  # up as the harmony moves, which is when the left hand does, and down again just behind it
         moves = [t for i, (t, m, *_) in enumerate(notes) if m < 57 and (i == 0 or t - max([a for a, b, *_ in notes[:i] if b < 57], default=-9) > 0.55)] or [t for t, *_ in chords(notes)][::2]
         end = max((t + d for t, _, d, _ in notes), default=0) + 0.6
         pedal = [(a + rng.uniform(0.05, 0.12), b + rng.uniform(-0.01, 0.03)) for a, b in zip(moves, [*moves[1:], end])]
-    return struck(notes, seconds, rng, pedal, close)
+    return struck(notes, seconds, rng, pedal, close, still=air)
 
 
-def struck(notes, seconds, rng, pedal=(), close=1.0, cloth=1.0):
+def struck(notes, seconds, rng, pedal=(), close=1.0, cloth=1.0, still=1.0):
     """What fingers and a foot have decided, as sound. cloth: how thick the felt is; at .5 it lets an octave more through. A note may say in a fifth place how many seconds it takes to die once it is let go."""
     n = int(seconds * SR)
     out, turn = np.zeros((n, 2), "f"), {}
@@ -93,7 +94,7 @@ def struck(notes, seconds, rng, pedal=(), close=1.0, cloth=1.0):
             row, speed = let_up(noise["key"], midi, rng)
             hear(row, when + long + 0.01, -40 + 20 * np.log10(close) + 5 * (v - 0.5) + rng.normal(0, 2), speed * 2 ** rng.normal(0, .004), 0.35)
     air = passband(rng.normal(size=(n, 2)).astype("f"), 120, 3000, 1)
-    return fade(out + air / air.std() * np.float32(db(-66 if cloth == 1 else -74)) * close, 0, .02)
+    return fade(out + air / air.std() * np.float32(db(-66 if cloth == 1 else -74)) * close * np.float32(still), 0, .02)
 
 
 @sings("piano_felt")

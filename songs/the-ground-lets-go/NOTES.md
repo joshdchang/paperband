@@ -1,6 +1,6 @@
 # The Ground Lets Go
 
-**Dropped on 26 Dec 2026.** Draft 13 got "your judge is miscallibrated this sucks. can you make it sound less orchestral and more cohesive", then "start from scratch". What is here is draft 13. *The Room Rings Back* takes its place and keeps nothing of it. Everything under this line describes how it stood up to draft 10.
+**Dropped on 26 Dec 2026.** Draft 13 got "your judge is miscallibrated this sucks. can you make it sound less orchestral and more cohesive", then "start from scratch". What is here is draft 13. *The Echo Gets Here First* takes its place and keeps nothing of it. Everything under this line describes how it stood up to draft 10.
 
 **The idea:** one note that never moves. A D over middle C starts alone and is there to the end; everything grows out of it. On the ground it is the fifth of G. In the middle everything else stops, and when it starts again the note is exactly
 where it was and the ground is on B flat, going down: B flat, A flat, G, E flat, and the D is in every one of those chords. (The picture is still the first time anybody flew.)
