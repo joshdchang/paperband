@@ -10,7 +10,7 @@ MOMENTS = [
     ("dark", 0, 0, "One low breath. What it says comes back, late and far away."),
     ("reach", 0, 0, "It goes straight to the high note and stays while the ground moves."),
     ("light", 0, 0, "The same three notes over ground that isn't sad. Now the string is ahead."),
-    ("light", 6, 0, "Two chords that belong nowhere."),
+    ("light", 4, 0, "Two chords that belong nowhere."),
     ("higher", 0, 0, "They were the way here: all of it again, higher."),
     ("last", 0, 0, "The first ground that is home."),
 ]

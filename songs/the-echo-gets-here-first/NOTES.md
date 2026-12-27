@@ -6,13 +6,13 @@
 
 **References and what was measured in them** (kept in `private/`, never sampled): both are one tiny figure with a quick run up to a bright note, short notes under and long ones over, seven or eight attacks a second made of parts that interlock instead of a drum kit, something small that changes every few seconds, gestures that stay small while everything gets bigger, and a decisive end.
 
-**What is withheld, and when it arrives:** a kick, until 0:06. The high note, until 0:16. A chord that isn't sad, and the drums at full size, until 0:21. The other key, until 0:42. A chord with its own name in the bass that is home, until the last one.
+**What is withheld, and when it arrives:** a kick, until 0:06. The high note, until 0:16. A chord that isn't sad, and the drums at full size, until 0:21. The other key, until 0:37. A chord with its own name in the bass that is home, until the last one.
 
 ## How it is made
 
 - `song/song.txt` is the whole piece. The string is not on it: `LATE` in `song/band.py` says how late it is and how near, and from the light on that is less than nothing.
 - The tune is a saxophone near a whisper that arrives on its notes (`plain=.85`); bends into every note were heard as "somebody humming through their nose".
-- Two muted hands, one near each ear, go root, fifth, ninth, fifth from the second bar to the last. The bass holds one note a bar and never walks.
+- Two muted hands, one near each ear, go root, fifth, ninth, fifth from the second bar to the last. The bass stays on one note a bar and never walks.
 - It gets brighter as it goes, everybody together, by about 4 dB over 1400 Hz (`treat` in `song/mix.py`): *Conjectures* does that.
 
 ## What was tried and thrown away
@@ -34,7 +34,8 @@ Then four short sketches, each with its own central sound and a tune that asks a
 | Version | What it was | What was wrong with it, as they heard it |
 | --- | --- | --- |
 | 8 | That saxophone and the string, 79 seconds, with a solo for the string in the middle | the lift at 0:51 "I'd actually play it again"; it came half a minute too late; the high solo was "product music", the bass "jazzy", the ending a second ending |
-| 9 | This one: the lift at 0:21, a second climb in another key, no solo, a bass that stays, one landing | |
+| 9 | The lift at 0:21, a second climb in another key at 0:42, no solo, a bass that stays, one landing | against version 8, blind: one world 8 (was 6), cute 2 (was 7), corporate 5 (was 7); "K occasionally makes me want the music to get bigger". Five seconds too many before the climb, the breath like a synthesiser when it goes high, a tune that waits on its long notes, a last note "as though somebody is holding a key down" |
+| 10 | This one: the climb at 0:37, a second breath an octave under the first when it is higher, four quick notes at the end of three of its bars, a last note a third as long. No listener has heard it: it went to him | |
 
 ## Verdicts
 

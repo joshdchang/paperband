@@ -1,6 +1,6 @@
 """One low breath with a tune, and a string that answers it.
 
-    tune     a saxophone near a whisper, one player, close and steady, in the middle of the room. It arrives on its notes instead of bending into them
+    tune     a saxophone near a whisper, close and steady, in the middle of the room. It arrives on its notes instead of bending into them. From higher on there is a second one an octave under it
     over     the same tune an octave up on two flutes with no beginnings to their notes, far back: from the light on it is the tune's own air
     far      the string that says the end of a line back while it is still a place: dark, soft, mostly room
     wood     the string when it is somebody: a fingertip on nylon and felt on a piano's strings, on the same notes, low, heard as one. LATE says how long after the breath it comes; from the light on that is less than nothing
@@ -28,7 +28,7 @@ T = s.N / 48000
 S16 = s.U / 4
 # (section, bar, how many sixteenths later the string is, how near it is 0-1)
 LATE = [("dark", 0, 8, .15), ("dark", 2, 8, .35), ("reach", 0, 6, .6), ("light", 0, -2, 1), ("higher", 0, -2, 1)]
-HARD = [("dark", 0, .5), ("reach", 0, .58), ("reach", 3, .72), ("light", 0, .76), ("light", 7, .86), ("higher", 0, .92), ("higher", 7, 1.0), ("last", 0, 1.0)]
+HARD = [("dark", 0, .5), ("reach", 0, .58), ("reach", 3, .72), ("light", 0, .76), ("light", 5, .86), ("higher", 0, .92), ("higher", 7, 1.0), ("last", 0, 1.0)]
 UP = {"higher": 3, "last": 3}  # half steps
 KEY = {"Dbmaj7": {0, 3, 10}, "Ebadd9": {0, 2, 5}, "Emaj7": {3, 6, 1}, "F#add9": {3, 5, 8}} | {k: {0, 1, 3, 5, 7, 8, 10} for k in ("Dbadd9", "Ab/C", "Bbm9", "Eb6", "Ab")}  # what may be said over a chord besides its own notes; everything in F over the others
 
@@ -79,7 +79,10 @@ def said():
 
 
 def lead():
-    return instruments.play("saxophone", [r[:4] for r in tune()], T, 41, soft=1.0, hide=.1, plain=.85)
+    """The breath; and when it is all higher, a second one under it where the first began, so that going up doesn't make it thin. A long note that would lean on the chord from below it has a third lower."""
+    y = instruments.play("saxophone", [r[:4] for r in tune()], T, 41, soft=1.0, hide=.1, plain=.85)
+    low = [(t + .012, m - (16 if d > .9 and (m + 1) % 12 in {c % 12 for c in s.chord(b)[1]} else 12), d, v) for t, m, d, v, b in tune() if s.section(b)[0] in ("higher", "last")]
+    return .85 * y + instruments.play("saxophone", low, T, 47, soft=1.0, hide=.2, plain=.85)
 
 
 def even(y, dbfs):
@@ -147,7 +150,8 @@ def row(name):
     for b in range(s.total):
         cells = page.cells.get((name, b), "") or ""
         hits = [(q, int(c) / 9) for q, c in enumerate(cells) if c.isdigit()]
-        got += [(b, q, v, (hits[i + 1][0] if i + 1 < len(hits) else 16) - q) for i, (q, v) in enumerate(hits)]
+        end = 32 if s.section(b) == ("last", 0) else 16  # the last chord is left to ring; mix.py lets it die
+        got += [(b, q, v, (hits[i + 1][0] if i + 1 < len(hits) else end) - q) for i, (q, v) in enumerate(hits)]
     return got
 
 
@@ -173,7 +177,7 @@ def push():
         for i, m in enumerate(s.chord(b)[1]):
             got.append((s.at(b, q / 4) + .006 * i + rng.normal(0, .005), m, s.long(b, q / 4, n / 4) * (1.08 if n > 8 else .97), float(np.clip(v * (1 if i == 3 else .85), .05, 1))))
     y = instruments.play("piano_felt", got, T, 44, pedal=[], air=0)
-    top = [(0, 1500), (s.at(bar_of("reach")), 2200), (s.at(bar_of("light")), 4500), (s.at(bar_of("light", 6)), 6500), (s.at(bar_of("higher")), 9000), (T, 7000)]
+    top = [(0, 1500), (s.at(bar_of("reach")), 2200), (s.at(bar_of("light")), 4500), (s.at(bar_of("light", 4)), 6500), (s.at(bar_of("higher")), 9000), (T, 7000)]
     dark, k = lowpass(y, 1500, 1), np.interp(np.arange(len(y)) / 48000, [a for a, _ in top], [(c - 1500) / 7500 for _, c in top])[:, None].astype("f")
     return dark + (y - dark) * k
 

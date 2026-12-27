@@ -12,13 +12,13 @@ from .score import SCORE as s, STOPS
 BUS = dict(voice=dict(tune=0), high=dict(high=0), far=dict(far=0), wood=dict(wood=0), hands=dict(hands=0), push=dict(push=0), low=dict(floor=0, bass=-4), ring=dict(ring=0), under=dict(under=0),
            drums=KIT | dict(kick=6, snare=0, toms=1, over=-10, clap=-40, shakes=-40), rewind=dict(rewind=-5))
 PLAN = dict(
-    high=dict(light=(-14, -11), higher=(-9, -7), last=-9),
+    high=dict(light=(-14, -11), higher=(-12, -10), last=-12),
     far=dict(dark=(-10, -9), reach=-13),
-    wood=dict(dark=-17, reach=-11, light=-9, higher=-8),
-    hands=dict(dark=(-13, -10), reach=(-9, -7), light=(-6, -4), higher=(-4, -3)),
-    push=dict(dark=(-9, -7), reach=(-6, -4), light=(-3, -1), higher=(0, 2), last=1),
+    wood=dict(dark=-17, reach=-11, light=-9, higher=-11),
+    hands=dict(dark=(-13, -10), reach=(-9, -7), light=(-6, -4), higher=(-1, 0)),
+    push=dict(dark=(-9, -7), reach=(-6, -4), light=(-3, -1), higher=(2, 4), last=3),
     low=dict(dark=(-3, 1), reach=(3, 4.5), light=(6, 7), higher=(8, 9), last=7),
-    ring=dict(dark=(-10, -8), reach=(-9, -6), light=(-4, -2), higher=(0, 2), last=1),
+    ring=dict(dark=(-11, -9), reach=(-11, -9), light=(-8, -6), higher=(-4, -2), last=-1),
     under=dict(reach=(-14, -9), light=(-6, -3), higher=(-1, 1), last=0),
     drums=dict(dark=-5, reach=(-2, 1), light=(3, 5), higher=(7, 8), last=6))
 
@@ -35,10 +35,14 @@ def treat(x, d):
             x[k] = breathe(x[k], feet, deep, .28)
     # it gets brighter as it goes, everybody together, as both references do: by 3 dB over 1400 Hz at first and 7 at the end
     n = len(next(iter(x.values())))
-    up = np.interp(np.arange(n) / 48000 + d.skip / 48000, [s.at(s.S(k)) for k in ("dark", "reach", "light", "higher", "last")], (.4, .6, .85, 1.2, 1.1))[:, None].astype("f")
+    up = np.interp(np.arange(n) / 48000 + d.skip / 48000, [s.at(s.S(k)) for k in ("dark", "reach", "light", "higher", "last")], (.4, .65, 1.05, 1.6, 1.4))[:, None].astype("f")
     for k in x:
         if k not in ("floor", "kick"):
-            x[k] = x[k] + (x[k] - lowpass(x[k], 1400, 1)) * up[: len(x[k])]
+            x[k] = x[k] + (x[k] - lowpass(x[k], 1400, 1)) * up[: len(x[k])] * (.9 if k == "tune" else .5 if k == "high" else 1)  # the breath stays soft
+    dies = 10 ** (np.interp(np.arange(n) / 48000 + d.skip / 48000, [s.at(s.S("last"), 2 * q) for q in (0, .5, 1, 2, 3, 3.9)], (0, 0, -4, -11, -20, -38)) / 20)[:, None].astype("f")
+    for k in ("bass", "floor", "under", "push", "ring"):
+        if k in x:
+            x[k] = x[k] * dies[: len(x[k])]
     fed = 0
     for k in list(x):
         if k in CHAIRS:
@@ -48,7 +52,7 @@ def treat(x, d):
 
 
 DESK = Desk(s, BUS, PLAN, lead="tune", sing=.4, tone=TONE, yields=dict(wood=2, push=2, ring=2, hands=2, under=2), hall=dict(rewind=.1, snare=.2, toms=.12, over=.1, under=.15), near=dict(snare=.15), stops=STOPS, loud="higher", asis=("rewind", "drums"), treat=treat, throw=None, crew=(),
-            duck=dict(low=2.5), clear=dict(ring=1.5), sides=.4, wide_from=140, wide=dict(ring=4, under=4, high=3), goal=-10.5, fade=dict(dark=(-3.5, -2.5), reach=(-2, -1), light=(-1, -.5)))
+            duck=dict(low=2.5), clear=dict(ring=3, under=1.5), sides=.4, wide_from=140, wide=dict(ring=4, under=4, high=3), goal=-10.5, fade=dict(dark=(-3.5, -2.5), reach=(-2, -1), light=(-1, -.5)))
 
 if __name__ == "__main__":
     DESK.out(SLUG, TITLE)
