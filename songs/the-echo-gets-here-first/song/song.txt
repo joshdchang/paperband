@@ -1,0 +1,58 @@
+# The Echo Gets Here First. One low breath with a tune, and a string that says the end of it back: late, then less late, and then before it.
+# tune: the breath; 1 is the F under middle C, and in higher everything is three half steps up. What the string says is worked out from it (band.py, LATE).
+# 32 characters a bar in the tune: two to a sixteenth.
+bpm 92
+key F
+form dark 4, reach 4, light 8, higher 8, last 2
+
+# One person, near, in the dark. Three notes up, and hold. Something has begun to walk before it is over.
+== dark 1-4
+chords   Dm9|Dm9|Bbmaj7|Gm9
+tune     ....3---5-------6-----------....|....5---3-------------------....|....3---6-------1'----------....|....7---6-------------------....
+push     5.....4.........|%|%|%
+deep     8...............|%|%|%
+hands    ................|x.x.x.x.x.x.x...|x.x.x.x.x.x.x.x.|%
+kick     ................|................|6.........4.....|%
+
+# It goes straight to the high one and stays there while the ground moves. There is some light.
+== reach 1-4
+chords   Dm9|C6|Bbmaj7|C6
+tune     2'----------1'--7-----------....|....7---2'------------------....|3'----------------------2'--1'--|2'------------------....3---5---
+push     6.....5....4....|%|%|6.....5.........
+deep     8.............5.|%|%|8...............
+hands    x.x.x.x.x.x.x.x.|%|xxxxxxxxxxxxxxxx|%
+kick     7.....4...6.....|%|%|7.....4.........
+snare    ........4.......|%|%|........4..3.4.5
+floor    ................|................|3..3..3.3..3..3.|4..4..4.4.4.5.6.
+
+# The same three notes, but now the third one lands with the ground, and the ground isn't sad. The string has it first.
+== light 1-8
+chords   Bbadd9|F/A|Gm9|F/A|Bbadd9|C6|Dbmaj7|Ebadd9
+tune     6-----------------------5---3---|5-----------------------3---6---|1'----------------------7---6---|7-------------------5---7---1'--|2'------------------1'--7---2'--|3'----------------------2'--1'--|3b'---------------------1'--3b'-|4'------------------....5---7b--
+push     8.....6....6....|%|%|%|%|%|%|8.....6....6..7.
+deep     9.....6.......6.|%|%|%|%|%|%|%
+hands    xxxxxxxxxxxxxxxx|%|%|%|%|%|%|%
+kick     8.....5...7.....|%|%|%|%|%|%|8.....5...7.6.7.
+snare    ........6.......|%|%|%|%|%|%|........6..5.6.7
+floor    5.33.33.5.33.33.|%|%|%|%|%|%|%
+
+# Those two chords were on the way to somewhere. The same again from there, all of it higher, and it doesn't stop to think.
+== higher 1-8
+chords   Dbadd9|Ab/C|Bbm9|Ab/C|Dbadd9|Eb6|Emaj7|F#add9
+tune     6-----------------------5---3---|5-----------------------3---6---|1'----------------------7---6---|7-------------------5---7---1'--|2'------------------1'--7---2'--|3'----------------------2'--1'--|3b'---------------------1'--3b'-|4'----------------------2'--1'--
+push     9.....7....7....|%|%|%|%|%|%|9.....7...7.8.9.
+deep     9.7.7.7.8.7.7.7.|%|%|%|%|%|%|%
+hands    xxxxxxxxxxxxxxxx|%|%|%|%|%|%|%
+kick     9...7...9...7...|%|%|%|%|%|%|9...7...9.7.8.9.
+snare    ........8.......|%|%|%|%|%|%|........8..6.7.8
+floor    6.44.54.6.44.54.|%|%|%|%|%|%|%
+crash2   6.......|........|........|........|5.......|........|........|........
+
+# Everybody, once, on the first ground that is home. That is all.
+== last 1-2
+chords   Ab|Ab
+tune     3'------------------------------|--------------------------------
+push     9...............|................
+deep     9...............|................
+kick     9...............|................
+crash2   6.......|........

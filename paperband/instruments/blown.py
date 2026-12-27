@@ -210,8 +210,11 @@ def saxophone(lines, seconds, seed=0, soft=1., slides=True):
     return told(replace(SAX, slides=slides), lines, seconds, seed, soft)
 
 
-def plainly(player, notes, seconds, seed=0, soft=1., hide=0.):
-    """Notes with no words: a gap of a tenth of a second is a new breath, notes that touch are slurred, a repeated one is tongued. A note played "slide" is slid to. hide: 1 and no note has a beginning of its own, for when something else says it (voice/told.py)."""
+def plainly(player, notes, seconds, seed=0, soft=1., hide=0., plain=0.):
+    """Notes with no words: a gap of a tenth of a second is a new breath, notes that touch are slurred, a repeated one is tongued. A note played "slide" is slid to. hide: 1 and no note has a beginning of its own, for when something else says it (voice/told.py).
+    plain: 0 bends up into the first note of a breath and into the ones it leans on, by up to a semitone, as a singer does; 1 arrives on the note."""
+    if plain:
+        player = replace(player, slides=False, under=tuple(x * (1 - plain) for x in player.under), scoop=tuple(x * (1 - plain) for x in player.scoop))
     people = []  # a chord is that many players
     for n in sorted(notes, key=lambda n: (n[0], -n[1])):
         one = next((p for p in people if p[-1][0] + p[-1][2] <= n[0] + .06 and p[-1][0] < n[0] - .03), None)
