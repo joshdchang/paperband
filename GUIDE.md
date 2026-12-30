@@ -269,6 +269,28 @@ Real sounds go in `world.py`: rain, a street, a train, ice, a door. `paperband f
 find "rain on glass"` searches 22,000 recordings that are free to use. The best ones share the music's pulse or its notes, so
 that the band seems to come out of the place.
 
+### One acoustic with the hand written out
+
+Use `p.sweep` for one exposed guitar. The open strings can keep ringing while a fretted note moves.
+Write each stroke as (sixteenth, strength, strings in order, milliseconds late, milliseconds spent crossing them).
+String 6 is the low E. Negative delay anticipates the beat.
+
+```python
+def guitar():
+    grips = {"Em": [(0, "022000"), (9, "024000")], "G": "320003"}
+    def play(bar):
+        if s.bars[bar] in grips:
+            return [(0, .75, "643", 0, 47), (5, .31, "123", -9, 19), (10, .54, "432", 6, 38)]
+    return p.sweep(s, grips, play, seed=3, space=1.2)
+```
+
+An integer bar index in `grips` overrides the chord name. A missing grip quietens the guitar.
+For an alternate tuning pass six MIDI numbers, low to high, before the capo.
+Raise `lift` to lighten the brief return strokes. Raise `sustain` to let more ring through them.
+`space` controls the reflections. The strings are separated in memory from four CC0 chords
+by eqavox, [Acoustic Guitar Chords](https://freesound.org/people/eqavox/sounds/683953/) in the acoustic bank.
+There can be some bleed where two strings share overtones.
+
 ## 6. Who has the lead when nobody sings
 
 One instrument stands where a singer would, on the bus called `voice`. This matters more than it sounds: **every other level in

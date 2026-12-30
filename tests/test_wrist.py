@@ -1,0 +1,61 @@
+"""A sweep is one hand moving across the strings of one acoustic."""
+
+import numpy as np
+import pytest
+
+from paperband import BANKS, SR, ensemble as p, ledger
+from paperband.instruments.guitar import STANDARD, wrist
+from paperband.score import Score
+
+SCORE = Score(120, [("one", 2)], ["Em", "Em"], {"Em": (40, [52, 55, 59, 64])}, lead=0.1)
+OPEN = (40, 47, 52, 55, 59, 64)
+
+
+def test_the_hand_crosses_the_written_strings_in_order():
+    shapes = p.hands({"Em": "022000", 1: [(0, "022000"), (6, "024000")]})
+    rows = [[(2, 0.5, "643", -10, 63)], [(8, 0.3, "124", 20, 30)]]
+    hits, _ = wrist.crossing(SCORE, shapes, rows.__getitem__, STANDARD, np.random.default_rng(4))
+    assert [h.note for h in hits] == [40, 52, 55, 64, 59, 54]
+    assert [h.down for h in hits] == [True] * 3 + [False] * 3
+    assert hits[0].time == pytest.approx(0.34)
+    assert hits[0].time < hits[1].time < hits[2].time
+    assert hits[2].time - hits[0].time == pytest.approx(0.063)
+    assert hits[-1].time == pytest.approx(SCORE.at(1, 2) + 0.05)
+
+
+def test_a_light_return_keeps_some_of_the_first_stroke():
+    strikes = [wrist.Hit(0.1, 4, 59, True, 0.8), wrist.Hit(0.43, 4, 59, False, 0.22), wrist.Hit(0.9, 4, 59, True, 0.9)]
+    _, duration, damp = next(wrist.ringing(strikes, [(0, OPEN)], 2.0, 1.25))
+    assert 0.8 < duration < 0.9
+    assert 0.3 < damp[0][1] < 1.0
+    assert damp[1] == (0.9, 0.0)
+
+
+def test_a_change_of_fret_leaves_the_open_string_ringing():
+    strikes = [wrist.Hit(0.1, 2, 52, True, 0.8), wrist.Hit(0.12, 3, 55, True, 0.7)]
+    grips = [(0, OPEN), (0.5, (40, 47, 54, 55, 59, 64))]
+    a, b = list(wrist.ringing(strikes, grips, 2.0, 1.0))
+    assert a[1] < 0.4
+    assert b[1] == pytest.approx(1.88)
+
+
+def test_empty_score_and_muted_strings():
+    assert not p.sweep(SCORE, {}, lambda bar: None).any()
+    with pytest.raises(ValueError, match="muted string 6"):
+        p.sweep(SCORE, {"Em": "x22000"}, lambda bar: [(0, 0.7, "643", 0, 40)])
+
+
+@pytest.mark.skipif(not (BANKS / "acoustic" / "chord0.flac").is_file(), reason="needs acoustic bank")
+def test_one_take_can_be_recalled_with_a_different_tuning(monkeypatch):
+    notes = []
+    monkeypatch.setattr(ledger, "note", lambda who, at, n, d: notes.append(n))
+
+    def take():
+        return p.sweep(SCORE, {"Em": "022000"}, lambda b: [(0, 0.75, "64", 0, 32), (4, 0.32, "123", 2, 30)] if not b else None, seed=91, tuning=(38, 45, 50, 55, 59, 64), capo=2)
+
+    y = take()
+    assert notes == [40, 54, 66, 61, 57]
+    assert y.shape == (SCORE.N, 2) and np.isfinite(y).all()
+    assert y[: SR // 20].std() < 1e-6
+    assert y.std() > 0.01 and (y[:, 0] - y[:, 1]).std() > 0.01
+    np.testing.assert_allclose(take(), y, atol=1e-6)

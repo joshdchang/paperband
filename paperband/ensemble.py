@@ -39,6 +39,13 @@ def pick(s, shapes, play, capo, seed=4, who="picked", tune=(), body="model", **a
     return acoustic.picked(s, hands(shapes), play, seed=seed, capo=capo, who=who, tune=[(b, q, m, d, 46 * v) for b, q, m, d, v in tune], body=body, **air)
 
 
+def sweep(s, shapes, play, capo=0, seed=0, **air):
+    """One acoustic. play(bar) -> [(sixteenth, strength 0..1, strings in order, ms late, ms to cross them)].
+    Key shapes by chord or by bar. Pass tuning, lift, sustain and space to guitar.wrist.play."""
+    from .instruments.guitar import wrist
+    return wrist.play(s, hands(shapes), play, capo=capo, seed=seed, **air)
+
+
 def strum(s, shapes, play, capo, seed=21, body="cut", **air):
     """An acoustic strummed twice by the same hands, one take each side. play(bar) as in acoustic.strum. body="wood": for every new song."""
     a, b = (acoustic.strum(s, hands(shapes), play, seed=seed + q, capo=capo, body=body, **air) for q in (0, 37))
