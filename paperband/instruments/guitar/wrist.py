@@ -3,6 +3,7 @@
 The four open chords in banks/acoustic are eqavox's Acoustic Guitar Chords (Freesound 683953, CC0).
 Take them apart in memory. The hand can then fret, tune, catch and release strings independently.
 A glancing return adds a little light to a string without killing the note that was already ringing.
+With fingers=True the contact also uses flattop's measured bridge response (credits in banks/README.md).
 """
 
 from bisect import bisect_right
@@ -15,7 +16,7 @@ from scipy import signal
 
 from ... import BANKS, SR, ledger
 from ...measure import level
-from ...sound import band, comp, db, fx, hz, put, silence, through
+from ...sound import band, comp, db, fade, fx, hz, modes, put, silence, through
 from . import STANDARD, flattop
 
 
@@ -66,7 +67,7 @@ class Hit(NamedTuple):
     force: float
 
 
-def crossing(score, hands, play, tuning, rng):
+def crossing(score, hands, play, tuning, rng, *, fingers=False):
     """An unplayed string can still change frets. Time the left hand separately from the six contacts."""
     hits, grips = [], []
     for bar, chord in enumerate(score.bars):
@@ -101,11 +102,15 @@ def crossing(score, hands, play, tuning, rng):
                 if note is None:
                     raise ValueError(f"bar {bar + 1} strikes muted string {6 - u}")
                 force = strength * rng.lognormal(0, 0.17) * (0.87 if j == len(order) - 1 else 1.0)
+                if fingers and across and len(order) > 1:
+                    # The hand lifts away from the top as it rolls through a long stroke.
+                    depth = min(1, across / 20) * (0.24 + 0.54 * strength)
+                    force *= 1 + depth * (0.085 - 0.85 * (delay / across) ** 1.6)
                 hits.append(Hit(t + delay * 0.001, u, note, order[-1] >= order[0], force))
     return sorted(hits), sorted(grips, key=lambda g: g[0])
 
 
-def ringing(hits, grips, end, sustain):
+def ringing(hits, grips, end, sustain, *, fingers=False):
     """Yield each hit, when it stops, and how much of it survives each subsequent pass."""
     changes = [[] for _ in range(6)]
     last = [None] * 6
@@ -127,8 +132,14 @@ def ringing(hits, grips, end, sustain):
             if other.time >= until:
                 break
             if other.string == u:
-                left = max(0, 1 - other.force / max(v, 0.3)) ** 0.88
-                left = (left * (0.52 if other.down else 0.83)) ** (1 / sustain)
+                if fingers:
+                    # A glancing fingertip barely damps a moving wire. A deep pass takes it over.
+                    depth = min(1, other.force / max(0.36, v))
+                    drag = (0.48 if other.down else 0.17) * depth
+                    left = ((1 - depth**1.75) ** 0.88 * (1 - drag)) ** (1 / sustain)
+                else:
+                    left = max(0, 1 - other.force / max(v, 0.3)) ** 0.88
+                    left = (left * (0.52 if other.down else 0.83)) ** (1 / sustain)
                 damp.append((other.time, left))
                 if left < 0.12:
                     until = min(until, other.time + 0.04)
@@ -136,7 +147,51 @@ def ringing(hits, grips, end, sustain):
         yield hit, max(0, until - t), damp
 
 
-def sound(hit, duration, damp, lift, rng):
+def _pad(x, hit, time):
+    """Replace part of the recorded pick attack with the first wave released by a broad fingertip."""
+    _, u, note, down, v = hit
+    pressure = np.clip((v - 0.25) / 0.36, 0, 1)
+    if not pressure:
+        return
+    period = SR / hz(note)
+    point = 0.215 + 0.02 * (pressure - 0.5) + 0.012 * (u - 3) / 3
+    width = SR * (0.000076 + 0.00010 * pressure)
+    # Two slopes of the displaced string, rounded where the finger lets go.
+    lead = 32
+    q = np.arange(-lead, period + lead)
+    edges = np.tanh((q[None, :] - np.array([0, period * point, period])[:, None]) / width)
+    wave = (1 - point) * edges[0] - edges[1] + point * edges[2]
+    body = flattop.body()[0][flattop.STEEL.across[u]].mean(0)
+    head = signal.fftconvolve(body, wave)[: round(SR * 0.078)]
+    head *= np.cos(np.linspace(0, np.pi / 2, len(head))) ** 2 / max(1e-5, head[: round(0.024 * SR)].std())
+    start = round(BEFORE * SR) - lead
+    roll = np.cos(0.5 * np.pi * np.clip((time[: start + len(head)] - 0.016) / 0.062, 0, 1)) ** 2
+    x[: len(roll)] *= 1 - 0.48 * roll * pressure
+    x[start : start + len(head)] += head * pressure * (0.73 if u < 3 else 0.46) * (1 if down else -0.7)
+
+
+def _glance(x, hit):
+    """The narrow edge catches the higher modes of the same wire, particularly on the way back."""
+    _, u, note, down, v = hit
+    light = np.clip(1 - v / 0.46, 0, 1)
+    if not light:
+        return
+    f0 = hz(note)
+    k = np.arange(2, min(60, int(6500 / f0) + 1))
+    if not len(k):
+        return
+    f = f0 * k * np.sqrt(1 + flattop.STEEL.stiff[u] * (k * k - 1))
+    point = 0.156 + 0.015 * (u - 3) + 0.05 * v
+    phase = np.pi * k * point
+    a = np.sin(phase) * np.interp(f, [1000, 2100, 3150, 4100, 6100], [0, 0.82, 1, 0.69, 0])
+    partials = np.column_stack([f, a, 10 + 0.0022 * f, -phase + (0 if down else np.pi)])
+    edge = fade(modes(round(0.206 * SR), partials), 0.009, 0.036)
+    edge *= 0.324 * light * (0.29 if down else 1) / max(1e-4, edge[: round(0.027 * SR)].std())
+    start = round(BEFORE * SR)
+    x[start : start + len(edge)] += edge
+
+
+def sound(hit, duration, damp, lift, rng, *, fingers=False):
     """A wound string pulls a little sharp on release. A light brush has a short bright attack and very little sustain."""
     t, u, note, down, v = hit
     take = int(rng.choice(SOURCES[u]))
@@ -151,32 +206,40 @@ def sound(hit, duration, damp, lift, rng):
     x = np.interp(at, np.arange(len(voice)), voice, left=0, right=0).astype("f")
     x[: round(0.026 * SR)] *= np.linspace(0, 1, round(0.026 * SR)) ** 1.3
     x /= np.sqrt(np.mean(x[: round(0.275 * SR)] ** 2)) + 0.0013
+    brush = np.clip(1 - v / 0.50, 0, 1) * (0.73 if down else 1) * lift
+    time = np.maximum(0, np.arange(n) / SR - BEFORE)
+    decay = np.exp(-time * (6.3 * brush**2 + 0.37 * (u < 3) + 0.12))
+    if fingers:
+        # The contact has its own decay, but the same fret changes and stops as the recorded note.
+        x *= decay
+        _pad(x, hit, time)
+        _glance(x, hit)
     count = round(0.119 * SR)
     x[-count:] *= np.cos(np.linspace(0, np.pi / 2, count)) ** 2
     for when, left in damp:
         q = round((when - t + BEFORE - 0.006) * SR)
         x[q:] *= np.interp(np.arange(len(x) - q), [0, 0.05 * SR], [1, left])
-    brush = np.clip(1 - v / 0.50, 0, 1) * (0.73 if down else 1) * lift
-    time = np.maximum(0, np.arange(n) / SR - BEFORE)
-    x *= np.exp(-time * (6.3 * brush**2 + 0.37 * (u < 3) + 0.12))
+    if not fingers:
+        x *= decay
     x = band(x, 61, min(17000, 3200 + v * 1250 + 135 * u + 3100 * brush))
     gain = v**0.97 * (0.78 + 0.22 * (v / 0.72) ** 0.5) * (1 if down else 1.21) * WEIGHT[u]
     return x * gain
 
 
-def play(score, hands, strokes, *, tuning=STANDARD, capo=0, seed=0, who="sweep", space=1.25, lift=1.15, sustain=1.25):
+def play(score, hands, strokes, *, tuning=STANDARD, capo=0, seed=0, who="sweep", space=1.25, lift=1.15, sustain=1.25, fingers=False):
     """strokes(bar) gives (sixteenth, weight 0..1, string numbers in order, ms late, ms across).
     hands keys are chord names or bar indices. lift shortens glancing strokes. sustain controls how much of an old note a new stroke lets through.
+    fingers rolls off the far strings, with a soft pad on deep strokes and a clear edge on light returns.
     """
     if len(tuning) != 6 or sustain <= 0 or lift < 0 or space < 0:
         raise ValueError("need six open strings, positive sustain, nonnegative lift and space")
-    hits, grips = crossing(score, hands, strokes, tuple(n + capo for n in tuning), np.random.default_rng(seed + 3))
+    hits, grips = crossing(score, hands, strokes, tuple(n + capo for n in tuning), np.random.default_rng(seed + 3), fingers=fingers)
     out = silence(score.N)
     if not hits:
         return out
     rng = np.random.default_rng(seed)
-    for hit, duration, damp in ringing(hits, grips, score.N / SR, sustain):
-        y = sound(hit, duration, damp, lift, rng)
+    for hit, duration, damp in ringing(hits, grips, score.N / SR, sustain, fingers=fingers):
+        y = sound(hit, duration, damp, lift, rng, fingers=fingers)
         spread = 0.045 * (hit.string - 2)
         put(out, y[:, None] * np.array([1 - spread, 1 + spread]), hit.time - BEFORE)
         ledger.note(who, hit.time, hit.note, duration)

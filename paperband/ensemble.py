@@ -41,7 +41,8 @@ def pick(s, shapes, play, capo, seed=4, who="picked", tune=(), body="model", **a
 
 def sweep(s, shapes, play, capo=0, seed=0, **air):
     """One acoustic. play(bar) -> [(sixteenth, strength 0..1, strings in order, ms late, ms to cross them)].
-    Key shapes by chord or by bar. Pass tuning, lift, sustain and space to guitar.wrist.play."""
+    Key shapes by chord or by bar. Pass tuning, lift, sustain and space to guitar.wrist.play.
+    fingers=True for a soft rolling downstroke and a lighter catch on the way back."""
     from .instruments.guitar import wrist
     return wrist.play(s, hands(shapes), play, capo=capo, seed=seed, **air)
 
