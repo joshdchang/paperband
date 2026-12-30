@@ -11,10 +11,14 @@ from .. import BUILD
 
 def whose(t):
     """The player with the sharpest edge at that moment. Read from the stems as recorded, so a player turned right down in the mix can be named wrongly."""
+    start = max(0, int((t - .004) * 48000))
     best = (0, "?")
     for p in (BUILD / "parts").glob("*.wav"):
         with sf.SoundFile(p) as f:
-            f.seek(max(0, int((t - .004) * 48000)))
+            # Old takes can share this folder with a longer version of the score.
+            if f.frames != s.N or start >= f.frames:
+                continue
+            f.seek(start)
             best = max(best, (np.abs(np.diff(f.read(960, always_2d=True).mean(1), 2)).max(initial=0), p.stem))
     return best[1]
 
