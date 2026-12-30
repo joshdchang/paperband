@@ -226,13 +226,16 @@ def sound(hit, duration, damp, lift, rng, *, fingers=False):
     return x * gain
 
 
-def play(score, hands, strokes, *, tuning=STANDARD, capo=0, seed=0, who="sweep", space=1.25, lift=1.15, sustain=1.25, fingers=False):
+def play(score, hands, strokes, *, tuning=STANDARD, capo=0, seed=0, who="sweep", space=1.25, lift=1.15, sustain=1.25, fingers=False, squeeze=1.61):
     """strokes(bar) gives (sixteenth, weight 0..1, string numbers in order, ms late, ms across).
     hands keys are chord names or bar indices. lift shortens glancing strokes. sustain controls how much of an old note a new stroke lets through.
     fingers rolls off the far strings, with a soft pad on deep strokes and a clear edge on light returns.
+    squeeze is the compression ratio. Use 1 to keep the full distance between accents and brushes.
     """
     if len(tuning) != 6 or sustain <= 0 or lift < 0 or space < 0:
         raise ValueError("need six open strings, positive sustain, nonnegative lift and space")
+    if not np.isfinite(squeeze) or squeeze < 1:
+        raise ValueError("squeeze must be a finite compression ratio of at least 1")
     hits, grips = crossing(score, hands, strokes, tuple(n + capo for n in tuning), np.random.default_rng(seed + 3), fingers=fingers)
     out = silence(score.N)
     if not hits:
@@ -248,5 +251,7 @@ def play(score, hands, strokes, *, tuning=STANDARD, capo=0, seed=0, who="sweep",
     out = band(out, 55, 13700)
     if not np.any(out):
         return out
-    out = fx(out * db(-20 - level(out)), comp(-26, 1.61, 16, 209))
+    out = out * db(-20 - level(out))
+    if squeeze > 1:
+        out = fx(out, comp(-26, squeeze, 16, 209))
     return out * db(-20 - level(out))

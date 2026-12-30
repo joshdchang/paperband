@@ -82,6 +82,8 @@ def test_a_change_of_fret_leaves_the_open_string_ringing():
 
 def test_empty_score_and_muted_strings():
     assert not p.sweep(SCORE, {}, lambda bar: None).any()
+    with pytest.raises(ValueError, match="compression ratio"):
+        p.sweep(SCORE, {}, lambda bar: None, squeeze=0.8)
     with pytest.raises(ValueError, match="muted string 6"):
         p.sweep(SCORE, {"Em": "x22000"}, lambda bar: [(0, 0.7, "643", 0, 40)])
 
@@ -100,6 +102,10 @@ def test_one_take_can_be_recalled_with_a_different_tuning(monkeypatch):
     assert y[: SR // 20].std() < 1e-6
     assert y.std() > 0.01 and (y[:, 0] - y[:, 1]).std() > 0.01
     np.testing.assert_allclose(take(), y, atol=1e-6)
+    np.testing.assert_array_equal(take(squeeze=1.61), y)
+    direct = take(squeeze=1)
+    assert abs(wrist.level(direct) + 20) < 0.01
+    assert (direct - y).std() > 0.001
     notes.clear()
     rolled = take(fingers=True)
     assert notes == [40, 54, 66, 61, 57]
